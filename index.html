@@ -130,7 +130,7 @@ sourceSelect.addEventListener("change",()=>{
 
 async function loadData(){
   try{
-    const response=await fetch("data/tezpur_100m.json.gz");
+    const response=await fetch("tezpur_100m.json.gz");
     if(!response.ok)throw new Error("Could not load habitat data ("+response.status+").");
     if(!("DecompressionStream" in window))throw new Error("This browser does not support gzip decompression. Please use a recent Chrome, Edge, Firefox or Safari browser.");
     const stream=response.body.pipeThrough(new DecompressionStream("gzip"));
