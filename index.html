@@ -15,6 +15,8 @@
 .panel h2{font-size:16px;margin:0 0 12px}.field{margin-bottom:12px}
 label{display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#41524a}
 select{width:100%;padding:9px;border:1px solid #ccd7d0;border-radius:7px;background:#fff;font:inherit}
+.overlay-toggle{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:#41524a;font-weight:600;cursor:pointer}
+.overlay-toggle input{width:16px;height:16px;margin:0;accent-color:#285f4c}
 .hint{font-size:12px;color:#617169;line-height:1.45}
 #status{padding:9px 10px;border-radius:7px;background:#f0f4f1;font-size:12px;margin:10px 0 14px}
 .legend-wrap{border:1px solid #e1e8e3;border-radius:8px;padding:10px;margin:10px 0 14px}
@@ -48,6 +50,10 @@ select{width:100%;padding:9px;border:1px solid #ccd7d0;border-radius:7px;backgro
         <option value="GLC">GLC_FCS30D 2022</option>
         <option value="GWL">GWL_FCS30D 2022</option>
       </select>
+      <label class="overlay-toggle" for="overlay-toggle">
+        <input type="checkbox" id="overlay-toggle" checked>
+        Show Pokkhi habitat colour overlay
+      </label>
     </div>
     <div id="status">Loading habitat data…</div>
     <div class="legend-wrap"><h3>Map legend</h3><div class="legend" id="legend"><span class="small">Waiting for data…</span></div></div>
@@ -68,8 +74,10 @@ const imagery = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/service
 street.addTo(map);
 L.control.layers({"Esri street":street,"Esri imagery":imagery},null,{collapsed:true}).addTo(map);
 let payload=null, overlays={}, selectedCell=null, currentSource="WorldCover";
+let habitatOverlayVisible=true;
 const statusEl=document.getElementById("status"), resultEl=document.getElementById("result");
 const sourceSelect=document.getElementById("source");
+const overlayToggle=document.getElementById("overlay-toggle");
 
 function setStatus(s){statusEl.textContent=s;}
 function drawLegend(){
@@ -133,11 +141,26 @@ sourceSelect.addEventListener("change",()=>{
   currentSource=sourceSelect.value;
   drawLegend();
   Object.entries(overlays).forEach(([key,layer])=>{
-    if(key===currentSource){if(!map.hasLayer(layer))layer.addTo(map);}
-    else if(map.hasLayer(layer))map.removeLayer(layer);
+    if(key===currentSource && habitatOverlayVisible){
+      if(!map.hasLayer(layer))layer.addTo(map);
+    } else if(map.hasLayer(layer)){
+      map.removeLayer(layer);
+    }
   });
   if(selectedCell){map.removeLayer(selectedCell);selectedCell=null;}
   setStatus("Active source: "+payload.sources[currentSource].label);
+});
+
+overlayToggle.addEventListener("change",()=>{
+  habitatOverlayVisible=overlayToggle.checked;
+  const activeLayer=overlays[currentSource];
+  if(activeLayer){
+    if(habitatOverlayVisible && !map.hasLayer(activeLayer))activeLayer.addTo(map);
+    if(!habitatOverlayVisible && map.hasLayer(activeLayer))map.removeLayer(activeLayer);
+  }
+  setStatus(habitatOverlayVisible
+    ? "Pokkhi habitat colour overlay is visible."
+    : "Pokkhi habitat colour overlay is hidden. Click-to-identify remains available.");
 });
 
 async function loadData(){
@@ -151,7 +174,7 @@ async function loadData(){
     map.fitBounds([[b.south,b.west],[b.north,b.east]]);
     for(const [key,source] of Object.entries(payload.sources)){
       overlays[key]=L.imageOverlay(source.image,[[b.south,b.west],[b.north,b.east]],{opacity:.78,interactive:false});
-      if(key===currentSource)overlays[key].addTo(map);
+      if(key===currentSource && habitatOverlayVisible)overlays[key].addTo(map);
     }
     drawLegend();
     setStatus("Habitat data loaded · 3 independent source layers available.");
