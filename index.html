@@ -17,6 +17,11 @@ label{display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#4152
 select{width:100%;padding:9px;border:1px solid #ccd7d0;border-radius:7px;background:#fff;font:inherit}
 .hint{font-size:12px;color:#617169;line-height:1.45}
 #status{padding:9px 10px;border-radius:7px;background:#f0f4f1;font-size:12px;margin:10px 0 14px}
+.legend-wrap{border:1px solid #e1e8e3;border-radius:8px;padding:10px;margin:10px 0 14px}
+.legend-wrap h3{font-size:12px;margin:0 0 8px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:#41524a}
+.swatch{width:12px;height:12px;border:1px solid #aebbb2;border-radius:2px;flex:0 0 12px}
 #result{font-size:13px;line-height:1.45}.empty{color:#64746b;padding:12px 0}
 .cellhead{font-weight:750;font-size:14px;margin:8px 0}.source-block{border-top:1px solid #e4eae6;padding:10px 0}
 .source-block h3{font-size:13px;margin:0 0 7px}
@@ -45,6 +50,7 @@ select{width:100%;padding:9px;border:1px solid #ccd7d0;border-radius:7px;backgro
       </select>
     </div>
     <div id="status">Loading habitat data…</div>
+    <div class="legend-wrap"><h3>Map legend</h3><div class="legend" id="legend"><span class="small">Waiting for data…</span></div></div>
     <p class="hint">Select a source layer, then click inside the mapped pilot area. The panel reports the full class composition of the selected 100 m cell, not only its dominant class.</p>
     <div id="result"><div class="empty">Click a location on the map to inspect its habitat composition.</div></div>
     <div class="source-block small">
@@ -69,6 +75,11 @@ const sourceSelect=document.getElementById("source");
 
 function latlon(x,y){return proj4(AEA,"WGS84",[x,y]).reverse();}
 function setStatus(s){statusEl.textContent=s;}
+function drawLegend(){
+  const el=document.getElementById("legend");
+  const items=payload?.sources?.[currentSource]?.legend||[];
+  el.innerHTML=items.map(it=>`<div class="legend-item"><span class="swatch" style="background:${it.colour}"></span><span>${escapeHtml(it.name)}</span></div>`).join("");
+}
 function pct(n){return (100*n).toFixed(1)+"%";}
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
@@ -108,6 +119,7 @@ function showCell(lat,lng){
 map.on("click",e=>showCell(e.latlng.lat,e.latlng.lng));
 sourceSelect.addEventListener("change",()=>{
   currentSource=sourceSelect.value;
+  drawLegend();
   Object.entries(overlays).forEach(([key,layer])=>{
     if(key===currentSource){if(!map.hasLayer(layer))layer.addTo(map);}
     else if(map.hasLayer(layer))map.removeLayer(layer);
@@ -129,6 +141,7 @@ async function loadData(){
       overlays[key]=L.imageOverlay(source.image,[[b.south,b.west],[b.north,b.east]],{opacity:.78,interactive:false});
       if(key===currentSource)overlays[key].addTo(map);
     }
+    drawLegend();
     setStatus("Habitat data loaded · 3 independent source layers available.");
   }catch(err){setStatus("Data loading error: "+err.message);}
 }
