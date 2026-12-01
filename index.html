@@ -74,7 +74,7 @@ const imagery = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/service
 street.addTo(map);
 L.control.layers({"Esri street":street,"Esri imagery":imagery},null,{collapsed:true}).addTo(map);
 let payload=null, overlays={}, selectedCell=null, currentSource="WorldCover";
-let habitatOverlayVisible=true;
+let habitatOverlayVisible=true, lastClickedPoint=null;
 const statusEl=document.getElementById("status"), resultEl=document.getElementById("result");
 const sourceSelect=document.getElementById("source");
 const overlayToggle=document.getElementById("overlay-toggle");
@@ -90,6 +90,7 @@ function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;",
 
 function showCell(lat,lng){
   if(!payload)return;
+  lastClickedPoint={lat,lng};
   const g=payload.grid;
   const b=payload.bounds;
 
@@ -123,8 +124,14 @@ function showCell(lat,lng){
   ).addTo(map);
   const total=cell.classes.reduce((a,c)=>a+c.area_m2,0);
   let content=`<div class="cellhead">Grid cell · row ${row}, column ${col}</div>
-  <div class="small">Approx. 100 × 100 m · centre: ${lat.toFixed(6)}° N, ${lng.toFixed(6)}° E</div>`;
+  <div class="small">Approx. 100 × 100 m · clicked point: ${lat.toFixed(6)}° N, ${lng.toFixed(6)}° E</div>`;
+  const temporalNote={
+    WorldCover:"Reference year 2021 · Source classification, not a live land-cover observation.",
+    GLC:"Reference year 2022 · Source classification, not a live land-cover observation.",
+    GWL:"Reference year 2022 · Wetland inventory classification, not a live observation."
+  }[currentSource];
   content+=`<div class="source-block"><h3>${escapeHtml(source.label)}</h3>
+  <div class="small">${temporalNote}</div>
   <div class="small">Estimated cell coverage: ${cell.coverage_m2.toFixed(0)} m² · Valid fraction: ${pct(cell.valid_fraction)} · NoData fraction: ${pct(cell.nodata_fraction)}</div>`;
   for(const c of cell.classes){
     const p=total?100*c.area_m2/total:0;
@@ -149,6 +156,8 @@ sourceSelect.addEventListener("change",()=>{
   });
   if(selectedCell){map.removeLayer(selectedCell);selectedCell=null;}
   setStatus("Active source: "+payload.sources[currentSource].label);
+  // Keep the same clicked location selected when comparing source datasets.
+  if(lastClickedPoint)showCell(lastClickedPoint.lat,lastClickedPoint.lng);
 });
 
 overlayToggle.addEventListener("change",()=>{
