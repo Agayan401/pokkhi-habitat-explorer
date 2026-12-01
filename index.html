@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pokkhi Habitat Explorer | Tezpur Pilot</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#17211d;background:#f5f7f5}
+*{box-sizing:border-box}body{margin:0}.top{padding:14px 20px;background:#183d33;color:#fff}
+.top h1{font-size:20px;margin:0 0 4px}.top p{margin:0;color:#d8e8df;font-size:13px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 350px;height:calc(100vh - 68px);min-height:520px}
+#map{width:100%;height:100%;background:#e7ece8}
+.panel{background:#fff;border-left:1px solid #d8e0db;padding:16px;overflow:auto}
+.panel h2{font-size:16px;margin:0 0 12px}.field{margin-bottom:12px}
+label{display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#41524a}
+select{width:100%;padding:9px;border:1px solid #ccd7d0;border-radius:7px;background:#fff;font:inherit}
+.hint{font-size:12px;color:#617169;line-height:1.45}
+#status{padding:9px 10px;border-radius:7px;background:#f0f4f1;font-size:12px;margin:10px 0 14px}
+#result{font-size:13px;line-height:1.45}.empty{color:#64746b;padding:12px 0}
+.cellhead{font-weight:750;font-size:14px;margin:8px 0}.source-block{border-top:1px solid #e4eae6;padding:10px 0}
+.source-block h3{font-size:13px;margin:0 0 7px}
+.item{margin:8px 0}.itemtop{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.bar{height:7px;background:#edf1ee;border-radius:5px;overflow:hidden;margin-top:4px}
+.bar span{display:block;height:100%;background:#467e66}
+.small{font-size:11px;color:#66766e}.warning{color:#855d18}
+@media(max-width:850px){.app{grid-template-columns:1fr;grid-template-rows:55vh auto;height:auto}.panel{border-left:0;border-top:1px solid #d8e0db}.top h1{font-size:18px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Pokkhi Habitat Explorer</h1>
+  <p>Tezpur pilot · 100 m grid · independent ecological source layers</p>
+</header>
+<div class="app">
+  <div id="map" aria-label="Interactive Pokkhi habitat map"></div>
+  <aside class="panel">
+    <h2>Explore a grid cell</h2>
+    <div class="field">
+      <label for="source">Habitat source layer</label>
+      <select id="source">
+        <option value="WorldCover">ESA WorldCover 2021</option>
+        <option value="GLC">GLC_FCS30D 2022</option>
+        <option value="GWL">GWL_FCS30D 2022</option>
+      </select>
+    </div>
+    <div id="status">Loading habitat data…</div>
+    <p class="hint">Select a source layer, then click inside the mapped pilot area. The panel reports the full class composition of the selected 100 m cell, not only its dominant class.</p>
+    <div id="result"><div class="empty">Click a location on the map to inspect its habitat composition.</div></div>
+    <div class="source-block small">
+      <b>Interpretation notes</b><br>
+      Source layers remain independent; no majority voting or cross-source averaging is applied. GWL class 0 means valid non-wetland, not NoData. Missing data is not evidence of absence.
+    </div>
+    <p class="small">Pilot data and mapping: Pokkhi ecological research. Area fractions are estimates derived from the source raster aggregation.</p>
+  </aside>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.0/proj4.js"></script>
+<script>
+const AEA = "+proj=aea +lat_1=22 +lat_2=29 +lat_0=25.5 +lon_0=92.5 +datum=WGS84 +units=m +no_defs";
+const map = L.map("map", {preferCanvas:true}).setView([26.8336,92.7928], 11);
+const street = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {attribution:"Tiles © Esri",maxZoom:19});
+const imagery = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {attribution:"Imagery © Esri",maxZoom:19});
+street.addTo(map);
+L.control.layers({"Esri street":street,"Esri imagery":imagery},null,{collapsed:true}).addTo(map);
+let payload=null, overlays={}, selectedCell=null, currentSource="WorldCover";
+const statusEl=document.getElementById("status"), resultEl=document.getElementById("result");
+const sourceSelect=document.getElementById("source");
+
+function latlon(x,y){return proj4(AEA,"WGS84",[x,y]).reverse();}
+function setStatus(s){statusEl.textContent=s;}
+function pct(n){return (100*n).toFixed(1)+"%";}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+function showCell(lat,lng){
+  if(!payload)return;
+  const [x,y]=proj4("WGS84",AEA,[lng,lat]);
+  const g=payload.grid;
+  const col=Math.floor((x-g.x_origin_m)/g.resolution_m);
+  const row=Math.floor((y-g.y_origin_m)/g.resolution_m);
+  if(row<0||col<0||row>=g.nrows||col>=g.ncols){
+    resultEl.innerHTML='<div class="empty">This location is outside the pilot grid.</div>';return;
+  }
+  const source=payload.sources[currentSource];
+  const cell=source.cells[row*g.ncols+col];
+  if(!cell){
+    resultEl.innerHTML='<div class="empty">No cell-level record is available for this location.</div>';return;
+  }
+  if(selectedCell)map.removeLayer(selectedCell);
+  const x0=g.x_origin_m+col*g.resolution_m, y0=g.y_origin_m+row*g.resolution_m, x1=x0+g.resolution_m, y1=y0+g.resolution_m;
+  const corners=[[y0,x0],[y0,x1],[y1,x1],[y1,x0]].map(([yy,xx])=>latlon(xx,yy));
+  selectedCell=L.polygon(corners,{color:"#111",weight:2,fill:false,dashArray:"4 3"}).addTo(map);
+  const total=cell.classes.reduce((a,c)=>a+c.area_m2,0);
+  let content=`<div class="cellhead">Grid cell · row ${row}, column ${col}</div>
+  <div class="small">Approx. 100 × 100 m · centre: ${lat.toFixed(6)}° N, ${lng.toFixed(6)}° E</div>`;
+  content+=`<div class="source-block"><h3>${escapeHtml(source.label)}</h3>
+  <div class="small">Estimated cell coverage: ${cell.coverage_m2.toFixed(0)} m² · Valid fraction: ${pct(cell.valid_fraction)} · NoData fraction: ${pct(cell.nodata_fraction)}</div>`;
+  for(const c of cell.classes){
+    const p=total?100*c.area_m2/total:0;
+    content+=`<div class="item"><div class="itemtop"><span>${escapeHtml(c.name)}</span><b>${p.toFixed(1)}%</b></div>
+    <div class="bar"><span style="width:${Math.min(100,p)}%"></span></div>
+    <div class="small">Pokkhi code: ${c.code??"Not assigned"} · Source class: ${escapeHtml(c.source_classes||"not specified")} · ${c.area_m2.toFixed(1)} m²</div></div>`;
+  }
+  content+="</div>";
+  resultEl.innerHTML=content;
+  setStatus("Cell identified. Switch source layers to inspect the same location in other datasets.");
+}
+map.on("click",e=>showCell(e.latlng.lat,e.latlng.lng));
+sourceSelect.addEventListener("change",()=>{
+  currentSource=sourceSelect.value;
+  Object.entries(overlays).forEach(([key,layer])=>{
+    if(key===currentSource){if(!map.hasLayer(layer))layer.addTo(map);}
+    else if(map.hasLayer(layer))map.removeLayer(layer);
+  });
+  if(selectedCell){map.removeLayer(selectedCell);selectedCell=null;}
+  setStatus("Active source: "+payload.sources[currentSource].label);
+});
+
+async function loadData(){
+  try{
+    const response=await fetch("data/tezpur_100m.json.gz");
+    if(!response.ok)throw new Error("Could not load habitat data ("+response.status+").");
+    if(!("DecompressionStream" in window))throw new Error("This browser does not support gzip decompression. Please use a recent Chrome, Edge, Firefox or Safari browser.");
+    const stream=response.body.pipeThrough(new DecompressionStream("gzip"));
+    payload=await new Response(stream).json();
+    const b=payload.bounds;
+    map.fitBounds([[b.south,b.west],[b.north,b.east]]);
+    for(const [key,source] of Object.entries(payload.sources)){
+      overlays[key]=L.imageOverlay(source.image,[[b.south,b.west],[b.north,b.east]],{opacity:.78,interactive:false});
+      if(key===currentSource)overlays[key].addTo(map);
+    }
+    setStatus("Habitat data loaded · 3 independent source layers available.");
+  }catch(err){setStatus("Data loading error: "+err.message);}
+}
+loadData();
+</script>
+</body>
+</html>
