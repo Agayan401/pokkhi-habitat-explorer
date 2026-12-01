@@ -21,7 +21,7 @@ A public, read-only interactive web map for exploring the Pokkhi ecological habi
 
 ## Data package expected at repository root
 
-The Colab export will provide these four files:
+The published site uses these four files at the repository root:
 
 - `tezpur_100m.json.gz` — full cell-level class composition and metadata
 - `worldcover_100m.png` — WorldCover dominant-class display overlay
@@ -40,6 +40,8 @@ GitHub Actions deploys the static site to GitHub Pages on pushes to `main`. Once
 
 https://agayan401.github.io/pokkhi-habitat-explorer/
 
-## Status
+## Public application
 
-The interactive interface and GitHub Pages workflow are committed. The verified Tezpur 100 m data package still needs to be added before the explorer can be used.
+https://agayan401.github.io/pokkhi-habitat-explorer/
+
+The initial GitHub Pages deployment completed successfully on 1 December 2026. The app is read-only and intended for sharing with anyone who has the link.
