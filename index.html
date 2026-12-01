@@ -73,7 +73,7 @@ let payload=null, overlays={}, selectedCell=null, currentSource="WorldCover";
 const statusEl=document.getElementById("status"), resultEl=document.getElementById("result");
 const sourceSelect=document.getElementById("source");
 
-function latlon(x,y){return proj4(AEA,"WGS84",[x,y]).reverse();}
+function latlon(x,y){return proj4(AEA,"EPSG:4326",[x,y]).reverse();}
 function setStatus(s){statusEl.textContent=s;}
 function drawLegend(){
   const el=document.getElementById("legend");
@@ -85,7 +85,7 @@ function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;",
 
 function showCell(lat,lng){
   if(!payload)return;
-  const [x,y]=proj4("WGS84",AEA,[lng,lat]);
+  const [x,y]=proj4("EPSG:4326",AEA,[lng,lat]);
   const g=payload.grid;
   const col=Math.floor((x-g.x_origin_m)/g.resolution_m);
   const row=Math.floor((y-g.y_origin_m)/g.resolution_m);
@@ -93,9 +93,13 @@ function showCell(lat,lng){
     resultEl.innerHTML='<div class="empty">This location is outside the pilot grid.</div>';return;
   }
   const source=payload.sources[currentSource];
-  const cell=source.cells[row*g.ncols+col];
+  const cellIndex=String(row*g.ncols+col);
+  const cell=source.cells[cellIndex];
   if(!cell){
-    resultEl.innerHTML='<div class="empty">No cell-level record is available for this location.</div>';return;
+    const available=Object.keys(source.cells).length;
+    resultEl.innerHTML=`<div class="empty">No cell-level record is available for this location.</div>
+    <div class="small">Lookup diagnostic: row ${row}, column ${col}, cell index ${cellIndex}. Source records: ${available.toLocaleString()}.</div>`;
+    return;
   }
   if(selectedCell)map.removeLayer(selectedCell);
   const x0=g.x_origin_m+col*g.resolution_m, y0=g.y_origin_m+row*g.resolution_m, x1=x0+g.resolution_m, y1=y0+g.resolution_m;
