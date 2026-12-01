@@ -61,13 +61,7 @@ select{width:100%;padding:9px;border:1px solid #ccd7d0;border-radius:7px;backgro
   </aside>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.0/proj4.js"></script>
 <script>
-const AEA = "+proj=aea +lat_1=22 +lat_2=29 +lat_0=25.5 +lon_0=92.5 +datum=WGS84 +units=m +no_defs";
-// Explicitly register both coordinate reference systems in Proj4js.
-// The map emits geographic coordinates; the habitat grid uses this Albers CRS.
-proj4.defs("EPSG:4326", "+proj=longlat +datum=WGS84 +no_defs");
-proj4.defs("POKKHI:AEA", AEA);
 const map = L.map("map", {preferCanvas:true}).setView([26.8336,92.7928], 11);
 const street = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {attribution:"Tiles © Esri",maxZoom:19});
 const imagery = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {attribution:"Imagery © Esri",maxZoom:19});
@@ -77,10 +71,6 @@ let payload=null, overlays={}, selectedCell=null, currentSource="WorldCover";
 const statusEl=document.getElementById("status"), resultEl=document.getElementById("result");
 const sourceSelect=document.getElementById("source");
 
-function latlon(x,y){
-  const result=proj4("POKKHI:AEA","EPSG:4326",[x,y]);
-  return [result[1],result[0]];
-}
 function setStatus(s){statusEl.textContent=s;}
 function drawLegend(){
   const el=document.getElementById("legend");
@@ -92,19 +82,18 @@ function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;",
 
 function showCell(lat,lng){
   if(!payload)return;
-  const projected=proj4("EPSG:4326","POKKHI:AEA",[lng,lat]);
-  const [x,y]=projected;
-  if(!Number.isFinite(x)||!Number.isFinite(y)){
-    setStatus("Coordinate conversion failed. Please refresh the page; no habitat result was calculated.");
-    resultEl.innerHTML='<div class="empty">The map click could not be converted into the habitat grid coordinate system.</div>';
-    return;
-  }
   const g=payload.grid;
-  const col=Math.floor((x-g.x_origin_m)/g.resolution_m);
-  const row=Math.floor((y-g.y_origin_m)/g.resolution_m);
-  if(row<0||col<0||row>=g.nrows||col>=g.ncols){
+  const b=payload.bounds;
+
+  // The habitat PNG is displayed as a rectangular Leaflet ImageOverlay.
+  // Use that same displayed geographic rectangle for click-to-pixel lookup.
+  // This guarantees that a click addresses the cell visually beneath it,
+  // without needing a browser-side projected-CRS conversion.
+  if(lat<b.south||lat>b.north||lng<b.west||lng>b.east){
     resultEl.innerHTML='<div class="empty">This location is outside the pilot grid.</div>';return;
   }
+  const row=Math.min(g.nrows-1,Math.max(0,Math.floor((lat-b.south)/(b.north-b.south)*g.nrows)));
+  const col=Math.min(g.ncols-1,Math.max(0,Math.floor((lng-b.west)/(b.east-b.west)*g.ncols)));
   const source=payload.sources[currentSource];
   const cellIndex=String(row*g.ncols+col);
   const cell=source.cells[cellIndex];
@@ -115,9 +104,15 @@ function showCell(lat,lng){
     return;
   }
   if(selectedCell)map.removeLayer(selectedCell);
-  const x0=g.x_origin_m+col*g.resolution_m, y0=g.y_origin_m+row*g.resolution_m, x1=x0+g.resolution_m, y1=y0+g.resolution_m;
-  const corners=[[y0,x0],[y0,x1],[y1,x1],[y1,x0]].map(([yy,xx])=>latlon(xx,yy));
-  selectedCell=L.polygon(corners,{color:"#111",weight:2,fill:false,dashArray:"4 3"}).addTo(map);
+  // Highlight the same image-overlay pixel footprint used for the lookup.
+  const cellSouth=b.south+(row/g.nrows)*(b.north-b.south);
+  const cellNorth=b.south+((row+1)/g.nrows)*(b.north-b.south);
+  const cellWest=b.west+(col/g.ncols)*(b.east-b.west);
+  const cellEast=b.west+((col+1)/g.ncols)*(b.east-b.west);
+  selectedCell=L.rectangle(
+    [[cellSouth,cellWest],[cellNorth,cellEast]],
+    {color:"#111",weight:2,fill:false,dashArray:"4 3"}
+  ).addTo(map);
   const total=cell.classes.reduce((a,c)=>a+c.area_m2,0);
   let content=`<div class="cellhead">Grid cell · row ${row}, column ${col}</div>
   <div class="small">Approx. 100 × 100 m · centre: ${lat.toFixed(6)}° N, ${lng.toFixed(6)}° E</div>`;
