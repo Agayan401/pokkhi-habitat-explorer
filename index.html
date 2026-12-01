@@ -64,6 +64,10 @@ select{width:100%;padding:9px;border:1px solid #ccd7d0;border-radius:7px;backgro
 <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.0/proj4.js"></script>
 <script>
 const AEA = "+proj=aea +lat_1=22 +lat_2=29 +lat_0=25.5 +lon_0=92.5 +datum=WGS84 +units=m +no_defs";
+// Explicitly register both coordinate reference systems in Proj4js.
+// The map emits geographic coordinates; the habitat grid uses this Albers CRS.
+proj4.defs("EPSG:4326", "+proj=longlat +datum=WGS84 +no_defs");
+proj4.defs("POKKHI:AEA", AEA);
 const map = L.map("map", {preferCanvas:true}).setView([26.8336,92.7928], 11);
 const street = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {attribution:"Tiles © Esri",maxZoom:19});
 const imagery = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {attribution:"Imagery © Esri",maxZoom:19});
@@ -73,7 +77,10 @@ let payload=null, overlays={}, selectedCell=null, currentSource="WorldCover";
 const statusEl=document.getElementById("status"), resultEl=document.getElementById("result");
 const sourceSelect=document.getElementById("source");
 
-function latlon(x,y){return proj4(AEA,"EPSG:4326",[x,y]).reverse();}
+function latlon(x,y){
+  const result=proj4("POKKHI:AEA","EPSG:4326",[x,y]);
+  return [result[1],result[0]];
+}
 function setStatus(s){statusEl.textContent=s;}
 function drawLegend(){
   const el=document.getElementById("legend");
@@ -85,7 +92,13 @@ function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;",
 
 function showCell(lat,lng){
   if(!payload)return;
-  const [x,y]=proj4("EPSG:4326",AEA,[lng,lat]);
+  const projected=proj4("EPSG:4326","POKKHI:AEA",[lng,lat]);
+  const [x,y]=projected;
+  if(!Number.isFinite(x)||!Number.isFinite(y)){
+    setStatus("Coordinate conversion failed. Please refresh the page; no habitat result was calculated.");
+    resultEl.innerHTML='<div class="empty">The map click could not be converted into the habitat grid coordinate system.</div>';
+    return;
+  }
   const g=payload.grid;
   const col=Math.floor((x-g.x_origin_m)/g.resolution_m);
   const row=Math.floor((y-g.y_origin_m)/g.resolution_m);
