@@ -1,47 +1,49 @@
 # Pokkhi Habitat Explorer
 
-A public, read-only interactive web map for exploring the Pokkhi ecological habitat layers.
+A public, read-only interactive map for exploring the Pokkhi habitat-context pilot around Tezpur, Assam, India.
 
-## Tezpur pilot
+## Current pilot: v2
 
-- Pilot area: Tezpur, Assam, India
-- Working grid: 100 m
-- Sources: ESA WorldCover 2021, GLC_FCS30D 2022, GWL_FCS30D 2022
-- Map interaction: click a location to inspect the full class composition of its grid cell.
-- Layer selection: inspect WorldCover, GLC, or GWL independently.
+- Study area: 400 km² Tezpur-Brahmaputra pilot.
+- Context grid: 900 m × 900 m, clipped to the pilot boundary.
+- Native working source resolution: 30 m.
+- Grid: 529 intersecting cells (441 full and 88 partial).
+- Active sources: GLC_FCS30D 2022 and GWL_FCS30D 2022.
+- Geometry: clipped WGS84 cell polygons; clicking a polygon selects that exact cell.
+- Search: grid-cell IDs such as `R10_C20`.
+
+## Data package
+
+The explorer loads:
+
+`data/pokkhi_tezpur_habitat_context_900m_v2.json.gz`
+
+The compressed GeoJSON contains the cell polygons, metadata, per-cell source composition, data-coverage fields, and original source-class provenance. The file is decompressed in the browser using the Web Streams `DecompressionStream` API.
 
 ## Scientific interpretation
 
-- The three source datasets remain independent. Their classifications are not averaged or majority-voted.
-- The map popup reports fractional area composition, not only the dominant category.
-- Original source-class codes are retained for provenance.
-- GWL class 0 is valid non-wetland, not NoData.
-- Missing regional records or source data are not evidence of absence.
-- Cell fractions are area estimates derived from raster aggregation. Partial boundary cells follow the approved pilot aggregation method.
+- GLC and GWL remain independent observations. The explorer never averages or majority-votes across sources.
+- The cell panel reports the full Pokkhi habitat composition for the selected source.
+- Percentages use each source's own valid classified area as the denominator.
+- Boundary coverage, valid-data coverage, and NoData coverage are reported separately.
+- GWL class 0 is valid non-wetland, not a Pokkhi habitat code and not NoData.
+- GWL class 255 is treated as NoData according to the source raster metadata.
+- Original source-class codes and mapping status are retained for provenance.
+- Map fill colour shows only the dominant class for visual orientation; it is not used for ecological inference.
+- Habitat context is descriptive and probabilistic, not a hard species filter. Regional occurrence frequency must never positively increase a species' identification rank.
 
-## Data package expected at repository root
+## Historical files
 
-The published site uses these four files at the repository root:
-
-- `tezpur_100m.json.gz` — full cell-level class composition and metadata
-- `worldcover_100m.png` — WorldCover dominant-class display overlay
-- `glc_100m.png` — GLC dominant-class display overlay
-- `gwl_100m.png` — GWL dominant-class display overlay
-
-The PNGs are for map display. The compressed JSON remains the source for cell-click details.
+The previous 100 m pilot assets may remain in the repository as historical v1 material, but they are not loaded by the current explorer. ESA WorldCover is not an active source in v2.
 
 ## Local development
 
-Open `index.html` through a local HTTP server (not directly as a file URL) after placing the four data files at the repository root.
+Serve the repository through a local HTTP server (rather than opening `index.html` as a file URL). Keep the compressed data file at the path shown above. The page uses Leaflet from its public CDN for map display.
 
 ## Deployment
 
-GitHub Actions deploys the static site to GitHub Pages on pushes to `main`. Once the first deployment succeeds, the public link will be:
+GitHub Actions deploys the static site to GitHub Pages when changes are pushed to `main`.
+
+Public application:
 
 https://agayan401.github.io/pokkhi-habitat-explorer/
-
-## Public application
-
-https://agayan401.github.io/pokkhi-habitat-explorer/
-
-The initial GitHub Pages deployment completed successfully on 1 December 2026. The app is read-only and intended for sharing with anyone who has the link.
