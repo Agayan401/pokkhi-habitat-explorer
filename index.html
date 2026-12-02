@@ -130,7 +130,7 @@ function featureStyle(feature){
   const info=code===null?null:codeInfo[code];
   let fill=info?info[1]:"#d5ddd8";
   if(!fillToggle.checked)fill="#ffffff";
-  return {color:"#ffffff",weight:.65,opacity:1,fillColor:fill,fillOpacity:fillToggle.checked?.72:0.08};
+  return {color:"#ffffff",weight:.65,opacity:1,fillColor:fill,fillOpacity:fillToggle.checked ? 0.72 : 0.08};
 }
 function drawLegend(){
   const el=document.getElementById("legend");
