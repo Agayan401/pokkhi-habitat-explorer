@@ -425,6 +425,16 @@ function setObservationStatus(message, error=false) {
   observationStatus.textContent = message;
   observationStatus.style.color = error ? "#8b3025" : "#405349";
 }
+async function fetchObservationResource(url, label) {
+  let response;
+  try {
+    response = await fetch(url, {cache:"no-cache"});
+  } catch (error) {
+    throw new Error(label + " could not be fetched: " + url + " (" + error.message + "). Check the browser network request for this exact file.");
+  }
+  if (!response.ok) throw new Error(label + " request failed (" + response.status + "): " + url);
+  return response;
+}
 function valueOf(record, names) {
   for (const name of names) {
     const value = record[name];
@@ -435,8 +445,7 @@ function valueOf(record, names) {
 let taxonSpeciesMap = null;
 async function loadTaxonSpeciesMap() {
   if (taxonSpeciesMap) return taxonSpeciesMap;
-  const response = await fetch(TAXON_SPECIES_MAP_URL);
-  if (!response.ok) throw new Error("Taxon/species lookup request failed ("+response.status+").");
+  const response = await fetchObservationResource(TAXON_SPECIES_MAP_URL, "Taxon/species lookup");
   const data = await response.json();
   if (data.schema !== "pokkhi_taxon_species_map_v1" || !data.mapping || data.mapping_count !== 871 ||
       Object.keys(data.mapping).length !== data.mapping_count) {
@@ -469,8 +478,7 @@ function normaliseObservation(record, speciesMap) {
 }
 async function loadObservationManifest() {
   if (observationManifest) return observationManifest;
-  const response = await fetch(OBSERVATION_MANIFEST_URL);
-  if (!response.ok) throw new Error("Observation manifest request failed ("+response.status+").");
+  const response = await fetchObservationResource(OBSERVATION_MANIFEST_URL, "Observation manifest");
   const data = await response.json();
   if (!data.tiles || !data.observation_count) throw new Error("Unexpected observation manifest structure.");
   observationManifest = data;
@@ -481,8 +489,7 @@ async function loadObservationTile(entry) {
   if (observationTileCache.has(url)) return observationTileCache.get(url);
   const promise = (async()=>{
     if (!("DecompressionStream" in window)) throw new Error("This browser cannot decompress gzip observation tiles.");
-    const response = await fetch(url);
-    if (!response.ok) throw new Error("Could not load observation tile ("+response.status+").");
+    const response = await fetchObservationResource(url, "Observation tile");
     const stream=response.body.pipeThrough(new DecompressionStream("gzip"));
     const text=await new Response(stream).text();
     return text.split(/\r?\n/).filter(Boolean).map(line=>JSON.parse(line));
