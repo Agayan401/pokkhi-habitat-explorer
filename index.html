@@ -480,8 +480,8 @@ function haversineKm(lat1,lon1,lat2,lon2) {
 }
 function dateMatches(item, from, to) {
   if (!item.date) return false;
-  const d=item.date.length===4 ? item.date+"-01-01" : item.date;
-  return d>=from && d<=to;
+  if (item.date.length===4) return Number(item.date)>=Number(from.slice(0,4)) && Number(item.date)<=Number(to.slice(0,4));
+  return item.date>=from && item.date<=to;
 }
 async function searchNearbyObservations() {
   if (!selectedPoint) {setObservationStatus("Choose a location on the map first.",true);return;}
