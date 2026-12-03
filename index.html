@@ -267,7 +267,25 @@ async function queryNeighbourhood(lat, lon) {
     const cell = cellMap.get(key);
     if (cell) found.push({row:r,col:c,cell,composition:compositionMap.get(key)||[]});
   }
-  return {row,col,x,y,found};
+  const centreX = -444600 + (col + 0.5) * 900;
+  const centreY = 444600 - (row + 0.5) * 900;
+  const centreLonLat = proj4(HABITAT_PROJ, "EPSG:4326", [centreX, centreY]);
+  const roundTrip = proj4("EPSG:4326", HABITAT_PROJ, centreLonLat);
+  const roundTripErrorM = Math.hypot(roundTrip[0] - centreX, roundTrip[1] - centreY);
+  const blockRow = Math.floor(row / 32), blockCol = Math.floor(col / 32);
+  const blockKey = blockRow + "_" + blockCol;
+  const sourceChecks = [0,1].map(sourceIndex => {
+    const groups = new Map();
+    for (const item of found) {
+      const entries = item.composition.filter(a => a[2] === sourceIndex);
+      if (!entries.length) continue;
+      const sum = entries.reduce((v,a)=>v+a[5],0);
+      groups.set(item.row + "_" + item.col, sum);
+    }
+    const values = [...groups.values()];
+    return {sourceIndex, groups:values.length, badGroups:values.filter(v=>Math.abs(v-100)>0.15).length};
+  });
+  return {row,col,x,y,found,centreLonLat,roundTripErrorM,blockKey,blockIndexed:Boolean(habitatManifest.blocks[blockKey]),sourceChecks};
 }
 
 function renderHabitatSource(label, sourceIndex, cells) {
@@ -306,6 +324,14 @@ async function updateHabitatContext(lat, lon) {
     const cells = result.found;
     let html = '<p class="habitat-muted">Grid cell: row ' + result.row + ', column ' + result.col +
       ' · Neighbourhood: ' + cells.length + ' active cells of up to 9</p>';
+    html += '<details class="habitat-source"><summary>Lookup diagnostics</summary>' +
+      '<p>Projected coordinate: ' + result.x.toFixed(1) + ' m E, ' + result.y.toFixed(1) + ' m N</p>' +
+      '<p>Selected grid index: row ' + result.row + ', column ' + result.col +
+      ' · Block ' + result.blockKey + ' (' + (result.blockIndexed ? "indexed" : "not indexed") + ')</p>' +
+      '<p>Cell-centre inverse/forward round-trip error: ' + result.roundTripErrorM.toFixed(6) + ' m</p>' +
+      '<p>Composition groups checked: GLC ' + result.sourceChecks[0].groups + ' (percentage-sum failures: ' +
+      result.sourceChecks[0].badGroups + '); GWL ' + result.sourceChecks[1].groups +
+      ' (percentage-sum failures: ' + result.sourceChecks[1].badGroups + ')</p></details>';
     if (!selected) html += '<p class="habitat-muted">No active habitat cell exists at the selected grid position. Neighbouring active cells are shown where available.</p>';
     if (!cells.length) html += '<p class="habitat-muted">No habitat cells found in this neighbourhood.</p>';
     else {
