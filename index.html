@@ -53,6 +53,18 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
  .panel{border-left:0;border-top:1px solid #d8e1da}.map-wrap{min-height:360px}
 }
 @media(max-width:420px){.version{display:none}.panel{padding:15px}}
+
+#observation-controls{border-top:1px solid #e4eae6;padding-top:15px;margin-top:18px}
+.date-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#observation-results{border-top:1px solid #e4eae6;padding-top:15px;margin-top:18px}
+.result-summary{font-size:12px;color:#405349;line-height:1.5;margin:8px 0}
+.species-list{list-style:none;padding:0;margin:8px 0;max-height:330px;overflow:auto}
+.species-list li{border-bottom:1px solid #edf1ee;padding:8px 0}
+.species-pick{display:block;width:100%;border:0;background:transparent;text-align:left;padding:2px 0;color:#245b46;cursor:pointer;font-weight:650;font-size:12px}
+.species-pick:hover{text-decoration:underline}
+.species-meta{font-size:11px;color:#6b7b72;margin-top:3px}
+.occurrence-list{max-height:280px;overflow:auto;padding-left:18px;font-size:11px;line-height:1.5}
+.obs-dot{background:#245b46;border:2px solid #fff;border-radius:50%;box-shadow:0 1px 4px #0006}
 </style>
 </head>
 <body>
@@ -106,6 +118,31 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
       <h2>Neighbouring habitat context</h2>
       <p class="intro">Selected cell and its surrounding 3 × 3 grid neighbourhood. Source percentages are calculated independently.</p>
       <div id="habitat-summary"></div>
+    </section>
+
+
+    <section id="observation-controls">
+      <h2>GBIF bird observations</h2>
+      <p class="intro">Find records within the selected radius and date range. Results are filtered precisely by distance after candidate tiles are loaded.</p>
+      <div class="field">
+        <label>Observation date range</label>
+        <div class="date-grid">
+          <div><label for="date-from">From</label><input id="date-from" type="date" value="2000-01-01"></div>
+          <div><label for="date-to">To</label><input id="date-to" type="date" value="2026-12-31"></div>
+        </div>
+      </div>
+      <button class="btn" id="search-observations" type="button" disabled>Search observations</button>
+      <div id="observation-status" class="result-summary" role="status" aria-live="polite">Choose a location to enable observation search.</div>
+    </section>
+    <section id="observation-results" hidden aria-live="polite">
+      <h2>Observed species</h2>
+      <div id="observation-summary" class="result-summary"></div>
+      <ul id="species-results" class="species-list"></ul>
+      <div id="species-detail" hidden>
+        <h2>Species occurrences</h2>
+        <p id="species-detail-heading" class="result-summary"></p>
+        <ol id="occurrence-list" class="occurrence-list"></ol>
+      </div>
     </section>
 
     <section id="validation-panel" style="border-top:1px solid #e4eae6;padding-top:14px;margin-top:18px">
@@ -368,6 +405,195 @@ async function updateHabitatContext(lat, lon) {
   }
 }
 
+
+const OBSERVATION_MANIFEST_URL = "data/observations_25km_v1/manifest.json";
+const OBSERVATION_TILE_BASE = "data/observations_25km_v1/tiles/";
+const TAXON_SPECIES_MAP_URL = "data/pokkhi_taxon_species_map_v1.json";
+let observationManifest = null;
+const observationTileCache = new Map();
+let observationMarkerLayer = L.layerGroup().addTo(map);
+let currentObservations = [];
+const observationStatus = document.getElementById("observation-status");
+const searchObservationsButton = document.getElementById("search-observations");
+const observationResults = document.getElementById("observation-results");
+const observationSummary = document.getElementById("observation-summary");
+const speciesResults = document.getElementById("species-results");
+const speciesDetail = document.getElementById("species-detail");
+const occurrenceList = document.getElementById("occurrence-list");
+
+function setObservationStatus(message, error=false) {
+  observationStatus.textContent = message;
+  observationStatus.style.color = error ? "#8b3025" : "#405349";
+}
+function valueOf(record, names) {
+  for (const name of names) {
+    const value = record[name];
+    if (value !== undefined && value !== null && value !== "") return value;
+  }
+  return null;
+}
+let taxonSpeciesMap = null;
+async function loadTaxonSpeciesMap() {
+  if (taxonSpeciesMap) return taxonSpeciesMap;
+  const response = await fetch(TAXON_SPECIES_MAP_URL);
+  if (!response.ok) throw new Error("Taxon/species lookup request failed ("+response.status+").");
+  const data = await response.json();
+  if (data.schema !== "pokkhi_taxon_species_map_v1" || !data.mapping || data.mapping_count !== 871 ||
+      Object.keys(data.mapping).length !== data.mapping_count) {
+    throw new Error("Unexpected or incomplete taxon/species lookup file.");
+  }
+  taxonSpeciesMap = data.mapping;
+  return taxonSpeciesMap;
+}
+function normaliseObservation(record, speciesMap) {
+  const lat = Number(valueOf(record, ["lat","decimalLatitude","latitude"]));
+  const lon = Number(valueOf(record, ["lon","decimalLongitude","longitude","lng"]));
+  const taxon = String(valueOf(record, ["taxon","pokkhi_taxon_id"]) || "");
+  const scientificName = taxon ? speciesMap[taxon] : null;
+  const eventDate = valueOf(record, ["date","eventDate","event_date","verbatimEventDate"]);
+  const yearValue = valueOf(record, ["year","eventYear"]);
+  let date = eventDate ? String(eventDate).slice(0,10) : (yearValue ? String(yearValue).slice(0,4) : "");
+  if (!date && yearValue) date = String(yearValue);
+  return {
+    id:String(valueOf(record,["id","gbifID","gbifId","occurrenceID","occurrenceId"]) ?? ""),
+    taxon,
+    scientificName:String(scientificName || (taxon ? "Unmapped taxon: " + taxon : "Unmapped taxon: missing taxon ID")),
+    vernacularName:"",
+    date,
+    year:Number(date.slice(0,4)) || Number(yearValue) || null,
+    lat,lon,
+    basisOfRecord:String(valueOf(record,["basis","basisOfRecord","basis_of_record"]) || ""),
+    state:String(valueOf(record,["state","normalized_state"]) || ""),
+    record
+  };
+}
+async function loadObservationManifest() {
+  if (observationManifest) return observationManifest;
+  const response = await fetch(OBSERVATION_MANIFEST_URL);
+  if (!response.ok) throw new Error("Observation manifest request failed ("+response.status+").");
+  const data = await response.json();
+  if (!data.tiles || !data.observation_count) throw new Error("Unexpected observation manifest structure.");
+  observationManifest = data;
+  return data;
+}
+async function loadObservationTile(entry) {
+  const url = OBSERVATION_TILE_BASE + entry.file;
+  if (observationTileCache.has(url)) return observationTileCache.get(url);
+  const promise = (async()=>{
+    if (!("DecompressionStream" in window)) throw new Error("This browser cannot decompress gzip observation tiles.");
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("Could not load observation tile ("+response.status+").");
+    const stream=response.body.pipeThrough(new DecompressionStream("gzip"));
+    const text=await new Response(stream).text();
+    return text.split(/\r?\n/).filter(Boolean).map(line=>JSON.parse(line));
+  })();
+  observationTileCache.set(url,promise);
+  try{return await promise;}catch(error){observationTileCache.delete(url);throw error;}
+}
+function haversineKm(lat1,lon1,lat2,lon2) {
+  const rad=Math.PI/180, dLat=(lat2-lat1)*rad, dLon=(lon2-lon1)*rad;
+  const a=Math.sin(dLat/2)**2+Math.cos(lat1*rad)*Math.cos(lat2*rad)*Math.sin(dLon/2)**2;
+  return 6371.0088*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+function dateMatches(item, from, to) {
+  if (!item.date) return false;
+  if (item.date.length===4) return Number(item.date)>=Number(from.slice(0,4)) && Number(item.date)<=Number(to.slice(0,4));
+  return item.date>=from && item.date<=to;
+}
+async function searchNearbyObservations() {
+  if (!selectedPoint) {setObservationStatus("Choose a location on the map first.",true);return;}
+  const from=document.getElementById("date-from").value;
+  const to=document.getElementById("date-to").value;
+  if (!from || !to || from>to) {setObservationStatus("Enter a valid date range.",true);return;}
+  searchObservationsButton.disabled=true;
+  observationResults.hidden=false;
+  speciesResults.innerHTML="";
+  speciesDetail.hidden=true;
+  observationMarkerLayer.clearLayers();
+  currentObservations=[];
+  try {
+    setObservationStatus("Reading the observation tile index…");
+    const [manifest,speciesMap]=await Promise.all([loadObservationManifest(),loadTaxonSpeciesMap()]);
+    const radius=Number(radiusInput.value);
+    const latPad=radius/110.574;
+    const lonPad=radius/(111.320*Math.max(0.05,Math.cos(selectedPoint.lat*Math.PI/180)));
+    const west=selectedPoint.lon-lonPad,east=selectedPoint.lon+lonPad;
+    const south=selectedPoint.lat-latPad,north=selectedPoint.lat+latPad;
+    const minYear=Number(from.slice(0,4)),maxYear=Number(to.slice(0,4));
+    const candidates=Object.values(manifest.tiles).filter(t=>
+      t.max_year>=minYear && t.min_year<=maxYear &&
+      t.east>=west && t.west<=east && t.north>=south && t.south<=north
+    );
+    if (!candidates.length) {
+      observationSummary.textContent="No observation tiles intersect this location, radius and period.";
+      setObservationStatus("Search complete · no candidate observation tiles.");
+      return;
+    }
+    let scanned=0;
+    const found=[];
+    for (let i=0;i<candidates.length;i++) {
+      setObservationStatus("Loading candidate tile "+(i+1)+" of "+candidates.length+"…");
+      const rows=await loadObservationTile(candidates[i]);
+      scanned+=rows.length;
+      for (const raw of rows) {
+        const item=normaliseObservation(raw,speciesMap);
+        if (!Number.isFinite(item.lat)||!Number.isFinite(item.lon)||item.lat < -90||item.lat>90||item.lon < -180||item.lon>180) continue;
+        if (!dateMatches(item,from,to)) continue;
+        const distance=haversineKm(selectedPoint.lat,selectedPoint.lon,item.lat,item.lon);
+        if (distance<=radius) found.push({...item,distanceKm:distance});
+      }
+    }
+    found.sort((a,b)=>(a.date||"").localeCompare(b.date||"") || a.scientificName.localeCompare(b.scientificName));
+    currentObservations=found;
+    const grouped=new Map();
+    for (const item of found) {
+      const key=item.scientificName;
+      if (!grouped.has(key)) grouped.set(key,{name:key,common:item.vernacularName,count:0,records:[]});
+      const group=grouped.get(key);group.count++;group.records.push(item);
+      if (!group.common&&item.vernacularName)group.common=item.vernacularName;
+    }
+    const groups=[...grouped.values()].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name));
+    const unmappedTaxa=new Set(found.filter(item=>!speciesMap[item.taxon]).map(item=>item.taxon || "(missing taxon ID)"));
+    observationSummary.textContent=found.length.toLocaleString()+" records · "+groups.length.toLocaleString()+" species · "+candidates.length+" tiles checked ("+scanned.toLocaleString()+" records scanned)."+(unmappedTaxa.size ? " Warning: "+unmappedTaxa.size+" taxon ID(s) have no species mapping." : " All matched taxon IDs mapped to species.");
+    if (!groups.length) {
+      speciesResults.innerHTML="<li>No records matched the exact radius and date filters.</li>";
+    } else {
+      speciesResults.innerHTML=groups.map((g,i)=>'<li><button type="button" class="species-pick" data-species-index="'+i+'">'+escapeHtml(g.name)+'</button>'+
+        '<div class="species-meta">'+escapeHtml(g.common)+(g.common?" · ":"")+g.count.toLocaleString()+" record(s)</div></li>").join("");
+      speciesResults.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>{
+        showSpeciesOccurrences(groups[Number(button.dataset.speciesIndex)]);
+      }));
+    }
+    const markerLimit=600;
+    found.slice(0,markerLimit).forEach(item=>{
+      L.circleMarker([item.lat,item.lon],{radius:4,color:"#fff",weight:1,fillColor:"#245b46",fillOpacity:.85})
+        .bindPopup("<strong>"+escapeHtml(item.scientificName)+"</strong><br>"+escapeHtml(item.date||"Date unavailable")+"<br>"+item.distanceKm.toFixed(2)+" km")
+        .addTo(observationMarkerLayer);
+    });
+    if(found.length>markerLimit) setObservationStatus("Search complete. Showing "+markerLimit+" of "+found.length+" record locations on the map; all records remain in the species results.");
+    else setObservationStatus("Search complete · "+found.length.toLocaleString()+" matching records.");
+  } catch(error) {
+    setObservationStatus("Observation search failed: "+error.message,true);
+    observationSummary.textContent="The search could not be completed.";
+  } finally {searchObservationsButton.disabled=false;}
+}
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function showSpeciesOccurrences(group) {
+  speciesDetail.hidden=false;
+  document.getElementById("species-detail-heading").textContent=group.name+(group.common?" · "+group.common:"")+" — "+group.count+" occurrence(s)";
+  occurrenceList.innerHTML=group.records.map(item=>"<li>"+escapeHtml(item.date||"Date unavailable")+" · "+item.distanceKm.toFixed(2)+" km"+
+    (item.state?" · "+escapeHtml(item.state):"")+(item.basisOfRecord?" · "+escapeHtml(item.basisOfRecord):"")+
+    (item.id?" · GBIF ID "+escapeHtml(item.id):"")+"</li>").join("");
+  observationMarkerLayer.clearLayers();
+  group.records.forEach(item=>L.circleMarker([item.lat,item.lon],{radius:5,color:"#fff",weight:1,fillColor:"#b45b28",fillOpacity:.9})
+    .bindPopup("<strong>"+escapeHtml(group.name)+"</strong><br>"+escapeHtml(item.date||"Date unavailable")+"<br>"+item.distanceKm.toFixed(2)+" km")
+    .addTo(observationMarkerLayer));
+  if(group.records.length) map.fitBounds(L.latLngBounds(group.records.map(item=>[item.lat,item.lon])).pad(0.15),{maxZoom:12});
+}
+searchObservationsButton.addEventListener("click",searchNearbyObservations);
+
 const testVectorFile = document.getElementById("test-vector-file");
 const runTestsButton = document.getElementById("run-coordinate-tests");
 const testResults = document.getElementById("coordinate-test-results");
@@ -484,6 +710,7 @@ function chooseLocation(lat, lon, zoom) {
   setStatus("Location selected: " + lat.toFixed(5) + ", " + lon.toFixed(5) +
     " · " + radiusInput.value + " km radius. Loading habitat context…", "ok");
   updateHabitatContext(lat, lon);
+  searchObservationsButton.disabled = false;
 }
 
 function clearLocation() {
@@ -492,6 +719,9 @@ function clearLocation() {
   marker = null;
   radiusCircle = null;
   selectedPoint = null;
+  searchObservationsButton.disabled = true;
+  observationResults.hidden = true;
+  observationMarkerLayer.clearLayers();
   habitatResults.hidden = true;
   habitatSummary.textContent = "";
   latInput.value = "";
