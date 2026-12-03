@@ -491,14 +491,60 @@ async function loadObservationTile(entry) {
   const url = OBSERVATION_TILE_BASE + entry.file;
   if (observationTileCache.has(url)) return observationTileCache.get(url);
   const promise = (async()=>{
-    if (!("DecompressionStream" in window)) throw new Error("This browser cannot decompress gzip observation tiles.");
-    const response = await fetchObservationResource(url, "Observation tile");
-    const stream=response.body.pipeThrough(new DecompressionStream("gzip"));
-    const text=await new Response(stream).text();
-    return text.split(/\r?\n/).filter(Boolean).map(line=>JSON.parse(line));
+    if (!("DecompressionStream" in window)) {
+      throw new Error("This browser does not support gzip decompression for observation tiles.");
+    }
+
+    // Buffer the complete response before decompression. This avoids failures in
+    // browsers/intermediaries that abort a streamed response body after HTTP 200.
+    let response;
+    try {
+      response = await fetchObservationResource(url, "Observation tile");
+    } catch (error) {
+      throw new Error("Tile request stage failed for " + entry.file + ": " + error.message);
+    }
+
+    let compressed;
+    try {
+      compressed = await response.arrayBuffer();
+    } catch (error) {
+      throw new Error("Tile download/body stage failed for " + entry.file +
+        " (HTTP " + response.status + "): " + error.message);
+    }
+    if (!compressed.byteLength) {
+      throw new Error("Tile download/body stage returned an empty file for " + entry.file + ".");
+    }
+
+    let text;
+    try {
+      const compressedBlob = new Blob([compressed], {type:"application/gzip"});
+      const decompressedStream = compressedBlob.stream().pipeThrough(new DecompressionStream("gzip"));
+      text = await new Response(decompressedStream).text();
+    } catch (error) {
+      throw new Error("Gzip decompression stage failed for " + entry.file +
+        " (" + compressed.byteLength.toLocaleString() + " compressed bytes): " + error.message);
+    }
+
+    const rows = [];
+    const lines = text.split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      if (!lines[i].trim()) continue;
+      try {
+        rows.push(JSON.parse(lines[i]));
+      } catch (error) {
+        throw new Error("NDJSON parsing failed in " + entry.file + " at line " +
+          (i + 1) + ": " + error.message);
+      }
+    }
+    return rows;
   })();
   observationTileCache.set(url,promise);
-  try{return await promise;}catch(error){observationTileCache.delete(url);throw error;}
+  try {
+    return await promise;
+  } catch(error) {
+    observationTileCache.delete(url);
+    throw error;
+  }
 }
 function haversineKm(lat1,lon1,lat2,lon2) {
   const rad=Math.PI/180, dLat=(lat2-lat1)*rad, dLon=(lon2-lon1)*rad;
