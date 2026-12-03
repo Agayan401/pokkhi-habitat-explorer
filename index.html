@@ -136,6 +136,8 @@ const BOUNDARY_URL = "data/boundary/northeast_india_boundary.geojson";
 const HABITAT_MANIFEST_URL = "data/habitat_900m_v1/manifest.json";
 const HABITAT_BLOCK_BASE = "data/habitat_900m_v1/"; 
 const HABITAT_PROJ = "+proj=aea +lat_1=22 +lat_2=29 +lat_0=25.5 +lon_0=92.5 +datum=WGS84 +units=m +no_defs";
+const HABITAT_CRS = "POKKHI_ALBERS";
+proj4.defs(HABITAT_CRS, HABITAT_PROJ);
 const DEFAULT_VIEW = [26.2, 92.7];
 const DEFAULT_ZOOM = 6;
 
@@ -166,6 +168,17 @@ const habitatSummary = document.getElementById("habitat-summary");
 function setStatus(message, kind) {
   statusEl.textContent = message;
   statusEl.className = kind ? "status-" + kind : "";
+}
+
+function transformCoordinates(fromCrs, toCrs, coordinates) {
+  if (!Array.isArray(coordinates) || coordinates.length < 2 || !coordinates.slice(0, 2).every(Number.isFinite)) {
+    throw new Error("Input coordinates must be finite numbers.");
+  }
+  const result = proj4(fromCrs, toCrs, coordinates);
+  if (!Array.isArray(result) || result.length < 2 || !result.slice(0, 2).every(Number.isFinite)) {
+    throw new Error("Projection returned non-finite coordinates.");
+  }
+  return result;
 }
 
 function pointInRing(point, ring) {
@@ -242,7 +255,7 @@ async function loadHabitatBlock(blockRow, blockCol) {
 
 async function queryNeighbourhood(lat, lon) {
   if (!habitatManifest) await loadHabitatManifest();
-  const [x, y] = proj4("EPSG:4326", HABITAT_PROJ, [lon, lat]);
+  const [x, y] = transformCoordinates("EPSG:4326", HABITAT_CRS, [lon, lat]);
   const col = Math.floor((x + 444600) / 900);
   const row = Math.floor((444600 - y) / 900);
   if (row < 0 || row >= 933 || col < 0 || col >= 1031) {
@@ -280,8 +293,8 @@ async function queryNeighbourhood(lat, lon) {
   }
   const centreX = -444600 + (col + 0.5) * 900;
   const centreY = 444600 - (row + 0.5) * 900;
-  const centreLonLat = proj4(HABITAT_PROJ, "EPSG:4326", [centreX, centreY]);
-  const roundTrip = proj4("EPSG:4326", HABITAT_PROJ, centreLonLat);
+  const centreLonLat = transformCoordinates(HABITAT_CRS, "EPSG:4326", [centreX, centreY]);
+  const roundTrip = transformCoordinates("EPSG:4326", HABITAT_CRS, centreLonLat);
   const roundTripErrorM = Math.hypot(roundTrip[0] - centreX, roundTrip[1] - centreY);
   const blockRow = Math.floor(row / 32), blockCol = Math.floor(col / 32);
   const blockKey = blockRow + "_" + blockCol;
@@ -396,7 +409,7 @@ async function runCoordinateTests() {
       const boundaryPass = inside === (expected.boundary_status === "inside");
       if (boundaryPass) totals.boundary++;
 
-      const [x,y] = proj4("EPSG:4326", HABITAT_PROJ, [lon,lat]);
+      const [x,y] = transformCoordinates("EPSG:4326", HABITAT_CRS, [lon,lat]);
       const projectionPass = Math.hypot(x-expected.albers_x_m,y-expected.albers_y_m) <= 0.01;
       if (projectionPass) totals.projection++;
 
