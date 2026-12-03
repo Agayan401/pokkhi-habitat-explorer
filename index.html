@@ -166,6 +166,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.11.0/proj4.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
 <script>
 "use strict";
 
@@ -491,12 +492,9 @@ async function loadObservationTile(entry) {
   const url = OBSERVATION_TILE_BASE + entry.file;
   if (observationTileCache.has(url)) return observationTileCache.get(url);
   const promise = (async()=>{
-    if (!("DecompressionStream" in window)) {
-      throw new Error("This browser does not support gzip decompression for observation tiles.");
-    }
-
-    // Buffer the complete response before decompression. This avoids failures in
-    // browsers/intermediaries that abort a streamed response body after HTTP 200.
+    // Fetch the exact compressed bytes once, then decompress in JavaScript.
+    // Pako avoids browser-native DecompressionStream failures seen on some
+    // Chromium builds when reading GitHub Pages .gz response streams.
     let response;
     try {
       response = await fetchObservationResource(url, "Observation tile");
@@ -517,9 +515,11 @@ async function loadObservationTile(entry) {
 
     let text;
     try {
-      const compressedBlob = new Blob([compressed], {type:"application/gzip"});
-      const decompressedStream = compressedBlob.stream().pipeThrough(new DecompressionStream("gzip"));
-      text = await new Response(decompressedStream).text();
+      if (!window.pako || typeof window.pako.ungzip !== "function") {
+        throw new Error("The gzip decompression library did not load. Check access to cdnjs.cloudflare.com.");
+      }
+      const decompressed = window.pako.ungzip(new Uint8Array(compressed));
+      text = new TextDecoder("utf-8").decode(decompressed);
     } catch (error) {
       throw new Error("Gzip decompression stage failed for " + entry.file +
         " (" + compressed.byteLength.toLocaleString() + " compressed bytes): " + error.message);
