@@ -108,6 +108,17 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
       <div id="habitat-summary"></div>
     </section>
 
+    <section id="validation-panel" style="border-top:1px solid #e4eae6;padding-top:14px;margin-top:18px">
+      <h2>Coordinate validation</h2>
+      <p class="intro">Run the 120 reference checks against this page. Choose the supplied JSON test-vector file; it is used locally in your browser and is not uploaded.</p>
+      <div class="field">
+        <label for="test-vector-file">Reference test vectors (JSON)</label>
+        <input id="test-vector-file" type="file" accept=".json,application/json">
+      </div>
+      <button class="btn" id="run-coordinate-tests" type="button" disabled>Run 120 coordinate tests</button>
+      <div id="coordinate-test-results" role="status" aria-live="polite" style="font-size:12px;line-height:1.5;margin-top:12px"></div>
+    </section>
+
     <div class="note">
       <strong>What this explorer will provide</strong><br>
       Search GBIF observations by location, radius and date; inspect individual species records; and summarise neighbouring 900 m habitat cells using GLC_FCS30D and GWL_FCS30D as independent sources.
@@ -343,6 +354,87 @@ async function updateHabitatContext(lat, lon) {
     habitatSummary.textContent = "Habitat lookup failed: " + error.message;
   }
 }
+
+const testVectorFile = document.getElementById("test-vector-file");
+const runTestsButton = document.getElementById("run-coordinate-tests");
+const testResults = document.getElementById("coordinate-test-results");
+let loadedTestVectors = null;
+
+testVectorFile.addEventListener("change", async () => {
+  loadedTestVectors = null;
+  runTestsButton.disabled = true;
+  testResults.textContent = "";
+  const file = testVectorFile.files && testVectorFile.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!Array.isArray(data.test_vectors) || data.test_vectors.length !== 120 ||
+        data.reference_crs !== HABITAT_PROJ ||
+        data.grid.cell_size_m !== 900 || data.grid.left !== -444600 || data.grid.top !== 444600) {
+      throw new Error("File schema, CRS, grid definition, or expected 120-vector count does not match.");
+    }
+    loadedTestVectors = data.test_vectors;
+    runTestsButton.disabled = false;
+    testResults.textContent = "Loaded " + loadedTestVectors.length + " reference vectors.";
+  } catch (error) {
+    testResults.textContent = "Could not load test vectors: " + error.message;
+  }
+});
+
+async function runCoordinateTests() {
+  if (!loadedTestVectors) return;
+  runTestsButton.disabled = true;
+  testResults.textContent = "Running boundary, projection, grid-index and active-cell checks…";
+  const totals = {boundary:0, projection:0, grid:0, lookup:0};
+  const failures = [];
+  try {
+    if (!boundaryGeoJSON) throw new Error("Study-area boundary has not loaded.");
+    if (!habitatManifest) await loadHabitatManifest();
+    for (const vector of loadedTestVectors) {
+      const lat = vector.input.latitude, lon = vector.input.longitude, expected = vector.expected;
+      const inside = isInsideBoundary(lon, lat);
+      const boundaryPass = inside === (expected.boundary_status === "inside");
+      if (boundaryPass) totals.boundary++;
+
+      const [x,y] = proj4("EPSG:4326", HABITAT_PROJ, [lon,lat]);
+      const projectionPass = Math.hypot(x-expected.albers_x_m,y-expected.albers_y_m) <= 0.01;
+      if (projectionPass) totals.projection++;
+
+      const col = Math.floor((x+444600)/900);
+      const row = Math.floor((444600-y)/900);
+      const gridPass = row === expected.grid_row && col === expected.grid_col;
+      if (gridPass) totals.grid++;
+
+      let lookupPass = true;
+      if (expected.lookup_status === "success") {
+        const block = await loadHabitatBlock(Math.floor(row/32),Math.floor(col/32));
+        lookupPass = Boolean(block && block.cells.some(cell => cell[0] === row && cell[1] === col));
+      } else if (expected.lookup_status === "outside_study_area") {
+        lookupPass = !inside;
+      }
+      if (lookupPass) totals.lookup++;
+
+      if (!boundaryPass || !projectionPass || !gridPass || !lookupPass) {
+        failures.push({id:vector.test_id,boundaryPass,projectionPass,gridPass,lookupPass});
+      }
+    }
+    const n = loadedTestVectors.length;
+    const allPass = Object.values(totals).every(v=>v===n);
+    testResults.innerHTML = '<p><strong>' + (allPass ? "PASS" : "CHECK FAILURES") + '</strong> · ' + n + ' vectors tested</p>' +
+      '<ul style="padding-left:18px;margin:6px 0">' +
+      '<li>Boundary classification: ' + totals.boundary + '/' + n + '</li>' +
+      '<li>Projection (≤ 0.01 m): ' + totals.projection + '/' + n + '</li>' +
+      '<li>Grid row/column: ' + totals.grid + '/' + n + '</li>' +
+      '<li>Active-cell / outside-area lookup: ' + totals.lookup + '/' + n + '</li></ul>' +
+      (failures.length ? '<details><summary>' + failures.length + ' failing vector(s)</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">' +
+        JSON.stringify(failures,null,2) + '</pre></details>' : '<p>All reference checks passed.</p>');
+  } catch (error) {
+    testResults.textContent = "Test run stopped: " + error.message;
+  } finally {
+    runTestsButton.disabled = false;
+  }
+}
+runTestsButton.addEventListener("click", runCoordinateTests);
 
 function updateRadius() {
   if (!selectedPoint || !radiusCircle) return;
