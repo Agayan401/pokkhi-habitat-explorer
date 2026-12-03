@@ -4,276 +4,250 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#173c32">
-<title>Pokkhi Habitat Explorer | Tezpur 900 m Pilot</title>
+<meta name="description" content="Explore GBIF bird observations and GLC/GWL habitat context across Northeast India.">
+<title>Pokkhi | Northeast India Bird & Habitat Explorer</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#192720;background:#f3f6f3}
-*{box-sizing:border-box}body{margin:0}.top{padding:15px 22px;background:#173c32;color:#fff}
-.top h1{font-size:21px;margin:0 0 4px;letter-spacing:.1px}.top p{margin:0;color:#d4e5dc;font-size:13px}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:calc(100vh - 72px);min-height:570px}
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#1d2b24;background:#f3f6f3;font-synthesis:none}
+*{box-sizing:border-box}
+body{margin:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 22px;background:#173c32;color:#fff}
+.brand h1{font-size:21px;margin:0 0 4px;letter-spacing:.1px}
+.brand p{margin:0;color:#d4e5dc;font-size:13px}
+.version{font-size:11px;color:#d4e5dc;border:1px solid #668477;border-radius:20px;padding:5px 9px;white-space:nowrap}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:calc(100vh - 70px);min-height:580px}
+.map-wrap{position:relative;min-height:420px}
 #map{width:100%;height:100%;background:#e5ebe6}
-.panel{background:#fff;border-left:1px solid #d8e1da;padding:17px;overflow:auto}
-.panel h2{font-size:16px;margin:0 0 12px}.field{margin-bottom:13px}
-label{display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:#42544a}
-select,input{width:100%;padding:9px 10px;border:1px solid #ccd8d0;border-radius:7px;background:#fff;font:inherit;color:#1c2b23}
-.control-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.toggle{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:#42544a;font-weight:600;cursor:pointer}
-.toggle input{width:16px;height:16px;margin:0;accent-color:#285f4c}
-#status{padding:9px 10px;border-radius:7px;background:#eef4ef;font-size:12px;line-height:1.4;margin:10px 0 14px}
-.legend-wrap{border:1px solid #e1e8e3;border-radius:8px;padding:10px;margin:10px 0 14px}
-.legend-wrap h3{font-size:12px;margin:0 0 8px}.legend{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px}
-.legend-item{display:flex;align-items:center;gap:7px;font-size:11px;color:#42544a;line-height:1.25}
-.swatch{width:12px;height:12px;border:1px solid #aebbb2;border-radius:3px;flex:0 0 12px}
-#result{font-size:13px;line-height:1.45}.empty{color:#64746b;padding:10px 0}
-.cellhead{font-weight:750;font-size:15px;margin:5px 0}.small{font-size:11px;color:#68786f;line-height:1.45}
-.source-block{border-top:1px solid #e4eae6;padding:11px 0;margin-top:9px}
-.source-block h3{font-size:13px;margin:0 0 7px}
-.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}
-.metric{background:#f4f7f4;padding:8px;border-radius:7px}
-.metric b{display:block;font-size:14px;font-variant-numeric:tabular-nums}.metric span{font-size:10px;color:#69786f}
-.item{margin:9px 0}.itemtop{display:flex;justify-content:space-between;gap:8px;font-size:12px}
-.bar{height:7px;background:#edf1ee;border-radius:5px;overflow:hidden;margin-top:4px}
-.bar span{display:block;height:100%;border-radius:5px}
-.code{font-variant-numeric:tabular-nums;color:#617168}.pill{display:inline-block;padding:2px 6px;border-radius:4px;background:#edf2ee;font-size:10px;color:#53645a}
-.rule-note{border-left:3px solid #9db8a5;padding:7px 9px;background:#f5f8f5;font-size:11px;color:#53645a;line-height:1.45;margin:12px 0}
-@media(max-width:900px){.app{grid-template-columns:1fr;grid-template-rows:55vh auto;height:auto}.panel{border-left:0;border-top:1px solid #d8e1da}.top h1{font-size:19px}}
+.panel{background:#fff;border-left:1px solid #d8e1da;padding:18px;overflow:auto}
+.panel h2{font-size:16px;margin:0 0 6px}
+.intro{font-size:12px;color:#68786f;line-height:1.5;margin:0 0 18px}
+.field{margin:0 0 14px}
+label{display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:#42544a}
+input,select,button{font:inherit}
+input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;background:#fff;color:#1c2b23}
+.coord-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.radius-line{display:flex;align-items:center;gap:10px}
+.radius-line select{flex:1}
+.btn{border:0;border-radius:7px;padding:10px 12px;background:#285b47;color:white;font-weight:700;cursor:pointer}
+.btn.secondary{background:#edf3ee;color:#315744}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a5cbb4;outline-offset:2px}
+.actions{display:flex;gap:8px;margin-top:10px}
+.actions button{flex:1}
+#status{padding:10px 11px;border-radius:7px;background:#eef4ef;font-size:12px;line-height:1.45;margin:15px 0}
+.status-error{background:#fff0ed!important;color:#8b3025}
+.status-ok{background:#eef6ef!important;color:#315744}
+.note{border-top:1px solid #e4eae6;padding-top:14px;margin-top:18px;font-size:11px;color:#68786f;line-height:1.55}
+.note strong{color:#405349}
+.map-hint{position:absolute;z-index:500;left:12px;bottom:18px;background:rgba(255,255,255,.94);border:1px solid #d9e2dc;border-radius:7px;padding:8px 10px;font-size:11px;color:#405349;box-shadow:0 1px 5px #00000014}
+.leaflet-container{font:inherit}
+@media(max-width:850px){
+ .top{padding:13px 16px}.brand h1{font-size:19px}.app{grid-template-columns:1fr;grid-template-rows:58vh auto;height:auto;min-height:0}
+ .panel{border-left:0;border-top:1px solid #d8e1da}.map-wrap{min-height:360px}
+}
+@media(max-width:420px){.version{display:none}.panel{padding:15px}}
 </style>
 </head>
 <body>
 <header class="top">
-  <h1>Pokkhi Habitat Explorer</h1>
-  <p>Tezpur pilot · 900 m neighbourhood grid · 30 m source data · 2022 reference layers</p>
+  <div class="brand">
+    <h1>Pokkhi | Northeast India Explorer</h1>
+    <p>Bird observations · Landscape and wetland context · Eight states</p>
+  </div>
+  <span class="version">Data foundation v1</span>
 </header>
-<div class="app">
-  <div id="map" aria-label="Interactive Pokkhi 900 metre habitat grid map"></div>
+<main class="app">
+  <section class="map-wrap" aria-label="Northeast India interactive map">
+    <div id="map"></div>
+    <div class="map-hint">Click inside the boundary to choose an observation location</div>
+  </section>
   <aside class="panel">
-    <h2>Explore a grid cell</h2>
+    <h2>Choose a location</h2>
+    <p class="intro">Select a point on the map or enter coordinates. The official Northeast India boundary is used to validate the selected location.</p>
+
     <div class="field">
-      <label for="source">Independent source layer</label>
-      <select id="source">
-        <option value="glc">GLC_FCS30D · 2022 land cover</option>
-        <option value="gwl">GWL_FCS30D · 2022 wetland context</option>
-      </select>
-      <label class="toggle" for="fill-toggle">
-        <input type="checkbox" id="fill-toggle" checked>
-        Show cell colour by dominant class
-      </label>
-    </div>
-    <div class="field">
-      <label for="cell-search">Find a grid cell by ID</label>
-      <div class="control-row">
-        <input id="cell-search" type="text" placeholder="e.g. R10_C20" autocomplete="off">
-        <button id="find-cell" type="button" style="border:0;border-radius:7px;background:#285b47;color:white;font-weight:700;cursor:pointer">Find cell</button>
+      <label for="latitude">Coordinates (WGS84)</label>
+      <div class="coord-grid">
+        <div><input id="latitude" type="number" step="any" min="-90" max="90" placeholder="Latitude" inputmode="decimal"></div>
+        <div><input id="longitude" type="number" step="any" min="-180" max="180" placeholder="Longitude" inputmode="decimal"></div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="apply-coordinates" type="button">Go to coordinates</button>
+        <button class="btn secondary" id="clear-location" type="button">Clear</button>
       </div>
     </div>
-    <div id="status">Loading the validated 900 m habitat database…</div>
-    <div class="legend-wrap"><h3>Map legend</h3><div class="legend" id="legend"><span class="small">Waiting for data…</span></div></div>
-    <p class="small">Click any cell polygon to inspect its complete composition. The polygons are clipped to the pilot boundary, including partial edge cells.</p>
-    <div id="result"><div class="empty">Select a location on the map or search for a grid-cell ID.</div></div>
-    <div class="rule-note"><b>How to interpret this map</b><br>
-      Cell colour shows only the dominant Pokkhi class for visual orientation. The panel reports the full percentage composition. GLC and GWL remain independent observations; they are not averaged or combined by majority vote. GWL class 0 is valid non-wetland, not a habitat code. NoData is reported separately.
+
+    <div class="field">
+      <label for="radius">Search radius</label>
+      <div class="radius-line">
+        <select id="radius">
+          <option value="1">1 km</option>
+          <option value="2">2 km</option>
+          <option value="5" selected>5 km</option>
+          <option value="10">10 km</option>
+          <option value="20">20 km</option>
+          <option value="25">25 km</option>
+          <option value="50">50 km</option>
+          <option value="100">100 km</option>
+        </select>
+      </div>
     </div>
-    <p class="small">A 900 m cell describes the surrounding landscape, not necessarily the exact habitat occupied by a bird. Habitat context is descriptive and probabilistic, not a species filter.</p>
-    <p class="small">Pokkhi ecological research · Tezpur-Brahmaputra, Assam, India · GLC_FCS30D 2022 and GWL_FCS30D 2022.</p>
+
+    <div id="status" role="status" aria-live="polite">Loading the official Northeast India boundary…</div>
+
+    <div class="note">
+      <strong>What this explorer will provide</strong><br>
+      Search GBIF observations by location, radius and date; inspect individual species records; and summarise neighbouring 900 m habitat cells using GLC_FCS30D and GWL_FCS30D as independent sources.
+      <br><br>
+      <strong>Data packages connected:</strong> 2,713,708 GBIF observations, 433 observation tiles, 325,206 active habitat cells, and the official eight-state boundary.
+    </div>
   </aside>
-</div>
+</main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 "use strict";
-const DATA_URL="data/pokkhi_tezpur_habitat_context_900m_v2.json.gz";
-const map=L.map("map",{preferCanvas:true,zoomControl:true}).setView([26.7,92.8],10);
-const street=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{attribution:"Tiles © Esri",maxZoom:19});
-const imagery=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{attribution:"Imagery © Esri",maxZoom:19});
-street.addTo(map);
-L.control.layers({"Esri street":street,"Esri imagery":imagery},null,{collapsed:true}).addTo(map);
 
-const codeInfo={
-  101:["Generic tree cover / forest","#789b76"],102:["Evergreen broadleaf forest","#176b45"],
-  103:["Deciduous broadleaf forest","#4b9860"],104:["Evergreen needle-leaved forest","#245b47"],
-  105:["Deciduous needle-leaved forest","#78a27b"],106:["Mixed forest","#38866d"],
-  201:["General shrubland","#a0ad55"],202:["Evergreen shrubland","#788f3f"],
-  203:["Deciduous shrubland","#bdc66d"],301:["Grassland","#c4b65c"],
-  401:["Generic cropland","#e5c76c"],402:["Rainfed cropland","#d8ad43"],
-  403:["Irrigated cropland","#e9d078"],502:["Swamp","#477e86"],
-  503:["Marsh","#69a9a0"],504:["Flooded flat","#8abdc0"],
-  505:["Herbaceous wetland","#a4cfcb"],601:["Permanent inland water","#4b83b7"],
-  701:["Bare ground","#b9a18a"],702:["Sparse vegetation","#c5b77c"],
-  703:["Bare/sparse vegetation undifferentiated","#cbbd9c"],801:["Built-up area","#9a9693"],
-  901:["Snow and ice","#dce9ef"],902:["Moss and lichen","#91a77c"],
-  951:["Mangrove","#286c60"]
-};
-let payload=null,gridLayer=null,selectedLayer=null,selectedFeature=null,currentSource="glc";
-const statusEl=document.getElementById("status");
-const resultEl=document.getElementById("result");
-const sourceSelect=document.getElementById("source");
-const fillToggle=document.getElementById("fill-toggle");
-const searchInput=document.getElementById("cell-search");
+const BOUNDARY_URL = "data/boundary/northeast_india_boundary.geojson";
+const DEFAULT_VIEW = [26.2, 92.7];
+const DEFAULT_ZOOM = 6;
 
-function esc(v){return String(v===null||v===undefined?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-function fmtPct(v){return Number.isFinite(Number(v))?(Number(v)*100).toFixed(1)+"%":"—";}
-function fmtArea(v){return Number.isFinite(Number(v))?Number(v).toLocaleString("en-IN",{maximumFractionDigits:0})+" m²":"—";}
-function setStatus(s){statusEl.textContent=s;}
-function sourceLabel(key){return key==="glc"?"GLC_FCS30D 2022":"GWL_FCS30D 2022";}
-function sourceRecord(feature,key){return feature.properties.sources ? feature.properties.sources[key] : null;}
-
-function dominantCode(record){
-  if(!record||!record.pokkhi_habitat_percentages_of_valid_area)return null;
-  const entries=Object.entries(record.pokkhi_habitat_percentages_of_valid_area)
-    .filter(function(x){return Number.isFinite(Number(x[1]))&&Number(x[1])>0;})
-    .sort(function(a,b){return Number(b[1])-Number(a[1]);});
-  return entries.length?Number(entries[0][0]):null;
-}
-function featureStyle(feature){
-  const props=feature.properties;
-  const record=sourceRecord(feature,currentSource);
-  const code=dominantCode(record);
-  const info=code===null?null:codeInfo[code];
-  let fill=info?info[1]:"#d5ddd8";
-  if(!fillToggle.checked)fill="#ffffff";
-  return {color:"#ffffff",weight:.65,opacity:1,fillColor:fill,fillOpacity:fillToggle.checked ? 0.72 : 0.08};
-}
-function drawLegend(){
-  const el=document.getElementById("legend");
-  const seen=new Set();
-  if(payload&&payload.features){
-    payload.features.forEach(function(f){
-      const c=dominantCode(sourceRecord(f,currentSource));
-      if(c!==null)seen.add(c);
-    });
-  }
-  const codes=Array.from(seen).sort(function(a,b){return a-b;});
-  let html=codes.map(function(c){
-    const info=codeInfo[c]||["Pokkhi habitat "+c,"#9aa69e"];
-    return '<div class="legend-item"><span class="swatch" style="background:'+info[1]+'"></span><span>'+esc(info[0])+'</span></div>';
-  }).join("");
-  if(currentSource==="gwl"){
-    html+='<div class="legend-item"><span class="swatch" style="background:#d5ddd8"></span><span>Valid non-wetland / no wetland class</span></div>';
-  }
-  html+='<div class="legend-item"><span class="swatch" style="background:#fff;border-style:dashed"></span><span>Cell boundary</span></div>';
-  el.innerHTML=html||'<span class="small">No mapped habitat classes in this layer.</span>';
-}
-function barItem(name,pct,colour,detail){
-  const width=Math.max(0,Math.min(100,Number(pct)||0));
-  return '<div class="item"><div class="itemtop"><span>'+esc(name)+'</span><b>'+width.toFixed(2)+'%</b></div>'+
-    '<div class="bar"><span style="width:'+width+'%;background:'+colour+'"></span></div>'+
-    (detail?'<div class="small">'+detail+'</div>':'')+'</div>';
-}
-function renderCell(feature){
-  const p=feature.properties;
-  const rec=sourceRecord(feature,currentSource);
-  if(!rec){resultEl.innerHTML='<div class="empty">No record for this source in the selected cell.</div>';return;}
-  const sourceName=sourceLabel(currentSource);
-  const classes=rec.pokkhi_habitat_percentages_of_valid_area||{};
-  const entries=Object.entries(classes).map(function(x){return [Number(x[0]),Number(x[1])];})
-    .filter(function(x){return Number.isFinite(x[0])&&Number.isFinite(x[1])&&x[1]>0;})
-    .sort(function(a,b){return b[1]-a[1];});
-  let content='<div class="cellhead">'+esc(p.grid_id)+'</div>'+
-    '<div class="small">Grid row '+p.row+' · column '+p.column+' · '+p.resolution_m+' m neighbourhood · '+esc(p.cell_type)+' cell</div>'+
-    '<div class="metric-grid">'+
-      '<div class="metric"><b>'+fmtArea(p.covered_area_m2)+'</b><span>Area inside pilot boundary</span></div>'+
-      '<div class="metric"><b>'+fmtPct(p.boundary_coverage_fraction)+'</b><span>Of nominal 900 × 900 m cell</span></div>'+
-      '<div class="metric"><b>'+fmtPct(rec.valid_data_fraction_of_boundary)+'</b><span>Valid source data / covered area</span></div>'+
-      '<div class="metric"><b>'+fmtPct(rec.nodata_fraction_of_boundary)+'</b><span>NoData / covered area</span></div>'+
-    '</div>'+
-    '<div class="source-block"><h3>'+sourceName+'</h3>'+
-    '<div class="small">Reference year '+rec.reference_year+' · Percentages below use this source’s valid classified area as their denominator.</div>'+
-    '<div class="small">Valid classified area: '+fmtArea(rec.valid_data_area_m2)+' · NoData area: '+fmtArea(rec.nodata_area_m2)+'</div>';
-  if(entries.length){
-    content+='<div class="small" style="font-weight:700;margin-top:10px">Pokkhi habitat composition</div>';
-    entries.forEach(function(pair){
-      const c=pair[0],v=pair[1],info=codeInfo[c]||["Pokkhi habitat "+c,"#9aa69e"];
-      content+=barItem(info[0]+' · code '+c,v,info[1],"");
-    });
-  }else{
-    content+='<div class="empty">No mapped Pokkhi wetland habitat class is recorded in this cell.</div>';
-  }
-  if(rec.valid_nonwetland_percentage_of_valid_area!==null&&rec.valid_nonwetland_percentage_of_valid_area!==undefined){
-    content+=barItem("Valid non-wetland (not a habitat code)",Number(rec.valid_nonwetland_percentage_of_valid_area), "#c4cdc7","GWL source class 0");
-  }
-  if(Number(rec.unmapped_percentage_of_valid_area)>0){
-    content+=barItem("Unmapped source classes",Number(rec.unmapped_percentage_of_valid_area),"#a9a9a9","Not assigned a Pokkhi habitat code");
-  }
-  content+='</div>';
-
-  const raw=Array.isArray(rec.source_classes)?rec.source_classes:[];
-  content+='<div class="source-block"><h3>Original source-class records</h3>'+
-    '<div class="small">Original class codes and mapping status are retained for traceability.</div>';
-  raw.forEach(function(c){
-    const mapped=c.pokkhi_habitat_code===null||c.pokkhi_habitat_code===undefined
-      ?"No Pokkhi code":("Pokkhi "+c.pokkhi_habitat_code);
-    content+='<div class="item"><div class="itemtop"><span>'+esc(c.source_class_description)+' <span class="code">(source '+esc(c.source_class_code)+')</span></span>'+
-      '<b>'+Number(c.percentage_of_valid_area||0).toFixed(2)+'%</b></div>'+
-      '<div class="small">'+esc(mapped)+' · '+esc(c.mapping_status)+'</div></div>';
-  });
-  if(!raw.length)content+='<div class="small">No individual source-class records.</div>';
-  content+='</div>';
-  content+='<div class="small">Nominal cell area: '+fmtArea(p.nominal_cell_area_m2)+
-    ' · Boundary-covered area: '+fmtArea(p.covered_area_m2)+'</div>';
-  resultEl.innerHTML=content;
-  setStatus(p.grid_id+" selected · viewing "+sourceName+".");
-}
-function selectLayer(layer,zoomTo){
-  if(selectedLayer&&gridLayer)gridLayer.resetStyle(selectedLayer);
-  selectedLayer=layer;
-  selectedFeature=layer.feature;
-  if(selectedLayer)selectedLayer.setStyle({color:"#142b22",weight:2.5,opacity:1});
-  renderCell(selectedFeature);
-  if(zoomTo)map.fitBounds(layer.getBounds(),{maxZoom:14,padding:[35,35]});
-  searchInput.value=selectedFeature.properties.grid_id;
-}
-function updateLayer(){
-  if(!gridLayer)return;
-  gridLayer.setStyle(featureStyle);
-  if(selectedLayer)selectedLayer.setStyle({color:"#142b22",weight:2.5,opacity:1});
-  drawLegend();
-  if(selectedFeature)renderCell(selectedFeature);
-  else setStatus("Showing "+sourceLabel(currentSource)+". Click a cell to inspect it.");
-}
-function buildMap(){
-  gridLayer=L.geoJSON(payload.features,{
-    style:featureStyle,
-    onEachFeature:function(feature,layer){
-      layer.on({click:function(){selectLayer(layer,false);}});
-    }
-  }).addTo(map);
-  const bounds=gridLayer.getBounds();
-  if(bounds.isValid())map.fitBounds(bounds,{padding:[18,18]});
-  drawLegend();
-  setStatus("Loaded "+payload.features.length+" clipped grid cells · select a polygon.");
-}
-function findCell(){
-  if(!payload)return;
-  const id=searchInput.value.trim().toUpperCase();
-  const feature=payload.features.find(function(f){return String(f.properties.grid_id).toUpperCase()===id;});
-  if(!feature){setStatus("Grid cell not found. Check the ID, for example R10_C20.");return;}
-  let target=null;
-  gridLayer.eachLayer(function(layer){if(layer.feature.properties.grid_id===feature.properties.grid_id)target=layer;});
-  if(target)selectLayer(target,true);
-}
-sourceSelect.addEventListener("change",function(){
-  currentSource=sourceSelect.value;
-  updateLayer();
+const map = L.map("map", {preferCanvas:true, zoomControl:true}).setView(DEFAULT_VIEW, DEFAULT_ZOOM);
+const street = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+  attribution:"Tiles © Esri", maxZoom:19
 });
-fillToggle.addEventListener("change",updateLayer);
-document.getElementById("find-cell").addEventListener("click",findCell);
-searchInput.addEventListener("keydown",function(e){if(e.key==="Enter")findCell();});
+const imagery = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+  attribution:"Imagery © Esri", maxZoom:19
+});
+street.addTo(map);
+L.control.layers({"Esri street":street, "Esri imagery":imagery}, null, {collapsed:true}).addTo(map);
 
-async function loadData(){
-  try{
-    if(!("DecompressionStream" in window))throw new Error("This browser does not support gzip decompression. Please use a recent Chrome, Edge, Firefox or Safari browser.");
-    const response=await fetch(DATA_URL,{cache:"no-cache"});
-    if(!response.ok)throw new Error("Could not load the v2 habitat database ("+response.status+").");
-    const stream=response.body.pipeThrough(new DecompressionStream("gzip"));
-    payload=await new Response(stream).json();
-    if(payload.type!=="FeatureCollection"||!Array.isArray(payload.features))throw new Error("The downloaded file is not a GeoJSON FeatureCollection.");
-    if(payload.features.length!==529)throw new Error("Unexpected cell count: "+payload.features.length+". Expected 529.");
-    buildMap();
-  }catch(err){
-    setStatus("Data loading error: "+err.message);
-    resultEl.innerHTML='<div class="empty">The v2 habitat database could not be loaded. Please refresh the page later.</div>';
+const statusEl = document.getElementById("status");
+const latInput = document.getElementById("latitude");
+const lonInput = document.getElementById("longitude");
+const radiusInput = document.getElementById("radius");
+let boundaryGeoJSON = null;
+let boundaryLayer = null;
+let marker = null;
+let radiusCircle = null;
+let selectedPoint = null;
+
+function setStatus(message, kind) {
+  statusEl.textContent = message;
+  statusEl.className = kind ? "status-" + kind : "";
+}
+
+function pointInRing(point, ring) {
+  const x = point[0], y = point[1];
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0], yi = ring[i][1];
+    const xj = ring[j][0], yj = ring[j][1];
+    const intersects = ((yi > y) !== (yj > y)) &&
+      (x < (xj - xi) * (y - yi) / ((yj - yi) || Number.EPSILON) + xi);
+    if (intersects) inside = !inside;
+  }
+  return inside;
+}
+
+function pointInPolygon(point, polygon) {
+  if (!polygon.length || !pointInRing(point, polygon[0])) return false;
+  for (let i = 1; i < polygon.length; i++) {
+    if (pointInRing(point, polygon[i])) return false;
+  }
+  return true;
+}
+
+function isInsideBoundary(lon, lat) {
+  if (!boundaryGeoJSON) return false;
+  const features = boundaryGeoJSON.features || [];
+  for (const feature of features) {
+    const geometry = feature.geometry;
+    if (!geometry) continue;
+    if (geometry.type === "MultiPolygon") {
+      if (geometry.coordinates.some(poly => pointInPolygon([lon, lat], poly))) return true;
+    } else if (geometry.type === "Polygon" && pointInPolygon([lon, lat], geometry.coordinates)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function updateRadius() {
+  if (!selectedPoint || !radiusCircle) return;
+  radiusCircle.setRadius(Number(radiusInput.value) * 1000);
+}
+
+function chooseLocation(lat, lon, zoom) {
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+    setStatus("Enter valid latitude and longitude values.", "error");
+    return;
+  }
+  if (!isInsideBoundary(lon, lat)) {
+    setStatus("That point is outside the official Northeast India study-area boundary. Choose a point inside the outlined region.", "error");
+    return;
+  }
+
+  selectedPoint = {lat, lon};
+  latInput.value = lat.toFixed(6);
+  lonInput.value = lon.toFixed(6);
+
+  if (marker) map.removeLayer(marker);
+  if (radiusCircle) map.removeLayer(radiusCircle);
+
+  marker = L.marker([lat, lon]).addTo(map).bindPopup(
+    "<strong>Selected location</strong><br>" + lat.toFixed(5) + ", " + lon.toFixed(5)
+  ).openPopup();
+
+  radiusCircle = L.circle([lat, lon], {
+    radius:Number(radiusInput.value) * 1000,
+    color:"#245d46", weight:2, fillColor:"#65a985", fillOpacity:0.12
+  }).addTo(map);
+
+  if (zoom) map.fitBounds(radiusCircle.getBounds(), {maxZoom:12, padding:[25,25]});
+  setStatus("Location selected: " + lat.toFixed(5) + ", " + lon.toFixed(5) +
+    " · " + radiusInput.value + " km radius. Observation and habitat queries will use this point.", "ok");
+}
+
+function clearLocation() {
+  if (marker) map.removeLayer(marker);
+  if (radiusCircle) map.removeLayer(radiusCircle);
+  marker = null;
+  radiusCircle = null;
+  selectedPoint = null;
+  latInput.value = "";
+  lonInput.value = "";
+  setStatus("Select a location inside the Northeast India boundary.");
+}
+
+map.on("click", event => chooseLocation(event.latlng.lat, event.latlng.lng, false));
+document.getElementById("apply-coordinates").addEventListener("click", () => {
+  chooseLocation(Number(latInput.value), Number(lonInput.value), true);
+});
+document.getElementById("clear-location").addEventListener("click", clearLocation);
+radiusInput.addEventListener("change", () => {
+  updateRadius();
+  if (selectedPoint) setStatus("Search radius updated to " + radiusInput.value + " km.", "ok");
+});
+
+async function loadBoundary() {
+  try {
+    const response = await fetch(BOUNDARY_URL, {cache:"no-cache"});
+    if (!response.ok) throw new Error("Boundary request failed (" + response.status + ").");
+    boundaryGeoJSON = await response.json();
+    if (boundaryGeoJSON.type !== "FeatureCollection" || !Array.isArray(boundaryGeoJSON.features) || !boundaryGeoJSON.features.length) {
+      throw new Error("The boundary file is not a valid FeatureCollection.");
+    }
+    boundaryLayer = L.geoJSON(boundaryGeoJSON, {
+      style:{color:"#174c37", weight:2.2, opacity:0.95, fillColor:"#78a98b", fillOpacity:0.08}
+    }).addTo(map);
+    const bounds = boundaryLayer.getBounds();
+    if (bounds.isValid()) map.fitBounds(bounds, {padding:[18,18]});
+    setStatus("Official Northeast India boundary loaded. Select a point inside the outline to begin.", "ok");
+  } catch (error) {
+    setStatus("Could not load the study-area boundary: " + error.message, "error");
   }
 }
-loadData();
+
+loadBoundary();
 </script>
 </body>
 </html>
