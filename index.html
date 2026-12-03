@@ -135,7 +135,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
 const BOUNDARY_URL = "data/boundary/northeast_india_boundary.geojson";
 const HABITAT_MANIFEST_URL = "data/habitat_900m_v1/manifest.json";
 const HABITAT_BLOCK_BASE = "data/habitat_900m_v1/"; 
-const HABITAT_PROJ = "+proj=aea +lat_1=22 +lat_2=29 +lat_0=25.5 +lon_0=92.5 +datum=WGS84 +units=m +no_defs";
+const HABITAT_PROJ = "+proj=aea +lat_1=22 +lat_2=29 +lat_0=25.5 +lon_0=92.5 +datum=WGS84 +units=m +x_0=0 +y_0=0 +no_defs";
 const HABITAT_CRS = "POKKHI_ALBERS";
 proj4.defs(HABITAT_CRS, HABITAT_PROJ);
 const DEFAULT_VIEW = [26.2, 92.7];
