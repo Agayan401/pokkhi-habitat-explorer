@@ -408,6 +408,7 @@ async function updateHabitatContext(lat, lon) {
 
 const OBSERVATION_MANIFEST_URL = "data/observations_25km_v1/manifest.json";
 const OBSERVATION_TILE_BASE = "data/observations_25km_v1/tiles/";
+const TAXON_SPECIES_MAP_URL = "data/pokkhi_taxon_species_map_v1.json";
 let observationManifest = null;
 const observationTileCache = new Map();
 let observationMarkerLayer = L.layerGroup().addTo(map);
@@ -431,22 +432,38 @@ function valueOf(record, names) {
   }
   return null;
 }
-function normaliseObservation(record) {
-  const lat = Number(valueOf(record, ["decimalLatitude","latitude","lat"]));
-  const lon = Number(valueOf(record, ["decimalLongitude","longitude","lon","lng"]));
-  const scientificName = valueOf(record, ["scientificName","acceptedScientificName","species","taxonName","scientific_name"]);
-  const eventDate = valueOf(record, ["eventDate","event_date","date","verbatimEventDate"]);
+let taxonSpeciesMap = null;
+async function loadTaxonSpeciesMap() {
+  if (taxonSpeciesMap) return taxonSpeciesMap;
+  const response = await fetch(TAXON_SPECIES_MAP_URL);
+  if (!response.ok) throw new Error("Taxon/species lookup request failed ("+response.status+").");
+  const data = await response.json();
+  if (data.schema !== "pokkhi_taxon_species_map_v1" || !data.mapping || data.mapping_count !== 871 ||
+      Object.keys(data.mapping).length !== data.mapping_count) {
+    throw new Error("Unexpected or incomplete taxon/species lookup file.");
+  }
+  taxonSpeciesMap = data.mapping;
+  return taxonSpeciesMap;
+}
+function normaliseObservation(record, speciesMap) {
+  const lat = Number(valueOf(record, ["lat","decimalLatitude","latitude"]));
+  const lon = Number(valueOf(record, ["lon","decimalLongitude","longitude","lng"]));
+  const taxon = String(valueOf(record, ["taxon","pokkhi_taxon_id"]) || "");
+  const scientificName = taxon ? speciesMap[taxon] : null;
+  const eventDate = valueOf(record, ["date","eventDate","event_date","verbatimEventDate"]);
   const yearValue = valueOf(record, ["year","eventYear"]);
   let date = eventDate ? String(eventDate).slice(0,10) : (yearValue ? String(yearValue).slice(0,4) : "");
   if (!date && yearValue) date = String(yearValue);
   return {
-    id:String(valueOf(record,["gbifID","gbifId","occurrenceID","occurrenceId","id"]) ?? ""),
-    scientificName:String(scientificName || "Unidentified bird"),
-    vernacularName:String(valueOf(record,["vernacularName","commonName","common_name"]) || ""),
+    id:String(valueOf(record,["id","gbifID","gbifId","occurrenceID","occurrenceId"]) ?? ""),
+    taxon,
+    scientificName:String(scientificName || (taxon ? "Unmapped taxon: " + taxon : "Unmapped taxon: missing taxon ID")),
+    vernacularName:"",
     date,
     year:Number(date.slice(0,4)) || Number(yearValue) || null,
     lat,lon,
-    basisOfRecord:String(valueOf(record,["basisOfRecord","basis_of_record"]) || ""),
+    basisOfRecord:String(valueOf(record,["basis","basisOfRecord","basis_of_record"]) || ""),
+    state:String(valueOf(record,["state","normalized_state"]) || ""),
     record
   };
 }
@@ -496,7 +513,7 @@ async function searchNearbyObservations() {
   currentObservations=[];
   try {
     setObservationStatus("Reading the observation tile index…");
-    const manifest=await loadObservationManifest();
+    const [manifest,speciesMap]=await Promise.all([loadObservationManifest(),loadTaxonSpeciesMap()]);
     const radius=Number(radiusInput.value);
     const latPad=radius/110.574;
     const lonPad=radius/(111.320*Math.max(0.05,Math.cos(selectedPoint.lat*Math.PI/180)));
@@ -519,7 +536,7 @@ async function searchNearbyObservations() {
       const rows=await loadObservationTile(candidates[i]);
       scanned+=rows.length;
       for (const raw of rows) {
-        const item=normaliseObservation(raw);
+        const item=normaliseObservation(raw,speciesMap);
         if (!Number.isFinite(item.lat)||!Number.isFinite(item.lon)||item.lat < -90||item.lat>90||item.lon < -180||item.lon>180) continue;
         if (!dateMatches(item,from,to)) continue;
         const distance=haversineKm(selectedPoint.lat,selectedPoint.lon,item.lat,item.lon);
@@ -536,7 +553,8 @@ async function searchNearbyObservations() {
       if (!group.common&&item.vernacularName)group.common=item.vernacularName;
     }
     const groups=[...grouped.values()].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name));
-    observationSummary.textContent=found.length.toLocaleString()+" records · "+groups.length.toLocaleString()+" species · "+candidates.length+" tiles checked ("+scanned.toLocaleString()+" records scanned).";
+    const unmappedTaxa=new Set(found.filter(item=>!speciesMap[item.taxon]).map(item=>item.taxon || "(missing taxon ID)"));
+    observationSummary.textContent=found.length.toLocaleString()+" records · "+groups.length.toLocaleString()+" species · "+candidates.length+" tiles checked ("+scanned.toLocaleString()+" records scanned)."+(unmappedTaxa.size ? " Warning: "+unmappedTaxa.size+" taxon ID(s) have no species mapping." : " All matched taxon IDs mapped to species.");
     if (!groups.length) {
       speciesResults.innerHTML="<li>No records matched the exact radius and date filters.</li>";
     } else {
@@ -566,6 +584,7 @@ function showSpeciesOccurrences(group) {
   speciesDetail.hidden=false;
   document.getElementById("species-detail-heading").textContent=group.name+(group.common?" · "+group.common:"")+" — "+group.count+" occurrence(s)";
   occurrenceList.innerHTML=group.records.map(item=>"<li>"+escapeHtml(item.date||"Date unavailable")+" · "+item.distanceKm.toFixed(2)+" km"+
+    (item.state?" · "+escapeHtml(item.state):"")+(item.basisOfRecord?" · "+escapeHtml(item.basisOfRecord):"")+
     (item.id?" · GBIF ID "+escapeHtml(item.id):"")+"</li>").join("");
   observationMarkerLayer.clearLayers();
   group.records.forEach(item=>L.circleMarker([item.lat,item.lon],{radius:5,color:"#fff",weight:1,fillColor:"#b45b28",fillOpacity:.9})
