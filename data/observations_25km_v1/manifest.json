@@ -1,0 +1,4344 @@
+{
+  "dataset": "Pokkhi Northeast India GBIF Observations",
+  "version": "25km_v1",
+  "boundary": "Official Northeast India 8-state boundary",
+  "tile_size_m": 25000,
+  "projection": "+proj=aea +lat_1=22 +lat_2=29 +lat_0=25.5 +lon_0=92.5 +datum=WGS84 +units=m +no_defs",
+  "format": "NDJSON gzip",
+  "coordinate_order": "latitude, longitude",
+  "observation_count": 2713708,
+  "tile_count": 433,
+  "compressed_size_bytes": 39382792,
+  "tiles": {
+    "-2_2": {
+      "file": "tile_-2_2.ndjson.gz",
+      "count": 2265,
+      "min_year": 1967,
+      "max_year": 2026,
+      "west": 91.999339,
+      "east": 92.248038,
+      "south": 25.951251,
+      "north": 26.17425
+    },
+    "-18_8": {
+      "file": "tile_-18_8.ndjson.gz",
+      "count": 5707,
+      "min_year": 1893,
+      "max_year": 2026,
+      "west": 88.02465,
+      "east": 88.201516,
+      "south": 27.237346,
+      "north": 27.464344
+    },
+    "-18_9": {
+      "file": "tile_-18_9.ndjson.gz",
+      "count": 692,
+      "min_year": 1999,
+      "max_year": 2025,
+      "west": 88.119987,
+      "east": 88.187814,
+      "south": 27.466364,
+      "north": 27.608118
+    },
+    "5_-5": {
+      "file": "tile_5_-5.ndjson.gz",
+      "count": 5705,
+      "min_year": 1881,
+      "max_year": 2025,
+      "west": 93.736248,
+      "east": 93.977523,
+      "south": 24.371948,
+      "north": 24.588238
+    },
+    "-3_1": {
+      "file": "tile_-3_1.ndjson.gz",
+      "count": 5482,
+      "min_year": 1949,
+      "max_year": 2025,
+      "west": 91.752058,
+      "east": 91.981572,
+      "south": 25.726645,
+      "north": 25.947032
+    },
+    "5_-2": {
+      "file": "tile_5_-2.ndjson.gz",
+      "count": 251,
+      "min_year": 1950,
+      "max_year": 2023,
+      "west": 93.870237,
+      "east": 93.9833,
+      "south": 25.057444,
+      "north": 25.238047
+    },
+    "6_0": {
+      "file": "tile_6_0.ndjson.gz",
+      "count": 25408,
+      "min_year": 1909,
+      "max_year": 2025,
+      "west": 93.996263,
+      "east": 94.241136,
+      "south": 25.4992,
+      "north": 25.714365
+    },
+    "8_0": {
+      "file": "tile_8_0.ndjson.gz",
+      "count": 4496,
+      "min_year": 1950,
+      "max_year": 2025,
+      "west": 94.494961,
+      "east": 94.744558,
+      "south": 25.563271,
+      "north": 25.710226
+    },
+    "14_10": {
+      "file": "tile_14_10.ndjson.gz",
+      "count": 1419,
+      "min_year": 1946,
+      "max_year": 2025,
+      "west": 96.064995,
+      "east": 96.313617,
+      "south": 27.7206,
+      "north": 27.9333
+    },
+    "14_11": {
+      "file": "tile_14_11.ndjson.gz",
+      "count": 248,
+      "min_year": 1947,
+      "max_year": 2025,
+      "west": 96.10996,
+      "east": 96.2833,
+      "south": 27.933937,
+      "north": 28.1531
+    },
+    "12_8": {
+      "file": "tile_12_8.ndjson.gz",
+      "count": 15183,
+      "min_year": 1895,
+      "max_year": 2025,
+      "west": 95.538615,
+      "east": 95.791588,
+      "south": 27.274691,
+      "north": 27.486401
+    },
+    "0_-5": {
+      "file": "tile_0_-5.ndjson.gz",
+      "count": 329,
+      "min_year": 1892,
+      "max_year": 2025,
+      "west": 92.5084,
+      "east": 92.745291,
+      "south": 24.404358,
+      "north": 24.597809
+    },
+    "1_-3": {
+      "file": "tile_1_-3.ndjson.gz",
+      "count": 3403,
+      "min_year": 1891,
+      "max_year": 2025,
+      "west": 92.749711,
+      "east": 92.995791,
+      "south": 24.824857,
+      "north": 25.011281
+    },
+    "5_-3": {
+      "file": "tile_5_-3.ndjson.gz",
+      "count": 3830,
+      "min_year": 1950,
+      "max_year": 2026,
+      "west": 93.782728,
+      "east": 93.987818,
+      "south": 24.817519,
+      "north": 25.0
+    },
+    "2_-2": {
+      "file": "tile_2_-2.ndjson.gz",
+      "count": 1454,
+      "min_year": 1892,
+      "max_year": 2025,
+      "west": 93.0,
+      "east": 93.227694,
+      "south": 25.059267,
+      "north": 25.228166
+    },
+    "-8_2": {
+      "file": "tile_-8_2.ndjson.gz",
+      "count": 1524,
+      "min_year": 1904,
+      "max_year": 2025,
+      "west": 90.516945,
+      "east": 90.735543,
+      "south": 25.948649,
+      "north": 26.156015
+    },
+    "-10_3": {
+      "file": "tile_-10_3.ndjson.gz",
+      "count": 218,
+      "min_year": 1904,
+      "max_year": 2024,
+      "west": 89.994373,
+      "east": 90.238072,
+      "south": 26.203163,
+      "north": 26.382699
+    },
+    "1_2": {
+      "file": "tile_1_2.ndjson.gz",
+      "count": 782,
+      "min_year": 1902,
+      "max_year": 2025,
+      "west": 92.754269,
+      "east": 93.0,
+      "south": 25.950811,
+      "north": 26.175083
+    },
+    "10_1": {
+      "file": "tile_10_1.ndjson.gz",
+      "count": 462,
+      "min_year": 1959,
+      "max_year": 2025,
+      "west": 94.99671,
+      "east": 95.0333,
+      "south": 25.730204,
+      "north": 25.832904
+    },
+    "10_8": {
+      "file": "tile_10_8.ndjson.gz",
+      "count": 6022,
+      "min_year": 1945,
+      "max_year": 2025,
+      "west": 95.039893,
+      "east": 95.282646,
+      "south": 27.279872,
+      "north": 27.501648
+    },
+    "9_0": {
+      "file": "tile_9_0.ndjson.gz",
+      "count": 105,
+      "min_year": 1950,
+      "max_year": 2025,
+      "west": 94.744208,
+      "east": 94.917,
+      "south": 25.52166,
+      "north": 25.698123
+    },
+    "8_2": {
+      "file": "tile_8_2.ndjson.gz",
+      "count": 21,
+      "min_year": 1950,
+      "max_year": 2017,
+      "west": 94.505725,
+      "east": 94.7167,
+      "south": 25.9667,
+      "north": 26.158435
+    },
+    "5_5": {
+      "file": "tile_5_5.ndjson.gz",
+      "count": 2350,
+      "min_year": 1905,
+      "max_year": 2025,
+      "west": 93.758032,
+      "east": 94.008572,
+      "south": 26.622897,
+      "north": 26.84
+    },
+    "0_-1": {
+      "file": "tile_0_-1.ndjson.gz",
+      "count": 544,
+      "min_year": 1949,
+      "max_year": 2025,
+      "west": 92.501766,
+      "east": 92.733306,
+      "south": 25.276387,
+      "north": 25.496908
+    },
+    "-11_4": {
+      "file": "tile_-11_4.ndjson.gz",
+      "count": 81,
+      "min_year": 1906,
+      "max_year": 2024,
+      "west": 89.857666,
+      "east": 89.976653,
+      "south": 26.409046,
+      "north": 26.590258
+    },
+    "9_1": {
+      "file": "tile_9_1.ndjson.gz",
+      "count": 14050,
+      "min_year": 1950,
+      "max_year": 2025,
+      "west": 94.753838,
+      "east": 94.9916,
+      "south": 25.710921,
+      "north": 25.898866
+    },
+    "-3_0": {
+      "file": "tile_-3_0.ndjson.gz",
+      "count": 22210,
+      "min_year": 1877,
+      "max_year": 2026,
+      "west": 91.77422,
+      "east": 92.000855,
+      "south": 25.5,
+      "north": 25.72272
+    },
+    "3_5": {
+      "file": "tile_3_5.ndjson.gz",
+      "count": 89805,
+      "min_year": 1950,
+      "max_year": 2026,
+      "west": 93.255155,
+      "east": 93.50706,
+      "south": 26.623805,
+      "north": 26.848884
+    },
+    "3_-1": {
+      "file": "tile_3_-1.ndjson.gz",
+      "count": 33,
+      "min_year": 1893,
+      "max_year": 2025,
+      "west": 93.250252,
+      "east": 93.4745,
+      "south": 25.277718,
+      "north": 25.476914
+    },
+    "8_1": {
+      "file": "tile_8_1.ndjson.gz",
+      "count": 727,
+      "min_year": 1950,
+      "max_year": 2025,
+      "west": 94.498785,
+      "east": 94.745619,
+      "south": 25.711693,
+      "north": 25.9333
+    },
+    "-3_-1": {
+      "file": "tile_-3_-1.ndjson.gz",
+      "count": 5045,
+      "min_year": 1949,
+      "max_year": 2025,
+      "west": 91.753016,
+      "east": 91.955268,
+      "south": 25.274871,
+      "north": 25.49785
+    },
+    "7_0": {
+      "file": "tile_7_0.ndjson.gz",
+      "count": 2620,
+      "min_year": 1950,
+      "max_year": 2025,
+      "west": 94.24629,
+      "east": 94.494158,
+      "south": 25.489226,
+      "north": 25.701567
+    },
+    "6_-1": {
+      "file": "tile_6_-1.ndjson.gz",
+      "count": 249,
+      "min_year": 1950,
+      "max_year": 2025,
+      "west": 94.025836,
+      "east": 94.237849,
+      "south": 25.272516,
+      "north": 25.485164
+    },
+    "9_2": {
+      "file": "tile_9_2.ndjson.gz",
+      "count": 159,
+      "min_year": 1950,
+      "max_year": 2025,
+      "west": 94.903433,
+      "east": 95.0,
+      "south": 25.967643,
+      "north": 26.105661
+    },
+    "-16_7": {
+      "file": "tile_-16_7.ndjson.gz",
+      "count": 38207,
+      "min_year": 1871,
+      "max_year": 2026,
+      "west": 88.455341,
+      "east": 88.70918,
+      "south": 27.152998,
+      "north": 27.252684
+    },
+    "0_5": {
+      "file": "tile_0_5.ndjson.gz",
+      "count": 2195,
+      "min_year": 1903,
+      "max_year": 2025,
+      "west": 92.5,
+      "east": 92.751487,
+      "south": 26.628498,
+      "north": 26.848277
+    },
+    "5_3": {
+      "file": "tile_5_3.ndjson.gz",
+      "count": 1050,
+      "min_year": 1921,
+      "max_year": 2025,
+      "west": 93.796181,
+      "east": 93.983203,
+      "south": 26.170518,
+      "north": 26.393348
+    },
+    "-8_3": {
+      "file": "tile_-8_3.ndjson.gz",
+      "count": 1803,
+      "min_year": 1904,
+      "max_year": 2025,
+      "west": 90.499824,
+      "east": 90.72448,
+      "south": 26.16449,
+      "north": 26.387546
+    },
+    "11_9": {
+      "file": "tile_11_9.ndjson.gz",
+      "count": 109273,
+      "min_year": 1904,
+      "max_year": 2025,
+      "west": 95.2892,
+      "east": 95.541636,
+      "south": 27.499339,
+      "north": 27.721656
+    },
+    "-3_2": {
+      "file": "tile_-3_2.ndjson.gz",
+      "count": 66506,
+      "min_year": 1902,
+      "max_year": 2026,
+      "west": 91.748524,
+      "east": 91.997752,
+      "south": 25.949648,
+      "north": 26.173934
+    },
+    "-15_9": {
+      "file": "tile_-15_9.ndjson.gz",
+      "count": 3100,
+      "min_year": 1870,
+      "max_year": 2025,
+      "west": 88.696174,
+      "east": 88.8,
+      "south": 27.625636,
+      "north": 27.704508
+    },
+    "-11_3": {
+      "file": "tile_-11_3.ndjson.gz",
+      "count": 118,
+      "min_year": 1903,
+      "max_year": 2025,
+      "west": 89.757922,
+      "east": 89.918026,
+      "south": 26.153674,
+      "north": 26.363898
+    },
+    "6_7": {
+      "file": "tile_6_7.ndjson.gz",
+      "count": 16952,
+      "min_year": 1904,
+      "max_year": 2025,
+      "west": 94.018463,
+      "east": 94.255091,
+      "south": 27.069546,
+      "north": 27.292419
+    },
+    "3_-2": {
+      "file": "tile_3_-2.ndjson.gz",
+      "count": 382,
+      "min_year": 1870,
+      "max_year": 2020,
+      "west": 93.253194,
+      "east": 93.473447,
+      "south": 25.052562,
+      "north": 25.207313
+    },
+    "-16_10": {
+      "file": "tile_-16_10.ndjson.gz",
+      "count": 8896,
+      "min_year": 1849,
+      "max_year": 2025,
+      "west": 88.449326,
+      "east": 88.688134,
+      "south": 27.701575,
+      "north": 27.924738
+    },
+    "0_-4": {
+      "file": "tile_0_-4.ndjson.gz",
+      "count": 3322,
+      "min_year": 1897,
+      "max_year": 2025,
+      "west": 92.521018,
+      "east": 92.747382,
+      "south": 24.599132,
+      "north": 24.822854
+    },
+    "-10_2": {
+      "file": "tile_-10_2.ndjson.gz",
+      "count": 222,
+      "min_year": 1906,
+      "max_year": 2025,
+      "west": 89.996941,
+      "east": 90.237056,
+      "south": 25.940085,
+      "north": 26.149195
+    },
+    "-16_9": {
+      "file": "tile_-16_9.ndjson.gz",
+      "count": 10948,
+      "min_year": 1849,
+      "max_year": 2025,
+      "west": 88.4492,
+      "east": 88.685834,
+      "south": 27.476431,
+      "north": 27.700177
+    },
+    "7_1": {
+      "file": "tile_7_1.ndjson.gz",
+      "count": 821,
+      "min_year": 1950,
+      "max_year": 2025,
+      "west": 94.32495,
+      "east": 94.498512,
+      "south": 25.7746,
+      "north": 25.933152
+    },
+    "15_11": {
+      "file": "tile_15_11.ndjson.gz",
+      "count": 3277,
+      "min_year": 1927,
+      "max_year": 2025,
+      "west": 96.3199,
+      "east": 96.572183,
+      "south": 27.929119,
+      "north": 28.12733
+    },
+    "-4_-1": {
+      "file": "tile_-4_-1.ndjson.gz",
+      "count": 5280,
+      "min_year": 1906,
+      "max_year": 2025,
+      "west": 91.513325,
+      "east": 91.752849,
+      "south": 25.271777,
+      "north": 25.494612
+    },
+    "6_8": {
+      "file": "tile_6_8.ndjson.gz",
+      "count": 4787,
+      "min_year": 1904,
+      "max_year": 2025,
+      "west": 94.0243,
+      "east": 94.272164,
+      "south": 27.299263,
+      "north": 27.514076
+    },
+    "-9_6": {
+      "file": "tile_-9_6.ndjson.gz",
+      "count": 152,
+      "min_year": 1908,
+      "max_year": 2025,
+      "west": 90.252221,
+      "east": 90.44348,
+      "south": 26.837619,
+      "north": 26.89994
+    },
+    "12_10": {
+      "file": "tile_12_10.ndjson.gz",
+      "count": 5736,
+      "min_year": 1877,
+      "max_year": 2025,
+      "west": 95.546763,
+      "east": 95.79908,
+      "south": 27.719168,
+      "north": 27.942529
+    },
+    "5_-4": {
+      "file": "tile_5_-4.ndjson.gz",
+      "count": 8208,
+      "min_year": 1871,
+      "max_year": 2026,
+      "west": 93.737533,
+      "east": 93.983832,
+      "south": 24.594354,
+      "north": 24.816941
+    },
+    "8_-1": {
+      "file": "tile_8_-1.ndjson.gz",
+      "count": 2,
+      "min_year": 1928,
+      "max_year": 1943,
+      "west": 94.6,
+      "east": 94.652796,
+      "south": 25.3333,
+      "north": 25.44591
+    },
+    "-9_5": {
+      "file": "tile_-9_5.ndjson.gz",
+      "count": 1313,
+      "min_year": 1909,
+      "max_year": 2025,
+      "west": 90.235666,
+      "east": 90.4757,
+      "south": 26.614313,
+      "north": 26.832251
+    },
+    "-17_7": {
+      "file": "tile_-17_7.ndjson.gz",
+      "count": 14719,
+      "min_year": 1927,
+      "max_year": 2026,
+      "west": 88.20324,
+      "east": 88.453205,
+      "south": 27.08,
+      "north": 27.245129
+    },
+    "-2_5": {
+      "file": "tile_-2_5.ndjson.gz",
+      "count": 281,
+      "min_year": 1902,
+      "max_year": 2025,
+      "west": 92.007159,
+      "east": 92.240475,
+      "south": 26.634258,
+      "north": 26.842085
+    },
+    "1_-2": {
+      "file": "tile_1_-2.ndjson.gz",
+      "count": 200,
+      "min_year": 1871,
+      "max_year": 2024,
+      "west": 92.808046,
+      "east": 92.983904,
+      "south": 25.055738,
+      "north": 25.247176
+    },
+    "9_8": {
+      "file": "tile_9_8.ndjson.gz",
+      "count": 7194,
+      "min_year": 1901,
+      "max_year": 2025,
+      "west": 94.778987,
+      "east": 95.032445,
+      "south": 27.283297,
+      "north": 27.506897
+    },
+    "7_9": {
+      "file": "tile_7_9.ndjson.gz",
+      "count": 1141,
+      "min_year": 1906,
+      "max_year": 2025,
+      "west": 94.28075,
+      "east": 94.526903,
+      "south": 27.517155,
+      "north": 27.711933
+    },
+    "1_-4": {
+      "file": "tile_1_-4.ndjson.gz",
+      "count": 13155,
+      "min_year": 1890,
+      "max_year": 2026,
+      "west": 92.747488,
+      "east": 92.993973,
+      "south": 24.601404,
+      "north": 24.823375
+    },
+    "2_-13": {
+      "file": "tile_2_-13.ndjson.gz",
+      "count": 8620,
+      "min_year": 1953,
+      "max_year": 2025,
+      "west": 93.008218,
+      "east": 93.077202,
+      "south": 22.619399,
+      "north": 22.786053
+    },
+    "-5_2": {
+      "file": "tile_-5_2.ndjson.gz",
+      "count": 17357,
+      "min_year": 1949,
+      "max_year": 2025,
+      "west": 91.256605,
+      "east": 91.497392,
+      "south": 25.955235,
+      "north": 26.170358
+    },
+    "5_8": {
+      "file": "tile_5_8.ndjson.gz",
+      "count": 649,
+      "min_year": 1905,
+      "max_year": 2025,
+      "west": 93.773188,
+      "east": 94.013405,
+      "south": 27.297163,
+      "north": 27.5203
+    },
+    "-16_8": {
+      "file": "tile_-16_8.ndjson.gz",
+      "count": 37002,
+      "min_year": 1870,
+      "max_year": 2026,
+      "west": 88.452248,
+      "east": 88.702233,
+      "south": 27.248071,
+      "north": 27.474328
+    },
+    "-10_4": {
+      "file": "tile_-10_4.ndjson.gz",
+      "count": 1363,
+      "min_year": 1911,
+      "max_year": 2025,
+      "west": 89.991345,
+      "east": 90.240447,
+      "south": 26.385902,
+      "north": 26.602372
+    },
+    "-17_8": {
+      "file": "tile_-17_8.ndjson.gz",
+      "count": 33476,
+      "min_year": 1882,
+      "max_year": 2026,
+      "west": 88.197126,
+      "east": 88.454336,
+      "south": 27.242507,
+      "north": 27.413986
+    },
+    "-4_0": {
+      "file": "tile_-4_0.ndjson.gz",
+      "count": 601,
+      "min_year": 1877,
+      "max_year": 2025,
+      "west": 91.557398,
+      "east": 91.738365,
+      "south": 25.498722,
+      "north": 25.720797
+    },
+    "2_2": {
+      "file": "tile_2_2.ndjson.gz",
+      "count": 170,
+      "min_year": 1888,
+      "max_year": 2025,
+      "west": 93.031682,
+      "east": 93.235218,
+      "south": 26.047085,
+      "north": 26.148617
+    },
+    "13_10": {
+      "file": "tile_13_10.ndjson.gz",
+      "count": 2069,
+      "min_year": 1870,
+      "max_year": 2025,
+      "west": 95.825008,
+      "east": 96.056369,
+      "south": 27.720587,
+      "north": 27.937377
+    },
+    "15_9": {
+      "file": "tile_15_9.ndjson.gz",
+      "count": 50804,
+      "min_year": 1987,
+      "max_year": 2025,
+      "west": 96.300603,
+      "east": 96.548907,
+      "south": 27.475168,
+      "north": 27.69928
+    },
+    "13_8": {
+      "file": "tile_13_8.ndjson.gz",
+      "count": 530,
+      "min_year": 1986,
+      "max_year": 2025,
+      "west": 95.819878,
+      "east": 96.04372,
+      "south": 27.280188,
+      "north": 27.471842
+    },
+    "2_4": {
+      "file": "tile_2_4.ndjson.gz",
+      "count": 27334,
+      "min_year": 1983,
+      "max_year": 2025,
+      "west": 93.003581,
+      "east": 93.254061,
+      "south": 26.43892,
+      "north": 26.622005
+    },
+    "-4_4": {
+      "file": "tile_-4_4.ndjson.gz",
+      "count": 2623,
+      "min_year": 1984,
+      "max_year": 2025,
+      "west": 91.497179,
+      "east": 91.733228,
+      "south": 26.399197,
+      "north": 26.622095
+    },
+    "0_3": {
+      "file": "tile_0_3.ndjson.gz",
+      "count": 5446,
+      "min_year": 1988,
+      "max_year": 2026,
+      "west": 92.502312,
+      "east": 92.75,
+      "south": 26.176585,
+      "north": 26.391638
+    },
+    "-1_-4": {
+      "file": "tile_-1_-4.ndjson.gz",
+      "count": 577,
+      "min_year": 1901,
+      "max_year": 2025,
+      "west": 92.260153,
+      "east": 92.454336,
+      "south": 24.600548,
+      "north": 24.781077
+    },
+    "3_4": {
+      "file": "tile_3_4.ndjson.gz",
+      "count": 122308,
+      "min_year": 1971,
+      "max_year": 2026,
+      "west": 93.254572,
+      "east": 93.505434,
+      "south": 26.4,
+      "north": 26.624054
+    },
+    "-1_6": {
+      "file": "tile_-1_6.ndjson.gz",
+      "count": 111629,
+      "min_year": 2001,
+      "max_year": 2025,
+      "west": 92.266185,
+      "east": 92.498276,
+      "south": 26.863923,
+      "north": 27.076742
+    },
+    "1_6": {
+      "file": "tile_1_6.ndjson.gz",
+      "count": 86182,
+      "min_year": 1994,
+      "max_year": 2025,
+      "west": 92.753799,
+      "east": 93.004152,
+      "south": 26.85189,
+      "north": 27.065563
+    },
+    "-1_8": {
+      "file": "tile_-1_8.ndjson.gz",
+      "count": 30440,
+      "min_year": 1998,
+      "max_year": 2026,
+      "west": 92.247469,
+      "east": 92.478558,
+      "south": 27.301973,
+      "north": 27.464552
+    },
+    "-4_2": {
+      "file": "tile_-4_2.ndjson.gz",
+      "count": 137392,
+      "min_year": 1908,
+      "max_year": 2026,
+      "west": 91.498426,
+      "east": 91.748889,
+      "south": 25.948594,
+      "north": 26.173728
+    },
+    "12_12": {
+      "file": "tile_12_12.ndjson.gz",
+      "count": 24930,
+      "min_year": 1993,
+      "max_year": 2025,
+      "west": 95.606207,
+      "east": 95.813667,
+      "south": 28.174777,
+      "north": 28.340849
+    },
+    "13_12": {
+      "file": "tile_13_12.ndjson.gz",
+      "count": 68840,
+      "min_year": 1997,
+      "max_year": 2025,
+      "west": 95.812956,
+      "east": 96.055944,
+      "south": 28.166804,
+      "north": 28.389863
+    },
+    "-1_7": {
+      "file": "tile_-1_7.ndjson.gz",
+      "count": 105008,
+      "min_year": 1991,
+      "max_year": 2026,
+      "west": 92.247184,
+      "east": 92.495731,
+      "south": 27.076983,
+      "north": 27.301808
+    },
+    "4_5": {
+      "file": "tile_4_5.ndjson.gz",
+      "count": 62936,
+      "min_year": 1983,
+      "max_year": 2026,
+      "west": 93.509538,
+      "east": 93.757139,
+      "south": 26.622279,
+      "north": 26.846162
+    },
+    "0_7": {
+      "file": "tile_0_7.ndjson.gz",
+      "count": 7691,
+      "min_year": 2006,
+      "max_year": 2026,
+      "west": 92.502509,
+      "east": 92.749818,
+      "south": 27.077443,
+      "north": 27.292829
+    },
+    "5_6": {
+      "file": "tile_5_6.ndjson.gz",
+      "count": 2911,
+      "min_year": 2013,
+      "max_year": 2025,
+      "west": 93.769336,
+      "east": 94.0097,
+      "south": 26.853263,
+      "north": 27.068686
+    },
+    "2_5": {
+      "file": "tile_2_5.ndjson.gz",
+      "count": 6083,
+      "min_year": 1874,
+      "max_year": 2026,
+      "west": 93.006734,
+      "east": 93.253925,
+      "south": 26.629603,
+      "north": 26.835015
+    },
+    "6_6": {
+      "file": "tile_6_6.ndjson.gz",
+      "count": 16172,
+      "min_year": 2008,
+      "max_year": 2026,
+      "west": 94.018448,
+      "east": 94.264433,
+      "south": 26.841811,
+      "north": 27.067215
+    },
+    "-3_3": {
+      "file": "tile_-3_3.ndjson.gz",
+      "count": 23913,
+      "min_year": 1952,
+      "max_year": 2026,
+      "west": 91.747477,
+      "east": 91.997133,
+      "south": 26.173857,
+      "north": 26.396332
+    },
+    "-7_5": {
+      "file": "tile_-7_5.ndjson.gz",
+      "count": 8715,
+      "min_year": 2000,
+      "max_year": 2025,
+      "west": 90.744345,
+      "east": 90.990661,
+      "south": 26.621178,
+      "north": 26.78258
+    },
+    "-1_2": {
+      "file": "tile_-1_2.ndjson.gz",
+      "count": 3966,
+      "min_year": 2008,
+      "max_year": 2025,
+      "west": 92.252822,
+      "east": 92.493353,
+      "south": 25.951661,
+      "north": 26.175315
+    },
+    "-1_3": {
+      "file": "tile_-1_3.ndjson.gz",
+      "count": 980,
+      "min_year": 1995,
+      "max_year": 2025,
+      "west": 92.26759,
+      "east": 92.49939,
+      "south": 26.176231,
+      "north": 26.388543
+    },
+    "-1_-9": {
+      "file": "tile_-1_-9.ndjson.gz",
+      "count": 6488,
+      "min_year": 1993,
+      "max_year": 2025,
+      "west": 92.346753,
+      "east": 92.482958,
+      "south": 23.4782,
+      "north": 23.697098
+    },
+    "1_3": {
+      "file": "tile_1_3.ndjson.gz",
+      "count": 2483,
+      "min_year": 1848,
+      "max_year": 2025,
+      "west": 92.752244,
+      "east": 93.0,
+      "south": 26.177332,
+      "north": 26.399272
+    },
+    "-1_-5": {
+      "file": "tile_-1_-5.ndjson.gz",
+      "count": 5491,
+      "min_year": 2009,
+      "max_year": 2025,
+      "west": 92.253604,
+      "east": 92.487648,
+      "south": 24.375768,
+      "north": 24.597957
+    },
+    "-7_1": {
+      "file": "tile_-7_1.ndjson.gz",
+      "count": 145,
+      "min_year": 2014,
+      "max_year": 2025,
+      "west": 90.799815,
+      "east": 90.99106,
+      "south": 25.731217,
+      "north": 25.921027
+    },
+    "-5_-8": {
+      "file": "tile_-5_-8.ndjson.gz",
+      "count": 69113,
+      "min_year": 2005,
+      "max_year": 2026,
+      "west": 91.271,
+      "east": 91.508174,
+      "south": 23.693198,
+      "north": 23.917991
+    },
+    "-6_-8": {
+      "file": "tile_-6_-8.ndjson.gz",
+      "count": 31812,
+      "min_year": 2008,
+      "max_year": 2025,
+      "west": 91.158484,
+      "east": 91.271265,
+      "south": 23.714171,
+      "north": 23.910049
+    },
+    "1_5": {
+      "file": "tile_1_5.ndjson.gz",
+      "count": 44508,
+      "min_year": 1995,
+      "max_year": 2025,
+      "west": 92.754057,
+      "east": 93.002823,
+      "south": 26.626095,
+      "north": 26.850289
+    },
+    "-4_9": {
+      "file": "tile_-4_9.ndjson.gz",
+      "count": 2452,
+      "min_year": 2006,
+      "max_year": 2026,
+      "west": 91.580243,
+      "east": 91.737126,
+      "south": 27.526251,
+      "north": 27.7492
+    },
+    "-2_3": {
+      "file": "tile_-2_3.ndjson.gz",
+      "count": 21713,
+      "min_year": 1987,
+      "max_year": 2025,
+      "west": 91.999328,
+      "east": 92.240133,
+      "south": 26.175444,
+      "north": 26.396225
+    },
+    "0_-8": {
+      "file": "tile_0_-8.ndjson.gz",
+      "count": 5297,
+      "min_year": 1951,
+      "max_year": 2026,
+      "west": 92.500597,
+      "east": 92.7441,
+      "south": 23.697985,
+      "north": 23.873423
+    },
+    "-17_9": {
+      "file": "tile_-17_9.ndjson.gz",
+      "count": 589,
+      "min_year": 2013,
+      "max_year": 2025,
+      "west": 88.246629,
+      "east": 88.439686,
+      "south": 27.487613,
+      "north": 27.663287
+    },
+    "-5_3": {
+      "file": "tile_-5_3.ndjson.gz",
+      "count": 1148,
+      "min_year": 2013,
+      "max_year": 2025,
+      "west": 91.248746,
+      "east": 91.496237,
+      "south": 26.172918,
+      "north": 26.395822
+    },
+    "11_7": {
+      "file": "tile_11_7.ndjson.gz",
+      "count": 13725,
+      "min_year": 2002,
+      "max_year": 2025,
+      "west": 95.282366,
+      "east": 95.507752,
+      "south": 27.096636,
+      "north": 27.27534
+    },
+    "6_2": {
+      "file": "tile_6_2.ndjson.gz",
+      "count": 493,
+      "min_year": 2014,
+      "max_year": 2025,
+      "west": 94.150639,
+      "east": 94.252631,
+      "south": 25.956566,
+      "north": 26.162804
+    },
+    "5_0": {
+      "file": "tile_5_0.ndjson.gz",
+      "count": 5391,
+      "min_year": 2010,
+      "max_year": 2025,
+      "west": 93.754117,
+      "east": 93.995887,
+      "south": 25.521554,
+      "north": 25.70108
+    },
+    "3_-6": {
+      "file": "tile_3_-6.ndjson.gz",
+      "count": 10,
+      "min_year": 2013,
+      "max_year": 2014,
+      "west": 93.427734,
+      "east": 93.427734,
+      "south": 24.287027,
+      "north": 24.287027
+    },
+    "8_6": {
+      "file": "tile_8_6.ndjson.gz",
+      "count": 8302,
+      "min_year": 1987,
+      "max_year": 2025,
+      "west": 94.5192,
+      "east": 94.767239,
+      "south": 26.858996,
+      "north": 27.058401
+    },
+    "-9_3": {
+      "file": "tile_-9_3.ndjson.gz",
+      "count": 1128,
+      "min_year": 1995,
+      "max_year": 2025,
+      "west": 90.266802,
+      "east": 90.482232,
+      "south": 26.218382,
+      "north": 26.383395
+    },
+    "-8_4": {
+      "file": "tile_-8_4.ndjson.gz",
+      "count": 5765,
+      "min_year": 1995,
+      "max_year": 2025,
+      "west": 90.49213,
+      "east": 90.739179,
+      "south": 26.390082,
+      "north": 26.606385
+    },
+    "7_12": {
+      "file": "tile_7_12.ndjson.gz",
+      "count": 1,
+      "min_year": 2014,
+      "max_year": 2014,
+      "west": 94.5,
+      "east": 94.5,
+      "south": 28.36,
+      "north": 28.36
+    },
+    "-6_5": {
+      "file": "tile_-6_5.ndjson.gz",
+      "count": 149565,
+      "min_year": 1971,
+      "max_year": 2026,
+      "west": 90.990574,
+      "east": 91.240793,
+      "south": 26.619609,
+      "north": 26.816967
+    },
+    "17_11": {
+      "file": "tile_17_11.ndjson.gz",
+      "count": 3562,
+      "min_year": 2012,
+      "max_year": 2025,
+      "west": 96.880086,
+      "east": 97.02385,
+      "south": 27.91426,
+      "north": 28.135986
+    },
+    "17_12": {
+      "file": "tile_17_12.ndjson.gz",
+      "count": 12032,
+      "min_year": 2008,
+      "max_year": 2025,
+      "west": 96.994975,
+      "east": 97.048403,
+      "south": 28.136677,
+      "north": 28.330134
+    },
+    "11_8": {
+      "file": "tile_11_8.ndjson.gz",
+      "count": 96382,
+      "min_year": 1988,
+      "max_year": 2025,
+      "west": 95.282099,
+      "east": 95.537261,
+      "south": 27.275306,
+      "north": 27.5
+    },
+    "13_9": {
+      "file": "tile_13_9.ndjson.gz",
+      "count": 1843,
+      "min_year": 1997,
+      "max_year": 2025,
+      "west": 95.797468,
+      "east": 96.03591,
+      "south": 27.491242,
+      "north": 27.702022
+    },
+    "7_5": {
+      "file": "tile_7_5.ndjson.gz",
+      "count": 9998,
+      "min_year": 1987,
+      "max_year": 2025,
+      "west": 94.263315,
+      "east": 94.509761,
+      "south": 26.632665,
+      "north": 26.839262
+    },
+    "5_1": {
+      "file": "tile_5_1.ndjson.gz",
+      "count": 6948,
+      "min_year": 1951,
+      "max_year": 2025,
+      "west": 93.749996,
+      "east": 93.995694,
+      "south": 25.733952,
+      "north": 25.941191
+    },
+    "-4_3": {
+      "file": "tile_-4_3.ndjson.gz",
+      "count": 30532,
+      "min_year": 1988,
+      "max_year": 2026,
+      "west": 91.498419,
+      "east": 91.748331,
+      "south": 26.173457,
+      "north": 26.397064
+    },
+    "13_11": {
+      "file": "tile_13_11.ndjson.gz",
+      "count": 6169,
+      "min_year": 1997,
+      "max_year": 2025,
+      "west": 95.811793,
+      "east": 96.010113,
+      "south": 27.945285,
+      "north": 28.166437
+    },
+    "4_4": {
+      "file": "tile_4_4.ndjson.gz",
+      "count": 7976,
+      "min_year": 1983,
+      "max_year": 2025,
+      "west": 93.50579,
+      "east": 93.755883,
+      "south": 26.405606,
+      "north": 26.622639
+    },
+    "1_4": {
+      "file": "tile_1_4.ndjson.gz",
+      "count": 16115,
+      "min_year": 1983,
+      "max_year": 2026,
+      "west": 92.752089,
+      "east": 93.002696,
+      "south": 26.402358,
+      "north": 26.625968
+    },
+    "-2_8": {
+      "file": "tile_-2_8.ndjson.gz",
+      "count": 24272,
+      "min_year": 2002,
+      "max_year": 2026,
+      "west": 91.995894,
+      "east": 92.246833,
+      "south": 27.304884,
+      "north": 27.526403
+    },
+    "0_6": {
+      "file": "tile_0_6.ndjson.gz",
+      "count": 7152,
+      "min_year": 2001,
+      "max_year": 2026,
+      "west": 92.500864,
+      "east": 92.75208,
+      "south": 26.852356,
+      "north": 27.076268
+    },
+    "-18_7": {
+      "file": "tile_-18_7.ndjson.gz",
+      "count": 9648,
+      "min_year": 1999,
+      "max_year": 2025,
+      "west": 88.014108,
+      "east": 88.203492,
+      "south": 27.132382,
+      "north": 27.239123
+    },
+    "-9_-1": {
+      "file": "tile_-9_-1.ndjson.gz",
+      "count": 1459,
+      "min_year": 1950,
+      "max_year": 2025,
+      "west": 90.261939,
+      "east": 90.498044,
+      "south": 25.262112,
+      "north": 25.483801
+    },
+    "12_7": {
+      "file": "tile_12_7.ndjson.gz",
+      "count": 1216,
+      "min_year": 1986,
+      "max_year": 2025,
+      "west": 95.567815,
+      "east": 95.742479,
+      "south": 27.133815,
+      "north": 27.262497
+    },
+    "-8_1": {
+      "file": "tile_-8_1.ndjson.gz",
+      "count": 309,
+      "min_year": 2014,
+      "max_year": 2025,
+      "west": 90.503362,
+      "east": 90.746935,
+      "south": 25.738224,
+      "north": 25.923791
+    },
+    "-1_-8": {
+      "file": "tile_-1_-8.ndjson.gz",
+      "count": 2024,
+      "min_year": 1993,
+      "max_year": 2025,
+      "west": 92.258285,
+      "east": 92.498325,
+      "south": 23.697756,
+      "north": 23.91766
+    },
+    "7_3": {
+      "file": "tile_7_3.ndjson.gz",
+      "count": 2281,
+      "min_year": 2011,
+      "max_year": 2025,
+      "west": 94.256523,
+      "east": 94.501305,
+      "south": 26.180123,
+      "north": 26.378322
+    },
+    "6_3": {
+      "file": "tile_6_3.ndjson.gz",
+      "count": 270,
+      "min_year": 2014,
+      "max_year": 2025,
+      "west": 94.020068,
+      "east": 94.25417,
+      "south": 26.168039,
+      "north": 26.375338
+    },
+    "5_4": {
+      "file": "tile_5_4.ndjson.gz",
+      "count": 5785,
+      "min_year": 1995,
+      "max_year": 2025,
+      "west": 93.760521,
+      "east": 94.004551,
+      "south": 26.3967,
+      "north": 26.619853
+    },
+    "-4_-2": {
+      "file": "tile_-4_-2.ndjson.gz",
+      "count": 3322,
+      "min_year": 1971,
+      "max_year": 2025,
+      "west": 91.506087,
+      "east": 91.75418,
+      "south": 25.150557,
+      "north": 25.2725
+    },
+    "15_8": {
+      "file": "tile_15_8.ndjson.gz",
+      "count": 4014,
+      "min_year": 2005,
+      "max_year": 2025,
+      "west": 96.394403,
+      "east": 96.54459,
+      "south": 27.400553,
+      "north": 27.476367
+    },
+    "1_0": {
+      "file": "tile_1_0.ndjson.gz",
+      "count": 287,
+      "min_year": 2014,
+      "max_year": 2025,
+      "west": 92.77253,
+      "east": 92.823207,
+      "south": 25.590402,
+      "north": 25.723696
+    },
+    "14_9": {
+      "file": "tile_14_9.ndjson.gz",
+      "count": 8665,
+      "min_year": 1998,
+      "max_year": 2025,
+      "west": 96.07544,
+      "east": 96.300472,
+      "south": 27.482659,
+      "north": 27.5483
+    },
+    "14_8": {
+      "file": "tile_14_8.ndjson.gz",
+      "count": 305,
+      "min_year": 2006,
+      "max_year": 2025,
+      "west": 96.048418,
+      "east": 96.250583,
+      "south": 27.258597,
+      "north": 27.481015
+    },
+    "17_8": {
+      "file": "tile_17_8.ndjson.gz",
+      "count": 1136,
+      "min_year": 1987,
+      "max_year": 2025,
+      "west": 96.814903,
+      "east": 97.037059,
+      "south": 27.234775,
+      "north": 27.384707
+    },
+    "-11_2": {
+      "file": "tile_-11_2.ndjson.gz",
+      "count": 1187,
+      "min_year": 1904,
+      "max_year": 2025,
+      "west": 89.816341,
+      "east": 89.995824,
+      "south": 25.96475,
+      "north": 26.144866
+    },
+    "-15_7": {
+      "file": "tile_-15_7.ndjson.gz",
+      "count": 24740,
+      "min_year": 1871,
+      "max_year": 2025,
+      "west": 88.708764,
+      "east": 88.788011,
+      "south": 27.14411,
+      "north": 27.255785
+    },
+    "-9_4": {
+      "file": "tile_-9_4.ndjson.gz",
+      "count": 15843,
+      "min_year": 1995,
+      "max_year": 2025,
+      "west": 90.240958,
+      "east": 90.48387,
+      "south": 26.388728,
+      "north": 26.595
+    },
+    "-1_-10": {
+      "file": "tile_-1_-10.ndjson.gz",
+      "count": 21,
+      "min_year": 2014,
+      "max_year": 2014,
+      "west": 92.430988,
+      "east": 92.430988,
+      "south": 23.356781,
+      "north": 23.356781
+    },
+    "14_7": {
+      "file": "tile_14_7.ndjson.gz",
+      "count": 52,
+      "min_year": 2012,
+      "max_year": 2017,
+      "west": 96.138537,
+      "east": 96.154952,
+      "south": 27.248296,
+      "north": 27.251657
+    },
+    "-5_-9": {
+      "file": "tile_-5_-9.ndjson.gz",
+      "count": 38251,
+      "min_year": 2006,
+      "max_year": 2026,
+      "west": 91.273623,
+      "east": 91.517959,
+      "south": 23.470215,
+      "north": 23.692163
+    },
+    "-2_-6": {
+      "file": "tile_-2_-6.ndjson.gz",
+      "count": 9392,
+      "min_year": 2009,
+      "max_year": 2025,
+      "west": 92.006807,
+      "east": 92.231505,
+      "south": 24.147543,
+      "north": 24.372925
+    },
+    "-1_-7": {
+      "file": "tile_-1_-7.ndjson.gz",
+      "count": 619,
+      "min_year": 2012,
+      "max_year": 2025,
+      "west": 92.258864,
+      "east": 92.48349,
+      "south": 23.965916,
+      "north": 24.140095
+    },
+    "-2_-1": {
+      "file": "tile_-2_-1.ndjson.gz",
+      "count": 1104,
+      "min_year": 2012,
+      "max_year": 2025,
+      "west": 92.027908,
+      "east": 92.24423,
+      "south": 25.275429,
+      "north": 25.495807
+    },
+    "0_-3": {
+      "file": "tile_0_-3.ndjson.gz",
+      "count": 992,
+      "min_year": 1922,
+      "max_year": 2025,
+      "west": 92.502503,
+      "east": 92.747314,
+      "south": 24.82529,
+      "north": 25.011138
+    },
+    "0_4": {
+      "file": "tile_0_4.ndjson.gz",
+      "count": 2834,
+      "min_year": 1995,
+      "max_year": 2025,
+      "west": 92.505513,
+      "east": 92.750545,
+      "south": 26.401902,
+      "north": 26.625805
+    },
+    "3_-9": {
+      "file": "tile_3_-9.ndjson.gz",
+      "count": 2344,
+      "min_year": 1994,
+      "max_year": 2025,
+      "west": 93.241659,
+      "east": 93.394737,
+      "south": 23.474174,
+      "north": 23.694003
+    },
+    "2_-9": {
+      "file": "tile_2_-9.ndjson.gz",
+      "count": 643,
+      "min_year": 1994,
+      "max_year": 2025,
+      "west": 92.991536,
+      "east": 93.214098,
+      "south": 23.486843,
+      "north": 23.689958
+    },
+    "-1_4": {
+      "file": "tile_-1_4.ndjson.gz",
+      "count": 13803,
+      "min_year": 1995,
+      "max_year": 2025,
+      "west": 92.250592,
+      "east": 92.499733,
+      "south": 26.453779,
+      "north": 26.621683
+    },
+    "6_5": {
+      "file": "tile_6_5.ndjson.gz",
+      "count": 13113,
+      "min_year": 1977,
+      "max_year": 2025,
+      "west": 94.015509,
+      "east": 94.262855,
+      "south": 26.615969,
+      "north": 26.842615
+    },
+    "1_7": {
+      "file": "tile_1_7.ndjson.gz",
+      "count": 653,
+      "min_year": 1998,
+      "max_year": 2025,
+      "west": 92.790457,
+      "east": 92.993966,
+      "south": 27.080356,
+      "north": 27.293122
+    },
+    "8_13": {
+      "file": "tile_8_13.ndjson.gz",
+      "count": 131,
+      "min_year": 2006,
+      "max_year": 2023,
+      "west": 94.549687,
+      "east": 94.683266,
+      "south": 28.455411,
+      "north": 28.545534
+    },
+    "1_-5": {
+      "file": "tile_1_-5.ndjson.gz",
+      "count": 424,
+      "min_year": 1902,
+      "max_year": 2025,
+      "west": 92.749329,
+      "east": 92.96565,
+      "south": 24.378573,
+      "north": 24.595904
+    },
+    "12_11": {
+      "file": "tile_12_11.ndjson.gz",
+      "count": 12266,
+      "min_year": 1993,
+      "max_year": 2025,
+      "west": 95.559259,
+      "east": 95.80913,
+      "south": 27.943828,
+      "north": 28.161737
+    },
+    "13_7": {
+      "file": "tile_13_7.ndjson.gz",
+      "count": 553,
+      "min_year": 1998,
+      "max_year": 2024,
+      "west": 95.911031,
+      "east": 95.949097,
+      "south": 27.186242,
+      "north": 27.246007
+    },
+    "15_10": {
+      "file": "tile_15_10.ndjson.gz",
+      "count": 6262,
+      "min_year": 2002,
+      "max_year": 2025,
+      "west": 96.315068,
+      "east": 96.497236,
+      "south": 27.70433,
+      "north": 27.92852
+    },
+    "-3_9": {
+      "file": "tile_-3_9.ndjson.gz",
+      "count": 13104,
+      "min_year": 2002,
+      "max_year": 2025,
+      "west": 91.742834,
+      "east": 91.992449,
+      "south": 27.528864,
+      "north": 27.748533
+    },
+    "17_7": {
+      "file": "tile_17_7.ndjson.gz",
+      "count": 3328,
+      "min_year": 1988,
+      "max_year": 2025,
+      "west": 96.9,
+      "east": 97.032781,
+      "south": 27.18,
+      "north": 27.232948
+    },
+    "2_7": {
+      "file": "tile_2_7.ndjson.gz",
+      "count": 264,
+      "min_year": 2013,
+      "max_year": 2024,
+      "west": 93.039422,
+      "east": 93.242869,
+      "south": 27.082877,
+      "north": 27.277453
+    },
+    "-8_-2": {
+      "file": "tile_-8_-2.ndjson.gz",
+      "count": 4208,
+      "min_year": 2005,
+      "max_year": 2026,
+      "west": 90.531882,
+      "east": 90.752782,
+      "south": 25.170145,
+      "north": 25.263436
+    },
+    "5_9": {
+      "file": "tile_5_9.ndjson.gz",
+      "count": 4638,
+      "min_year": 1944,
+      "max_year": 2025,
+      "west": 93.786431,
+      "east": 93.993346,
+      "south": 27.521632,
+      "north": 27.735175
+    },
+    "9_14": {
+      "file": "tile_9_14.ndjson.gz",
+      "count": 1629,
+      "min_year": 2006,
+      "max_year": 2025,
+      "west": 94.808445,
+      "east": 95.041527,
+      "south": 28.634272,
+      "north": 28.839241
+    },
+    "-2_7": {
+      "file": "tile_-2_7.ndjson.gz",
+      "count": 11338,
+      "min_year": 2007,
+      "max_year": 2026,
+      "west": 92.067334,
+      "east": 92.24734,
+      "south": 27.081115,
+      "north": 27.286516
+    },
+    "-6_4": {
+      "file": "tile_-6_4.ndjson.gz",
+      "count": 2292,
+      "min_year": 1988,
+      "max_year": 2025,
+      "west": 90.997759,
+      "east": 91.24073,
+      "south": 26.41874,
+      "north": 26.619814
+    },
+    "-5_4": {
+      "file": "tile_-5_4.ndjson.gz",
+      "count": 4686,
+      "min_year": 2005,
+      "max_year": 2025,
+      "west": 91.244169,
+      "east": 91.494479,
+      "south": 26.397713,
+      "north": 26.583066
+    },
+    "-3_-6": {
+      "file": "tile_-3_-6.ndjson.gz",
+      "count": 1324,
+      "min_year": 2014,
+      "max_year": 2026,
+      "west": 91.790427,
+      "east": 92.006078,
+      "south": 24.150675,
+      "north": 24.371643
+    },
+    "-7_-2": {
+      "file": "tile_-7_-2.ndjson.gz",
+      "count": 1206,
+      "min_year": 2008,
+      "max_year": 2026,
+      "west": 90.760499,
+      "east": 90.986528,
+      "south": 25.177491,
+      "north": 25.264392
+    },
+    "-4_5": {
+      "file": "tile_-4_5.ndjson.gz",
+      "count": 1134,
+      "min_year": 1996,
+      "max_year": 2025,
+      "west": 91.50238,
+      "east": 91.744251,
+      "south": 26.64002,
+      "north": 26.812226
+    },
+    "7_6": {
+      "file": "tile_7_6.ndjson.gz",
+      "count": 4544,
+      "min_year": 1987,
+      "max_year": 2025,
+      "west": 94.263837,
+      "east": 94.516413,
+      "south": 26.839422,
+      "north": 27.060774
+    },
+    "-1_-12": {
+      "file": "tile_-1_-12.ndjson.gz",
+      "count": 75,
+      "min_year": 2015,
+      "max_year": 2025,
+      "west": 92.415104,
+      "east": 92.482199,
+      "south": 22.892388,
+      "north": 22.918872
+    },
+    "-5_-7": {
+      "file": "tile_-5_-7.ndjson.gz",
+      "count": 3562,
+      "min_year": 2010,
+      "max_year": 2025,
+      "west": 91.283461,
+      "east": 91.510388,
+      "south": 23.918118,
+      "north": 24.107632
+    },
+    "-6_3": {
+      "file": "tile_-6_3.ndjson.gz",
+      "count": 7501,
+      "min_year": 1987,
+      "max_year": 2025,
+      "west": 90.995172,
+      "east": 91.240659,
+      "south": 26.246347,
+      "north": 26.393427
+    },
+    "-7_4": {
+      "file": "tile_-7_4.ndjson.gz",
+      "count": 1230,
+      "min_year": 1971,
+      "max_year": 2026,
+      "west": 90.743592,
+      "east": 90.990439,
+      "south": 26.42063,
+      "north": 26.614967
+    },
+    "1_-8": {
+      "file": "tile_1_-8.ndjson.gz",
+      "count": 542,
+      "min_year": 2012,
+      "max_year": 2025,
+      "west": 92.747498,
+      "east": 92.958966,
+      "south": 23.69799,
+      "north": 23.774906
+    },
+    "1_-10": {
+      "file": "tile_1_-10.ndjson.gz",
+      "count": 6081,
+      "min_year": 2006,
+      "max_year": 2025,
+      "west": 92.746866,
+      "east": 92.894922,
+      "south": 23.25057,
+      "north": 23.461
+    },
+    "1_-9": {
+      "file": "tile_1_-9.ndjson.gz",
+      "count": 326,
+      "min_year": 1951,
+      "max_year": 2026,
+      "west": 92.775037,
+      "east": 92.98229,
+      "south": 23.48,
+      "north": 23.695704
+    },
+    "0_-6": {
+      "file": "tile_0_-6.ndjson.gz",
+      "count": 3941,
+      "min_year": 1986,
+      "max_year": 2025,
+      "west": 92.500468,
+      "east": 92.746147,
+      "south": 24.153146,
+      "north": 24.361947
+    },
+    "-15_8": {
+      "file": "tile_-15_8.ndjson.gz",
+      "count": 7594,
+      "min_year": 1849,
+      "max_year": 2025,
+      "west": 88.705873,
+      "east": 88.866041,
+      "south": 27.256395,
+      "north": 27.386629
+    },
+    "4_1": {
+      "file": "tile_4_1.ndjson.gz",
+      "count": 2888,
+      "min_year": 2014,
+      "max_year": 2025,
+      "west": 93.516383,
+      "east": 93.749572,
+      "south": 25.722877,
+      "north": 25.940906
+    },
+    "8_7": {
+      "file": "tile_8_7.ndjson.gz",
+      "count": 2022,
+      "min_year": 1987,
+      "max_year": 2025,
+      "west": 94.530495,
+      "east": 94.775305,
+      "south": 27.061915,
+      "north": 27.259767
+    },
+    "6_1": {
+      "file": "tile_6_1.ndjson.gz",
+      "count": 371,
+      "min_year": 2012,
+      "max_year": 2025,
+      "west": 94.005337,
+      "east": 94.219093,
+      "south": 25.718018,
+      "north": 25.930491
+    },
+    "16_11": {
+      "file": "tile_16_11.ndjson.gz",
+      "count": 412,
+      "min_year": 2015,
+      "max_year": 2025,
+      "west": 96.57541,
+      "east": 96.791891,
+      "south": 27.921603,
+      "north": 28.063737
+    },
+    "16_10": {
+      "file": "tile_16_10.ndjson.gz",
+      "count": 273,
+      "min_year": 2014,
+      "max_year": 2025,
+      "west": 96.792393,
+      "east": 96.820002,
+      "south": 27.867759,
+      "north": 27.913556
+    },
+    "17_10": {
+      "file": "tile_17_10.ndjson.gz",
+      "count": 539,
+      "min_year": 2015,
+      "max_year": 2025,
+      "west": 96.822074,
+      "east": 96.941666,
+      "south": 27.863511,
+      "north": 27.909301
+    },
+    "-2_4": {
+      "file": "tile_-2_4.ndjson.gz",
+      "count": 3238,
+      "min_year": 1995,
+      "max_year": 2025,
+      "west": 91.998398,
+      "east": 92.248781,
+      "south": 26.40412,
+      "north": 26.625724
+    },
+    "-15_10": {
+      "file": "tile_-15_10.ndjson.gz",
+      "count": 2841,
+      "min_year": 1849,
+      "max_year": 2025,
+      "west": 88.690336,
+      "east": 88.819957,
+      "south": 27.706168,
+      "north": 27.930918
+    },
+    "-1_5": {
+      "file": "tile_-1_5.ndjson.gz",
+      "count": 1611,
+      "min_year": 1998,
+      "max_year": 2025,
+      "west": 92.253385,
+      "east": 92.496645,
+      "south": 26.633288,
+      "north": 26.849038
+    },
+    "-2_9": {
+      "file": "tile_-2_9.ndjson.gz",
+      "count": 1443,
+      "min_year": 2007,
+      "max_year": 2026,
+      "west": 91.993291,
+      "east": 92.212099,
+      "south": 27.527599,
+      "north": 27.723409
+    },
+    "12_9": {
+      "file": "tile_12_9.ndjson.gz",
+      "count": 6050,
+      "min_year": 1993,
+      "max_year": 2025,
+      "west": 95.541358,
+      "east": 95.797449,
+      "south": 27.504477,
+      "north": 27.720877
+    },
+    "6_13": {
+      "file": "tile_6_13.ndjson.gz",
+      "count": 631,
+      "min_year": 1938,
+      "max_year": 2025,
+      "west": 94.035523,
+      "east": 94.263642,
+      "south": 28.532206,
+      "north": 28.635172
+    },
+    "7_-6": {
+      "file": "tile_7_-6.ndjson.gz",
+      "count": 1449,
+      "min_year": 2013,
+      "max_year": 2025,
+      "west": 94.230831,
+      "east": 94.350528,
+      "south": 24.233474,
+      "north": 24.353804
+    },
+    "11_11": {
+      "file": "tile_11_11.ndjson.gz",
+      "count": 4335,
+      "min_year": 1935,
+      "max_year": 2025,
+      "west": 95.29953,
+      "east": 95.505705,
+      "south": 27.96161,
+      "north": 28.167077
+    },
+    "8_8": {
+      "file": "tile_8_8.ndjson.gz",
+      "count": 2642,
+      "min_year": 1993,
+      "max_year": 2025,
+      "west": 94.527881,
+      "east": 94.777739,
+      "south": 27.288494,
+      "north": 27.502453
+    },
+    "-9_0": {
+      "file": "tile_-9_0.ndjson.gz",
+      "count": 7808,
+      "min_year": 2008,
+      "max_year": 2026,
+      "west": 90.257311,
+      "east": 90.50316,
+      "south": 25.484136,
+      "north": 25.70733
+    },
+    "-7_2": {
+      "file": "tile_-7_2.ndjson.gz",
+      "count": 810,
+      "min_year": 2015,
+      "max_year": 2025,
+      "west": 90.775488,
+      "east": 90.990653,
+      "south": 25.943244,
+      "north": 26.099775
+    },
+    "-8_-1": {
+      "file": "tile_-8_-1.ndjson.gz",
+      "count": 2720,
+      "min_year": 2008,
+      "max_year": 2026,
+      "west": 90.51044,
+      "east": 90.721512,
+      "south": 25.271818,
+      "north": 25.485816
+    },
+    "-8_0": {
+      "file": "tile_-8_0.ndjson.gz",
+      "count": 299,
+      "min_year": 2015,
+      "max_year": 2026,
+      "west": 90.514682,
+      "east": 90.749015,
+      "south": 25.487698,
+      "north": 25.634282
+    },
+    "-4_-9": {
+      "file": "tile_-4_-9.ndjson.gz",
+      "count": 2066,
+      "min_year": 2010,
+      "max_year": 2025,
+      "west": 91.521963,
+      "east": 91.735543,
+      "south": 23.481455,
+      "north": 23.600841
+    },
+    "-5_1": {
+      "file": "tile_-5_1.ndjson.gz",
+      "count": 5456,
+      "min_year": 1995,
+      "max_year": 2025,
+      "west": 91.262583,
+      "east": 91.492512,
+      "south": 25.790427,
+      "north": 25.939671
+    },
+    "-16_11": {
+      "file": "tile_-16_11.ndjson.gz",
+      "count": 1601,
+      "min_year": 1871,
+      "max_year": 2025,
+      "west": 88.531345,
+      "east": 88.679898,
+      "south": 27.925791,
+      "north": 28.038212
+    },
+    "-15_11": {
+      "file": "tile_-15_11.ndjson.gz",
+      "count": 2001,
+      "min_year": 1849,
+      "max_year": 2025,
+      "west": 88.683116,
+      "east": 88.774018,
+      "south": 27.935574,
+      "north": 28.050034
+    },
+    "2_6": {
+      "file": "tile_2_6.ndjson.gz",
+      "count": 3366,
+      "min_year": 1999,
+      "max_year": 2025,
+      "west": 93.005494,
+      "east": 93.24416,
+      "south": 26.861356,
+      "north": 27.062642
+    },
+    "-10_0": {
+      "file": "tile_-10_0.ndjson.gz",
+      "count": 53300,
+      "min_year": 1950,
+      "max_year": 2026,
+      "west": 90.018063,
+      "east": 90.256988,
+      "south": 25.48266,
+      "north": 25.705889
+    },
+    "-4_-8": {
+      "file": "tile_-4_-8.ndjson.gz",
+      "count": 8236,
+      "min_year": 2010,
+      "max_year": 2025,
+      "west": 91.52055,
+      "east": 91.739995,
+      "south": 23.765594,
+      "north": 23.919504
+    },
+    "-5_-10": {
+      "file": "tile_-5_-10.ndjson.gz",
+      "count": 11411,
+      "min_year": 2008,
+      "max_year": 2025,
+      "west": 91.288953,
+      "east": 91.506383,
+      "south": 23.242955,
+      "north": 23.468227
+    },
+    "4_7": {
+      "file": "tile_4_7.ndjson.gz",
+      "count": 2890,
+      "min_year": 1875,
+      "max_year": 2026,
+      "west": 93.52785,
+      "east": 93.762497,
+      "south": 27.073272,
+      "north": 27.228139
+    },
+    "3_1": {
+      "file": "tile_3_1.ndjson.gz",
+      "count": 383,
+      "min_year": 2008,
+      "max_year": 2025,
+      "west": 93.281763,
+      "east": 93.48729,
+      "south": 25.758586,
+      "north": 25.930626
+    },
+    "8_3": {
+      "file": "tile_8_3.ndjson.gz",
+      "count": 466,
+      "min_year": 1919,
+      "max_year": 2025,
+      "west": 94.507738,
+      "east": 94.669152,
+      "south": 26.20073,
+      "north": 26.383238
+    },
+    "5_2": {
+      "file": "tile_5_2.ndjson.gz",
+      "count": 517,
+      "min_year": 2016,
+      "max_year": 2025,
+      "west": 93.752238,
+      "east": 93.935468,
+      "south": 25.946926,
+      "north": 26.167778
+    },
+    "13_14": {
+      "file": "tile_13_14.ndjson.gz",
+      "count": 4149,
+      "min_year": 1997,
+      "max_year": 2025,
+      "west": 95.848333,
+      "east": 96.046526,
+      "south": 28.631139,
+      "north": 28.838789
+    },
+    "13_13": {
+      "file": "tile_13_13.ndjson.gz",
+      "count": 281,
+      "min_year": 2015,
+      "max_year": 2025,
+      "west": 95.822677,
+      "east": 95.916642,
+      "south": 28.398955,
+      "north": 28.611227
+    },
+    "-2_-2": {
+      "file": "tile_-2_-2.ndjson.gz",
+      "count": 432,
+      "min_year": 2011,
+      "max_year": 2025,
+      "west": 92.003688,
+      "east": 92.231121,
+      "south": 25.18402,
+      "north": 25.268179
+    },
+    "10_11": {
+      "file": "tile_10_11.ndjson.gz",
+      "count": 1531,
+      "min_year": 2016,
+      "max_year": 2026,
+      "west": 95.052272,
+      "east": 95.300059,
+      "south": 27.956326,
+      "north": 28.176445
+    },
+    "10_9": {
+      "file": "tile_10_9.ndjson.gz",
+      "count": 1348,
+      "min_year": 1993,
+      "max_year": 2025,
+      "west": 95.034461,
+      "east": 95.286744,
+      "south": 27.502005,
+      "north": 27.723195
+    },
+    "11_10": {
+      "file": "tile_11_10.ndjson.gz",
+      "count": 1204,
+      "min_year": 1990,
+      "max_year": 2025,
+      "west": 95.299941,
+      "east": 95.544915,
+      "south": 27.728083,
+      "north": 27.94906
+    },
+    "7_8": {
+      "file": "tile_7_8.ndjson.gz",
+      "count": 1080,
+      "min_year": 1997,
+      "max_year": 2026,
+      "west": 94.273865,
+      "east": 94.515867,
+      "south": 27.290432,
+      "north": 27.514392
+    },
+    "-3_-2": {
+      "file": "tile_-3_-2.ndjson.gz",
+      "count": 616,
+      "min_year": 2011,
+      "max_year": 2025,
+      "west": 91.75637,
+      "east": 92.002164,
+      "south": 25.181443,
+      "north": 25.262707
+    },
+    "0_-9": {
+      "file": "tile_0_-9.ndjson.gz",
+      "count": 1190,
+      "min_year": 2016,
+      "max_year": 2026,
+      "west": 92.59023,
+      "east": 92.728474,
+      "south": 23.475369,
+      "north": 23.695444
+    },
+    "-5_0": {
+      "file": "tile_-5_0.ndjson.gz",
+      "count": 296,
+      "min_year": 2011,
+      "max_year": 2025,
+      "west": 91.26311,
+      "east": 91.4919,
+      "south": 25.517332,
+      "north": 25.623345
+    },
+    "-2_1": {
+      "file": "tile_-2_1.ndjson.gz",
+      "count": 357,
+      "min_year": 2014,
+      "max_year": 2025,
+      "west": 92.005129,
+      "east": 92.242103,
+      "south": 25.729686,
+      "north": 25.950191
+    },
+    "10_13": {
+      "file": "tile_10_13.ndjson.gz",
+      "count": 2425,
+      "min_year": 2015,
+      "max_year": 2025,
+      "west": 95.057538,
+      "east": 95.286562,
+      "south": 28.406748,
+      "north": 28.612341
+    },
+    "8_15": {
+      "file": "tile_8_15.ndjson.gz",
+      "count": 53,
+      "min_year": 2016,
+      "max_year": 2022,
+      "west": 94.618553,
+      "east": 94.806304,
+      "south": 28.867288,
+      "north": 29.081246
+    },
+    "9_13": {
+      "file": "tile_9_13.ndjson.gz",
+      "count": 823,
+      "min_year": 2015,
+      "max_year": 2025,
+      "west": 94.80349,
+      "east": 95.0559,
+      "south": 28.427261,
+      "north": 28.632171
+    },
+    "10_10": {
+      "file": "tile_10_10.ndjson.gz",
+      "count": 1775,
+      "min_year": 2016,
+      "max_year": 2025,
+      "west": 95.041199,
+      "east": 95.291502,
+      "south": 27.731925,
+      "north": 27.951764
+    },
+    "9_15": {
+      "file": "tile_9_15.ndjson.gz",
+      "count": 1813,
+      "min_year": 2002,
+      "max_year": 2025,
+      "west": 94.809983,
+      "east": 95.051725,
+      "south": 28.869208,
+      "north": 29.022748
+    },
+    "11_12": {
+      "file": "tile_11_12.ndjson.gz",
+      "count": 116,
+      "min_year": 2016,
+      "max_year": 2025,
+      "west": 95.307453,
+      "east": 95.549424,
+      "south": 28.175607,
+      "north": 28.346229
+    },
+    "2_-4": {
+      "file": "tile_2_-4.ndjson.gz",
+      "count": 234,
+      "min_year": 1877,
+      "max_year": 2023,
+      "west": 92.997238,
+      "east": 93.214108,
+      "south": 24.619289,
+      "north": 24.820665
+    },
+    "-3_-9": {
+      "file": "tile_-3_-9.ndjson.gz",
+      "count": 824,
+      "min_year": 2008,
+      "max_year": 2025,
+      "west": 91.789759,
+      "east": 91.947904,
+      "south": 23.474376,
+      "north": 23.677978
+    },
+    "3_0": {
+      "file": "tile_3_0.ndjson.gz",
+      "count": 100,
+      "min_year": 2014,
+      "max_year": 2016,
+      "west": 93.4831,
+      "east": 93.495498,
+      "south": 25.5109,
+      "north": 25.64878
+    },
+    "6_-5": {
+      "file": "tile_6_-5.ndjson.gz",
+      "count": 297,
+      "min_year": 1881,
+      "max_year": 2025,
+      "west": 93.985568,
+      "east": 94.178319,
+      "south": 24.367256,
+      "north": 24.580468
+    },
+    "2_-1": {
+      "file": "tile_2_-1.ndjson.gz",
+      "count": 487,
+      "min_year": 1890,
+      "max_year": 2025,
+      "west": 92.99817,
+      "east": 93.211294,
+      "south": 25.300234,
+      "north": 25.495622
+    },
+    "9_16": {
+      "file": "tile_9_16.ndjson.gz",
+      "count": 81,
+      "min_year": 2005,
+      "max_year": 2017,
+      "west": 94.95016,
+      "east": 94.979211,
+      "south": 29.101228,
+      "north": 29.136735
+    },
+    "9_12": {
+      "file": "tile_9_12.ndjson.gz",
+      "count": 782,
+      "min_year": 1995,
+      "max_year": 2025,
+      "west": 94.800549,
+      "east": 95.04714,
+      "south": 28.183742,
+      "north": 28.375717
+    },
+    "8_14": {
+      "file": "tile_8_14.ndjson.gz",
+      "count": 217,
+      "min_year": 2016,
+      "max_year": 2024,
+      "west": 94.718745,
+      "east": 94.798371,
+      "south": 28.750451,
+      "north": 28.862263
+    },
+    "-1_-1": {
+      "file": "tile_-1_-1.ndjson.gz",
+      "count": 748,
+      "min_year": 2016,
+      "max_year": 2025,
+      "west": 92.251811,
+      "east": 92.463673,
+      "south": 25.282723,
+      "north": 25.497935
+    },
+    "-1_-2": {
+      "file": "tile_-1_-2.ndjson.gz",
+      "count": 1207,
+      "min_year": 2002,
+      "max_year": 2025,
+      "west": 92.251947,
+      "east": 92.487136,
+      "south": 25.061412,
+      "north": 25.271087
+    },
+    "4_0": {
+      "file": "tile_4_0.ndjson.gz",
+      "count": 386,
+      "min_year": 2013,
+      "max_year": 2025,
+      "west": 93.520564,
+      "east": 93.72808,
+      "south": 25.505883,
+      "north": 25.72035
+    },
+    "-8_5": {
+      "file": "tile_-8_5.ndjson.gz",
+      "count": 1458,
+      "min_year": 2016,
+      "max_year": 2026,
+      "west": 90.502412,
+      "east": 90.734028,
+      "south": 26.627444,
+      "north": 26.828938
+    },
+    "-17_10": {
+      "file": "tile_-17_10.ndjson.gz",
+      "count": 116,
+      "min_year": 1871,
+      "max_year": 2025,
+      "west": 88.214164,
+      "east": 88.419002,
+      "south": 27.764494,
+      "north": 27.915326
+    },
+    "-1_0": {
+      "file": "tile_-1_0.ndjson.gz",
+      "count": 62,
+      "min_year": 2014,
+      "max_year": 2024,
+      "west": 92.255906,
+      "east": 92.49721,
+      "south": 25.502828,
+      "north": 25.722931
+    },
+    "8_4": {
+      "file": "tile_8_4.ndjson.gz",
+      "count": 334,
+      "min_year": 2013,
+      "max_year": 2025,
+      "west": 94.535555,
+      "east": 94.755668,
+      "south": 26.390463,
+      "north": 26.561576
+    },
+    "8_5": {
+      "file": "tile_8_5.ndjson.gz",
+      "count": 695,
+      "min_year": 2008,
+      "max_year": 2025,
+      "west": 94.521332,
+      "east": 94.718474,
+      "south": 26.644569,
+      "north": 26.83456
+    },
+    "7_2": {
+      "file": "tile_7_2.ndjson.gz",
+      "count": 1107,
+      "min_year": 1876,
+      "max_year": 2025,
+      "west": 94.253219,
+      "east": 94.454579,
+      "south": 25.940046,
+      "north": 26.148549
+    },
+    "1_-15": {
+      "file": "tile_1_-15.ndjson.gz",
+      "count": 242,
+      "min_year": 2014,
+      "max_year": 2025,
+      "west": 92.818017,
+      "east": 92.924703,
+      "south": 22.202259,
+      "north": 22.248198
+    },
+    "4_6": {
+      "file": "tile_4_6.ndjson.gz",
+      "count": 1520,
+      "min_year": 2013,
+      "max_year": 2025,
+      "west": 93.517827,
+      "east": 93.75433,
+      "south": 26.847853,
+      "north": 27.071989
+    },
+    "6_11": {
+      "file": "tile_6_11.ndjson.gz",
+      "count": 36,
+      "min_year": 2014,
+      "max_year": 2023,
+      "west": 94.115655,
+      "east": 94.277158,
+      "south": 27.980387,
+      "north": 28.102585
+    },
+    "4_-3": {
+      "file": "tile_4_-3.ndjson.gz",
+      "count": 282,
+      "min_year": 2011,
+      "max_year": 2022,
+      "west": 93.497621,
+      "east": 93.637846,
+      "south": 24.827099,
+      "north": 25.01783
+    },
+    "16_9": {
+      "file": "tile_16_9.ndjson.gz",
+      "count": 185,
+      "min_year": 2009,
+      "max_year": 2025,
+      "west": 96.558939,
+      "east": 96.594139,
+      "south": 27.472772,
+      "north": 27.566981
+    },
+    "-2_-5": {
+      "file": "tile_-2_-5.ndjson.gz",
+      "count": 2495,
+      "min_year": 2015,
+      "max_year": 2025,
+      "west": 92.154768,
+      "east": 92.249734,
+      "south": 24.373832,
+      "north": 24.45749
+    },
+    "-3_5": {
+      "file": "tile_-3_5.ndjson.gz",
+      "count": 1076,
+      "min_year": 2017,
+      "max_year": 2025,
+      "west": 91.751633,
+      "east": 91.988317,
+      "south": 26.630847,
+      "north": 26.821357
+    },
+    "5_7": {
+      "file": "tile_5_7.ndjson.gz",
+      "count": 9206,
+      "min_year": 1995,
+      "max_year": 2025,
+      "west": 93.763215,
+      "east": 94.015138,
+      "south": 27.076656,
+      "north": 27.292557
+    },
+    "-3_4": {
+      "file": "tile_-3_4.ndjson.gz",
+      "count": 974,
+      "min_year": 2009,
+      "max_year": 2025,
+      "west": 91.755061,
+      "east": 91.993989,
+      "south": 26.40071,
+      "north": 26.595004
+    },
+    "-1_-3": {
+      "file": "tile_-1_-3.ndjson.gz",
+      "count": 197,
+      "min_year": 2017,
+      "max_year": 2025,
+      "west": 92.309926,
+      "east": 92.48368,
+      "south": 24.83987,
+      "north": 25.047577
+    },
+    "-9_1": {
+      "file": "tile_-9_1.ndjson.gz",
+      "count": 206,
+      "min_year": 2017,
+      "max_year": 2025,
+      "west": 90.257135,
+      "east": 90.49491,
+      "south": 25.713136,
+      "north": 25.928652
+    },
+    "0_2": {
+      "file": "tile_0_2.ndjson.gz",
+      "count": 125,
+      "min_year": 1971,
+      "max_year": 2025,
+      "west": 92.507893,
+      "east": 92.749936,
+      "south": 25.959094,
+      "north": 26.168925
+    },
+    "3_6": {
+      "file": "tile_3_6.ndjson.gz",
+      "count": 2407,
+      "min_year": 2012,
+      "max_year": 2025,
+      "west": 93.257763,
+      "east": 93.50839,
+      "south": 26.850421,
+      "north": 27.06
+    },
+    "6_4": {
+      "file": "tile_6_4.ndjson.gz",
+      "count": 1547,
+      "min_year": 2014,
+      "max_year": 2025,
+      "west": 94.009536,
+      "east": 94.238593,
+      "south": 26.4004,
+      "north": 26.615171
+    },
+    "8_12": {
+      "file": "tile_8_12.ndjson.gz",
+      "count": 796,
+      "min_year": 1995,
+      "max_year": 2026,
+      "west": 94.636438,
+      "east": 94.790018,
+      "south": 28.190213,
+      "north": 28.395838
+    },
+    "-2_6": {
+      "file": "tile_-2_6.ndjson.gz",
+      "count": 2636,
+      "min_year": 2008,
+      "max_year": 2025,
+      "west": 92.111668,
+      "east": 92.24,
+      "south": 26.862334,
+      "north": 27.076123
+    },
+    "-3_6": {
+      "file": "tile_-3_6.ndjson.gz",
+      "count": 85,
+      "min_year": 2017,
+      "max_year": 2025,
+      "west": 91.834729,
+      "east": 91.94473,
+      "south": 26.853758,
+      "north": 26.892016
+    },
+    "7_4": {
+      "file": "tile_7_4.ndjson.gz",
+      "count": 334,
+      "min_year": 2014,
+      "max_year": 2025,
+      "west": 94.270776,
+      "east": 94.451692,
+      "south": 26.390747,
+      "north": 26.60304
+    },
+    "2_1": {
+      "file": "tile_2_1.ndjson.gz",
+      "count": 436,
+      "min_year": 2008,
+      "max_year": 2025,
+      "west": 93.068496,
+      "east": 93.211325,
+      "south": 25.743913,
+      "north": 25.866615
+    },
+    "9_6": {
+      "file": "tile_9_6.ndjson.gz",
+      "count": 1766,
+      "min_year": 1987,
+      "max_year": 2025,
+      "west": 94.781159,
+      "east": 95.022626,
+      "south": 26.857583,
+      "north": 27.048593
+    },
+    "8_9": {
+      "file": "tile_8_9.ndjson.gz",
+      "count": 2497,
+      "min_year": 1995,
+      "max_year": 2025,
+      "west": 94.563195,
+      "east": 94.782917,
+      "south": 27.515162,
+      "north": 27.72116
+    },
+    "4_8": {
+      "file": "tile_4_8.ndjson.gz",
+      "count": 160,
+      "min_year": 2018,
+      "max_year": 2025,
+      "west": 93.586826,
+      "east": 93.761923,
+      "south": 27.403989,
+      "north": 27.492854
+    },
+    "-5_5": {
+      "file": "tile_-5_5.ndjson.gz",
+      "count": 1649,
+      "min_year": 2014,
+      "max_year": 2025,
+      "west": 91.241076,
+      "east": 91.47129,
+      "south": 26.635612,
+      "north": 26.832094
+    },
+    "7_-2": {
+      "file": "tile_7_-2.ndjson.gz",
+      "count": 3071,
+      "min_year": 1999,
+      "max_year": 2025,
+      "west": 94.32573,
+      "east": 94.462705,
+      "south": 25.042026,
+      "north": 25.196151
+    },
+    "8_-2": {
+      "file": "tile_8_-2.ndjson.gz",
+      "count": 252,
+      "min_year": 1996,
+      "max_year": 2025,
+      "west": 94.488201,
+      "east": 94.72484,
+      "south": 25.072323,
+      "north": 25.171661
+    },
+    "4_-6": {
+      "file": "tile_4_-6.ndjson.gz",
+      "count": 67,
+      "min_year": 1913,
+      "max_year": 2025,
+      "west": 93.590792,
+      "east": 93.71149,
+      "south": 24.145475,
+      "north": 24.346372
+    },
+    "5_-6": {
+      "file": "tile_5_-6.ndjson.gz",
+      "count": 64,
+      "min_year": 1881,
+      "max_year": 2021,
+      "west": 93.85792,
+      "east": 93.888711,
+      "south": 24.244631,
+      "north": 24.323101
+    },
+    "4_-4": {
+      "file": "tile_4_-4.ndjson.gz",
+      "count": 697,
+      "min_year": 2001,
+      "max_year": 2023,
+      "west": 93.507792,
+      "east": 93.735064,
+      "south": 24.596892,
+      "north": 24.819644
+    },
+    "6_-3": {
+      "file": "tile_6_-3.ndjson.gz",
+      "count": 568,
+      "min_year": 1906,
+      "max_year": 2025,
+      "west": 93.988358,
+      "east": 94.233709,
+      "south": 24.819867,
+      "north": 25.011487
+    },
+    "-6_-1": {
+      "file": "tile_-6_-1.ndjson.gz",
+      "count": 157,
+      "min_year": 2011,
+      "max_year": 2024,
+      "west": 91.06624,
+      "east": 91.253662,
+      "south": 25.437034,
+      "north": 25.46185
+    },
+    "7_13": {
+      "file": "tile_7_13.ndjson.gz",
+      "count": 204,
+      "min_year": 1995,
+      "max_year": 2024,
+      "west": 94.358346,
+      "east": 94.483679,
+      "south": 28.505429,
+      "north": 28.631597
+    },
+    "-5_-1": {
+      "file": "tile_-5_-1.ndjson.gz",
+      "count": 225,
+      "min_year": 2016,
+      "max_year": 2025,
+      "west": 91.306136,
+      "east": 91.476803,
+      "south": 25.319952,
+      "north": 25.494377
+    },
+    "0_-2": {
+      "file": "tile_0_-2.ndjson.gz",
+      "count": 171,
+      "min_year": 2016,
+      "max_year": 2025,
+      "west": 92.515002,
+      "east": 92.734953,
+      "south": 25.105704,
+      "north": 25.273194
+    },
+    "1_-1": {
+      "file": "tile_1_-1.ndjson.gz",
+      "count": 105,
+      "min_year": 2016,
+      "max_year": 2025,
+      "west": 92.757043,
+      "east": 92.98523,
+      "south": 25.274722,
+      "north": 25.433243
+    },
+    "8_11": {
+      "file": "tile_8_11.ndjson.gz",
+      "count": 671,
+      "min_year": 1995,
+      "max_year": 2025,
+      "west": 94.569102,
+      "east": 94.791802,
+      "south": 27.966417,
+      "north": 28.18401
+    },
+    "10_6": {
+      "file": "tile_10_6.ndjson.gz",
+      "count": 426,
+      "min_year": 2000,
+      "max_year": 2025,
+      "west": 95.028683,
+      "east": 95.258395,
+      "south": 26.830728,
+      "north": 27.050651
+    },
+    "-2_0": {
+      "file": "tile_-2_0.ndjson.gz",
+      "count": 260,
+      "min_year": 1951,
+      "max_year": 2025,
+      "west": 92.008204,
+      "east": 92.21804,
+      "south": 25.50609,
+      "north": 25.699359
+    },
+    "-1_-6": {
+      "file": "tile_-1_-6.ndjson.gz",
+      "count": 21976,
+      "min_year": 1987,
+      "max_year": 2025,
+      "west": 92.290812,
+      "east": 92.498145,
+      "south": 24.208038,
+      "north": 24.372274
+    },
+    "16_8": {
+      "file": "tile_16_8.ndjson.gz",
+      "count": 937,
+      "min_year": 1877,
+      "max_year": 2025,
+      "west": 96.558511,
+      "east": 96.786827,
+      "south": 27.368833,
+      "north": 27.470906
+    },
+    "1_-11": {
+      "file": "tile_1_-11.ndjson.gz",
+      "count": 216,
+      "min_year": 2018,
+      "max_year": 2026,
+      "west": 92.748234,
+      "east": 92.9448,
+      "south": 23.02114,
+      "north": 23.245628
+    },
+    "0_-10": {
+      "file": "tile_0_-10.ndjson.gz",
+      "count": 65,
+      "min_year": 2018,
+      "max_year": 2025,
+      "west": 92.6,
+      "east": 92.744276,
+      "south": 23.312322,
+      "north": 23.469903
+    },
+    "6_-4": {
+      "file": "tile_6_-4.ndjson.gz",
+      "count": 754,
+      "min_year": 2014,
+      "max_year": 2025,
+      "west": 93.98561,
+      "east": 94.198447,
+      "south": 24.598914,
+      "north": 24.81215
+    },
+    "10_12": {
+      "file": "tile_10_12.ndjson.gz",
+      "count": 138,
+      "min_year": 2006,
+      "max_year": 2025,
+      "west": 95.076848,
+      "east": 95.243892,
+      "south": 28.183328,
+      "north": 28.403362
+    },
+    "9_7": {
+      "file": "tile_9_7.ndjson.gz",
+      "count": 443,
+      "min_year": 1910,
+      "max_year": 2025,
+      "west": 94.781071,
+      "east": 94.97281,
+      "south": 27.060991,
+      "north": 27.261635
+    },
+    "-5_-2": {
+      "file": "tile_-5_-2.ndjson.gz",
+      "count": 945,
+      "min_year": 2001,
+      "max_year": 2025,
+      "west": 91.304153,
+      "east": 91.504014,
+      "south": 25.195332,
+      "north": 25.265192
+    },
+    "-6_-2": {
+      "file": "tile_-6_-2.ndjson.gz",
+      "count": 243,
+      "min_year": 1998,
+      "max_year": 2025,
+      "west": 91.01016,
+      "east": 91.241713,
+      "south": 25.210405,
+      "north": 25.261253
+    },
+    "14_14": {
+      "file": "tile_14_14.ndjson.gz",
+      "count": 50,
+      "min_year": 1997,
+      "max_year": 2024,
+      "west": 96.152709,
+      "east": 96.231238,
+      "south": 28.760571,
+      "north": 28.815557
+    },
+    "12_15": {
+      "file": "tile_12_15.ndjson.gz",
+      "count": 123,
+      "min_year": 1997,
+      "max_year": 2025,
+      "west": 95.760628,
+      "east": 95.82987,
+      "south": 28.888225,
+      "north": 29.033786
+    },
+    "-10_1": {
+      "file": "tile_-10_1.ndjson.gz",
+      "count": 582,
+      "min_year": 1950,
+      "max_year": 2025,
+      "west": 90.006103,
+      "east": 90.245062,
+      "south": 25.707132,
+      "north": 25.912989
+    },
+    "10_7": {
+      "file": "tile_10_7.ndjson.gz",
+      "count": 210,
+      "min_year": 1995,
+      "max_year": 2025,
+      "west": 95.032393,
+      "east": 95.277087,
+      "south": 27.056805,
+      "north": 27.27635
+    },
+    "9_11": {
+      "file": "tile_9_11.ndjson.gz",
+      "count": 566,
+      "min_year": 1995,
+      "max_year": 2025,
+      "west": 94.789778,
+      "east": 95.040554,
+      "south": 27.984668,
+      "north": 28.185513
+    },
+    "-4_1": {
+      "file": "tile_-4_1.ndjson.gz",
+      "count": 994,
+      "min_year": 1996,
+      "max_year": 2025,
+      "west": 91.511227,
+      "east": 91.730232,
+      "south": 25.724909,
+      "north": 25.946958
+    },
+    "0_0": {
+      "file": "tile_0_0.ndjson.gz",
+      "count": 467,
+      "min_year": 2013,
+      "max_year": 2025,
+      "west": 92.587763,
+      "east": 92.748492,
+      "south": 25.505096,
+      "north": 25.598113
+    },
+    "8_10": {
+      "file": "tile_8_10.ndjson.gz",
+      "count": 102,
+      "min_year": 1995,
+      "max_year": 2025,
+      "west": 94.686301,
+      "east": 94.762527,
+      "south": 27.768774,
+      "north": 27.957327
+    },
+    "15_12": {
+      "file": "tile_15_12.ndjson.gz",
+      "count": 160,
+      "min_year": 2015,
+      "max_year": 2015,
+      "west": 96.52463,
+      "east": 96.53526,
+      "south": 28.15838,
+      "north": 28.22233
+    },
+    "3_-10": {
+      "file": "tile_3_-10.ndjson.gz",
+      "count": 109,
+      "min_year": 2016,
+      "max_year": 2025,
+      "west": 93.252777,
+      "east": 93.387698,
+      "south": 23.253133,
+      "north": 23.46734
+    },
+    "7_-1": {
+      "file": "tile_7_-1.ndjson.gz",
+      "count": 162,
+      "min_year": 2015,
+      "max_year": 2025,
+      "west": 94.249764,
+      "east": 94.47565,
+      "south": 25.268848,
+      "north": 25.470362
+    },
+    "0_-7": {
+      "file": "tile_0_-7.ndjson.gz",
+      "count": 96,
+      "min_year": 2019,
+      "max_year": 2025,
+      "west": 92.668964,
+      "east": 92.741695,
+      "south": 23.923703,
+      "north": 24.148014
+    },
+    "-1_9": {
+      "file": "tile_-1_9.ndjson.gz",
+      "count": 4,
+      "min_year": 2019,
+      "max_year": 2026,
+      "west": 92.27907,
+      "east": 92.320569,
+      "south": 27.575137,
+      "north": 27.732808
+    },
+    "-4_-7": {
+      "file": "tile_-4_-7.ndjson.gz",
+      "count": 2307,
+      "min_year": 2014,
+      "max_year": 2025,
+      "west": 91.532887,
+      "east": 91.758501,
+      "south": 23.920334,
+      "north": 24.132787
+    },
+    "7_11": {
+      "file": "tile_7_11.ndjson.gz",
+      "count": 10,
+      "min_year": 2014,
+      "max_year": 2019,
+      "west": 94.421688,
+      "east": 94.463619,
+      "south": 27.984333,
+      "north": 27.994934
+    },
+    "10_14": {
+      "file": "tile_10_14.ndjson.gz",
+      "count": 436,
+      "min_year": 2006,
+      "max_year": 2025,
+      "west": 95.078208,
+      "east": 95.187442,
+      "south": 28.648065,
+      "north": 28.840555
+    },
+    "6_-2": {
+      "file": "tile_6_-2.ndjson.gz",
+      "count": 89,
+      "min_year": 1934,
+      "max_year": 2025,
+      "west": 94.01,
+      "east": 94.215532,
+      "south": 25.183548,
+      "north": 25.254444
+    },
+    "1_-6": {
+      "file": "tile_1_-6.ndjson.gz",
+      "count": 420,
+      "min_year": 2015,
+      "max_year": 2025,
+      "west": 92.746913,
+      "east": 92.874279,
+      "south": 24.229755,
+      "north": 24.364771
+    },
+    "7_-3": {
+      "file": "tile_7_-3.ndjson.gz",
+      "count": 146,
+      "min_year": 2016,
+      "max_year": 2025,
+      "west": 94.244977,
+      "east": 94.457199,
+      "south": 24.924409,
+      "north": 25.037312
+    },
+    "-1_10": {
+      "file": "tile_-1_10.ndjson.gz",
+      "count": 12,
+      "min_year": 2019,
+      "max_year": 2019,
+      "west": 92.336954,
+      "east": 92.336954,
+      "south": 27.761587,
+      "north": 27.761587
+    },
+    "13_16": {
+      "file": "tile_13_16.ndjson.gz",
+      "count": 165,
+      "min_year": 2019,
+      "max_year": 2025,
+      "west": 95.856356,
+      "east": 96.09201,
+      "south": 29.068408,
+      "north": 29.191734
+    },
+    "13_15": {
+      "file": "tile_13_15.ndjson.gz",
+      "count": 1146,
+      "min_year": 2016,
+      "max_year": 2025,
+      "west": 95.833077,
+      "east": 96.014873,
+      "south": 28.843249,
+      "north": 29.05702
+    },
+    "-7_-1": {
+      "file": "tile_-7_-1.ndjson.gz",
+      "count": 115,
+      "min_year": 2021,
+      "max_year": 2025,
+      "west": 90.765062,
+      "east": 90.992396,
+      "south": 25.267186,
+      "north": 25.42335
+    },
+    "3_2": {
+      "file": "tile_3_2.ndjson.gz",
+      "count": 74,
+      "min_year": 2020,
+      "max_year": 2025,
+      "west": 93.26992,
+      "east": 93.496828,
+      "south": 25.970258,
+      "north": 26.046616
+    },
+    "-11_0": {
+      "file": "tile_-11_0.ndjson.gz",
+      "count": 572,
+      "min_year": 2020,
+      "max_year": 2025,
+      "west": 89.87599,
+      "east": 90.001276,
+      "south": 25.476828,
+      "north": 25.670585
+    },
+    "-6_2": {
+      "file": "tile_-6_2.ndjson.gz",
+      "count": 1049,
+      "min_year": 1952,
+      "max_year": 2025,
+      "west": 91.0,
+      "east": 91.242085,
+      "south": 25.945639,
+      "north": 26.101867
+    },
+    "-10_-1": {
+      "file": "tile_-10_-1.ndjson.gz",
+      "count": 432,
+      "min_year": 2020,
+      "max_year": 2025,
+      "west": 90.014158,
+      "east": 90.256295,
+      "south": 25.32555,
+      "north": 25.480013
+    },
+    "-9_2": {
+      "file": "tile_-9_2.ndjson.gz",
+      "count": 633,
+      "min_year": 2015,
+      "max_year": 2025,
+      "west": 90.256509,
+      "east": 90.429035,
+      "south": 25.935894,
+      "north": 26.139047
+    },
+    "4_-5": {
+      "file": "tile_4_-5.ndjson.gz",
+      "count": 94,
+      "min_year": 2014,
+      "max_year": 2022,
+      "west": 93.606439,
+      "east": 93.728824,
+      "south": 24.376483,
+      "north": 24.565031
+    },
+    "3_-3": {
+      "file": "tile_3_-3.ndjson.gz",
+      "count": 52,
+      "min_year": 2019,
+      "max_year": 2023,
+      "west": 93.315604,
+      "east": 93.478611,
+      "south": 24.917023,
+      "north": 24.999903
+    },
+    "-10_-2": {
+      "file": "tile_-10_-2.ndjson.gz",
+      "count": 207,
+      "min_year": 2020,
+      "max_year": 2025,
+      "west": 90.076644,
+      "east": 90.243492,
+      "south": 25.203713,
+      "north": 25.248298
+    },
+    "-11_-1": {
+      "file": "tile_-11_-1.ndjson.gz",
+      "count": 602,
+      "min_year": 2020,
+      "max_year": 2025,
+      "west": 89.857043,
+      "east": 89.994147,
+      "south": 25.303934,
+      "north": 25.476133
+    },
+    "-1_1": {
+      "file": "tile_-1_1.ndjson.gz",
+      "count": 79,
+      "min_year": 2020,
+      "max_year": 2025,
+      "west": 92.362751,
+      "east": 92.499332,
+      "south": 25.726557,
+      "north": 25.914968
+    },
+    "-11_1": {
+      "file": "tile_-11_1.ndjson.gz",
+      "count": 353,
+      "min_year": 2019,
+      "max_year": 2023,
+      "west": 89.894214,
+      "east": 90.003268,
+      "south": 25.724751,
+      "north": 25.916442
+    },
+    "-10_5": {
+      "file": "tile_-10_5.ndjson.gz",
+      "count": 1230,
+      "min_year": 2018,
+      "max_year": 2025,
+      "west": 90.020025,
+      "east": 90.232842,
+      "south": 26.608453,
+      "north": 26.819928
+    },
+    "10_5": {
+      "file": "tile_10_5.ndjson.gz",
+      "count": 277,
+      "min_year": 2012,
+      "max_year": 2025,
+      "west": 95.020859,
+      "east": 95.22,
+      "south": 26.636934,
+      "north": 26.82066
+    },
+    "9_9": {
+      "file": "tile_9_9.ndjson.gz",
+      "count": 780,
+      "min_year": 2011,
+      "max_year": 2025,
+      "west": 94.786239,
+      "east": 94.995815,
+      "south": 27.508138,
+      "north": 27.733514
+    },
+    "-3_10": {
+      "file": "tile_-3_10.ndjson.gz",
+      "count": 22,
+      "min_year": 2005,
+      "max_year": 2024,
+      "west": 91.781742,
+      "east": 91.989944,
+      "south": 27.757096,
+      "north": 27.782028
+    },
+    "-2_10": {
+      "file": "tile_-2_10.ndjson.gz",
+      "count": 8,
+      "min_year": 2020,
+      "max_year": 2025,
+      "west": 92.01407,
+      "east": 92.222885,
+      "south": 27.757317,
+      "north": 27.812011
+    },
+    "-2_-4": {
+      "file": "tile_-2_-4.ndjson.gz",
+      "count": 11,
+      "min_year": 2021,
+      "max_year": 2021,
+      "west": 92.250492,
+      "east": 92.250492,
+      "south": 24.656966,
+      "north": 24.656966
+    },
+    "7_-4": {
+      "file": "tile_7_-4.ndjson.gz",
+      "count": 74,
+      "min_year": 2021,
+      "max_year": 2022,
+      "west": 94.257252,
+      "east": 94.274034,
+      "south": 24.662355,
+      "north": 24.688659
+    },
+    "7_7": {
+      "file": "tile_7_7.ndjson.gz",
+      "count": 525,
+      "min_year": 1995,
+      "max_year": 2025,
+      "west": 94.282492,
+      "east": 94.503927,
+      "south": 27.065752,
+      "north": 27.276078
+    },
+    "1_-14": {
+      "file": "tile_1_-14.ndjson.gz",
+      "count": 257,
+      "min_year": 2009,
+      "max_year": 2025,
+      "west": 92.783909,
+      "east": 92.98571,
+      "south": 22.367373,
+      "north": 22.539775
+    },
+    "-7_3": {
+      "file": "tile_-7_3.ndjson.gz",
+      "count": 647,
+      "min_year": 2013,
+      "max_year": 2025,
+      "west": 90.780617,
+      "east": 90.994948,
+      "south": 26.224077,
+      "north": 26.354207
+    },
+    "1_-12": {
+      "file": "tile_1_-12.ndjson.gz",
+      "count": 1090,
+      "min_year": 2014,
+      "max_year": 2026,
+      "west": 92.744524,
+      "east": 92.98187,
+      "south": 22.794659,
+      "north": 23.017839
+    },
+    "2_-11": {
+      "file": "tile_2_-11.ndjson.gz",
+      "count": 219,
+      "min_year": 2021,
+      "max_year": 2026,
+      "west": 93.037948,
+      "east": 93.230988,
+      "south": 23.0972,
+      "north": 23.198006
+    },
+    "0_1": {
+      "file": "tile_0_1.ndjson.gz",
+      "count": 260,
+      "min_year": 2016,
+      "max_year": 2025,
+      "west": 92.51658,
+      "east": 92.699512,
+      "south": 25.757428,
+      "north": 25.924979
+    },
+    "0_8": {
+      "file": "tile_0_8.ndjson.gz",
+      "count": 311,
+      "min_year": 2021,
+      "max_year": 2025,
+      "west": 92.506234,
+      "east": 92.697438,
+      "south": 27.306549,
+      "north": 27.44714
+    },
+    "2_-8": {
+      "file": "tile_2_-8.ndjson.gz",
+      "count": 598,
+      "min_year": 2004,
+      "max_year": 2025,
+      "west": 93.040974,
+      "east": 93.234348,
+      "south": 23.69818,
+      "north": 23.9068
+    },
+    "-11_5": {
+      "file": "tile_-11_5.ndjson.gz",
+      "count": 1240,
+      "min_year": 2018,
+      "max_year": 2025,
+      "west": 89.8651,
+      "east": 89.980733,
+      "south": 26.614384,
+      "north": 26.73504
+    },
+    "2_3": {
+      "file": "tile_2_3.ndjson.gz",
+      "count": 234,
+      "min_year": 2017,
+      "max_year": 2025,
+      "west": 93.010266,
+      "east": 93.200781,
+      "south": 26.176681,
+      "north": 26.344367
+    },
+    "-9_-2": {
+      "file": "tile_-9_-2.ndjson.gz",
+      "count": 531,
+      "min_year": 2021,
+      "max_year": 2025,
+      "west": 90.295534,
+      "east": 90.511069,
+      "south": 25.160872,
+      "north": 25.258794
+    },
+    "1_1": {
+      "file": "tile_1_1.ndjson.gz",
+      "count": 1255,
+      "min_year": 2013,
+      "max_year": 2025,
+      "west": 92.765307,
+      "east": 92.999533,
+      "south": 25.732834,
+      "north": 25.94944
+    },
+    "-6_-9": {
+      "file": "tile_-6_-9.ndjson.gz",
+      "count": 3426,
+      "min_year": 2016,
+      "max_year": 2025,
+      "west": 91.165729,
+      "east": 91.273727,
+      "south": 23.476004,
+      "north": 23.6918
+    },
+    "-6_0": {
+      "file": "tile_-6_0.ndjson.gz",
+      "count": 62,
+      "min_year": 2021,
+      "max_year": 2025,
+      "west": 91.077456,
+      "east": 91.247037,
+      "south": 25.499946,
+      "north": 25.69159
+    },
+    "6_9": {
+      "file": "tile_6_9.ndjson.gz",
+      "count": 47,
+      "min_year": 1995,
+      "max_year": 2025,
+      "west": 94.141627,
+      "east": 94.273547,
+      "south": 27.531888,
+      "north": 27.664697
+    },
+    "0_-12": {
+      "file": "tile_0_-12.ndjson.gz",
+      "count": 101,
+      "min_year": 2021,
+      "max_year": 2026,
+      "west": 92.514224,
+      "east": 92.73641,
+      "south": 22.8241,
+      "north": 22.995056
+    },
+    "-3_-8": {
+      "file": "tile_-3_-8.ndjson.gz",
+      "count": 17792,
+      "min_year": 2017,
+      "max_year": 2025,
+      "west": 91.765266,
+      "east": 91.957576,
+      "south": 23.707844,
+      "north": 23.92125
+    },
+    "-3_-7": {
+      "file": "tile_-3_-7.ndjson.gz",
+      "count": 3117,
+      "min_year": 2017,
+      "max_year": 2025,
+      "west": 91.767039,
+      "east": 92.008005,
+      "south": 23.921853,
+      "north": 24.144915
+    },
+    "2_-10": {
+      "file": "tile_2_-10.ndjson.gz",
+      "count": 40,
+      "min_year": 2018,
+      "max_year": 2025,
+      "west": 93.111307,
+      "east": 93.200509,
+      "south": 23.246867,
+      "north": 23.470028
+    },
+    "4_2": {
+      "file": "tile_4_2.ndjson.gz",
+      "count": 14,
+      "min_year": 2021,
+      "max_year": 2025,
+      "west": 93.540973,
+      "east": 93.750061,
+      "south": 25.95491,
+      "north": 26.051386
+    },
+    "-4_-10": {
+      "file": "tile_-4_-10.ndjson.gz",
+      "count": 145,
+      "min_year": 2012,
+      "max_year": 2025,
+      "west": 91.533253,
+      "east": 91.760245,
+      "south": 23.262598,
+      "north": 23.453827
+    },
+    "-3_-10": {
+      "file": "tile_-3_-10.ndjson.gz",
+      "count": 67,
+      "min_year": 2014,
+      "max_year": 2025,
+      "west": 91.767,
+      "east": 91.890626,
+      "south": 23.419861,
+      "north": 23.461
+    },
+    "3_-8": {
+      "file": "tile_3_-8.ndjson.gz",
+      "count": 1246,
+      "min_year": 2001,
+      "max_year": 2025,
+      "west": 93.239045,
+      "east": 93.3889,
+      "south": 23.695808,
+      "north": 23.919615
+    },
+    "2_8": {
+      "file": "tile_2_8.ndjson.gz",
+      "count": 136,
+      "min_year": 1950,
+      "max_year": 2023,
+      "west": 93.010842,
+      "east": 93.07,
+      "south": 27.332874,
+      "north": 27.503488
+    },
+    "-4_-12": {
+      "file": "tile_-4_-12.ndjson.gz",
+      "count": 78,
+      "min_year": 2019,
+      "max_year": 2024,
+      "west": 91.586963,
+      "east": 91.723208,
+      "south": 22.976657,
+      "north": 23.008664
+    },
+    "2_-7": {
+      "file": "tile_2_-7.ndjson.gz",
+      "count": 3,
+      "min_year": 2022,
+      "max_year": 2025,
+      "west": 93.209499,
+      "east": 93.213703,
+      "south": 23.946974,
+      "north": 23.969788
+    },
+    "-4_-11": {
+      "file": "tile_-4_-11.ndjson.gz",
+      "count": 282,
+      "min_year": 2020,
+      "max_year": 2025,
+      "west": 91.533286,
+      "east": 91.741819,
+      "south": 23.021198,
+      "north": 23.242815
+    },
+    "2_-12": {
+      "file": "tile_2_-12.ndjson.gz",
+      "count": 226,
+      "min_year": 2019,
+      "max_year": 2025,
+      "west": 92.989398,
+      "east": 93.091603,
+      "south": 22.794937,
+      "north": 22.998347
+    },
+    "5_-1": {
+      "file": "tile_5_-1.ndjson.gz",
+      "count": 91,
+      "min_year": 2019,
+      "max_year": 2022,
+      "west": 93.842711,
+      "east": 93.969347,
+      "south": 25.4,
+      "north": 25.484005
+    },
+    "-4_-6": {
+      "file": "tile_-4_-6.ndjson.gz",
+      "count": 11,
+      "min_year": 2016,
+      "max_year": 2026,
+      "west": 91.657837,
+      "east": 91.760532,
+      "south": 24.161926,
+      "north": 24.222775
+    },
+    "-5_-11": {
+      "file": "tile_-5_-11.ndjson.gz",
+      "count": 1472,
+      "min_year": 2022,
+      "max_year": 2025,
+      "west": 91.35678,
+      "east": 91.501935,
+      "south": 23.084336,
+      "north": 23.242232
+    },
+    "-7_0": {
+      "file": "tile_-7_0.ndjson.gz",
+      "count": 66,
+      "min_year": 2022,
+      "max_year": 2025,
+      "west": 90.794919,
+      "east": 90.976918,
+      "south": 25.531619,
+      "north": 25.684257
+    },
+    "10_15": {
+      "file": "tile_10_15.ndjson.gz",
+      "count": 2,
+      "min_year": 2022,
+      "max_year": 2022,
+      "west": 95.072116,
+      "east": 95.077011,
+      "south": 28.886879,
+      "north": 28.897728
+    },
+    "11_5": {
+      "file": "tile_11_5.ndjson.gz",
+      "count": 298,
+      "min_year": 2022,
+      "max_year": 2025,
+      "west": 95.313972,
+      "east": 95.463349,
+      "south": 26.70113,
+      "north": 26.800601
+    },
+    "1_9": {
+      "file": "tile_1_9.ndjson.gz",
+      "count": 32,
+      "min_year": 2021,
+      "max_year": 2025,
+      "west": 92.77857,
+      "east": 92.983992,
+      "south": 27.528028,
+      "north": 27.744211
+    },
+    "9_10": {
+      "file": "tile_9_10.ndjson.gz",
+      "count": 13,
+      "min_year": 2018,
+      "max_year": 2024,
+      "west": 94.906239,
+      "east": 94.981854,
+      "south": 27.73579,
+      "north": 27.759572
+    },
+    "1_10": {
+      "file": "tile_1_10.ndjson.gz",
+      "count": 13,
+      "min_year": 2021,
+      "max_year": 2021,
+      "west": 92.930573,
+      "east": 92.940375,
+      "south": 27.76018,
+      "north": 27.78491
+    },
+    "-2_-7": {
+      "file": "tile_-2_-7.ndjson.gz",
+      "count": 942,
+      "min_year": 2016,
+      "max_year": 2025,
+      "west": 92.008122,
+      "east": 92.234196,
+      "south": 23.94345,
+      "north": 24.147227
+    },
+    "8_-3": {
+      "file": "tile_8_-3.ndjson.gz",
+      "count": 169,
+      "min_year": 2016,
+      "max_year": 2022,
+      "west": 94.534416,
+      "east": 94.665093,
+      "south": 24.962776,
+      "north": 25.004869
+    },
+    "4_12": {
+      "file": "tile_4_12.ndjson.gz",
+      "count": 59,
+      "min_year": 2023,
+      "max_year": 2023,
+      "west": 93.535289,
+      "east": 93.628457,
+      "south": 28.355862,
+      "north": 28.371422
+    },
+    "6_10": {
+      "file": "tile_6_10.ndjson.gz",
+      "count": 146,
+      "min_year": 2023,
+      "max_year": 2025,
+      "west": 94.041198,
+      "east": 94.261443,
+      "south": 27.762677,
+      "north": 27.966722
+    },
+    "3_13": {
+      "file": "tile_3_13.ndjson.gz",
+      "count": 81,
+      "min_year": 2023,
+      "max_year": 2023,
+      "west": 93.454088,
+      "east": 93.464726,
+      "south": 28.441785,
+      "north": 28.506881
+    },
+    "2_9": {
+      "file": "tile_2_9.ndjson.gz",
+      "count": 934,
+      "min_year": 2023,
+      "max_year": 2024,
+      "west": 93.021799,
+      "east": 93.172622,
+      "south": 27.603276,
+      "north": 27.744839
+    },
+    "3_12": {
+      "file": "tile_3_12.ndjson.gz",
+      "count": 32,
+      "min_year": 2023,
+      "max_year": 2023,
+      "west": 93.325885,
+      "east": 93.487561,
+      "south": 28.361734,
+      "north": 28.421107
+    },
+    "2_13": {
+      "file": "tile_2_13.ndjson.gz",
+      "count": 105,
+      "min_year": 2023,
+      "max_year": 2023,
+      "west": 93.189534,
+      "east": 93.217705,
+      "south": 28.431885,
+      "north": 28.439016
+    },
+    "14_16": {
+      "file": "tile_14_16.ndjson.gz",
+      "count": 242,
+      "min_year": 2022,
+      "max_year": 2025,
+      "west": 96.112545,
+      "east": 96.183711,
+      "south": 29.130965,
+      "north": 29.287624
+    },
+    "6_-6": {
+      "file": "tile_6_-6.ndjson.gz",
+      "count": 11,
+      "min_year": 2022,
+      "max_year": 2023,
+      "west": 94.193697,
+      "east": 94.217311,
+      "south": 24.338881,
+      "north": 24.354601
+    },
+    "9_3": {
+      "file": "tile_9_3.ndjson.gz",
+      "count": 44,
+      "min_year": 2023,
+      "max_year": 2025,
+      "west": 94.779195,
+      "east": 94.87971,
+      "south": 26.22948,
+      "north": 26.363886
+    },
+    "10_2": {
+      "file": "tile_10_2.ndjson.gz",
+      "count": 14,
+      "min_year": 2023,
+      "max_year": 2025,
+      "west": 95.059337,
+      "east": 95.119008,
+      "south": 26.035102,
+      "north": 26.069902
+    },
+    "6_12": {
+      "file": "tile_6_12.ndjson.gz",
+      "count": 23,
+      "min_year": 1998,
+      "max_year": 2023,
+      "west": 94.067,
+      "east": 94.156797,
+      "south": 28.219265,
+      "north": 28.271218
+    },
+    "4_9": {
+      "file": "tile_4_9.ndjson.gz",
+      "count": 88,
+      "min_year": 2023,
+      "max_year": 2023,
+      "west": 93.596428,
+      "east": 93.634843,
+      "south": 27.641888,
+      "north": 27.69379
+    },
+    "2_0": {
+      "file": "tile_2_0.ndjson.gz",
+      "count": 52,
+      "min_year": 2022,
+      "max_year": 2023,
+      "west": 93.085583,
+      "east": 93.118862,
+      "south": 25.501684,
+      "north": 25.684902
+    },
+    "6_14": {
+      "file": "tile_6_14.ndjson.gz",
+      "count": 38,
+      "min_year": 2023,
+      "max_year": 2026,
+      "west": 94.243181,
+      "east": 94.289585,
+      "south": 28.771208,
+      "north": 28.846488
+    },
+    "5_12": {
+      "file": "tile_5_12.ndjson.gz",
+      "count": 20,
+      "min_year": 2023,
+      "max_year": 2023,
+      "west": 93.83482,
+      "east": 93.934113,
+      "south": 28.368823,
+      "north": 28.392771
+    },
+    "9_4": {
+      "file": "tile_9_4.ndjson.gz",
+      "count": 164,
+      "min_year": 2023,
+      "max_year": 2025,
+      "west": 94.813498,
+      "east": 95.002663,
+      "south": 26.392481,
+      "north": 26.515735
+    },
+    "-4_10": {
+      "file": "tile_-4_10.ndjson.gz",
+      "count": 22,
+      "min_year": 2023,
+      "max_year": 2023,
+      "west": 91.733701,
+      "east": 91.733701,
+      "south": 27.782764,
+      "north": 27.782764
+    },
+    "-6_1": {
+      "file": "tile_-6_1.ndjson.gz",
+      "count": 82,
+      "min_year": 2021,
+      "max_year": 2025,
+      "west": 91.017358,
+      "east": 91.183374,
+      "south": 25.812583,
+      "north": 25.938116
+    },
+    "1_-13": {
+      "file": "tile_1_-13.ndjson.gz",
+      "count": 106,
+      "min_year": 2023,
+      "max_year": 2025,
+      "west": 92.839413,
+      "east": 92.986875,
+      "south": 22.590863,
+      "north": 22.79449
+    },
+    "2_10": {
+      "file": "tile_2_10.ndjson.gz",
+      "count": 83,
+      "min_year": 2023,
+      "max_year": 2025,
+      "west": 93.021084,
+      "east": 93.18528,
+      "south": 27.757404,
+      "north": 27.962679
+    },
+    "3_7": {
+      "file": "tile_3_7.ndjson.gz",
+      "count": 14,
+      "min_year": 2023,
+      "max_year": 2023,
+      "west": 93.327605,
+      "east": 93.327605,
+      "south": 27.103608,
+      "north": 27.103608
+    },
+    "1_-16": {
+      "file": "tile_1_-16.ndjson.gz",
+      "count": 660,
+      "min_year": 2023,
+      "max_year": 2025,
+      "west": 92.882168,
+      "east": 92.952867,
+      "south": 21.942951,
+      "north": 22.103427
+    },
+    "0_-14": {
+      "file": "tile_0_-14.ndjson.gz",
+      "count": 4,
+      "min_year": 2023,
+      "max_year": 2023,
+      "west": 92.629097,
+      "east": 92.629097,
+      "south": 22.488058,
+      "north": 22.488058
+    },
+    "3_8": {
+      "file": "tile_3_8.ndjson.gz",
+      "count": 2,
+      "min_year": 1946,
+      "max_year": 1947,
+      "west": 93.466667,
+      "east": 93.466667,
+      "south": 27.333333,
+      "north": 27.333333
+    },
+    "2_-3": {
+      "file": "tile_2_-3.ndjson.gz",
+      "count": 37,
+      "min_year": 1990,
+      "max_year": 2021,
+      "west": 93.0,
+      "east": 93.058318,
+      "south": 24.98649,
+      "north": 25.0
+    },
+    "5_10": {
+      "file": "tile_5_10.ndjson.gz",
+      "count": 9,
+      "min_year": 2024,
+      "max_year": 2025,
+      "west": 93.92376,
+      "east": 94.013911,
+      "south": 27.758391,
+      "north": 27.843531
+    },
+    "9_5": {
+      "file": "tile_9_5.ndjson.gz",
+      "count": 17,
+      "min_year": 2022,
+      "max_year": 2025,
+      "west": 94.830992,
+      "east": 95.002171,
+      "south": 26.692696,
+      "north": 26.745217
+    },
+    "-3_8": {
+      "file": "tile_-3_8.ndjson.gz",
+      "count": 16,
+      "min_year": 2024,
+      "max_year": 2024,
+      "west": 91.741997,
+      "east": 91.775615,
+      "south": 27.503796,
+      "north": 27.52015
+    },
+    "4_-1": {
+      "file": "tile_4_-1.ndjson.gz",
+      "count": 61,
+      "min_year": 2013,
+      "max_year": 2025,
+      "west": 93.499746,
+      "east": 93.515625,
+      "south": 25.358531,
+      "north": 25.482951
+    },
+    "-3_-11": {
+      "file": "tile_-3_-11.ndjson.gz",
+      "count": 111,
+      "min_year": 2024,
+      "max_year": 2024,
+      "west": 91.782158,
+      "east": 91.784985,
+      "south": 23.193181,
+      "north": 23.195933
+    },
+    "11_6": {
+      "file": "tile_11_6.ndjson.gz",
+      "count": 128,
+      "min_year": 2024,
+      "max_year": 2025,
+      "west": 95.365753,
+      "east": 95.503163,
+      "south": 26.827893,
+      "north": 26.993732
+    },
+    "5_14": {
+      "file": "tile_5_14.ndjson.gz",
+      "count": 71,
+      "min_year": 2017,
+      "max_year": 2019,
+      "west": 93.979467,
+      "east": 94.011,
+      "south": 28.656,
+      "north": 28.662206
+    },
+    "3_-7": {
+      "file": "tile_3_-7.ndjson.gz",
+      "count": 40,
+      "min_year": 2003,
+      "max_year": 2025,
+      "west": 93.271843,
+      "east": 93.335141,
+      "south": 23.923123,
+      "north": 24.137837
+    },
+    "-3_-5": {
+      "file": "tile_-3_-5.ndjson.gz",
+      "count": 28,
+      "min_year": 2024,
+      "max_year": 2024,
+      "west": 92.00258,
+      "east": 92.00258,
+      "south": 24.387035,
+      "north": 24.387035
+    },
+    "-4_8": {
+      "file": "tile_-4_8.ndjson.gz",
+      "count": 103,
+      "min_year": 2024,
+      "max_year": 2025,
+      "west": 91.646378,
+      "east": 91.72323,
+      "south": 27.49406,
+      "north": 27.52227
+    },
+    "2_-14": {
+      "file": "tile_2_-14.ndjson.gz",
+      "count": 380,
+      "min_year": 2009,
+      "max_year": 2025,
+      "west": 92.987305,
+      "east": 93.062554,
+      "south": 22.418105,
+      "north": 22.526142
+    },
+    "15_14": {
+      "file": "tile_15_14.ndjson.gz",
+      "count": 77,
+      "min_year": 2024,
+      "max_year": 2024,
+      "west": 96.361332,
+      "east": 96.526397,
+      "south": 28.742106,
+      "north": 28.790764
+    },
+    "-10_6": {
+      "file": "tile_-10_6.ndjson.gz",
+      "count": 23,
+      "min_year": 2024,
+      "max_year": 2024,
+      "west": 90.207615,
+      "east": 90.207615,
+      "south": 26.839897,
+      "north": 26.839897
+    },
+    "3_-4": {
+      "file": "tile_3_-4.ndjson.gz",
+      "count": 39,
+      "min_year": 2013,
+      "max_year": 2018,
+      "west": 93.260958,
+      "east": 93.463163,
+      "south": 24.736842,
+      "north": 24.772388
+    },
+    "-6_-10": {
+      "file": "tile_-6_-10.ndjson.gz",
+      "count": 87,
+      "min_year": 2024,
+      "max_year": 2025,
+      "west": 91.263362,
+      "east": 91.272262,
+      "south": 23.441882,
+      "north": 23.466003
+    },
+    "7_14": {
+      "file": "tile_7_14.ndjson.gz",
+      "count": 28,
+      "min_year": 2024,
+      "max_year": 2025,
+      "west": 94.306211,
+      "east": 94.320356,
+      "south": 28.828374,
+      "north": 28.833097
+    },
+    "1_-7": {
+      "file": "tile_1_-7.ndjson.gz",
+      "count": 5,
+      "min_year": 2012,
+      "max_year": 2012,
+      "west": 92.917706,
+      "east": 92.917706,
+      "south": 24.086679,
+      "north": 24.086679
+    },
+    "5_13": {
+      "file": "tile_5_13.ndjson.gz",
+      "count": 19,
+      "min_year": 2024,
+      "max_year": 2024,
+      "west": 94.03336,
+      "east": 94.03336,
+      "south": 28.634508,
+      "north": 28.634508
+    },
+    "4_-7": {
+      "file": "tile_4_-7.ndjson.gz",
+      "count": 433,
+      "min_year": 2011,
+      "max_year": 2025,
+      "west": 93.548636,
+      "east": 93.59632,
+      "south": 23.962615,
+      "north": 24.136931
+    },
+    "12_13": {
+      "file": "tile_12_13.ndjson.gz",
+      "count": 35,
+      "min_year": 2024,
+      "max_year": 2025,
+      "west": 95.596972,
+      "east": 95.820997,
+      "south": 28.511023,
+      "north": 28.557696
+    },
+    "2_11": {
+      "file": "tile_2_11.ndjson.gz",
+      "count": 21,
+      "min_year": 1988,
+      "max_year": 2025,
+      "west": 93.08264,
+      "east": 93.225802,
+      "south": 28.004313,
+      "north": 28.200282
+    },
+    "1_8": {
+      "file": "tile_1_8.ndjson.gz",
+      "count": 28,
+      "min_year": 2024,
+      "max_year": 2025,
+      "west": 92.760118,
+      "east": 92.807164,
+      "south": 27.303721,
+      "north": 27.462297
+    },
+    "18_7": {
+      "file": "tile_18_7.ndjson.gz",
+      "count": 2,
+      "min_year": 2024,
+      "max_year": 2024,
+      "west": 97.083156,
+      "east": 97.083156,
+      "south": 27.216724,
+      "north": 27.216724
+    },
+    "2_-15": {
+      "file": "tile_2_-15.ndjson.gz",
+      "count": 2,
+      "min_year": 2010,
+      "max_year": 2010,
+      "west": 93.14,
+      "east": 93.14,
+      "south": 22.3,
+      "north": 22.3
+    },
+    "10_4": {
+      "file": "tile_10_4.ndjson.gz",
+      "count": 74,
+      "min_year": 2025,
+      "max_year": 2025,
+      "west": 95.017025,
+      "east": 95.053625,
+      "south": 26.400945,
+      "north": 26.430423
+    },
+    "3_11": {
+      "file": "tile_3_11.ndjson.gz",
+      "count": 68,
+      "min_year": 2025,
+      "max_year": 2025,
+      "west": 93.334511,
+      "east": 93.460827,
+      "south": 28.063929,
+      "north": 28.169141
+    },
+    "3_10": {
+      "file": "tile_3_10.ndjson.gz",
+      "count": 10,
+      "min_year": 2025,
+      "max_year": 2025,
+      "west": 93.357942,
+      "east": 93.496544,
+      "south": 27.887691,
+      "north": 27.907434
+    },
+    "3_-11": {
+      "file": "tile_3_-11.ndjson.gz",
+      "count": 494,
+      "min_year": 2013,
+      "max_year": 2025,
+      "west": 93.247694,
+      "east": 93.324014,
+      "south": 23.046572,
+      "north": 23.192936
+    },
+    "14_17": {
+      "file": "tile_14_17.ndjson.gz",
+      "count": 8,
+      "min_year": 2025,
+      "max_year": 2025,
+      "west": 96.112922,
+      "east": 96.117605,
+      "south": 29.296397,
+      "north": 29.315407
+    },
+    "18_12": {
+      "file": "tile_18_12.ndjson.gz",
+      "count": 6,
+      "min_year": 2025,
+      "max_year": 2025,
+      "west": 97.134571,
+      "east": 97.197362,
+      "south": 28.250862,
+      "north": 28.299586
+    },
+    "0_-11": {
+      "file": "tile_0_-11.ndjson.gz",
+      "count": 1,
+      "min_year": 2025,
+      "max_year": 2025,
+      "west": 92.590454,
+      "east": 92.590454,
+      "south": 23.19779,
+      "north": 23.19779
+    },
+    "4_10": {
+      "file": "tile_4_10.ndjson.gz",
+      "count": 1,
+      "min_year": 2025,
+      "max_year": 2025,
+      "west": 93.518052,
+      "east": 93.518052,
+      "south": 27.896353,
+      "north": 27.896353
+    }
+  }
+}
