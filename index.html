@@ -427,12 +427,15 @@ function setObservationStatus(message, error=false) {
 }
 async function fetchObservationResource(url, label) {
   let response;
+  const separator = url.includes("?") ? "&" : "?";
+  const freshUrl = url + separator + "pokkhi_data_version=2";
   try {
-    response = await fetch(url, {cache:"no-cache"});
+    // Avoid reusing stale partial (206) responses from the browser or an intermediary cache.
+    response = await fetch(freshUrl, {cache:"no-store"});
   } catch (error) {
-    throw new Error(label + " could not be fetched: " + url + " (" + error.message + "). Check the browser network request for this exact file.");
+    throw new Error(label + " could not be fetched: " + freshUrl + " (" + error.message + "). Check the browser network request for this exact file.");
   }
-  if (!response.ok) throw new Error(label + " request failed (" + response.status + "): " + url);
+  if (!response.ok) throw new Error(label + " request failed (" + response.status + "): " + freshUrl);
   return response;
 }
 function valueOf(record, names) {
