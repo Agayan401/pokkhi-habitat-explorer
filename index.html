@@ -686,6 +686,10 @@ async function searchNearbyObservations() {
     if (!groups.length) {
       speciesResults.innerHTML="<li>No records matched the exact radius and date filters.</li>";
     } else {
+      if (document.getElementById("species-sort").value==="family") {
+        populateFamilySelect();
+        document.getElementById("family-select").value="";
+      }
       renderSpeciesGroups();
     }
     const markerLimit=600;
