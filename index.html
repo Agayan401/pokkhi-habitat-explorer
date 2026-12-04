@@ -861,7 +861,35 @@ async function prepareSpeciesExplorer(){
     else setSpeciesExplorerStatus("Selected: "+speciesExplorerSelection.common_name+" ("+speciesExplorerSelection.scientific_name+").");
   });
 }
-async function scanSpeciesTile(entry,taxonId,from,to,stateFilter){
+let speciesCacheDbPromise=null;
+function openSpeciesCacheDb(){
+  if(speciesCacheDbPromise) return speciesCacheDbPromise;
+  speciesCacheDbPromise=new Promise((resolve,reject)=>{
+    if(!("indexedDB" in window)){resolve(null);return;}
+    const request=indexedDB.open("pokkhi_species_cache_v1",1);
+    request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("species"))db.createObjectStore("species",{keyPath:"taxon"});};
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>resolve(null);
+  });
+  return speciesCacheDbPromise;
+}
+async function readSpeciesCache(taxonId){
+  const db=await openSpeciesCacheDb();if(!db)return null;
+  return new Promise(resolve=>{
+    try{const request=db.transaction("species","readonly").objectStore("species").get(taxonId);
+      request.onsuccess=()=>resolve(request.result?.records||null);request.onerror=()=>resolve(null);
+    }catch(_){resolve(null);}
+  });
+}
+async function writeSpeciesCache(taxonId,records){
+  const db=await openSpeciesCacheDb();if(!db)return false;
+  return new Promise(resolve=>{
+    try{const request=db.transaction("species","readwrite").objectStore("species").put({taxon:taxonId,records,savedAt:Date.now()});
+      request.onsuccess=()=>resolve(true);request.onerror=()=>resolve(false);
+    }catch(_){resolve(false);}
+  });
+}
+async function scanSpeciesTile(entry,taxonId){
   const url=OBSERVATION_TILE_BASE+entry.file;
   const response=await fetchObservationResource(url,"Species observation tile");
   const compressed=await response.arrayBuffer();
@@ -875,10 +903,8 @@ async function scanSpeciesTile(entry,taxonId,from,to,stateFilter){
     try{raw=JSON.parse(lines[i]);}catch(error){throw new Error("Invalid NDJSON in "+entry.file+" line "+(i+1)+": "+error.message);}
     if(String(valueOf(raw,["taxon","pokkhi_taxon_id"])||"")!==taxonId) continue;
     const item=normaliseObservation(raw,taxonSpeciesMap);
-    if(!dateMatches(item,from,to)) continue;
-    if(stateFilter && item.state.toLocaleLowerCase()!==stateFilter.toLocaleLowerCase()) continue;
     if(!Number.isFinite(item.lat)||!Number.isFinite(item.lon)) continue;
-    matches.push(item);
+    matches.push({id:item.id,date:item.date,year:item.year,lat:item.lat,lon:item.lon,state:item.state,basisOfRecord:item.basisOfRecord});
   }
   return matches;
 }
@@ -902,25 +928,37 @@ async function exploreSelectedSpecies(){
   speciesExplorerMarkers.clearLayers();
   try{
     const [manifest,speciesMap]=await Promise.all([loadObservationManifest(),loadTaxonSpeciesMap()]);
-    const entries=Object.values(manifest.tiles).filter(entry=>
-      entry.max_year>=Number(from.slice(0,4)) && entry.min_year<=Number(to.slice(0,4))
+    let allSpeciesRecords=await readSpeciesCache(speciesExplorerSelection.taxon);
+    if(allSpeciesRecords){
+      setSpeciesExplorerStatus("Loaded "+allSpeciesRecords.length.toLocaleString()+" cached records for this species.");
+      speciesExplorerProgressBar.style.width="100%";
+    }else{
+      const entries=Object.values(manifest.tiles);
+      const found=[];
+      let next=0,completed=0,failed=null;
+      const worker=async()=>{
+        while(next<entries.length && !failed && run===speciesExplorerRun){
+          const index=next++;
+          try{
+            const rows=await scanSpeciesTile(entries[index],speciesExplorerSelection.taxon);
+            found.push(...rows);
+          }catch(error){failed=error;return;}
+          completed++;
+          speciesExplorerProgressBar.style.width=(completed/entries.length*100).toFixed(1)+"%";
+          setSpeciesExplorerStatus("First search: scanning "+completed+" of "+entries.length+" tiles · "+found.length.toLocaleString()+" records found for this species.");
+        }
+      };
+      await Promise.all(Array.from({length:10},worker));
+      if(run!==speciesExplorerRun)return;
+      if(failed) throw failed;
+      allSpeciesRecords=found;
+      setSpeciesExplorerStatus("Scan complete. Saving "+found.length.toLocaleString()+" species records for faster future searches…");
+      await writeSpeciesCache(speciesExplorerSelection.taxon,allSpeciesRecords);
+    }
+    const found=allSpeciesRecords.filter(item=>
+      dateMatches(item,from,to) &&
+      (!stateFilter || (item.state||"").toLocaleLowerCase()===stateFilter.toLocaleLowerCase())
     );
-    const found=[];
-    let next=0,completed=0,failed=null;
-    const worker=async()=>{
-      while(next<entries.length && !failed && run===speciesExplorerRun){
-        const index=next++;
-        try{
-          const rows=await scanSpeciesTile(entries[index],speciesExplorerSelection.taxon,from,to,stateFilter);
-          found.push(...rows);
-        }catch(error){failed=error;return;}
-        completed++;
-        const percent=completed/entries.length*100;
-        speciesExplorerProgressBar.style.width=percent.toFixed(1)+"%";
-        setSpeciesExplorerStatus("Scanning regional observations: "+completed+" of "+entries.length+" tiles · "+found.length.toLocaleString()+" matching records found.");
-      }
-    };
-    await Promise.all(Array.from({length:3},worker));
     if(run!==speciesExplorerRun)return;
     if(failed) throw failed;
     found.sort((a,b)=>(a.date||"").localeCompare(b.date||"")||a.lat-b.lat);
