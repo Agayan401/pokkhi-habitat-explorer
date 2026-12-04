@@ -82,15 +82,17 @@ def build(source_dir: Path, output_dir: Path) -> dict[str, Any]:
                         raise ValueError(f"{source_file}:{line_no}: expected a JSON object")
 
                     year = record_year(row, line_no, source_file)
+                    partition_year = str(year) if year is not None else "unknown"
                     if year not in writers:
                         safe_tile = re.sub(r"[^A-Za-z0-9_-]", "_", tile_key)
-                        filename = f"tile_{safe_tile}_{year}.ndjson.gz"
+                        filename = f"tile_{safe_tile}_{partition_year}.ndjson.gz"
                         destination = output_tiles / filename
                         writers[year] = gzip.open(destination, "wt", encoding="utf-8", newline="\n")
-                        partitions[f"{tile_key}/{year}"] = {
+                        partitions[f"{tile_key}/{partition_year}"] = {
                             "file": f"tiles/{filename}",
                             "tile": tile_key,
                             "year": year,
+                            "year_unknown": year is None,
                             "count": 0,
                             # Parent-tile bounds are conservative and safe for candidate selection.
                             "west": tile_meta["west"],
@@ -106,7 +108,8 @@ def build(source_dir: Path, output_dir: Path) -> dict[str, Any]:
                 handle.close()
 
         for year, count in counts.items():
-            partitions[f"{tile_key}/{year}"]["count"] = count
+            partition_year = str(year) if year is not None else "unknown"
+            partitions[f"{tile_key}/{partition_year}"]["count"] = count
         source_tiles_seen += 1
         print(f"[{source_tiles_seen}/{len(source_manifest['tiles'])}] {tile_key}: "
               f"{sum(counts.values()):,} records in {len(counts)} year partitions")
