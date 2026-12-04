@@ -59,10 +59,12 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
 #observation-results{border-top:1px solid #e4eae6;padding-top:15px;margin-top:18px}
 .result-summary{font-size:12px;color:#405349;line-height:1.5;margin:8px 0}
 .species-list{list-style:none;padding:0;margin:8px 0;max-height:330px;overflow:auto}
-.species-list li{border-bottom:1px solid #edf1ee;padding:8px 0}
-.species-pick{display:block;width:100%;border:0;background:transparent;text-align:left;padding:2px 0;color:#245b46;cursor:pointer;font-weight:650;font-size:12px}
+.species-list li{border-bottom:1px solid #edf1ee;padding:9px 0}
+.species-pick{display:block;width:100%;border:0;background:transparent;text-align:left;padding:2px 0;color:#245b46;cursor:pointer;font-weight:750;font-size:13px}
 .species-pick:hover{text-decoration:underline}
-.species-meta{font-size:11px;color:#6b7b72;margin-top:3px}
+.species-scientific{font-size:11px;color:#6b7b72;font-style:italic;margin-top:2px}
+.species-meta{font-size:12px;color:#405349;margin-top:4px;font-weight:700}
+.family-heading{padding:10px 0 5px!important;color:#315744;font-size:12px;font-weight:800;border-bottom:1px solid #cfdcd3!important;background:#f7faf7}
 .occurrence-list{max-height:280px;overflow:auto;padding-left:18px;font-size:11px;line-height:1.5}
 .obs-dot{background:#245b46;border:2px solid #fff;border-radius:50%;box-shadow:0 1px 4px #0006}
 </style>
@@ -137,6 +139,8 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
     <section id="observation-results" hidden aria-live="polite">
       <h2>Observed species</h2>
       <div id="observation-summary" class="result-summary"></div>
+      <div class="field"><label for="species-sort">Sort observed species</label><select id="species-sort"><option value="most">Most observed</option><option value="least">Least observed</option><option value="alpha">Alphabetical (A–Z)</option><option value="family">Family-wise</option></select></div>
+      <p class="intro">Counts are GBIF occurrence records matching the selected location, radius and date range—not numbers of individual birds or estimates of probability of presence.</p>
       <ul id="species-results" class="species-list"></ul>
       <div id="species-detail" hidden>
         <h2>Species occurrences</h2>
@@ -464,11 +468,12 @@ async function updateHabitatContext(lat, lon) {
 
 const OBSERVATION_MANIFEST_URL = "data/observations_25km_v1/manifest.json";
 const OBSERVATION_TILE_BASE = "data/observations_25km_v1/tiles/";
-const TAXON_SPECIES_MAP_URL = "data/pokkhi_taxon_species_map_v1.json";
+const TAXON_SPECIES_MAP_URL = "data/pokkhi_taxon_species_map_v2.json";
 let observationManifest = null;
 const observationTileCache = new Map();
 let observationMarkerLayer = L.layerGroup().addTo(map);
 let currentObservations = [];
+let currentSpeciesGroups = [];
 const observationStatus = document.getElementById("observation-status");
 const searchObservationsButton = document.getElementById("search-observations");
 const observationResults = document.getElementById("observation-results");
@@ -506,7 +511,7 @@ async function loadTaxonSpeciesMap() {
   if (taxonSpeciesMap) return taxonSpeciesMap;
   const response = await fetchObservationResource(TAXON_SPECIES_MAP_URL, "Taxon/species lookup");
   const data = await response.json();
-  if (data.schema !== "pokkhi_taxon_species_map_v1" || !data.mapping || data.mapping_count !== 871 ||
+  if (data.schema !== "pokkhi_taxon_species_map_v2" || !data.mapping || data.mapping_count !== 958 ||
       Object.keys(data.mapping).length !== data.mapping_count) {
     throw new Error("Unexpected or incomplete taxon/species lookup file.");
   }
@@ -517,7 +522,8 @@ function normaliseObservation(record, speciesMap) {
   const lat = Number(valueOf(record, ["lat","decimalLatitude","latitude"]));
   const lon = Number(valueOf(record, ["lon","decimalLongitude","longitude","lng"]));
   const taxon = String(valueOf(record, ["taxon","pokkhi_taxon_id"]) || "");
-  const scientificName = taxon ? speciesMap[taxon] : null;
+  const speciesInfo = taxon ? speciesMap[taxon] : null;
+  const scientificName = speciesInfo ? speciesInfo.scientific_name : null;
   const eventDate = valueOf(record, ["date","eventDate","event_date","verbatimEventDate"]);
   const yearValue = valueOf(record, ["year","eventYear"]);
   let date = eventDate ? String(eventDate).slice(0,10) : (yearValue ? String(yearValue).slice(0,4) : "");
@@ -526,7 +532,8 @@ function normaliseObservation(record, speciesMap) {
     id:String(valueOf(record,["id","gbifID","gbifId","occurrenceID","occurrenceId"]) ?? ""),
     taxon,
     scientificName:String(scientificName || (taxon ? "Unmapped taxon: " + taxon : "Unmapped taxon: missing taxon ID")),
-    vernacularName:"",
+    vernacularName:String(speciesInfo?.common_name || ""),
+    family:String(speciesInfo?.family || ""),
     date,
     year:Number(date.slice(0,4)) || Number(yearValue) || null,
     lat,lon,
@@ -665,22 +672,20 @@ async function searchNearbyObservations() {
     currentObservations=found;
     const grouped=new Map();
     for (const item of found) {
-      const key=item.scientificName;
-      if (!grouped.has(key)) grouped.set(key,{name:key,common:item.vernacularName,count:0,records:[]});
+      const key=item.taxon || item.scientificName;
+      if (!grouped.has(key)) grouped.set(key,{taxon:key,name:item.scientificName,common:item.vernacularName,family:item.family,count:0,records:[]});
       const group=grouped.get(key);group.count++;group.records.push(item);
       if (!group.common&&item.vernacularName)group.common=item.vernacularName;
+      if (!group.family&&item.family)group.family=item.family;
     }
-    const groups=[...grouped.values()].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name));
+    const groups=[...grouped.values()];
+    currentSpeciesGroups=groups;
     const unmappedTaxa=new Set(found.filter(item=>!speciesMap[item.taxon]).map(item=>item.taxon || "(missing taxon ID)"));
     observationSummary.textContent=found.length.toLocaleString()+" records · "+groups.length.toLocaleString()+" species · "+candidates.length+" tiles checked ("+scanned.toLocaleString()+" records scanned)."+(unmappedTaxa.size ? " Warning: "+unmappedTaxa.size+" taxon ID(s) have no species mapping." : " All matched taxon IDs mapped to species.");
     if (!groups.length) {
       speciesResults.innerHTML="<li>No records matched the exact radius and date filters.</li>";
     } else {
-      speciesResults.innerHTML=groups.map((g,i)=>'<li><button type="button" class="species-pick" data-species-index="'+i+'">'+escapeHtml(g.name)+'</button>'+
-        '<div class="species-meta">'+escapeHtml(g.common)+(g.common?" · ":"")+g.count.toLocaleString()+" record(s)</div></li>").join("");
-      speciesResults.querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>{
-        showSpeciesOccurrences(groups[Number(button.dataset.speciesIndex)]);
-      }));
+      renderSpeciesGroups();
     }
     const markerLimit=600;
     found.slice(0,markerLimit).forEach(item=>{
@@ -695,12 +700,40 @@ async function searchNearbyObservations() {
     observationSummary.textContent="The search could not be completed.";
   } finally {searchObservationsButton.disabled=false;}
 }
+function sortSpeciesGroups(groups, mode) {
+  const common = (g) => (g.common || g.name || "").toLocaleLowerCase();
+  if (mode === "least") return [...groups].sort((a,b)=>a.count-b.count || common(a).localeCompare(common(b)));
+  if (mode === "alpha") return [...groups].sort((a,b)=>common(a).localeCompare(common(b)) || a.name.localeCompare(b.name));
+  if (mode === "family") return [...groups].sort((a,b)=>(a.family || "Unassigned").localeCompare(b.family || "Unassigned") || common(a).localeCompare(common(b)));
+  return [...groups].sort((a,b)=>b.count-a.count || common(a).localeCompare(common(b)));
+}
+function renderSpeciesGroups() {
+  const mode=document.getElementById("species-sort").value;
+  const sorted=sortSpeciesGroups(currentSpeciesGroups,mode);
+  let html="", previousFamily=null;
+  sorted.forEach((g,i)=>{
+    if (mode==="family") {
+      const family=g.family || "Family not assigned";
+      if (family!==previousFamily) html+='<li class="family-heading">' + escapeHtml(family) + '</li>';
+      previousFamily=family;
+    }
+    html+='<li><button type="button" class="species-pick" data-species-index="' + currentSpeciesGroups.indexOf(g) + '">' +
+      escapeHtml(g.common || g.name) + '</button><div class="species-scientific">' + escapeHtml(g.name) + '</div>' +
+      '<div class="species-meta">' + g.count.toLocaleString() + ' GBIF record(s)</div></li>';
+  });
+  speciesResults.innerHTML=html;
+  speciesResults.querySelectorAll("button.species-pick").forEach(button=>button.addEventListener("click",()=>{
+    showSpeciesOccurrences(currentSpeciesGroups[Number(button.dataset.speciesIndex)]);
+  }));
+}
+document.getElementById("species-sort").addEventListener("change",renderSpeciesGroups);
+
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
 function showSpeciesOccurrences(group) {
   speciesDetail.hidden=false;
-  document.getElementById("species-detail-heading").textContent=group.name+(group.common?" · "+group.common:"")+" — "+group.count+" occurrence(s)";
+  document.getElementById("species-detail-heading").textContent=(group.common || group.name)+" ("+group.name+") — "+group.count+" GBIF record(s)";
   occurrenceList.innerHTML=group.records.map(item=>"<li>"+escapeHtml(item.date||"Date unavailable")+" · "+item.distanceKm.toFixed(2)+" km"+
     (item.state?" · "+escapeHtml(item.state):"")+(item.basisOfRecord?" · "+escapeHtml(item.basisOfRecord):"")+
     (item.id?" · GBIF ID "+escapeHtml(item.id):"")+"</li>").join("");
