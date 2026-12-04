@@ -350,6 +350,59 @@ async function queryNeighbourhood(lat, lon) {
   return {row,col,x,y,found,centreLonLat,roundTripErrorM,blockKey,blockIndexed:Boolean(habitatManifest.blocks[blockKey]),sourceChecks};
 }
 
+const HABITAT_CLASS_LABELS = {
+  0: {
+    0: "NoData",
+    1: "Non-wetland"
+  },
+  1: {
+    180: "Permanent water",
+    181: "Swamp",
+    182: "Marsh",
+    183: "Flooded flat",
+    184: "Saline (reserved; unmapped)",
+    185: "Mangrove (reserved)",
+    186: "Salt marsh (reserved; unmapped)",
+    187: "Tidal flat (reserved; unmapped)",
+    255: "NoData (source legend also associates this value with ocean)"
+  }
+};
+
+// GLC_FCS30D_2022 source classes and their verified source descriptions.
+// GWL class 0 is valid non-wetland, not NoData.
+Object.assign(HABITAT_CLASS_LABELS[0], {
+  10: "Rainfed cropland",
+  11: "Rainfed cropland subtype",
+  12: "Rainfed cropland subtype",
+  20: "Irrigated cropland",
+  51: "Open evergreen broadleaf forest",
+  52: "Closed evergreen broadleaf forest",
+  61: "Open deciduous broadleaf forest",
+  62: "Closed deciduous broadleaf forest",
+  71: "Open evergreen needle-leaved forest",
+  72: "Closed evergreen needle-leaved forest",
+  81: "Open deciduous needle-leaved forest",
+  82: "Closed deciduous needle-leaved forest",
+  91: "Open mixed forest",
+  92: "Closed mixed forest",
+  120: "Shrubland",
+  121: "Evergreen shrubland",
+  122: "Deciduous shrubland",
+  130: "Grassland",
+  140: "Moss and lichen",
+  150: "Sparse vegetation",
+  153: "Sparse herbaceous vegetation",
+  181: "Swamp",
+  182: "Marsh",
+  183: "Flooded flat",
+  185: "Mangrove (reserved)",
+  190: "Impervious surfaces (Pokkhi habitat: built-up area)",
+  200: "Bare areas",
+  201: "Consolidated bare areas",
+  210: "Water bodies",
+  220: "Snow and ice"
+});
+
 function renderHabitatSource(label, sourceIndex, cells) {
   const validIndex = sourceIndex === 0 ? 3 : 7;
   const nodataIndex = sourceIndex === 0 ? 4 : 8;
@@ -365,12 +418,14 @@ function renderHabitatSource(label, sourceIndex, cells) {
       totals.set(comp[3], (totals.get(comp[3]) || 0) + comp[4]);
     }
   }
-  const totalClassArea = [...totals.values()].reduce((sum,v)=>sum+v,0);
   const entries = [...totals.entries()].sort((a,b)=>b[1]-a[1]);
-  const list = entries.length ? '<ul class="habitat-list">' + entries.map(([code,area]) =>
-    '<li><span>Class ' + code + '</span><b>' + (validArea ? (area/validArea*100).toFixed(1) : "—") + '%</b></li>'
-  ).join("") + '</ul>' : '<p>No valid class-composition records in this neighbourhood.</p>';
-  return '<div class="habitat-source"><h3>' + label + '</h3>' +
+  const labels = HABITAT_CLASS_LABELS[sourceIndex] || {};
+  const list = entries.length ? '<ul class="habitat-list">' + entries.map(([code,area]) => {
+    const description = labels[code] || ("Unmapped source class " + code);
+    return '<li><span>' + escapeHtml(description) + '</span><b>' +
+      (validArea ? (area/validArea*100).toFixed(1) : "—") + '%</b></li>';
+  }).join("") + '</ul>' : '<p>No valid class-composition records in this neighbourhood.</p>';
+  return '<div class="habitat-source"><h3>' + escapeHtml(label) + '</h3>' +
     '<p>Valid coverage: ' + (boundaryArea ? (validArea/boundaryArea*100).toFixed(1) : "—") +
     '% · NoData: ' + (boundaryArea ? (nodataArea/boundaryArea*100).toFixed(1) : "—") + '%</p>' +
     '<p>Valid area: ' + (validArea/1e6).toFixed(2) + ' km² across ' + cells.length + ' active cells</p>' +
