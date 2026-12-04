@@ -935,10 +935,16 @@ async function exploreSelectedSpecies(){
     document.getElementById("species-state-counts").innerHTML=sortedStates.length?
       sortedStates.map(([name,count])=>"<li><span>"+escapeHtml(name)+"</span><b>"+count.toLocaleString()+"</b></li>").join("") :
       "<li>No records were found for this species and filter combination.</li>";
+    const recordLimit=1000;
     document.getElementById("species-explorer-records").innerHTML=found.length?
-      found.map(item=>"<li>"+escapeHtml(item.date||"Date unavailable")+" · "+escapeHtml(item.state||"State not recorded")+" · "+item.lat.toFixed(5)+", "+item.lon.toFixed(5)+(item.id?" · GBIF ID "+escapeHtml(item.id):"")+"</li>").join("") :
+      found.slice(0,recordLimit).map(item=>"<li>"+escapeHtml(item.date||"Date unavailable")+" · "+escapeHtml(item.state||"State not recorded")+" · "+item.lat.toFixed(5)+", "+item.lon.toFixed(5)+(item.id?" · GBIF ID "+escapeHtml(item.id):"")+"</li>").join("") :
       "<li>No matching GBIF records. This means no records in this dataset/filter combination; it does not establish species absence.</li>";
+    if(found.length>recordLimit){
+      document.getElementById("species-explorer-records").insertAdjacentHTML("beforeend","<li>Showing the first "+recordLimit.toLocaleString()+" of "+found.length.toLocaleString()+" records. All matching records are included in the count.</li>");
+    }
     const markerLimit=1000;
+    const allBounds=L.latLngBounds([]);
+    found.forEach(item=>allBounds.extend([item.lat,item.lon]));
     found.slice(0,markerLimit).forEach(item=>{
       L.circleMarker([item.lat,item.lon],{radius:4,color:"#fff",weight:1,fillColor:"#b45b28",fillOpacity:.85})
        .bindPopup("<strong>"+escapeHtml(speciesExplorerSelection.common_name||speciesExplorerSelection.scientific_name)+"</strong><br>"+
@@ -946,7 +952,7 @@ async function exploreSelectedSpecies(){
         (item.id?"<br>GBIF ID "+escapeHtml(item.id):""))
        .addTo(speciesExplorerMarkers);
     });
-    if(found.length) map.fitBounds(L.latLngBounds(found.slice(0,markerLimit).map(item=>[item.lat,item.lon])).pad(0.12),{maxZoom:9});
+    if(found.length) map.fitBounds(allBounds.pad(0.12),{maxZoom:9});
     speciesExplorerResults.hidden=false;
     setSpeciesExplorerStatus("Complete · "+found.length.toLocaleString()+" matching records across "+counts.size+" state(s). Checked "+completed+" tiles. "+(found.length>markerLimit?"Map displays the first "+markerLimit.toLocaleString()+" record locations.":"All matching locations are mapped."));
   }catch(error){
