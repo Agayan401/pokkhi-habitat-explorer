@@ -140,6 +140,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
       <h2>Observed species</h2>
       <div id="observation-summary" class="result-summary"></div>
       <div class="field"><label for="species-sort">Sort observed species</label><select id="species-sort"><option value="most">Most observed</option><option value="least">Least observed</option><option value="alpha">Alphabetical (A–Z)</option><option value="family">Family-wise</option></select></div>
+      <div class="field" id="family-select-wrap" hidden><label for="family-select">Select a family</label><select id="family-select"><option value="">Choose a family…</option></select></div>
       <p class="intro">Counts are GBIF occurrence records matching the selected location, radius and date range—not numbers of individual birds or estimates of probability of presence.</p>
       <ul id="species-results" class="species-list"></ul>
       <div id="species-detail" hidden>
@@ -709,24 +710,49 @@ function sortSpeciesGroups(groups, mode) {
 }
 function renderSpeciesGroups() {
   const mode=document.getElementById("species-sort").value;
-  const sorted=sortSpeciesGroups(currentSpeciesGroups,mode);
-  let html="", previousFamily=null;
-  sorted.forEach((g,i)=>{
-    if (mode==="family") {
-      const family=g.family || "Family not assigned";
-      if (family!==previousFamily) html+='<li class="family-heading">' + escapeHtml(family) + '</li>';
-      previousFamily=family;
+  const familyWrap=document.getElementById("family-select-wrap");
+  const familySelect=document.getElementById("family-select");
+  familyWrap.hidden=mode!=="family";
+  if (mode==="family") {
+    const selectedFamily=familySelect.value;
+    if (!selectedFamily) {
+      speciesResults.innerHTML='<li class="habitat-muted">Choose a family above to view its observed species.</li>';
+      return;
     }
-    html+='<li><button type="button" class="species-pick" data-species-index="' + currentSpeciesGroups.indexOf(g) + '">' +
-      escapeHtml(g.common || g.name) + '</button><div class="species-scientific">' + escapeHtml(g.name) + '</div>' +
-      '<div class="species-meta">' + g.count.toLocaleString() + ' GBIF record(s)</div></li>';
-  });
-  speciesResults.innerHTML=html;
+    const selectedGroups=currentSpeciesGroups.filter(g=>(g.family || "Family not assigned")===selectedFamily);
+    const sorted=sortSpeciesGroups(selectedGroups,"alpha");
+    speciesResults.innerHTML=sorted.map(g=>'<li><button type="button" class="species-pick" data-species-index="' +
+      currentSpeciesGroups.indexOf(g) + '">' + escapeHtml(g.common || g.name) + '</button>' +
+      '<div class="species-scientific">' + escapeHtml(g.name) + '</div>' +
+      '<div class="species-meta">' + g.count.toLocaleString() + ' GBIF record(s)</div></li>').join("");
+  } else {
+    const sorted=sortSpeciesGroups(currentSpeciesGroups,mode);
+    speciesResults.innerHTML=sorted.map(g=>'<li><button type="button" class="species-pick" data-species-index="' +
+      currentSpeciesGroups.indexOf(g) + '">' + escapeHtml(g.common || g.name) + '</button>' +
+      '<div class="species-scientific">' + escapeHtml(g.name) + '</div>' +
+      '<div class="species-meta">' + g.count.toLocaleString() + ' GBIF record(s)</div></li>').join("");
+  }
   speciesResults.querySelectorAll("button.species-pick").forEach(button=>button.addEventListener("click",()=>{
     showSpeciesOccurrences(currentSpeciesGroups[Number(button.dataset.speciesIndex)]);
   }));
 }
-document.getElementById("species-sort").addEventListener("change",renderSpeciesGroups);
+function populateFamilySelect() {
+  const select=document.getElementById("family-select");
+  const previous=select.value;
+  const families=[...new Set(currentSpeciesGroups.map(g=>g.family || "Family not assigned"))]
+    .sort((a,b)=>a.localeCompare(b));
+  select.innerHTML='<option value="">Choose a family…</option>' +
+    families.map(family=>'<option value="' + escapeHtml(family) + '">' + escapeHtml(family) + '</option>').join("");
+  if (families.includes(previous)) select.value=previous;
+}
+document.getElementById("species-sort").addEventListener("change",()=>{
+  if (document.getElementById("species-sort").value==="family") {
+    populateFamilySelect();
+    document.getElementById("family-select").value="";
+  }
+  renderSpeciesGroups();
+});
+document.getElementById("family-select").addEventListener("change",renderSpeciesGroups);
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
