@@ -19,18 +19,23 @@ from typing import Any
 SCHEMA = "pokkhi_observation_index_v2"
 
 
-def record_year(row: dict[str, Any], line_no: int, source: Path) -> int:
-    value = row.get("year")
-    if value in (None, ""):
-        date = row.get("date") or row.get("eventDate") or ""
-        value = str(date)[:4]
-    try:
-        year = int(str(value)[:4])
-    except (TypeError, ValueError):
-        raise ValueError(f"{source}:{line_no}: missing/invalid observation year")
-    if year < 1000 or year > 2200:
-        raise ValueError(f"{source}:{line_no}: implausible observation year {year}")
-    return year
+def record_year(row: dict[str, Any], line_no: int, source: Path) -> int | None:
+    """Return a valid year, recovering from date when possible.
+
+    None means the record has no defensible year and belongs in the
+    spatial tile's unknown_year partition; the record is never discarded.
+    """
+    candidates = (row.get("year"), row.get("date") or row.get("eventDate") or "")
+    for value in candidates:
+        if value in (None, ""):
+            continue
+        try:
+            year = int(str(value).strip()[:4])
+        except (TypeError, ValueError):
+            continue
+        if 1000 <= year <= 2200:
+            return year
+    return None
 
 
 def load_manifest(path: Path) -> dict[str, Any]:
@@ -62,8 +67,8 @@ def build(source_dir: Path, output_dir: Path) -> dict[str, Any]:
             raise FileNotFoundError(f"Missing source tile: {source_file}")
 
         # Only one source tile's year-partition writers are open at a time.
-        writers: dict[int, Any] = {}
-        counts: defaultdict[int, int] = defaultdict(int)
+        writers: dict[int | None, Any] = {}
+        counts: defaultdict[int | None, int] = defaultdict(int)
         try:
             with gzip.open(source_file, "rt", encoding="utf-8") as source:
                 for line_no, line in enumerate(source, start=1):
@@ -125,7 +130,7 @@ def build(source_dir: Path, output_dir: Path) -> dict[str, Any]:
         "tile_size_m": source_manifest.get("tile_size_m"),
         "projection": source_manifest.get("projection"),
         "format": "NDJSON gzip",
-        "partitioning": ["existing_25km_spatial_tile", "calendar_year"],
+        "partitioning": ["existing_25km_spatial_tile", "calendar_year", "unknown_year"],
         "observation_count": total_rows,
         "source_tile_count": source_tiles_seen,
         "partition_count": len(partitions),
