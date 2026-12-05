@@ -709,17 +709,26 @@ async function searchNearbyObservations() {
     }
     let scanned=0;
     const found=[];
-    for (let i=0;i<candidates.length;i++) {
-      setObservationStatus("Loading candidate tile "+(i+1)+" of "+candidates.length+"…");
-      const rows=await loadObservationTile(candidates[i]);
-      scanned+=rows.length;
-      for (const raw of rows) {
-        const item=normaliseObservation(raw,speciesMap);
-        if (!Number.isFinite(item.lat)||!Number.isFinite(item.lon)||item.lat < -90||item.lat>90||item.lon < -180||item.lon>180) continue;
-        if (!dateMatches(item,from,to)) continue;
-        const distance=haversineKm(selectedPoint.lat,selectedPoint.lon,item.lat,item.lon);
-        if (distance<=radius) found.push({...item,distanceKm:distance});
+    // Load a small batch concurrently so first searches are not serialized
+    // behind each tile's network request. Keep concurrency bounded to limit
+    // memory use during gzip decompression and NDJSON parsing.
+    const tileConcurrency=4;
+    let completed=0;
+    for (let start=0;start<candidates.length;start+=tileConcurrency) {
+      const batch=candidates.slice(start,start+tileConcurrency);
+      setObservationStatus("Loading candidate tiles "+(completed+1)+"–"+(completed+batch.length)+" of "+candidates.length+"…");
+      const batchRows=await Promise.all(batch.map(entry=>loadObservationTile(entry)));
+      for (const rows of batchRows) {
+        scanned+=rows.length;
+        for (const raw of rows) {
+          const item=normaliseObservation(raw,speciesMap);
+          if (!Number.isFinite(item.lat)||!Number.isFinite(item.lon)||item.lat < -90||item.lat>90||item.lon < -180||item.lon>180) continue;
+          if (!dateMatches(item,from,to)) continue;
+          const distance=haversineKm(selectedPoint.lat,selectedPoint.lon,item.lat,item.lon);
+          if (distance<=radius) found.push({...item,distanceKm:distance});
+        }
       }
+      completed+=batch.length;
     }
     found.sort((a,b)=>(a.date||"").localeCompare(b.date||"") || a.scientificName.localeCompare(b.scientificName));
     currentObservations=found;
