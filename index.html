@@ -818,66 +818,48 @@ async function loadObservationTile(entry, signal=null) {
   const url = base + entry.file;
   if (observationTileCache.has(url)) return observationTileCache.get(url);
   const promise = (async()=>{
-    // Fetch the exact compressed bytes once, then decompress in JavaScript.
-    // Pako avoids browser-native DecompressionStream failures seen on some
-    // Chromium builds when reading GitHub Pages .gz response streams.
-    let response;
-    try {
-      response = await fetchObservationResource(url, "Observation tile", signal);
-    } catch (error) {
-      throw new Error("Tile request stage failed for " + entry.file + ": " + error.message);
-    }
-
-    let compressed;
-    try {
-      compressed = await response.arrayBuffer();
-    } catch (error) {
-      throw new Error("Tile download/body stage failed for " + entry.file +
-        " (HTTP " + response.status + "): " + error.message);
-    }
-    if (!compressed.byteLength) {
-      throw new Error("Tile download/body stage returned an empty file for " + entry.file + ".");
-    }
-
-    let text;
-    try {
-      if (!window.pako || typeof window.pako.ungzip !== "function") {
-        throw new Error("The gzip decompression library did not load. Check access to cdnjs.cloudflare.com.");
+    const requestController=new AbortController();
+    const abortFromParent=()=>requestController.abort();
+    if(signal?.aborted)requestController.abort();
+    else signal?.addEventListener("abort",abortFromParent,{once:true});
+    const timeoutId=setTimeout(()=>requestController.abort(),90000);
+    try{
+      let response;
+      try { response=await fetchObservationResource(url,"Observation tile",requestController.signal); }
+      catch(error){
+        if(signal?.aborted)throw error;
+        if(requestController.signal.aborted)throw new Error("Tile request timed out after 90 seconds: "+entry.file);
+        throw new Error("Tile request stage failed for "+entry.file+": "+error.message);
       }
-      const decompressed = window.pako.ungzip(new Uint8Array(compressed));
-      text = new TextDecoder("utf-8").decode(decompressed);
-    } catch (error) {
-      const detail = error && typeof error.message === "string"
-        ? error.message
-        : (typeof error === "string" ? error : (() => {
-            try { return JSON.stringify(error); } catch (_) { return String(error); }
-          })());
-      const errorName = error && error.name ? error.name + ": " : "";
-      throw new Error("Gzip decompression stage failed for " + entry.file +
-        " (" + compressed.byteLength.toLocaleString() + " compressed bytes): " +
-        errorName + (detail || "Unknown decompression error"));
-    }
-
-    const rows = [];
-    const lines = text.split(/\r?\n/);
-    for (let i = 0; i < lines.length; i++) {
-      if (!lines[i].trim()) continue;
-      try {
-        rows.push(JSON.parse(lines[i]));
-      } catch (error) {
-        throw new Error("NDJSON parsing failed in " + entry.file + " at line " +
-          (i + 1) + ": " + error.message);
+      let compressed;
+      try { compressed=await response.arrayBuffer(); }
+      catch(error){
+        if(signal?.aborted)throw error;
+        if(requestController.signal.aborted)throw new Error("Tile download timed out after 90 seconds: "+entry.file);
+        throw new Error("Tile download/body stage failed for "+entry.file+" (HTTP "+response.status+"): "+error.message);
       }
+      if(!compressed.byteLength)throw new Error("Tile download/body stage returned an empty file for "+entry.file+".");
+      let text;
+      try{
+        if(!window.pako||typeof window.pako.ungzip!=="function")throw new Error("The gzip decompression library did not load. Check access to cdnjs.cloudflare.com.");
+        text=new TextDecoder("utf-8").decode(window.pako.ungzip(new Uint8Array(compressed)));
+      }catch(error){throw new Error("Gzip decompression stage failed in "+entry.file+" ("+compressed.byteLength.toLocaleString()+" compressed bytes): "+(error.message||String(error)));}
+      const rows=[];
+      const lines=text.split(/\r?\n/);
+      for(let i=0;i<lines.length;i++){
+        if(!lines[i].trim())continue;
+        try{rows.push(JSON.parse(lines[i]));}
+        catch(error){throw new Error("NDJSON parsing failed in "+entry.file+" at line "+(i+1)+": "+error.message);}
+      }
+      return rows;
+    }finally{
+      clearTimeout(timeoutId);
+      signal?.removeEventListener("abort",abortFromParent);
     }
-    return rows;
   })();
   observationTileCache.set(url,promise);
-  try {
-    return await promise;
-  } catch(error) {
-    observationTileCache.delete(url);
-    throw error;
-  }
+  try{return await promise;}
+  catch(error){observationTileCache.delete(url);throw error;}
 }
 function haversineKm(lat1,lon1,lat2,lon2) {
   const rad=Math.PI/180, dLat=(lat2-lat1)*rad, dLon=(lon2-lon1)*rad;
@@ -902,6 +884,8 @@ async function searchLocationObservations() {
   searchObservationsButton.disabled=true;
   observationStatus.hidden=false;
   observationResults.hidden=false;
+  observationSummary.textContent="";
+  speciesResults.innerHTML="";
   document.getElementById("observation-loading").hidden=false;
   speciesLiveOverlay.hidden=false;
   document.getElementById("species-live-title").textContent="Exploring bird records";
@@ -994,28 +978,31 @@ async function searchLocationObservations() {
     const markerLimit=600;
     let markersShown=0;
     let firstMarkerBatch=true;
-    // Process a small concurrent batch, then paint its matching locations
-    // before continuing to the next batch.
-    const tileConcurrency=4;
+    // Keep workers busy and publish each completed partition immediately.
+    const tileConcurrency=8;
     let completed=0;
-    for (let start=0;start<loadEntries.length;start+=tileConcurrency) {
-      const batch=loadEntries.slice(start,start+tileConcurrency);
-      setObservationStatus("Searching observation partitions "+(completed+1)+"–"+(completed+batch.length)+" of "+loadEntries.length+"…");
-      const batchRows=await Promise.all(batch.map(entry=>loadObservationTile(entry,observationSearchController.signal)));
+    let nextEntry=0;
+    let failed=null;
+    const processEntry=async(entry)=>{
+      let rows;
+      try{rows=await loadObservationTile(entry,observationSearchController.signal);}
+      catch(error){
+        if(observationSearchController.signal.aborted)throw error;
+        observationTileCache.delete((entry.spatialCell?OBSERVATION_SPATIAL_CELL_BASE:OBSERVATION_TILE_BASE)+entry.file);
+        rows=await loadObservationTile(entry,observationSearchController.signal);
+      }
       if(run!==observationSearchRun)return;
+      scanned+=rows.length;
       const newLocations=[];
-      for (const rows of batchRows) {
-        scanned+=rows.length;
-        for (const raw of rows) {
-          const item=normaliseObservation(raw,speciesMap);
-          if (!Number.isFinite(item.lat)||!Number.isFinite(item.lon)||item.lat < -90||item.lat>90||item.lon < -180||item.lon>180) continue;
-          if (!dateMatches(item,from,to)) continue;
-          const distance=haversineKm(selectedPoint.lat,selectedPoint.lon,item.lat,item.lon);
-          if (distance<=radius) {
-            const match={...item,distanceKm:distance};
-            found.push(match);
-            if(markersShown<markerLimit){newLocations.push(match);markersShown++;}
-          }
+      for(const raw of rows){
+        const item=normaliseObservation(raw,speciesMap);
+        if(!Number.isFinite(item.lat)||!Number.isFinite(item.lon)||item.lat < -90||item.lat>90||item.lon < -180||item.lon>180)continue;
+        if(!dateMatches(item,from,to))continue;
+        const distance=haversineKm(selectedPoint.lat,selectedPoint.lon,item.lat,item.lon);
+        if(distance<=radius){
+          const match={...item,distanceKm:distance};
+          found.push(match);
+          if(markersShown<markerLimit){newLocations.push(match);markersShown++;}
         }
       }
       newLocations.forEach(item=>L.circleMarker([item.lat,item.lon],{radius:4,color:"#fff",weight:1,fillColor:"#245b46",fillOpacity:.85})
@@ -1026,14 +1013,23 @@ async function searchLocationObservations() {
         if(firstBounds.isValid())map.fitBounds(firstBounds.pad(.15),{maxZoom:11});
         firstMarkerBatch=false;
       }
-      completed+=batch.length;
+      completed++;
       const progressPct=completed/Math.max(1,loadEntries.length)*100;
       observationProgressBar.style.width=progressPct.toFixed(1)+"%";
       speciesLiveTrack.style.width=progressPct.toFixed(1)+"%";
       speciesLiveCount.textContent=found.length.toLocaleString()+" records found · "+completed+" of "+loadEntries.length+" areas explored";
       setObservationStatus("Searching "+completed+" of "+loadEntries.length+" observation partitions · "+found.length.toLocaleString()+" matching records found · "+markersShown.toLocaleString()+" locations appearing on the map.");
-      await new Promise(resolve=>requestAnimationFrame(resolve));
-    }
+    };
+    const worker=async()=>{
+      while(nextEntry<loadEntries.length&&!failed&&run===observationSearchRun){
+        const entry=loadEntries[nextEntry++];
+        try{await processEntry(entry);}
+        catch(error){failed=error;return;}
+      }
+    };
+    await Promise.all(Array.from({length:Math.min(tileConcurrency,loadEntries.length)},worker));
+    if(run!==observationSearchRun)return;
+    if(failed)throw failed;
     found.sort((a,b)=>(a.date||"").localeCompare(b.date||"") || a.scientificName.localeCompare(b.scientificName));
     currentObservations=found;
     const grouped=new Map();
