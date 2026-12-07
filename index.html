@@ -198,7 +198,7 @@ body{background:#edf2ed}
 <header class="top">
   <div class="brand brand-with-logo">
     <img class="brand-logo" src="logo.webp" alt="Pokkhi logo">
-    <div><h1>Pokkhi | Northeast India Explorer</h1>
+    <div><h1>Pokkhi EcoExplorer</h1>
     <p>Bird observations · Landscape and wetland context · Eight states</p></div>
   </div>
   <button type="button" class="btn home-button" id="return-home">Home</button>
@@ -210,7 +210,7 @@ body{background:#edf2ed}
     <div class="map-hint">✦ Explore a place on the map, or begin with a bird species</div>
   </section>
   <aside class="panel">
-    <div id="welcome-home-message"><h2 class="welcome-title">Welcome to Pokkhi Habitat Explorer</h2>
+    <div id="welcome-home-message"><h2 class="welcome-title">Welcome to Pokkhi EcoExplorer</h2>
     <p class="welcome-copy">Explore where birds have been recorded across Northeast India, and discover the habitats and wetlands around a selected place. Start with a location to explore its landscape and bird records, or choose a species to trace its recorded distribution.</p></div>
 
     <div class="prelocation-species-card" id="prelocation-species-card"><div class="prelocation-species-copy"><span class="prelocation-species-icon">⌕</span><div><strong>Start with a species</strong><p>Search for a bird and explore where it has been recorded across the region.</p></div></div><button type="button" class="btn secondary" id="open-species-explorer">Find a species</button></div>
@@ -337,7 +337,7 @@ body{background:#edf2ed}
     </section>
 
     <div class="note tab-pane" data-pane="about">
-      <h2>About Pokkhi Habitat Explorer</h2>
+      <h2>About Pokkhi EcoExplorer</h2>
       <p>This explorer brings together bird-occurrence information, satellite-derived land cover and wetland information to help explore the ecological settings in which birds have been recorded across Northeast India.</p>
       <h3>How the explorer is assembled</h3>
       <p><strong>Bird observations.</strong> Occurrence records are sourced from the Global Biodiversity Information Facility (GBIF). The source download was filtered to retain records under CC0 1.0 or CC BY 4.0, with coordinates required and records flagged for geospatial issues excluded. Records were prepared for this explorer, linked to the Pokkhi taxonomic catalogue where possible, and organised into spatial tiles so searches can retrieve records for a selected place, radius and date range. These are recorded observations, not a complete inventory or proof of species absence.</p>
@@ -1538,6 +1538,13 @@ function updateRadius() {
 function setSpeciesExplorerScope(mode){
   speciesExplorerScopeMode=mode;
   speciesExplorerLocationPicking=mode==="location";
+  if(mode==="location" && !speciesExplorerPoint && selectedPoint){
+    speciesExplorerPoint={lat:selectedPoint.lat,lon:selectedPoint.lon};
+    if(marker){map.removeLayer(marker);marker=null;}
+    if(radiusCircle){map.removeLayer(radiusCircle);radiusCircle=null;}
+    selectedPoint=null;
+    document.getElementById("map-location-label").hidden=true;
+  }
   document.querySelectorAll(".species-scope-option").forEach(button=>button.classList.toggle("active",button.dataset.scope===mode));
   document.getElementById("species-location-scope").hidden=mode!=="location";
   document.getElementById("species-state-scope").hidden=mode!=="state";
@@ -1658,6 +1665,14 @@ map.on("click", event => {
   const speciesPaneActive=document.querySelector('.tab-pane[data-pane="species"].active')!==null;
   if(speciesPaneActive && speciesExplorerScopeMode==="state")return;
   if(speciesPaneActive && speciesExplorerScopeMode==="location"){
+    if(speciesExplorerPoint){
+      document.getElementById("species-location-status").textContent="A location is already selected. Return Home to clear it before choosing another location.";
+      return;
+    }
+    if(selectedPoint){
+      document.getElementById("species-location-status").textContent="A location is already selected. Use the existing location, or return Home to clear it first.";
+      return;
+    }
     if(!isInsideBoundary(event.latlng.lng,event.latlng.lat)){
       document.getElementById("species-location-status").textContent="Choose a point inside the Northeast India boundary.";
       return;
