@@ -1,0 +1,2614 @@
+{
+  "source_dataset": "/home/runner/work/pokkhi-habitat-explorer/pokkhi-habitat-explorer/data/observations_25km_v1/manifest.json",
+  "source_tile_count": 433,
+  "indexed_tile_count": 433,
+  "cell_count": 4699,
+  "totals": {
+    "source_observation_count": 2713708,
+    "indexed_coordinate_count": 2713708,
+    "unlocated_count": 0,
+    "cell_record_count": 2713708,
+    "all_source_tiles_validated": true,
+    "source_tile_counts_verified": true
+  },
+  "tiles": {
+    "-10_-1": {
+      "source_count": 432,
+      "indexed_coordinate_count": 432,
+      "unlocated_count": 0,
+      "cell_count": 14
+    },
+    "-10_-2": {
+      "source_count": 207,
+      "indexed_coordinate_count": 207,
+      "unlocated_count": 0,
+      "cell_count": 4
+    },
+    "-10_0": {
+      "source_count": 53300,
+      "indexed_coordinate_count": 53300,
+      "unlocated_count": 0,
+      "cell_count": 26
+    },
+    "-10_1": {
+      "source_count": 582,
+      "indexed_coordinate_count": 582,
+      "unlocated_count": 0,
+      "cell_count": 12
+    },
+    "-10_2": {
+      "source_count": 222,
+      "indexed_coordinate_count": 222,
+      "unlocated_count": 0,
+      "cell_count": 8
+    },
+    "-10_3": {
+      "source_count": 218,
+      "indexed_coordinate_count": 218,
+      "unlocated_count": 0,
+      "cell_count": 9
+    },
+    "-10_4": {
+      "source_count": 1363,
+      "indexed_coordinate_count": 1363,
+      "unlocated_count": 0,
+      "cell_count": 16
+    },
+    "-10_5": {
+      "source_count": 1230,
+      "indexed_coordinate_count": 1230,
+      "unlocated_count": 0,
+      "cell_count": 12
+    },
+    "-10_6": {
+      "source_count": 23,
+      "indexed_coordinate_count": 23,
+      "unlocated_count": 0,
+      "cell_count": 1
+    },
+    "-11_-1": {
+      "source_count": 602,
+      "indexed_coordinate_count": 602,
+      "unlocated_count": 0,
+      "cell_count": 7
+    },
+    "-11_0": {
+      "source_count": 572,
+      "indexed_coordinate_count": 572,
+      "unlocated_count": 0,
+      "cell_count": 11
+    },
+    "-11_1": {
+      "source_count": 353,
+      "indexed_coordinate_count": 353,
+      "unlocated_count": 0,
+      "cell_count": 8
+    },
+    "-11_2": {
+      "source_count": 1187,
+      "indexed_coordinate_count": 1187,
+      "unlocated_count": 0,
+      "cell_count": 9
+    },
+    "-11_3": {
+      "source_count": 118,
+      "indexed_coordinate_count": 118,
+      "unlocated_count": 0,
+      "cell_count": 8
+    },
+    "-11_4": {
+      "source_count": 81,
+      "indexed_coordinate_count": 81,
+      "unlocated_count": 0,
+      "cell_count": 6
+    },
+    "-11_5": {
+      "source_count": 1240,
+      "indexed_coordinate_count": 1240,
+      "unlocated_count": 0,
+      "cell_count": 5
+    },
+    "-15_10": {
+      "source_count": 2841,
+      "indexed_coordinate_count": 2841,
+      "unlocated_count": 0,
+      "cell_count": 12
+    },
+    "-15_11": {
+      "source_count": 2001,
+      "indexed_coordinate_count": 2001,
+      "unlocated_count": 0,
+      "cell_count": 6
+    },
+    "-15_7": {
+      "source_count": 24740,
+      "indexed_coordinate_count": 24740,
+      "unlocated_count": 0,
+      "cell_count": 5
+    },
+    "-15_8": {
+      "source_count": 7594,
+      "indexed_coordinate_count": 7594,
+      "unlocated_count": 0,
+      "cell_count": 9
+    },
+    "-15_9": {
+      "source_count": 3100,
+      "indexed_coordinate_count": 3100,
+      "unlocated_count": 0,
+      "cell_count": 6
+    },
+    "-16_10": {
+      "source_count": 8896,
+      "indexed_coordinate_count": 8896,
+      "unlocated_count": 0,
+      "cell_count": 15
+    },
+    "-16_11": {
+      "source_count": 1601,
+      "indexed_coordinate_count": 1601,
+      "unlocated_count": 0,
+      "cell_count": 6
+    },
+    "-16_7": {
+      "source_count": 38207,
+      "indexed_coordinate_count": 38207,
+      "unlocated_count": 0,
+      "cell_count": 15
+    },
+    "-16_8": {
+      "source_count": 37002,
+      "indexed_coordinate_count": 37002,
+      "unlocated_count": 0,
+      "cell_count": 25
+    },
+    "-16_9": {
+      "source_count": 10948,
+      "indexed_coordinate_count": 10948,
+      "unlocated_count": 0,
+      "cell_count": 19
+    },
+    "-17_10": {
+      "source_count": 116,
+      "indexed_coordinate_count": 116,
+      "unlocated_count": 0,
+      "cell_count": 5
+    },
+    "-17_7": {
+      "source_count": 14719,
+      "indexed_coordinate_count": 14719,
+      "unlocated_count": 0,
+      "cell_count": 20
+    },
+    "-17_8": {
+      "source_count": 33476,
+      "indexed_coordinate_count": 33476,
+      "unlocated_count": 0,
+      "cell_count": 27
+    },
+    "-17_9": {
+      "source_count": 589,
+      "indexed_coordinate_count": 589,
+      "unlocated_count": 0,
+      "cell_count": 6
+    },
+    "-18_7": {
+      "source_count": 9648,
+      "indexed_coordinate_count": 9648,
+      "unlocated_count": 0,
+      "cell_count": 12
+    },
+    "-18_8": {
+      "source_count": 5707,
+      "indexed_coordinate_count": 5707,
+      "unlocated_count": 0,
+      "cell_count": 17
+    },
+    "-18_9": {
+      "source_count": 692,
+      "indexed_coordinate_count": 692,
+      "unlocated_count": 0,
+      "cell_count": 7
+    },
+    "-1_-1": {
+      "source_count": 748,
+      "indexed_coordinate_count": 748,
+      "unlocated_count": 0,
+      "cell_count": 11
+    },
+    "-1_-10": {
+      "source_count": 21,
+      "indexed_coordinate_count": 21,
+      "unlocated_count": 0,
+      "cell_count": 1
+    },
+    "-1_-12": {
+      "source_count": 75,
+      "indexed_coordinate_count": 75,
+      "unlocated_count": 0,
+      "cell_count": 3
+    },
+    "-1_-2": {
+      "source_count": 1207,
+      "indexed_coordinate_count": 1207,
+      "unlocated_count": 0,
+      "cell_count": 14
+    },
+    "-1_-3": {
+      "source_count": 197,
+      "indexed_coordinate_count": 197,
+      "unlocated_count": 0,
+      "cell_count": 6
+    },
+    "-1_-4": {
+      "source_count": 577,
+      "indexed_coordinate_count": 577,
+      "unlocated_count": 0,
+      "cell_count": 12
+    },
+    "-1_-5": {
+      "source_count": 5491,
+      "indexed_coordinate_count": 5491,
+      "unlocated_count": 0,
+      "cell_count": 17
+    },
+    "-1_-6": {
+      "source_count": 21976,
+      "indexed_coordinate_count": 21976,
+      "unlocated_count": 0,
+      "cell_count": 9
+    },
+    "-1_-7": {
+      "source_count": 619,
+      "indexed_coordinate_count": 619,
+      "unlocated_count": 0,
+      "cell_count": 6
+    },
+    "-1_-8": {
+      "source_count": 2024,
+      "indexed_coordinate_count": 2024,
+      "unlocated_count": 0,
+      "cell_count": 15
+    },
+    "-1_-9": {
+      "source_count": 6488,
+      "indexed_coordinate_count": 6488,
+      "unlocated_count": 0,
+      "cell_count": 9
+    },
+    "-1_0": {
+      "source_count": 62,
+      "indexed_coordinate_count": 62,
+      "unlocated_count": 0,
+      "cell_count": 7
+    },
+    "-1_1": {
+      "source_count": 79,
+      "indexed_coordinate_count": 79,
+      "unlocated_count": 0,
+      "cell_count": 5
+    },
+    "-1_10": {
+      "source_count": 12,
+      "indexed_coordinate_count": 12,
+      "unlocated_count": 0,
+      "cell_count": 1
+    },
+    "-1_2": {
+      "source_count": 3966,
+      "indexed_coordinate_count": 3966,
+      "unlocated_count": 0,
+      "cell_count": 11
+    },
+    "-1_3": {
+      "source_count": 980,
+      "indexed_coordinate_count": 980,
+      "unlocated_count": 0,
+      "cell_count": 15
+    },
+    "-1_4": {
+      "source_count": 13803,
+      "indexed_coordinate_count": 13803,
+      "unlocated_count": 0,
+      "cell_count": 14
+    },
+    "-1_5": {
+      "source_count": 1611,
+      "indexed_coordinate_count": 1611,
+      "unlocated_count": 0,
+      "cell_count": 20
+    },
+    "-1_6": {
+      "source_count": 111629,
+      "indexed_coordinate_count": 111629,
+      "unlocated_count": 0,
+      "cell_count": 13
+    },
+    "-1_7": {
+      "source_count": 105008,
+      "indexed_coordinate_count": 105008,
+      "unlocated_count": 0,
+      "cell_count": 28
+    },
+    "-1_8": {
+      "source_count": 30440,
+      "indexed_coordinate_count": 30440,
+      "unlocated_count": 0,
+      "cell_count": 17
+    },
+    "-1_9": {
+      "source_count": 4,
+      "indexed_coordinate_count": 4,
+      "unlocated_count": 0,
+      "cell_count": 2
+    },
+    "-2_-1": {
+      "source_count": 1104,
+      "indexed_coordinate_count": 1104,
+      "unlocated_count": 0,
+      "cell_count": 14
+    },
+    "-2_-2": {
+      "source_count": 432,
+      "indexed_coordinate_count": 432,
+      "unlocated_count": 0,
+      "cell_count": 8
+    },
+    "-2_-4": {
+      "source_count": 11,
+      "indexed_coordinate_count": 11,
+      "unlocated_count": 0,
+      "cell_count": 1
+    },
+    "-2_-5": {
+      "source_count": 2495,
+      "indexed_coordinate_count": 2495,
+      "unlocated_count": 0,
+      "cell_count": 6
+    },
+    "-2_-6": {
+      "source_count": 9392,
+      "indexed_coordinate_count": 9392,
+      "unlocated_count": 0,
+      "cell_count": 21
+    },
+    "-2_-7": {
+      "source_count": 942,
+      "indexed_coordinate_count": 942,
+      "unlocated_count": 0,
+      "cell_count": 12
+    },
+    "-2_0": {
+      "source_count": 260,
+      "indexed_coordinate_count": 260,
+      "unlocated_count": 0,
+      "cell_count": 13
+    },
+    "-2_1": {
+      "source_count": 357,
+      "indexed_coordinate_count": 357,
+      "unlocated_count": 0,
+      "cell_count": 13
+    },
+    "-2_10": {
+      "source_count": 8,
+      "indexed_coordinate_count": 8,
+      "unlocated_count": 0,
+      "cell_count": 4
+    },
+    "-2_2": {
+      "source_count": 2265,
+      "indexed_coordinate_count": 2265,
+      "unlocated_count": 0,
+      "cell_count": 21
+    },
+    "-2_3": {
+      "source_count": 21713,
+      "indexed_coordinate_count": 21713,
+      "unlocated_count": 0,
+      "cell_count": 21
+    },
+    "-2_4": {
+      "source_count": 3238,
+      "indexed_coordinate_count": 3238,
+      "unlocated_count": 0,
+      "cell_count": 22
+    },
+    "-2_5": {
+      "source_count": 281,
+      "indexed_coordinate_count": 281,
+      "unlocated_count": 0,
+      "cell_count": 13
+    },
+    "-2_6": {
+      "source_count": 2636,
+      "indexed_coordinate_count": 2636,
+      "unlocated_count": 0,
+      "cell_count": 13
+    },
+    "-2_7": {
+      "source_count": 11338,
+      "indexed_coordinate_count": 11338,
+      "unlocated_count": 0,
+      "cell_count": 13
+    },
+    "-2_8": {
+      "source_count": 24272,
+      "indexed_coordinate_count": 24272,
+      "unlocated_count": 0,
+      "cell_count": 18
+    },
+    "-2_9": {
+      "source_count": 1443,
+      "indexed_coordinate_count": 1443,
+      "unlocated_count": 0,
+      "cell_count": 11
+    },
+    "-3_-1": {
+      "source_count": 5045,
+      "indexed_coordinate_count": 5045,
+      "unlocated_count": 0,
+      "cell_count": 19
+    },
+    "-3_-10": {
+      "source_count": 67,
+      "indexed_coordinate_count": 67,
+      "unlocated_count": 0,
+      "cell_count": 4
+    },
+    "-3_-11": {
+      "source_count": 111,
+      "indexed_coordinate_count": 111,
+      "unlocated_count": 0,
+      "cell_count": 1
+    },
+    "-3_-2": {
+      "source_count": 616,
+      "indexed_coordinate_count": 616,
+      "unlocated_count": 0,
+      "cell_count": 11
+    },
+    "-3_-5": {
+      "source_count": 28,
+      "indexed_coordinate_count": 28,
+      "unlocated_count": 0,
+      "cell_count": 1
+    },
+    "-3_-6": {
+      "source_count": 1324,
+      "indexed_coordinate_count": 1324,
+      "unlocated_count": 0,
+      "cell_count": 10
+    },
+    "-3_-7": {
+      "source_count": 3117,
+      "indexed_coordinate_count": 3117,
+      "unlocated_count": 0,
+      "cell_count": 19
+    },
+    "-3_-8": {
+      "source_count": 17792,
+      "indexed_coordinate_count": 17792,
+      "unlocated_count": 0,
+      "cell_count": 10
+    },
+    "-3_-9": {
+      "source_count": 824,
+      "indexed_coordinate_count": 824,
+      "unlocated_count": 0,
+      "cell_count": 9
+    },
+    "-3_0": {
+      "source_count": 22210,
+      "indexed_coordinate_count": 22210,
+      "unlocated_count": 0,
+      "cell_count": 20
+    },
+    "-3_1": {
+      "source_count": 5482,
+      "indexed_coordinate_count": 5482,
+      "unlocated_count": 0,
+      "cell_count": 23
+    },
+    "-3_10": {
+      "source_count": 22,
+      "indexed_coordinate_count": 22,
+      "unlocated_count": 0,
+      "cell_count": 3
+    },
+    "-3_2": {
+      "source_count": 66506,
+      "indexed_coordinate_count": 66506,
+      "unlocated_count": 0,
+      "cell_count": 24
+    },
+    "-3_3": {
+      "source_count": 23913,
+      "indexed_coordinate_count": 23913,
+      "unlocated_count": 0,
+      "cell_count": 26
+    },
+    "-3_4": {
+      "source_count": 974,
+      "indexed_coordinate_count": 974,
+      "unlocated_count": 0,
+      "cell_count": 14
+    },
+    "-3_5": {
+      "source_count": 1076,
+      "indexed_coordinate_count": 1076,
+      "unlocated_count": 0,
+      "cell_count": 16
+    },
+    "-3_6": {
+      "source_count": 85,
+      "indexed_coordinate_count": 85,
+      "unlocated_count": 0,
+      "cell_count": 3
+    },
+    "-3_8": {
+      "source_count": 16,
+      "indexed_coordinate_count": 16,
+      "unlocated_count": 0,
+      "cell_count": 2
+    },
+    "-3_9": {
+      "source_count": 13104,
+      "indexed_coordinate_count": 13104,
+      "unlocated_count": 0,
+      "cell_count": 27
+    },
+    "-4_-1": {
+      "source_count": 5280,
+      "indexed_coordinate_count": 5280,
+      "unlocated_count": 0,
+      "cell_count": 22
+    },
+    "-4_-10": {
+      "source_count": 145,
+      "indexed_coordinate_count": 145,
+      "unlocated_count": 0,
+      "cell_count": 9
+    },
+    "-4_-11": {
+      "source_count": 282,
+      "indexed_coordinate_count": 282,
+      "unlocated_count": 0,
+      "cell_count": 10
+    },
+    "-4_-12": {
+      "source_count": 78,
+      "indexed_coordinate_count": 78,
+      "unlocated_count": 0,
+      "cell_count": 4
+    },
+    "-4_-2": {
+      "source_count": 3322,
+      "indexed_coordinate_count": 3322,
+      "unlocated_count": 0,
+      "cell_count": 14
+    },
+    "-4_-6": {
+      "source_count": 11,
+      "indexed_coordinate_count": 11,
+      "unlocated_count": 0,
+      "cell_count": 3
+    },
+    "-4_-7": {
+      "source_count": 2307,
+      "indexed_coordinate_count": 2307,
+      "unlocated_count": 0,
+      "cell_count": 16
+    },
+    "-4_-8": {
+      "source_count": 8236,
+      "indexed_coordinate_count": 8236,
+      "unlocated_count": 0,
+      "cell_count": 16
+    },
+    "-4_-9": {
+      "source_count": 2066,
+      "indexed_coordinate_count": 2066,
+      "unlocated_count": 0,
+      "cell_count": 13
+    },
+    "-4_0": {
+      "source_count": 601,
+      "indexed_coordinate_count": 601,
+      "unlocated_count": 0,
+      "cell_count": 10
+    },
+    "-4_1": {
+      "source_count": 994,
+      "indexed_coordinate_count": 994,
+      "unlocated_count": 0,
+      "cell_count": 14
+    },
+    "-4_10": {
+      "source_count": 22,
+      "indexed_coordinate_count": 22,
+      "unlocated_count": 0,
+      "cell_count": 1
+    },
+    "-4_2": {
+      "source_count": 137392,
+      "indexed_coordinate_count": 137392,
+      "unlocated_count": 0,
+      "cell_count": 27
+    },
+    "-4_3": {
+      "source_count": 30532,
+      "indexed_coordinate_count": 30532,
+      "unlocated_count": 0,
+      "cell_count": 26
+    },
+    "-4_4": {
+      "source_count": 2623,
+      "indexed_coordinate_count": 2623,
+      "unlocated_count": 0,
+      "cell_count": 18
+    },
+    "-4_5": {
+      "source_count": 1134,
+      "indexed_coordinate_count": 1134,
+      "unlocated_count": 0,
+      "cell_count": 13
+    },
+    "-4_8": {
+      "source_count": 103,
+      "indexed_coordinate_count": 103,
+      "unlocated_count": 0,
+      "cell_count": 3
+    },
+    "-4_9": {
+      "source_count": 2452,
+      "indexed_coordinate_count": 2452,
+      "unlocated_count": 0,
+      "cell_count": 10
+    },
+    "-5_-1": {
+      "source_count": 225,
+      "indexed_coordinate_count": 225,
+      "unlocated_count": 0,
+      "cell_count": 9
+    },
+    "-5_-10": {
+      "source_count": 11411,
+      "indexed_coordinate_count": 11411,
+      "unlocated_count": 0,
+      "cell_count": 21
+    },
+    "-5_-11": {
+      "source_count": 1472,
+      "indexed_coordinate_count": 1472,
+      "unlocated_count": 0,
+      "cell_count": 6
+    },
+    "-5_-2": {
+      "source_count": 945,
+      "indexed_coordinate_count": 945,
+      "unlocated_count": 0,
+      "cell_count": 9
+    },
+    "-5_-7": {
+      "source_count": 3562,
+      "indexed_coordinate_count": 3562,
+      "unlocated_count": 0,
+      "cell_count": 14
+    },
+    "-5_-8": {
+      "source_count": 69113,
+      "indexed_coordinate_count": 69113,
+      "unlocated_count": 0,
+      "cell_count": 17
+    },
+    "-5_-9": {
+      "source_count": 38251,
+      "indexed_coordinate_count": 38251,
+      "unlocated_count": 0,
+      "cell_count": 24
+    },
+    "-5_0": {
+      "source_count": 296,
+      "indexed_coordinate_count": 296,
+      "unlocated_count": 0,
+      "cell_count": 7
+    },
+    "-5_1": {
+      "source_count": 5456,
+      "indexed_coordinate_count": 5456,
+      "unlocated_count": 0,
+      "cell_count": 13
+    },
+    "-5_2": {
+      "source_count": 17357,
+      "indexed_coordinate_count": 17357,
+      "unlocated_count": 0,
+      "cell_count": 20
+    },
+    "-5_3": {
+      "source_count": 1148,
+      "indexed_coordinate_count": 1148,
+      "unlocated_count": 0,
+      "cell_count": 14
+    },
+    "-5_4": {
+      "source_count": 4686,
+      "indexed_coordinate_count": 4686,
+      "unlocated_count": 0,
+      "cell_count": 23
+    },
+    "-5_5": {
+      "source_count": 1649,
+      "indexed_coordinate_count": 1649,
+      "unlocated_count": 0,
+      "cell_count": 19
+    },
+    "-6_-1": {
+      "source_count": 157,
+      "indexed_coordinate_count": 157,
+      "unlocated_count": 0,
+      "cell_count": 4
+    },
+    "-6_-10": {
+      "source_count": 87,
+      "indexed_coordinate_count": 87,
+      "unlocated_count": 0,
+      "cell_count": 2
+    },
+    "-6_-2": {
+      "source_count": 243,
+      "indexed_coordinate_count": 243,
+      "unlocated_count": 0,
+      "cell_count": 5
+    },
+    "-6_-8": {
+      "source_count": 31812,
+      "indexed_coordinate_count": 31812,
+      "unlocated_count": 0,
+      "cell_count": 11
+    },
+    "-6_-9": {
+      "source_count": 3426,
+      "indexed_coordinate_count": 3426,
+      "unlocated_count": 0,
+      "cell_count": 8
+    },
+    "-6_0": {
+      "source_count": 62,
+      "indexed_coordinate_count": 62,
+      "unlocated_count": 0,
+      "cell_count": 7
+    },
+    "-6_1": {
+      "source_count": 82,
+      "indexed_coordinate_count": 82,
+      "unlocated_count": 0,
+      "cell_count": 4
+    },
+    "-6_2": {
+      "source_count": 1049,
+      "indexed_coordinate_count": 1049,
+      "unlocated_count": 0,
+      "cell_count": 14
+    },
+    "-6_3": {
+      "source_count": 7501,
+      "indexed_coordinate_count": 7501,
+      "unlocated_count": 0,
+      "cell_count": 11
+    },
+    "-6_4": {
+      "source_count": 2292,
+      "indexed_coordinate_count": 2292,
+      "unlocated_count": 0,
+      "cell_count": 22
+    },
+    "-6_5": {
+      "source_count": 149565,
+      "indexed_coordinate_count": 149565,
+      "unlocated_count": 0,
+      "cell_count": 26
+    },
+    "-7_-1": {
+      "source_count": 115,
+      "indexed_coordinate_count": 115,
+      "unlocated_count": 0,
+      "cell_count": 4
+    },
+    "-7_-2": {
+      "source_count": 1206,
+      "indexed_coordinate_count": 1206,
+      "unlocated_count": 0,
+      "cell_count": 10
+    },
+    "-7_0": {
+      "source_count": 66,
+      "indexed_coordinate_count": 66,
+      "unlocated_count": 0,
+      "cell_count": 7
+    },
+    "-7_1": {
+      "source_count": 145,
+      "indexed_coordinate_count": 145,
+      "unlocated_count": 0,
+      "cell_count": 8
+    },
+    "-7_2": {
+      "source_count": 810,
+      "indexed_coordinate_count": 810,
+      "unlocated_count": 0,
+      "cell_count": 9
+    },
+    "-7_3": {
+      "source_count": 647,
+      "indexed_coordinate_count": 647,
+      "unlocated_count": 0,
+      "cell_count": 8
+    },
+    "-7_4": {
+      "source_count": 1230,
+      "indexed_coordinate_count": 1230,
+      "unlocated_count": 0,
+      "cell_count": 20
+    },
+    "-7_5": {
+      "source_count": 8715,
+      "indexed_coordinate_count": 8715,
+      "unlocated_count": 0,
+      "cell_count": 19
+    },
+    "-8_-1": {
+      "source_count": 2720,
+      "indexed_coordinate_count": 2720,
+      "unlocated_count": 0,
+      "cell_count": 20
+    },
+    "-8_-2": {
+      "source_count": 4208,
+      "indexed_coordinate_count": 4208,
+      "unlocated_count": 0,
+      "cell_count": 14
+    },
+    "-8_0": {
+      "source_count": 299,
+      "indexed_coordinate_count": 299,
+      "unlocated_count": 0,
+      "cell_count": 11
+    },
+    "-8_1": {
+      "source_count": 309,
+      "indexed_coordinate_count": 309,
+      "unlocated_count": 0,
+      "cell_count": 8
+    },
+    "-8_2": {
+      "source_count": 1524,
+      "indexed_coordinate_count": 1524,
+      "unlocated_count": 0,
+      "cell_count": 17
+    },
+    "-8_3": {
+      "source_count": 1803,
+      "indexed_coordinate_count": 1803,
+      "unlocated_count": 0,
+      "cell_count": 19
+    },
+    "-8_4": {
+      "source_count": 5765,
+      "indexed_coordinate_count": 5765,
+      "unlocated_count": 0,
+      "cell_count": 22
+    },
+    "-8_5": {
+      "source_count": 1458,
+      "indexed_coordinate_count": 1458,
+      "unlocated_count": 0,
+      "cell_count": 13
+    },
+    "-9_-1": {
+      "source_count": 1459,
+      "indexed_coordinate_count": 1459,
+      "unlocated_count": 0,
+      "cell_count": 18
+    },
+    "-9_-2": {
+      "source_count": 531,
+      "indexed_coordinate_count": 531,
+      "unlocated_count": 0,
+      "cell_count": 9
+    },
+    "-9_0": {
+      "source_count": 7808,
+      "indexed_coordinate_count": 7808,
+      "unlocated_count": 0,
+      "cell_count": 24
+    },
+    "-9_1": {
+      "source_count": 206,
+      "indexed_coordinate_count": 206,
+      "unlocated_count": 0,
+      "cell_count": 12
+    },
+    "-9_2": {
+      "source_count": 633,
+      "indexed_coordinate_count": 633,
+      "unlocated_count": 0,
+      "cell_count": 15
+    },
+    "-9_3": {
+      "source_count": 1128,
+      "indexed_coordinate_count": 1128,
+      "unlocated_count": 0,
+      "cell_count": 15
+    },
+    "-9_4": {
+      "source_count": 15843,
+      "indexed_coordinate_count": 15843,
+      "unlocated_count": 0,
+      "cell_count": 20
+    },
+    "-9_5": {
+      "source_count": 1313,
+      "indexed_coordinate_count": 1313,
+      "unlocated_count": 0,
+      "cell_count": 19
+    },
+    "-9_6": {
+      "source_count": 152,
+      "indexed_coordinate_count": 152,
+      "unlocated_count": 0,
+      "cell_count": 6
+    },
+    "0_-1": {
+      "source_count": 544,
+      "indexed_coordinate_count": 544,
+      "unlocated_count": 0,
+      "cell_count": 13
+    },
+    "0_-10": {
+      "source_count": 65,
+      "indexed_coordinate_count": 65,
+      "unlocated_count": 0,
+      "cell_count": 3
+    },
+    "0_-11": {
+      "source_count": 1,
+      "indexed_coordinate_count": 1,
+      "unlocated_count": 0,
+      "cell_count": 1
+    },
+    "0_-12": {
+      "source_count": 101,
+      "indexed_coordinate_count": 101,
+      "unlocated_count": 0,
+      "cell_count": 7
+    },
+    "0_-14": {
+      "source_count": 4,
+      "indexed_coordinate_count": 4,
+      "unlocated_count": 0,
+      "cell_count": 1
+    },
+    "0_-2": {
+      "source_count": 171,
+      "indexed_coordinate_count": 171,
+      "unlocated_count": 0,
+      "cell_count": 4
+    },
+    "0_-3": {
+      "source_count": 992,
+      "indexed_coordinate_count": 992,
+      "unlocated_count": 0,
+      "cell_count": 15
+    },
+    "0_-4": {
+      "source_count": 3322,
+      "indexed_coordinate_count": 3322,
+      "unlocated_count": 0,
+      "cell_count": 19
+    },
+    "0_-5": {
+      "source_count": 329,
+      "indexed_coordinate_count": 329,
+      "unlocated_count": 0,
+      "cell_count": 7
+    },
+    "0_-6": {
+      "source_count": 3941,
+      "indexed_coordinate_count": 3941,
+      "unlocated_count": 0,
+      "cell_count": 17
+    },
+    "0_-7": {
+      "source_count": 96,
+      "indexed_coordinate_count": 96,
+      "unlocated_count": 0,
+      "cell_count": 6
+    },
+    "0_-8": {
+      "source_count": 5297,
+      "indexed_coordinate_count": 5297,
+      "unlocated_count": 0,
+      "cell_count": 17
+    },
+    "0_-9": {
+      "source_count": 1190,
+      "indexed_coordinate_count": 1190,
+      "unlocated_count": 0,
+      "cell_count": 8
+    },
+    "0_0": {
+      "source_count": 467,
+      "indexed_coordinate_count": 467,
+      "unlocated_count": 0,
+      "cell_count": 4
+    },
+    "0_1": {
+      "source_count": 260,
+      "indexed_coordinate_count": 260,
+      "unlocated_count": 0,
+      "cell_count": 7
+    },
+    "0_2": {
+      "source_count": 125,
+      "indexed_coordinate_count": 125,
+      "unlocated_count": 0,
+      "cell_count": 8
+    },
+    "0_3": {
+      "source_count": 5446,
+      "indexed_coordinate_count": 5446,
+      "unlocated_count": 0,
+      "cell_count": 18
+    },
+    "0_4": {
+      "source_count": 2834,
+      "indexed_coordinate_count": 2834,
+      "unlocated_count": 0,
+      "cell_count": 17
+    },
+    "0_5": {
+      "source_count": 2195,
+      "indexed_coordinate_count": 2195,
+      "unlocated_count": 0,
+      "cell_count": 24
+    },
+    "0_6": {
+      "source_count": 7152,
+      "indexed_coordinate_count": 7152,
+      "unlocated_count": 0,
+      "cell_count": 15
+    },
+    "0_7": {
+      "source_count": 7691,
+      "indexed_coordinate_count": 7691,
+      "unlocated_count": 0,
+      "cell_count": 15
+    },
+    "0_8": {
+      "source_count": 311,
+      "indexed_coordinate_count": 311,
+      "unlocated_count": 0,
+      "cell_count": 8
+    },
+    "10_1": {
+      "source_count": 462,
+      "indexed_coordinate_count": 462,
+      "unlocated_count": 0,
+      "cell_count": 4
+    },
+    "10_10": {
+      "source_count": 1775,
+      "indexed_coordinate_count": 1775,
+      "unlocated_count": 0,
+      "cell_count": 14
+    },
+    "10_11": {
+      "source_count": 1531,
+      "indexed_coordinate_count": 1531,
+      "unlocated_count": 0,
+      "cell_count": 16
+    },
+    "10_12": {
+      "source_count": 138,
+      "indexed_coordinate_count": 138,
+      "unlocated_count": 0,
+      "cell_count": 9
+    },
+    "10_13": {
+      "source_count": 2425,
+      "indexed_coordinate_count": 2425,
+      "unlocated_count": 0,
+      "cell_count": 15
+    },
+    "10_14": {
+      "source_count": 436,
+      "indexed_coordinate_count": 436,
+      "unlocated_count": 0,
+      "cell_count": 4
+    },
+    "10_15": {
+      "source_count": 2,
+      "indexed_coordinate_count": 2,
+      "unlocated_count": 0,
+      "cell_count": 1
+    },
+    "10_2": {
+      "source_count": 14,
+      "indexed_coordinate_count": 14,
+      "unlocated_count": 0,
+      "cell_count": 3
+    },
+    "10_4": {
+      "source_count": 74,
+      "indexed_coordinate_count": 74,
+      "unlocated_count": 0,
+      "cell_count": 2
+    },
+    "10_5": {
+      "source_count": 277,
+      "indexed_coordinate_count": 277,
+      "unlocated_count": 0,
+      "cell_count": 11
+    },
+    "10_6": {
+      "source_count": 426,
+      "indexed_coordinate_count": 426,
+      "unlocated_count": 0,
+      "cell_count": 10
+    },
+    "10_7": {
+      "source_count": 210,
+      "indexed_coordinate_count": 210,
+      "unlocated_count": 0,
+      "cell_count": 9
+    },
+    "10_8": {
+      "source_count": 6022,
+      "indexed_coordinate_count": 6022,
+      "unlocated_count": 0,
+      "cell_count": 25
+    },
+    "10_9": {
+      "source_count": 1348,
+      "indexed_coordinate_count": 1348,
+      "unlocated_count": 0,
+      "cell_count": 15
+    },
+    "11_10": {
+      "source_count": 1204,
+      "indexed_coordinate_count": 1204,
+      "unlocated_count": 0,
+      "cell_count": 16
+    },
+    "11_11": {
+      "source_count": 4335,
+      "indexed_coordinate_count": 4335,
+      "unlocated_count": 0,
+      "cell_count": 19
+    },
+    "11_12": {
+      "source_count": 116,
+      "indexed_coordinate_count": 116,
+      "unlocated_count": 0,
+      "cell_count": 6
+    },
+    "11_5": {
+      "source_count": 298,
+      "indexed_coordinate_count": 298,
+      "unlocated_count": 0,
+      "cell_count": 4
+    },
+    "11_6": {
+      "source_count": 128,
+      "indexed_coordinate_count": 128,
+      "unlocated_count": 0,
+      "cell_count": 5
+    },
+    "11_7": {
+      "source_count": 13725,
+      "indexed_coordinate_count": 13725,
+      "unlocated_count": 0,
+      "cell_count": 18
+    },
+    "11_8": {
+      "source_count": 96382,
+      "indexed_coordinate_count": 96382,
+      "unlocated_count": 0,
+      "cell_count": 30
+    },
+    "11_9": {
+      "source_count": 109273,
+      "indexed_coordinate_count": 109273,
+      "unlocated_count": 0,
+      "cell_count": 24
+    },
+    "12_10": {
+      "source_count": 5736,
+      "indexed_coordinate_count": 5736,
+      "unlocated_count": 0,
+      "cell_count": 23
+    },
+    "12_11": {
+      "source_count": 12266,
+      "indexed_coordinate_count": 12266,
+      "unlocated_count": 0,
+      "cell_count": 21
+    },
+    "12_12": {
+      "source_count": 24930,
+      "indexed_coordinate_count": 24930,
+      "unlocated_count": 0,
+      "cell_count": 13
+    },
+    "12_13": {
+      "source_count": 35,
+      "indexed_coordinate_count": 35,
+      "unlocated_count": 0,
+      "cell_count": 3
+    },
+    "12_15": {
+      "source_count": 123,
+      "indexed_coordinate_count": 123,
+      "unlocated_count": 0,
+      "cell_count": 5
+    },
+    "12_7": {
+      "source_count": 1216,
+      "indexed_coordinate_count": 1216,
+      "unlocated_count": 0,
+      "cell_count": 5
+    },
+    "12_8": {
+      "source_count": 15183,
+      "indexed_coordinate_count": 15183,
+      "unlocated_count": 0,
+      "cell_count": 24
+    },
+    "12_9": {
+      "source_count": 6050,
+      "indexed_coordinate_count": 6050,
+      "unlocated_count": 0,
+      "cell_count": 24
+    },
+    "13_10": {
+      "source_count": 2069,
+      "indexed_coordinate_count": 2069,
+      "unlocated_count": 0,
+      "cell_count": 15
+    },
+    "13_11": {
+      "source_count": 6169,
+      "indexed_coordinate_count": 6169,
+      "unlocated_count": 0,
+      "cell_count": 18
+    },
+    "13_12": {
+      "source_count": 68840,
+      "indexed_coordinate_count": 68840,
+      "unlocated_count": 0,
+      "cell_count": 17
+    },
+    "13_13": {
+      "source_count": 281,
+      "indexed_coordinate_count": 281,
+      "unlocated_count": 0,
+      "cell_count": 11
+    },
+    "13_14": {
+      "source_count": 4149,
+      "indexed_coordinate_count": 4149,
+      "unlocated_count": 0,
+      "cell_count": 12
+    },
+    "13_15": {
+      "source_count": 1146,
+      "indexed_coordinate_count": 1146,
+      "unlocated_count": 0,
+      "cell_count": 10
+    },
+    "13_16": {
+      "source_count": 165,
+      "indexed_coordinate_count": 165,
+      "unlocated_count": 0,
+      "cell_count": 5
+    },
+    "13_7": {
+      "source_count": 553,
+      "indexed_coordinate_count": 553,
+      "unlocated_count": 0,
+      "cell_count": 2
+    },
+    "13_8": {
+      "source_count": 530,
+      "indexed_coordinate_count": 530,
+      "unlocated_count": 0,
+      "cell_count": 10
+    },
+    "13_9": {
+      "source_count": 1843,
+      "indexed_coordinate_count": 1843,
+      "unlocated_count": 0,
+      "cell_count": 13
+    },
+    "14_10": {
+      "source_count": 1419,
+      "indexed_coordinate_count": 1419,
+      "unlocated_count": 0,
+      "cell_count": 14
+    },
+    "14_11": {
+      "source_count": 248,
+      "indexed_coordinate_count": 248,
+      "unlocated_count": 0,
+      "cell_count": 7
+    },
+    "14_14": {
+      "source_count": 50,
+      "indexed_coordinate_count": 50,
+      "unlocated_count": 0,
+      "cell_count": 2
+    },
+    "14_16": {
+      "source_count": 242,
+      "indexed_coordinate_count": 242,
+      "unlocated_count": 0,
+      "cell_count": 5
+    },
+    "14_17": {
+      "source_count": 8,
+      "indexed_coordinate_count": 8,
+      "unlocated_count": 0,
+      "cell_count": 2
+    },
+    "14_7": {
+      "source_count": 52,
+      "indexed_coordinate_count": 52,
+      "unlocated_count": 0,
+      "cell_count": 2
+    },
+    "14_8": {
+      "source_count": 305,
+      "indexed_coordinate_count": 305,
+      "unlocated_count": 0,
+      "cell_count": 13
+    },
+    "14_9": {
+      "source_count": 8665,
+      "indexed_coordinate_count": 8665,
+      "unlocated_count": 0,
+      "cell_count": 9
+    },
+    "15_10": {
+      "source_count": 6262,
+      "indexed_coordinate_count": 6262,
+      "unlocated_count": 0,
+      "cell_count": 12
+    },
+    "15_11": {
+      "source_count": 3277,
+      "indexed_coordinate_count": 3277,
+      "unlocated_count": 0,
+      "cell_count": 12
+    },
+    "15_12": {
+      "source_count": 160,
+      "indexed_coordinate_count": 160,
+      "unlocated_count": 0,
+      "cell_count": 2
+    },
+    "15_14": {
+      "source_count": 77,
+      "indexed_coordinate_count": 77,
+      "unlocated_count": 0,
+      "cell_count": 4
+    },
+    "15_8": {
+      "source_count": 4014,
+      "indexed_coordinate_count": 4014,
+      "unlocated_count": 0,
+      "cell_count": 8
+    },
+    "15_9": {
+      "source_count": 50804,
+      "indexed_coordinate_count": 50804,
+      "unlocated_count": 0,
+      "cell_count": 18
+    },
+    "16_10": {
+      "source_count": 273,
+      "indexed_coordinate_count": 273,
+      "unlocated_count": 0,
+      "cell_count": 4
+    },
+    "16_11": {
+      "source_count": 412,
+      "indexed_coordinate_count": 412,
+      "unlocated_count": 0,
+      "cell_count": 7
+    },
+    "16_8": {
+      "source_count": 937,
+      "indexed_coordinate_count": 937,
+      "unlocated_count": 0,
+      "cell_count": 10
+    },
+    "16_9": {
+      "source_count": 185,
+      "indexed_coordinate_count": 185,
+      "unlocated_count": 0,
+      "cell_count": 3
+    },
+    "17_10": {
+      "source_count": 539,
+      "indexed_coordinate_count": 539,
+      "unlocated_count": 0,
+      "cell_count": 5
+    },
+    "17_11": {
+      "source_count": 3562,
+      "indexed_coordinate_count": 3562,
+      "unlocated_count": 0,
+      "cell_count": 9
+    },
+    "17_12": {
+      "source_count": 12032,
+      "indexed_coordinate_count": 12032,
+      "unlocated_count": 0,
+      "cell_count": 7
+    },
+    "17_7": {
+      "source_count": 3328,
+      "indexed_coordinate_count": 3328,
+      "unlocated_count": 0,
+      "cell_count": 5
+    },
+    "17_8": {
+      "source_count": 1136,
+      "indexed_coordinate_count": 1136,
+      "unlocated_count": 0,
+      "cell_count": 7
+    },
+    "18_12": {
+      "source_count": 6,
+      "indexed_coordinate_count": 6,
+      "unlocated_count": 0,
+      "cell_count": 2
+    },
+    "18_7": {
+      "source_count": 2,
+      "indexed_coordinate_count": 2,
+      "unlocated_count": 0,
+      "cell_count": 1
+    },
+    "1_-1": {
+      "source_count": 105,
+      "indexed_coordinate_count": 105,
+      "unlocated_count": 0,
+      "cell_count": 5
+    },
+    "1_-10": {
+      "source_count": 6081,
+      "indexed_coordinate_count": 6081,
+      "unlocated_count": 0,
+      "cell_count": 11
+    },
+    "1_-11": {
+      "source_count": 216,
+      "indexed_coordinate_count": 216,
+      "unlocated_count": 0,
+      "cell_count": 11
+    },
+    "1_-12": {
+      "source_count": 1090,
+      "indexed_coordinate_count": 1090,
+      "unlocated_count": 0,
+      "cell_count": 17
+    },
+    "1_-13": {
+      "source_count": 106,
+      "indexed_coordinate_count": 106,
+      "unlocated_count": 0,
+      "cell_count": 6
+    },
+    "1_-14": {
+      "source_count": 257,
+      "indexed_coordinate_count": 257,
+      "unlocated_count": 0,
+      "cell_count": 11
+    },
+    "1_-15": {
+      "source_count": 242,
+      "indexed_coordinate_count": 242,
+      "unlocated_count": 0,
+      "cell_count": 3
+    },
+    "1_-16": {
+      "source_count": 660,
+      "indexed_coordinate_count": 660,
+      "unlocated_count": 0,
+      "cell_count": 6
+    },
+    "1_-2": {
+      "source_count": 200,
+      "indexed_coordinate_count": 200,
+      "unlocated_count": 0,
+      "cell_count": 6
+    },
+    "1_-3": {
+      "source_count": 3403,
+      "indexed_coordinate_count": 3403,
+      "unlocated_count": 0,
+      "cell_count": 17
+    },
+    "1_-4": {
+      "source_count": 13155,
+      "indexed_coordinate_count": 13155,
+      "unlocated_count": 0,
+      "cell_count": 23
+    },
+    "1_-5": {
+      "source_count": 424,
+      "indexed_coordinate_count": 424,
+      "unlocated_count": 0,
+      "cell_count": 12
+    },
+    "1_-6": {
+      "source_count": 420,
+      "indexed_coordinate_count": 420,
+      "unlocated_count": 0,
+      "cell_count": 6
+    },
+    "1_-7": {
+      "source_count": 5,
+      "indexed_coordinate_count": 5,
+      "unlocated_count": 0,
+      "cell_count": 1
+    },
+    "1_-8": {
+      "source_count": 542,
+      "indexed_coordinate_count": 542,
+      "unlocated_count": 0,
+      "cell_count": 7
+    },
+    "1_-9": {
+      "source_count": 326,
+      "indexed_coordinate_count": 326,
+      "unlocated_count": 0,
+      "cell_count": 16
+    },
+    "1_0": {
+      "source_count": 287,
+      "indexed_coordinate_count": 287,
+      "unlocated_count": 0,
+      "cell_count": 5
+    },
+    "1_1": {
+      "source_count": 1255,
+      "indexed_coordinate_count": 1255,
+      "unlocated_count": 0,
+      "cell_count": 10
+    },
+    "1_10": {
+      "source_count": 13,
+      "indexed_coordinate_count": 13,
+      "unlocated_count": 0,
+      "cell_count": 1
+    },
+    "1_2": {
+      "source_count": 782,
+      "indexed_coordinate_count": 782,
+      "unlocated_count": 0,
+      "cell_count": 13
+    },
+    "1_3": {
+      "source_count": 2483,
+      "indexed_coordinate_count": 2483,
+      "unlocated_count": 0,
+      "cell_count": 17
+    },
+    "1_4": {
+      "source_count": 16115,
+      "indexed_coordinate_count": 16115,
+      "unlocated_count": 0,
+      "cell_count": 26
+    },
+    "1_5": {
+      "source_count": 44508,
+      "indexed_coordinate_count": 44508,
+      "unlocated_count": 0,
+      "cell_count": 28
+    },
+    "1_6": {
+      "source_count": 86182,
+      "indexed_coordinate_count": 86182,
+      "unlocated_count": 0,
+      "cell_count": 23
+    },
+    "1_7": {
+      "source_count": 653,
+      "indexed_coordinate_count": 653,
+      "unlocated_count": 0,
+      "cell_count": 11
+    },
+    "1_8": {
+      "source_count": 28,
+      "indexed_coordinate_count": 28,
+      "unlocated_count": 0,
+      "cell_count": 4
+    },
+    "1_9": {
+      "source_count": 32,
+      "indexed_coordinate_count": 32,
+      "unlocated_count": 0,
+      "cell_count": 5
+    },
+    "2_-1": {
+      "source_count": 487,
+      "indexed_coordinate_count": 487,
+      "unlocated_count": 0,
+      "cell_count": 9
+    },
+    "2_-10": {
+      "source_count": 40,
+      "indexed_coordinate_count": 40,
+      "unlocated_count": 0,
+      "cell_count": 6
+    },
+    "2_-11": {
+      "source_count": 219,
+      "indexed_coordinate_count": 219,
+      "unlocated_count": 0,
+      "cell_count": 5
+    },
+    "2_-12": {
+      "source_count": 226,
+      "indexed_coordinate_count": 226,
+      "unlocated_count": 0,
+      "cell_count": 5
+    },
+    "2_-13": {
+      "source_count": 8620,
+      "indexed_coordinate_count": 8620,
+      "unlocated_count": 0,
+      "cell_count": 7
+    },
+    "2_-14": {
+      "source_count": 380,
+      "indexed_coordinate_count": 380,
+      "unlocated_count": 0,
+      "cell_count": 5
+    },
+    "2_-15": {
+      "source_count": 2,
+      "indexed_coordinate_count": 2,
+      "unlocated_count": 0,
+      "cell_count": 1
+    },
+    "2_-2": {
+      "source_count": 1454,
+      "indexed_coordinate_count": 1454,
+      "unlocated_count": 0,
+      "cell_count": 10
+    },
+    "2_-3": {
+      "source_count": 37,
+      "indexed_coordinate_count": 37,
+      "unlocated_count": 0,
+      "cell_count": 2
+    },
+    "2_-4": {
+      "source_count": 234,
+      "indexed_coordinate_count": 234,
+      "unlocated_count": 0,
+      "cell_count": 11
+    },
+    "2_-7": {
+      "source_count": 3,
+      "indexed_coordinate_count": 3,
+      "unlocated_count": 0,
+      "cell_count": 2
+    },
+    "2_-8": {
+      "source_count": 598,
+      "indexed_coordinate_count": 598,
+      "unlocated_count": 0,
+      "cell_count": 11
+    },
+    "2_-9": {
+      "source_count": 643,
+      "indexed_coordinate_count": 643,
+      "unlocated_count": 0,
+      "cell_count": 10
+    },
+    "2_0": {
+      "source_count": 52,
+      "indexed_coordinate_count": 52,
+      "unlocated_count": 0,
+      "cell_count": 5
+    },
+    "2_1": {
+      "source_count": 436,
+      "indexed_coordinate_count": 436,
+      "unlocated_count": 0,
+      "cell_count": 10
+    },
+    "2_10": {
+      "source_count": 83,
+      "indexed_coordinate_count": 83,
+      "unlocated_count": 0,
+      "cell_count": 9
+    },
+    "2_11": {
+      "source_count": 21,
+      "indexed_coordinate_count": 21,
+      "unlocated_count": 0,
+      "cell_count": 5
+    },
+    "2_13": {
+      "source_count": 105,
+      "indexed_coordinate_count": 105,
+      "unlocated_count": 0,
+      "cell_count": 2
+    },
+    "2_2": {
+      "source_count": 170,
+      "indexed_coordinate_count": 170,
+      "unlocated_count": 0,
+      "cell_count": 7
+    },
+    "2_3": {
+      "source_count": 234,
+      "indexed_coordinate_count": 234,
+      "unlocated_count": 0,
+      "cell_count": 7
+    },
+    "2_4": {
+      "source_count": 27334,
+      "indexed_coordinate_count": 27334,
+      "unlocated_count": 0,
+      "cell_count": 19
+    },
+    "2_5": {
+      "source_count": 6083,
+      "indexed_coordinate_count": 6083,
+      "unlocated_count": 0,
+      "cell_count": 23
+    },
+    "2_6": {
+      "source_count": 3366,
+      "indexed_coordinate_count": 3366,
+      "unlocated_count": 0,
+      "cell_count": 13
+    },
+    "2_7": {
+      "source_count": 264,
+      "indexed_coordinate_count": 264,
+      "unlocated_count": 0,
+      "cell_count": 8
+    },
+    "2_8": {
+      "source_count": 136,
+      "indexed_coordinate_count": 136,
+      "unlocated_count": 0,
+      "cell_count": 6
+    },
+    "2_9": {
+      "source_count": 934,
+      "indexed_coordinate_count": 934,
+      "unlocated_count": 0,
+      "cell_count": 10
+    },
+    "3_-1": {
+      "source_count": 33,
+      "indexed_coordinate_count": 33,
+      "unlocated_count": 0,
+      "cell_count": 4
+    },
+    "3_-10": {
+      "source_count": 109,
+      "indexed_coordinate_count": 109,
+      "unlocated_count": 0,
+      "cell_count": 6
+    },
+    "3_-11": {
+      "source_count": 494,
+      "indexed_coordinate_count": 494,
+      "unlocated_count": 0,
+      "cell_count": 6
+    },
+    "3_-2": {
+      "source_count": 382,
+      "indexed_coordinate_count": 382,
+      "unlocated_count": 0,
+      "cell_count": 7
+    },
+    "3_-3": {
+      "source_count": 52,
+      "indexed_coordinate_count": 52,
+      "unlocated_count": 0,
+      "cell_count": 4
+    },
+    "3_-4": {
+      "source_count": 39,
+      "indexed_coordinate_count": 39,
+      "unlocated_count": 0,
+      "cell_count": 3
+    },
+    "3_-6": {
+      "source_count": 10,
+      "indexed_coordinate_count": 10,
+      "unlocated_count": 0,
+      "cell_count": 1
+    },
+    "3_-7": {
+      "source_count": 40,
+      "indexed_coordinate_count": 40,
+      "unlocated_count": 0,
+      "cell_count": 4
+    },
+    "3_-8": {
+      "source_count": 1246,
+      "indexed_coordinate_count": 1246,
+      "unlocated_count": 0,
+      "cell_count": 15
+    },
+    "3_-9": {
+      "source_count": 2344,
+      "indexed_coordinate_count": 2344,
+      "unlocated_count": 0,
+      "cell_count": 12
+    },
+    "3_0": {
+      "source_count": 100,
+      "indexed_coordinate_count": 100,
+      "unlocated_count": 0,
+      "cell_count": 2
+    },
+    "3_1": {
+      "source_count": 383,
+      "indexed_coordinate_count": 383,
+      "unlocated_count": 0,
+      "cell_count": 8
+    },
+    "3_10": {
+      "source_count": 10,
+      "indexed_coordinate_count": 10,
+      "unlocated_count": 0,
+      "cell_count": 3
+    },
+    "3_11": {
+      "source_count": 68,
+      "indexed_coordinate_count": 68,
+      "unlocated_count": 0,
+      "cell_count": 5
+    },
+    "3_12": {
+      "source_count": 32,
+      "indexed_coordinate_count": 32,
+      "unlocated_count": 0,
+      "cell_count": 3
+    },
+    "3_13": {
+      "source_count": 81,
+      "indexed_coordinate_count": 81,
+      "unlocated_count": 0,
+      "cell_count": 3
+    },
+    "3_2": {
+      "source_count": 74,
+      "indexed_coordinate_count": 74,
+      "unlocated_count": 0,
+      "cell_count": 7
+    },
+    "3_4": {
+      "source_count": 122308,
+      "indexed_coordinate_count": 122308,
+      "unlocated_count": 0,
+      "cell_count": 21
+    },
+    "3_5": {
+      "source_count": 89805,
+      "indexed_coordinate_count": 89805,
+      "unlocated_count": 0,
+      "cell_count": 28
+    },
+    "3_6": {
+      "source_count": 2407,
+      "indexed_coordinate_count": 2407,
+      "unlocated_count": 0,
+      "cell_count": 14
+    },
+    "3_7": {
+      "source_count": 14,
+      "indexed_coordinate_count": 14,
+      "unlocated_count": 0,
+      "cell_count": 1
+    },
+    "3_8": {
+      "source_count": 2,
+      "indexed_coordinate_count": 2,
+      "unlocated_count": 0,
+      "cell_count": 1
+    },
+    "4_-1": {
+      "source_count": 61,
+      "indexed_coordinate_count": 61,
+      "unlocated_count": 0,
+      "cell_count": 3
+    },
+    "4_-3": {
+      "source_count": 282,
+      "indexed_coordinate_count": 282,
+      "unlocated_count": 0,
+      "cell_count": 8
+    },
+    "4_-4": {
+      "source_count": 697,
+      "indexed_coordinate_count": 697,
+      "unlocated_count": 0,
+      "cell_count": 13
+    },
+    "4_-5": {
+      "source_count": 94,
+      "indexed_coordinate_count": 94,
+      "unlocated_count": 0,
+      "cell_count": 6
+    },
+    "4_-6": {
+      "source_count": 67,
+      "indexed_coordinate_count": 67,
+      "unlocated_count": 0,
+      "cell_count": 5
+    },
+    "4_-7": {
+      "source_count": 433,
+      "indexed_coordinate_count": 433,
+      "unlocated_count": 0,
+      "cell_count": 3
+    },
+    "4_0": {
+      "source_count": 386,
+      "indexed_coordinate_count": 386,
+      "unlocated_count": 0,
+      "cell_count": 9
+    },
+    "4_1": {
+      "source_count": 2888,
+      "indexed_coordinate_count": 2888,
+      "unlocated_count": 0,
+      "cell_count": 13
+    },
+    "4_10": {
+      "source_count": 1,
+      "indexed_coordinate_count": 1,
+      "unlocated_count": 0,
+      "cell_count": 1
+    },
+    "4_12": {
+      "source_count": 59,
+      "indexed_coordinate_count": 59,
+      "unlocated_count": 0,
+      "cell_count": 2
+    },
+    "4_2": {
+      "source_count": 14,
+      "indexed_coordinate_count": 14,
+      "unlocated_count": 0,
+      "cell_count": 5
+    },
+    "4_4": {
+      "source_count": 7976,
+      "indexed_coordinate_count": 7976,
+      "unlocated_count": 0,
+      "cell_count": 14
+    },
+    "4_5": {
+      "source_count": 62936,
+      "indexed_coordinate_count": 62936,
+      "unlocated_count": 0,
+      "cell_count": 23
+    },
+    "4_6": {
+      "source_count": 1520,
+      "indexed_coordinate_count": 1520,
+      "unlocated_count": 0,
+      "cell_count": 19
+    },
+    "4_7": {
+      "source_count": 2890,
+      "indexed_coordinate_count": 2890,
+      "unlocated_count": 0,
+      "cell_count": 14
+    },
+    "4_8": {
+      "source_count": 160,
+      "indexed_coordinate_count": 160,
+      "unlocated_count": 0,
+      "cell_count": 3
+    },
+    "4_9": {
+      "source_count": 88,
+      "indexed_coordinate_count": 88,
+      "unlocated_count": 0,
+      "cell_count": 3
+    },
+    "5_-1": {
+      "source_count": 91,
+      "indexed_coordinate_count": 91,
+      "unlocated_count": 0,
+      "cell_count": 4
+    },
+    "5_-2": {
+      "source_count": 251,
+      "indexed_coordinate_count": 251,
+      "unlocated_count": 0,
+      "cell_count": 6
+    },
+    "5_-3": {
+      "source_count": 3830,
+      "indexed_coordinate_count": 3830,
+      "unlocated_count": 0,
+      "cell_count": 17
+    },
+    "5_-4": {
+      "source_count": 8208,
+      "indexed_coordinate_count": 8208,
+      "unlocated_count": 0,
+      "cell_count": 31
+    },
+    "5_-5": {
+      "source_count": 5705,
+      "indexed_coordinate_count": 5705,
+      "unlocated_count": 0,
+      "cell_count": 19
+    },
+    "5_-6": {
+      "source_count": 64,
+      "indexed_coordinate_count": 64,
+      "unlocated_count": 0,
+      "cell_count": 2
+    },
+    "5_0": {
+      "source_count": 5391,
+      "indexed_coordinate_count": 5391,
+      "unlocated_count": 0,
+      "cell_count": 12
+    },
+    "5_1": {
+      "source_count": 6948,
+      "indexed_coordinate_count": 6948,
+      "unlocated_count": 0,
+      "cell_count": 19
+    },
+    "5_10": {
+      "source_count": 9,
+      "indexed_coordinate_count": 9,
+      "unlocated_count": 0,
+      "cell_count": 3
+    },
+    "5_12": {
+      "source_count": 20,
+      "indexed_coordinate_count": 20,
+      "unlocated_count": 0,
+      "cell_count": 3
+    },
+    "5_13": {
+      "source_count": 19,
+      "indexed_coordinate_count": 19,
+      "unlocated_count": 0,
+      "cell_count": 1
+    },
+    "5_14": {
+      "source_count": 71,
+      "indexed_coordinate_count": 71,
+      "unlocated_count": 0,
+      "cell_count": 2
+    },
+    "5_2": {
+      "source_count": 517,
+      "indexed_coordinate_count": 517,
+      "unlocated_count": 0,
+      "cell_count": 12
+    },
+    "5_3": {
+      "source_count": 1050,
+      "indexed_coordinate_count": 1050,
+      "unlocated_count": 0,
+      "cell_count": 13
+    },
+    "5_4": {
+      "source_count": 5785,
+      "indexed_coordinate_count": 5785,
+      "unlocated_count": 0,
+      "cell_count": 22
+    },
+    "5_5": {
+      "source_count": 2350,
+      "indexed_coordinate_count": 2350,
+      "unlocated_count": 0,
+      "cell_count": 22
+    },
+    "5_6": {
+      "source_count": 2911,
+      "indexed_coordinate_count": 2911,
+      "unlocated_count": 0,
+      "cell_count": 22
+    },
+    "5_7": {
+      "source_count": 9206,
+      "indexed_coordinate_count": 9206,
+      "unlocated_count": 0,
+      "cell_count": 20
+    },
+    "5_8": {
+      "source_count": 649,
+      "indexed_coordinate_count": 649,
+      "unlocated_count": 0,
+      "cell_count": 13
+    },
+    "5_9": {
+      "source_count": 4638,
+      "indexed_coordinate_count": 4638,
+      "unlocated_count": 0,
+      "cell_count": 16
+    },
+    "6_-1": {
+      "source_count": 249,
+      "indexed_coordinate_count": 249,
+      "unlocated_count": 0,
+      "cell_count": 14
+    },
+    "6_-2": {
+      "source_count": 89,
+      "indexed_coordinate_count": 89,
+      "unlocated_count": 0,
+      "cell_count": 6
+    },
+    "6_-3": {
+      "source_count": 568,
+      "indexed_coordinate_count": 568,
+      "unlocated_count": 0,
+      "cell_count": 13
+    },
+    "6_-4": {
+      "source_count": 754,
+      "indexed_coordinate_count": 754,
+      "unlocated_count": 0,
+      "cell_count": 14
+    },
+    "6_-5": {
+      "source_count": 297,
+      "indexed_coordinate_count": 297,
+      "unlocated_count": 0,
+      "cell_count": 12
+    },
+    "6_-6": {
+      "source_count": 11,
+      "indexed_coordinate_count": 11,
+      "unlocated_count": 0,
+      "cell_count": 2
+    },
+    "6_0": {
+      "source_count": 25408,
+      "indexed_coordinate_count": 25408,
+      "unlocated_count": 0,
+      "cell_count": 22
+    },
+    "6_1": {
+      "source_count": 371,
+      "indexed_coordinate_count": 371,
+      "unlocated_count": 0,
+      "cell_count": 13
+    },
+    "6_10": {
+      "source_count": 146,
+      "indexed_coordinate_count": 146,
+      "unlocated_count": 0,
+      "cell_count": 8
+    },
+    "6_11": {
+      "source_count": 36,
+      "indexed_coordinate_count": 36,
+      "unlocated_count": 0,
+      "cell_count": 7
+    },
+    "6_12": {
+      "source_count": 23,
+      "indexed_coordinate_count": 23,
+      "unlocated_count": 0,
+      "cell_count": 3
+    },
+    "6_13": {
+      "source_count": 631,
+      "indexed_coordinate_count": 631,
+      "unlocated_count": 0,
+      "cell_count": 9
+    },
+    "6_14": {
+      "source_count": 38,
+      "indexed_coordinate_count": 38,
+      "unlocated_count": 0,
+      "cell_count": 3
+    },
+    "6_2": {
+      "source_count": 493,
+      "indexed_coordinate_count": 493,
+      "unlocated_count": 0,
+      "cell_count": 9
+    },
+    "6_3": {
+      "source_count": 270,
+      "indexed_coordinate_count": 270,
+      "unlocated_count": 0,
+      "cell_count": 11
+    },
+    "6_4": {
+      "source_count": 1547,
+      "indexed_coordinate_count": 1547,
+      "unlocated_count": 0,
+      "cell_count": 15
+    },
+    "6_5": {
+      "source_count": 13113,
+      "indexed_coordinate_count": 13113,
+      "unlocated_count": 0,
+      "cell_count": 28
+    },
+    "6_6": {
+      "source_count": 16172,
+      "indexed_coordinate_count": 16172,
+      "unlocated_count": 0,
+      "cell_count": 26
+    },
+    "6_7": {
+      "source_count": 16952,
+      "indexed_coordinate_count": 16952,
+      "unlocated_count": 0,
+      "cell_count": 20
+    },
+    "6_8": {
+      "source_count": 4787,
+      "indexed_coordinate_count": 4787,
+      "unlocated_count": 0,
+      "cell_count": 14
+    },
+    "6_9": {
+      "source_count": 47,
+      "indexed_coordinate_count": 47,
+      "unlocated_count": 0,
+      "cell_count": 2
+    },
+    "7_-1": {
+      "source_count": 162,
+      "indexed_coordinate_count": 162,
+      "unlocated_count": 0,
+      "cell_count": 5
+    },
+    "7_-2": {
+      "source_count": 3071,
+      "indexed_coordinate_count": 3071,
+      "unlocated_count": 0,
+      "cell_count": 9
+    },
+    "7_-3": {
+      "source_count": 146,
+      "indexed_coordinate_count": 146,
+      "unlocated_count": 0,
+      "cell_count": 7
+    },
+    "7_-4": {
+      "source_count": 74,
+      "indexed_coordinate_count": 74,
+      "unlocated_count": 0,
+      "cell_count": 1
+    },
+    "7_-6": {
+      "source_count": 1449,
+      "indexed_coordinate_count": 1449,
+      "unlocated_count": 0,
+      "cell_count": 7
+    },
+    "7_0": {
+      "source_count": 2620,
+      "indexed_coordinate_count": 2620,
+      "unlocated_count": 0,
+      "cell_count": 20
+    },
+    "7_1": {
+      "source_count": 821,
+      "indexed_coordinate_count": 821,
+      "unlocated_count": 0,
+      "cell_count": 5
+    },
+    "7_11": {
+      "source_count": 10,
+      "indexed_coordinate_count": 10,
+      "unlocated_count": 0,
+      "cell_count": 2
+    },
+    "7_12": {
+      "source_count": 1,
+      "indexed_coordinate_count": 1,
+      "unlocated_count": 0,
+      "cell_count": 1
+    },
+    "7_13": {
+      "source_count": 204,
+      "indexed_coordinate_count": 204,
+      "unlocated_count": 0,
+      "cell_count": 4
+    },
+    "7_14": {
+      "source_count": 28,
+      "indexed_coordinate_count": 28,
+      "unlocated_count": 0,
+      "cell_count": 1
+    },
+    "7_2": {
+      "source_count": 1107,
+      "indexed_coordinate_count": 1107,
+      "unlocated_count": 0,
+      "cell_count": 15
+    },
+    "7_3": {
+      "source_count": 2281,
+      "indexed_coordinate_count": 2281,
+      "unlocated_count": 0,
+      "cell_count": 17
+    },
+    "7_4": {
+      "source_count": 334,
+      "indexed_coordinate_count": 334,
+      "unlocated_count": 0,
+      "cell_count": 10
+    },
+    "7_5": {
+      "source_count": 9998,
+      "indexed_coordinate_count": 9998,
+      "unlocated_count": 0,
+      "cell_count": 21
+    },
+    "7_6": {
+      "source_count": 4544,
+      "indexed_coordinate_count": 4544,
+      "unlocated_count": 0,
+      "cell_count": 23
+    },
+    "7_7": {
+      "source_count": 525,
+      "indexed_coordinate_count": 525,
+      "unlocated_count": 0,
+      "cell_count": 13
+    },
+    "7_8": {
+      "source_count": 1080,
+      "indexed_coordinate_count": 1080,
+      "unlocated_count": 0,
+      "cell_count": 18
+    },
+    "7_9": {
+      "source_count": 1141,
+      "indexed_coordinate_count": 1141,
+      "unlocated_count": 0,
+      "cell_count": 8
+    },
+    "8_-1": {
+      "source_count": 2,
+      "indexed_coordinate_count": 2,
+      "unlocated_count": 0,
+      "cell_count": 2
+    },
+    "8_-2": {
+      "source_count": 252,
+      "indexed_coordinate_count": 252,
+      "unlocated_count": 0,
+      "cell_count": 7
+    },
+    "8_-3": {
+      "source_count": 169,
+      "indexed_coordinate_count": 169,
+      "unlocated_count": 0,
+      "cell_count": 4
+    },
+    "8_0": {
+      "source_count": 4496,
+      "indexed_coordinate_count": 4496,
+      "unlocated_count": 0,
+      "cell_count": 15
+    },
+    "8_1": {
+      "source_count": 727,
+      "indexed_coordinate_count": 727,
+      "unlocated_count": 0,
+      "cell_count": 12
+    },
+    "8_10": {
+      "source_count": 102,
+      "indexed_coordinate_count": 102,
+      "unlocated_count": 0,
+      "cell_count": 4
+    },
+    "8_11": {
+      "source_count": 671,
+      "indexed_coordinate_count": 671,
+      "unlocated_count": 0,
+      "cell_count": 8
+    },
+    "8_12": {
+      "source_count": 796,
+      "indexed_coordinate_count": 796,
+      "unlocated_count": 0,
+      "cell_count": 7
+    },
+    "8_13": {
+      "source_count": 131,
+      "indexed_coordinate_count": 131,
+      "unlocated_count": 0,
+      "cell_count": 4
+    },
+    "8_14": {
+      "source_count": 217,
+      "indexed_coordinate_count": 217,
+      "unlocated_count": 0,
+      "cell_count": 5
+    },
+    "8_15": {
+      "source_count": 53,
+      "indexed_coordinate_count": 53,
+      "unlocated_count": 0,
+      "cell_count": 4
+    },
+    "8_2": {
+      "source_count": 21,
+      "indexed_coordinate_count": 21,
+      "unlocated_count": 0,
+      "cell_count": 4
+    },
+    "8_3": {
+      "source_count": 466,
+      "indexed_coordinate_count": 466,
+      "unlocated_count": 0,
+      "cell_count": 9
+    },
+    "8_4": {
+      "source_count": 334,
+      "indexed_coordinate_count": 334,
+      "unlocated_count": 0,
+      "cell_count": 9
+    },
+    "8_5": {
+      "source_count": 695,
+      "indexed_coordinate_count": 695,
+      "unlocated_count": 0,
+      "cell_count": 12
+    },
+    "8_6": {
+      "source_count": 8302,
+      "indexed_coordinate_count": 8302,
+      "unlocated_count": 0,
+      "cell_count": 24
+    },
+    "8_7": {
+      "source_count": 2022,
+      "indexed_coordinate_count": 2022,
+      "unlocated_count": 0,
+      "cell_count": 18
+    },
+    "8_8": {
+      "source_count": 2642,
+      "indexed_coordinate_count": 2642,
+      "unlocated_count": 0,
+      "cell_count": 16
+    },
+    "8_9": {
+      "source_count": 2497,
+      "indexed_coordinate_count": 2497,
+      "unlocated_count": 0,
+      "cell_count": 17
+    },
+    "9_0": {
+      "source_count": 105,
+      "indexed_coordinate_count": 105,
+      "unlocated_count": 0,
+      "cell_count": 4
+    },
+    "9_1": {
+      "source_count": 14050,
+      "indexed_coordinate_count": 14050,
+      "unlocated_count": 0,
+      "cell_count": 17
+    },
+    "9_10": {
+      "source_count": 13,
+      "indexed_coordinate_count": 13,
+      "unlocated_count": 0,
+      "cell_count": 2
+    },
+    "9_11": {
+      "source_count": 566,
+      "indexed_coordinate_count": 566,
+      "unlocated_count": 0,
+      "cell_count": 10
+    },
+    "9_12": {
+      "source_count": 782,
+      "indexed_coordinate_count": 782,
+      "unlocated_count": 0,
+      "cell_count": 17
+    },
+    "9_13": {
+      "source_count": 823,
+      "indexed_coordinate_count": 823,
+      "unlocated_count": 0,
+      "cell_count": 12
+    },
+    "9_14": {
+      "source_count": 1629,
+      "indexed_coordinate_count": 1629,
+      "unlocated_count": 0,
+      "cell_count": 11
+    },
+    "9_15": {
+      "source_count": 1813,
+      "indexed_coordinate_count": 1813,
+      "unlocated_count": 0,
+      "cell_count": 10
+    },
+    "9_16": {
+      "source_count": 81,
+      "indexed_coordinate_count": 81,
+      "unlocated_count": 0,
+      "cell_count": 1
+    },
+    "9_2": {
+      "source_count": 159,
+      "indexed_coordinate_count": 159,
+      "unlocated_count": 0,
+      "cell_count": 3
+    },
+    "9_3": {
+      "source_count": 44,
+      "indexed_coordinate_count": 44,
+      "unlocated_count": 0,
+      "cell_count": 4
+    },
+    "9_4": {
+      "source_count": 164,
+      "indexed_coordinate_count": 164,
+      "unlocated_count": 0,
+      "cell_count": 6
+    },
+    "9_5": {
+      "source_count": 17,
+      "indexed_coordinate_count": 17,
+      "unlocated_count": 0,
+      "cell_count": 3
+    },
+    "9_6": {
+      "source_count": 1766,
+      "indexed_coordinate_count": 1766,
+      "unlocated_count": 0,
+      "cell_count": 14
+    },
+    "9_7": {
+      "source_count": 443,
+      "indexed_coordinate_count": 443,
+      "unlocated_count": 0,
+      "cell_count": 14
+    },
+    "9_8": {
+      "source_count": 7194,
+      "indexed_coordinate_count": 7194,
+      "unlocated_count": 0,
+      "cell_count": 20
+    },
+    "9_9": {
+      "source_count": 780,
+      "indexed_coordinate_count": 780,
+      "unlocated_count": 0,
+      "cell_count": 11
+    }
+  }
+}
