@@ -200,7 +200,7 @@ body{background:#edf2ed}
       </details>
     </div>
 
-    <div class="field">
+    <div class="field" id="radius-field" hidden>
       <label for="radius">Search radius</label>
       <div class="radius-line">
         <select id="radius" class="radius-native">
@@ -225,7 +225,7 @@ body{background:#edf2ed}
     <div id="status" role="status" aria-live="polite" hidden></div>
 
     </div><nav class="explorer-tabs" id="explorer-navigation" aria-label="Explore this location" hidden><button type="button" class="explorer-tab" data-view="landscape" aria-selected="false">Landscape</button><button type="button" class="explorer-tab" data-view="birds" aria-selected="false">Bird records</button><button type="button" class="explorer-tab" data-view="species" aria-selected="false">Species</button><button type="button" class="explorer-tab" data-view="about" aria-selected="false">About</button></nav><section id="habitat-results" class="tab-pane" data-pane="landscape" aria-live="polite" hidden>
-      <h2>Landscape around this place</h2><p class="intro">A picture of the land and wetlands within your selected search area.</p>
+      <h2>Landscape around this place</h2>
       <div id="habitat-summary"></div>
     </section>
 
@@ -235,7 +235,7 @@ body{background:#edf2ed}
       <p class="intro">Discover birds recorded near your chosen place, within your selected dates.</p>
       <div class="field">
         <label>Observation date range</label>
-        <div class="date-grid">
+        <div class="date-grid date-range-card">
           <div><label for="date-from">From</label><input id="date-from" type="date" value="2000-01-01"></div>
           <div><label for="date-to">To</label><input id="date-to" type="date" value="2026-12-31"></div>
         </div>
@@ -284,7 +284,7 @@ body{background:#edf2ed}
       </div>
       <div class="field">
         <label>Observation date range</label>
-        <div class="date-grid">
+        <div class="date-grid date-range-card">
           <div><label for="species-date-from">From</label><input id="species-date-from" type="date" value="1900-01-01"></div>
           <div><label for="species-date-to">To</label><input id="species-date-to" type="date" value="2026-12-31"></div>
         </div>
@@ -1273,6 +1273,7 @@ function chooseLocation(lat, lon, zoom) {
   document.querySelectorAll(".tab-pane").forEach(pane=>pane.classList.toggle("active",pane.dataset.pane==="landscape"));
   document.querySelectorAll(".explorer-tab[data-view]").forEach(tab=>{tab.classList.toggle("active",tab.dataset.view==="landscape");tab.setAttribute("aria-selected",String(tab.dataset.view==="landscape"));});
   document.getElementById("radius").disabled = false;
+  document.getElementById("radius-field").hidden = false;
   document.getElementById("radius-picker").hidden = false;
   syncRadiusPicker();
   latInput.value = lat.toFixed(6);
@@ -1308,6 +1309,7 @@ function clearLocation() {
   document.querySelectorAll(".explorer-tab[data-view]").forEach(tab=>{tab.classList.remove("active");tab.setAttribute("aria-selected","false");});
   document.querySelectorAll(".tab-pane").forEach(pane=>pane.classList.toggle("active",pane.dataset.pane==="location"));
   document.getElementById("radius").disabled = true;
+  document.getElementById("radius-field").hidden = true;
   document.getElementById("radius-picker").hidden = true;
   searchObservationsButton.disabled = true;
   observationResults.hidden = true;
