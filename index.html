@@ -240,7 +240,7 @@ body{background:#edf2ed}
 
     <section class="tab-pane" data-pane="birds"><section id="observation-controls">
       <h2>GBIF bird observations</h2>
-      <p class="intro">Discover birds recorded near your chosen place, within your selected dates.</p>
+      <p class="intro">Explore bird observations within your selected radius and date range.</p>
       <div class="field">
         <details class="date-entry"><summary>Enter dates</summary><div class="date-range-picker">
           <p class="date-range-help">Choose a year to begin. Month and day are optional, so you can search by year, month or exact date.</p>
@@ -249,17 +249,18 @@ body{background:#edf2ed}
             <div><label>To</label><div class="date-selects"><select id="date-to-year" aria-label="To year"></select><select id="date-to-month" aria-label="To month"><option value="">Any month</option></select><select id="date-to-day" aria-label="To day"><option value="">Any day</option></select></div></div>
           </div>
         </div></details>
-        <div class="date-presets" data-date-presets="nearby">
+        <div class="date-presets" data-date-presets="location-records">
           <button class="date-preset" type="button" data-years="5">Recent 5 years in archive</button>
           <button class="date-preset" type="button" data-years="10">Recent 10 years</button>
           <button class="date-preset" type="button" data-years="all">Full archive</button>
         </div>
       </div>
-      <div class="species-search-actions"><button class="btn" id="search-observations" type="button" disabled>Find nearby birds</button><button class="btn secondary" id="cancel-observation-search" type="button" hidden>Cancel search</button></div>
+      <div class="species-search-actions"><button class="btn" id="search-observations" type="button" disabled>Search bird records</button><button class="btn secondary" id="cancel-observation-search" type="button" hidden>Cancel search</button></div>
       <div id="observation-loading" class="loading-card" hidden>
         <div class="loading-orbit" aria-hidden="true"></div>
-        <div class="loading-copy"><strong>Finding nearby birds…</strong><span id="observation-loading-message">Looking for bird records near your chosen place…</span></div>
+        <div class="loading-copy"><strong>Searching bird records…</strong><span id="observation-loading-message">Searching within your selected location and dates…</span></div>
       </div>
+      <div id="observation-progress" class="species-explorer-progress" hidden><span></span></div>
       <div id="observation-status" class="result-summary" role="status" aria-live="polite" hidden></div>
     </section>
     <section id="observation-results" hidden aria-live="polite">
@@ -762,6 +763,10 @@ function getDateRange(prefix){
   const from=endpointDate(prefix,"from",false),to=endpointDate(prefix,"to",true);
   return {from,to};
 }
+function updateObservationSearchButtonState(){
+  const {from,to}=getDateRange("date");
+  searchObservationsButton.disabled=!(selectedPoint&&from&&to&&from<=to)||!!observationSearchController;
+}
 function setupDatePresets(){
   for(const prefix of ["date","species-date"]){
     setupDateEndpoint(prefix,"from",prefix==="date"?2000:1900);
@@ -783,9 +788,9 @@ function setupDatePresets(){
   });
 }
 setupDatePresets();
-for(const prefix of ["species-date"]){
+for(const prefix of ["species-date","date"]){
   for(const side of ["from","to"])for(const part of ["year","month","day"])
-    document.getElementById(prefix+"-"+side+"-"+part).addEventListener("change",updateSpeciesExplorerButtonState);
+    document.getElementById(prefix+"-"+side+"-"+part).addEventListener("change",prefix==="species-date"?updateSpeciesExplorerButtonState:updateObservationSearchButtonState);
 }
 async function loadObservationManifest() {
   if (observationManifest) return observationManifest;
@@ -898,11 +903,15 @@ async function searchNearbyObservations() {
   observationStatus.hidden=false;
   observationResults.hidden=false;
   document.getElementById("observation-loading").hidden=false;
+  const observationProgress=document.getElementById("observation-progress");
+  const observationProgressBar=observationProgress.querySelector("span");
+  observationProgress.hidden=false;
+  observationProgressBar.style.width="0%";
   observationStatus.hidden=true;
   const loadingMessages=[
-    "Looking for bird sightings around your chosen place…",
+    "Reading bird observations for this location…",
     "Gathering observations from the selected dates…",
-    "Checking which birds were recorded nearby…",
+    "Checking the selected observation area…",
     "Putting the bird list together…"
   ];
   let loadingMessageIndex=0;
@@ -978,16 +987,19 @@ async function searchNearbyObservations() {
     }
     let scanned=0;
     const found=[];
-    // Load a small batch concurrently so first searches are not serialized
-    // behind each tile's network request. Keep concurrency bounded to limit
-    // memory use during gzip decompression and NDJSON parsing.
+    const markerLimit=600;
+    let markersShown=0;
+    let firstMarkerBatch=true;
+    // Process a small concurrent batch, then paint its matching locations
+    // before continuing to the next batch.
     const tileConcurrency=4;
     let completed=0;
     for (let start=0;start<loadEntries.length;start+=tileConcurrency) {
       const batch=loadEntries.slice(start,start+tileConcurrency);
-      setObservationStatus("Loading observation partitions "+(completed+1)+"–"+(completed+batch.length)+" of "+loadEntries.length+"…");
+      setObservationStatus("Searching observation partitions "+(completed+1)+"–"+(completed+batch.length)+" of "+loadEntries.length+"…");
       const batchRows=await Promise.all(batch.map(entry=>loadObservationTile(entry,observationSearchController.signal)));
       if(run!==observationSearchRun)return;
+      const newLocations=[];
       for (const rows of batchRows) {
         scanned+=rows.length;
         for (const raw of rows) {
@@ -995,10 +1007,26 @@ async function searchNearbyObservations() {
           if (!Number.isFinite(item.lat)||!Number.isFinite(item.lon)||item.lat < -90||item.lat>90||item.lon < -180||item.lon>180) continue;
           if (!dateMatches(item,from,to)) continue;
           const distance=haversineKm(selectedPoint.lat,selectedPoint.lon,item.lat,item.lon);
-          if (distance<=radius) found.push({...item,distanceKm:distance});
+          if (distance<=radius) {
+            const match={...item,distanceKm:distance};
+            found.push(match);
+            if(markersShown<markerLimit){newLocations.push(match);markersShown++;}
+          }
         }
       }
+      newLocations.forEach(item=>L.circleMarker([item.lat,item.lon],{radius:4,color:"#fff",weight:1,fillColor:"#245b46",fillOpacity:.85})
+        .bindPopup("<strong>"+escapeHtml(item.scientificName)+"</strong><br>"+escapeHtml(item.date||"Date unavailable")+"<br>"+item.distanceKm.toFixed(2)+" km")
+        .addTo(observationMarkerLayer));
+      if(firstMarkerBatch&&newLocations.length){
+        const firstBounds=L.latLngBounds(newLocations.map(item=>[item.lat,item.lon]));
+        if(firstBounds.isValid())map.fitBounds(firstBounds.pad(.15),{maxZoom:11});
+        firstMarkerBatch=false;
+      }
       completed+=batch.length;
+      const progressPct=completed/Math.max(1,loadEntries.length)*100;
+      observationProgressBar.style.width=progressPct.toFixed(1)+"%";
+      setObservationStatus("Searching "+completed+" of "+loadEntries.length+" observation partitions · "+found.length.toLocaleString()+" matching records found · "+markersShown.toLocaleString()+" locations appearing on the map.");
+      await new Promise(resolve=>requestAnimationFrame(resolve));
     }
     found.sort((a,b)=>(a.date||"").localeCompare(b.date||"") || a.scientificName.localeCompare(b.scientificName));
     currentObservations=found;
@@ -1023,14 +1051,8 @@ async function searchNearbyObservations() {
       }
       renderSpeciesGroups();
     }
-    const markerLimit=600;
-    found.slice(0,markerLimit).forEach(item=>{
-      L.circleMarker([item.lat,item.lon],{radius:4,color:"#fff",weight:1,fillColor:"#245b46",fillOpacity:.85})
-        .bindPopup("<strong>"+escapeHtml(item.scientificName)+"</strong><br>"+escapeHtml(item.date||"Date unavailable")+"<br>"+item.distanceKm.toFixed(2)+" km")
-        .addTo(observationMarkerLayer);
-    });
-    if(found.length>markerLimit) setObservationStatus("Search complete. Showing "+markerLimit+" of "+found.length+" record locations on the map; all records remain in the species results.");
-    else setObservationStatus("Search complete · "+found.length.toLocaleString()+" matching records.");
+    if(found.length>markerLimit) setObservationStatus("Search complete. "+markerLimit+" record locations were progressively mapped; all "+found.length.toLocaleString()+" records remain in the species results.");
+    else setObservationStatus("Search complete · "+found.length.toLocaleString()+" matching records mapped.");
   } catch(error) {
     if(error.name==="AbortError"||run!==observationSearchRun){
       setObservationStatus("Search cancelled.");
@@ -1042,9 +1064,10 @@ async function searchNearbyObservations() {
     clearInterval(loadingTicker);
     if(run===observationSearchRun){
       document.getElementById("observation-loading").hidden=true;
+      document.getElementById("observation-progress").hidden=true;
       document.getElementById("cancel-observation-search").hidden=true;
-      searchObservationsButton.disabled=false;
       observationSearchController=null;
+      updateObservationSearchButtonState();
     }
   }
 }
@@ -1123,8 +1146,10 @@ document.getElementById("cancel-observation-search").addEventListener("click",()
   observationSearchController.abort();
   observationSearchController=null;
   document.getElementById("observation-loading").hidden=true;
+  document.getElementById("observation-progress").hidden=true;
   document.getElementById("cancel-observation-search").hidden=true;
-  searchObservationsButton.disabled=false;
+  observationSearchController=null;
+  updateObservationSearchButtonState();
   setObservationStatus("Search cancelled.");
 });
 
@@ -1443,7 +1468,7 @@ function chooseLocation(lat, lon, zoom) {
   setStatus("Location selected: " + lat.toFixed(5) + ", " + lon.toFixed(5) +
     " · " + radiusInput.value + " km radius. Loading habitat context…", "ok");
   updateHabitatContext(lat,lon,Number(radiusInput.value));
-  searchObservationsButton.disabled = false;
+  updateObservationSearchButtonState();
 }
 
 function clearLocation() {
@@ -1459,7 +1484,7 @@ function clearLocation() {
   document.getElementById("radius").disabled = true;
   document.getElementById("radius-field").hidden = true;
   document.getElementById("radius-picker").hidden = true;
-  searchObservationsButton.disabled = true;
+  updateObservationSearchButtonState();
   observationResults.hidden = true;
   observationMarkerLayer.clearLayers();
   habitatResults.hidden = true;
