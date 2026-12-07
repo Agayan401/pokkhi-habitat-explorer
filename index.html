@@ -211,6 +211,33 @@ body{background:#edf2ed}
   <label><input type="radio" name="base-map" value="satellite"> Satellite</label>
   <label><input type="radio" name="base-map" value="street"> Street</label>
   <small id="habitat-overlay-status">Loading habitat map…</small>
+  <details class="habitat-legend" open>
+    <summary>Habitat colour legend</summary>
+    <div class="habitat-legend-list">
+      <span><i style="background:#f2c14e"></i>Rainfed cropland</span>
+      <span><i style="background:#e76f51"></i>Irrigated cropland</span>
+      <span><i style="background:#70c1b3"></i>Open evergreen broadleaf forest</span>
+      <span><i style="background:#2a9d8f"></i>Closed evergreen broadleaf forest</span>
+      <span><i style="background:#a7c957"></i>Open deciduous broadleaf forest</span>
+      <span><i style="background:#6a994e"></i>Closed deciduous broadleaf forest</span>
+      <span><i style="background:#386641"></i>Open evergreen needle-leaved forest</span>
+      <span><i style="background:#1b4332"></i>Closed evergreen needle-leaved forest</span>
+      <span><i style="background:#90be6d"></i>Open deciduous needle-leaved forest</span>
+      <span><i style="background:#43aa8b"></i>Closed deciduous needle-leaved forest</span>
+      <span><i style="background:#8ac926"></i>Open mixed forest</span>
+      <span><i style="background:#1982c4"></i>Closed mixed forest</span>
+      <span><i style="background:#c9a66b"></i>Shrubland</span>
+      <span><i style="background:#e9c46a"></i>Grassland</span>
+      <span><i style="background:#00b4d8"></i>Swamp</span>
+      <span><i style="background:#48cae4"></i>Marsh</span>
+      <span><i style="background:#90e0ef"></i>Flooded flat</span>
+      <span><i style="background:#d1495b"></i>Built-up land</span>
+      <span><i style="background:#9c6644"></i>Bare areas</span>
+      <span><i style="background:#277da1"></i>Water bodies</span>
+      <span><i style="background:#caf0f8"></i>Snow and ice</span>
+    </div>
+    <small>Colours show the dominant land-cover class in each mapped area.</small>
+  </details>
 </div>
     <div id="map-location-label" class="map-location-label" hidden><span>Selected coordinates</span><strong id="map-location-coordinates"></strong></div>
     <div class="map-hint">✦ Explore a place on the map, or begin with a bird species</div>
@@ -379,7 +406,7 @@ const DEFAULT_VIEW = [26.2, 92.7];
 const SPECIES_STATE_BOUNDS={"Arunachal Pradesh":{west:91.3,east:97.5,south:26.4,north:29.7},"Assam":{west:89.5,east:96.2,south:24,north:28.5},"Manipur":{west:92.7,east:94.8,south:23.8,north:25.8},"Meghalaya":{west:89.5,east:92.8,south:25,north:26.3},"Mizoram":{west:91.5,east:93.5,south:21.8,north:24.6},"Nagaland":{west:93.3,east:95.3,south:25.2,north:27.1},"Sikkim":{west:87.9,east:89,south:27,north:28.2},"Tripura":{west:91,east:92.5,south:22.9,north:24.6}};
 const DEFAULT_ZOOM = 6;
 
-const map = L.map("map", {preferCanvas:true, zoomControl:true, maxBoundsViscosity:0.92}).setView(DEFAULT_VIEW, DEFAULT_ZOOM);
+const map = L.map("map", {preferCanvas:true, zoomControl:true, zoomSnap:0.25, zoomDelta:0.25, maxBoundsViscosity:1}).setView(DEFAULT_VIEW, DEFAULT_ZOOM);
 map.attributionControl.setPrefix(false);
 const street=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{attribution:"Tiles © Esri",maxZoom:19});
 const satellite=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{attribution:"Imagery © Esri",maxZoom:19});
@@ -1811,13 +1838,15 @@ async function loadBoundary() {
     }).addTo(map);
     const bounds = boundaryLayer.getBounds();
     if (bounds.isValid()) {
-      map.fitBounds(bounds, {padding:[34,34],maxZoom:7});
+      map.fitBounds(bounds, {padding:[58,58],maxZoom:7});
       const fittedZoom=map.getZoom();
       map.setMinZoom(fittedZoom);
       map.setMaxZoom(14);
-      map.setMaxBounds(bounds.pad(0.045));
+      const allowedBounds=bounds.pad(0.12);
+      map.setMaxBounds(allowedBounds);
       map.options.maxBoundsViscosity=1;
-      map.panInsideBounds(bounds.pad(0.045),{animate:false});
+      map.setZoom(Math.min(14,fittedZoom+0.5),{animate:false});
+      map.panInsideBounds(allowedBounds,{animate:false});
     }
     statusEl.hidden = true;
   } catch (error) {
