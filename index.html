@@ -594,11 +594,16 @@ document.querySelectorAll('input[name="base-map"]').forEach(input=>input.addEven
  updateHabitatLegendVisibility();
  if(map.hasLayer(street))map.removeLayer(street);
  if(map.hasLayer(satellite))map.removeLayer(satellite);
- if(activeBaseMap==="street")street.addTo(map);
- else if(activeBaseMap==="satellite")satellite.addTo(map);
- else refreshHabitatMapOverlay();
- if(activeBaseMap!=="habitat"){habitatOverlayRun++;if(map.hasLayer(habitatMapLayer))map.removeLayer(habitatMapLayer);}
- else refreshHabitatMapOverlay();
+ if(activeBaseMap==="habitat"){
+  if(outsideMaskLayer&&map.hasLayer(outsideMaskLayer))map.removeLayer(outsideMaskLayer);
+  refreshHabitatMapOverlay();
+ }else{
+  habitatOverlayRun++;
+  if(map.hasLayer(habitatMapLayer))map.removeLayer(habitatMapLayer);
+  if(outsideMaskLayer&&!map.hasLayer(outsideMaskLayer))outsideMaskLayer.addTo(map);
+  if(activeBaseMap==="street")street.addTo(map);
+  else if(activeBaseMap==="satellite")satellite.addTo(map);
+ }
 }));
 map.on("moveend zoomend",()=>{if(activeBaseMap==="habitat")refreshHabitatMapOverlay();});
 
@@ -635,6 +640,7 @@ const lonInput = document.getElementById("longitude");
 const radiusInput = document.getElementById("radius");
 let boundaryGeoJSON = null;
 let boundaryLayer = null;
+let outsideMaskLayer = null;
 let marker = null;
 let radiusCircle = null;
 let selectedPoint = null;
@@ -2043,8 +2049,11 @@ async function loadBoundary() {
       else if(geometry.type==="MultiPolygon")geometry.coordinates.forEach(poly=>poly.forEach(ring=>boundaryHoles.push(ring.map(([lon,lat])=>[lat,lon]))));
     };
     boundaryGeoJSON.features.forEach(feature=>collectRings(feature.geometry));
-    const outsideMask=L.polygon([worldRing.map(([lon,lat])=>[lat,lon]),...boundaryHoles],{stroke:false,fillColor:"#ffffff",fillOpacity:1,interactive:false});
-    outsideMask.addTo(map);
+    outsideMaskLayer=L.polygon([worldRing.map(([lon,lat])=>[lat,lon]),...boundaryHoles],{stroke:false,fillColor:"#ffffff",fillOpacity:1,interactive:false});
+    // The white outside-area mask belongs only to street/satellite modes.
+    // It sits in Leaflet's vector overlay pane, above raster tiles, and would
+    // otherwise hide the habitat raster even when the raster loads correctly.
+    if(activeBaseMap!=="habitat")outsideMaskLayer.addTo(map);
     boundaryLayer.bringToFront();
     if(stateBoundaryLayer)stateBoundaryLayer.bringToFront();
     const bounds = boundaryLayer.getBounds();
