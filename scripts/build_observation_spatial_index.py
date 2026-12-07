@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import io
 import math
 import os
 import shutil
@@ -132,9 +133,11 @@ def build(root: Path, output_override: Path | None = None) -> dict[str, Any]:
             for (lat_i, lon_i), lines in grouped.items():
                 cell_id = f"{tile_key}__{lat_i}_{lon_i}"
                 filename = f"{cell_id}.ndjson.gz"
-                with gzip.open(staging / filename, "wt", encoding="utf-8", newline="\n", mtime=0) as out:
-                    out.write("\n".join(lines))
-                    out.write("\n")
+                with (staging / filename).open("wb") as raw_file:
+                    with gzip.GzipFile(fileobj=raw_file, mode="wb", mtime=0) as compressed:
+                        with io.TextIOWrapper(compressed, encoding="utf-8", newline="\n") as out:
+                            out.write("\n".join(lines))
+                            out.write("\n")
                 years = cell_years[(lat_i, lon_i)]
                 bounds = cell_bounds(lat_i, lon_i)
                 cells_meta[cell_id] = {
