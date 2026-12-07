@@ -778,6 +778,7 @@ function setupDatePresets(){
       }
       document.getElementById(prefix+"-from-year").value=String(startYear);
       document.getElementById(prefix+"-to-year").value=String(endYear);
+      if(prefix==="species-date")updateSpeciesExplorerButtonState();
     }));
   });
 }
@@ -786,7 +787,6 @@ for(const prefix of ["species-date"]){
   for(const side of ["from","to"])for(const part of ["year","month","day"])
     document.getElementById(prefix+"-"+side+"-"+part).addEventListener("change",updateSpeciesExplorerButtonState);
 }
-updateSpeciesExplorerButtonState();
 async function loadObservationManifest() {
   if (observationManifest) return observationManifest;
   const response = await fetchObservationResource(OBSERVATION_MANIFEST_URL, "Observation manifest");
@@ -1150,6 +1150,7 @@ let speciesExplorerRadiusCircle=null;
 let stateBoundaryLayer=null;
 let selectedSpeciesStateLayer=null;
 let speciesExplorerAbort=null;
+updateSpeciesExplorerButtonState();
 function setSpeciesExplorerStatus(message,error=false){
   speciesExplorerStatus.textContent=message;
   speciesExplorerStatus.style.color=error?"#8b3025":"#405349";
