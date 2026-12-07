@@ -614,7 +614,7 @@ function renderHabitatSource(label, sourceIndex, cells) {
   const list=slices.length?'<div class="habitat-chart-wrap"><div class="habitat-pie" role="img" aria-label="'+escapeHtml(label)+' habitat composition: '+slices.map(x=>escapeHtml(labels[x.code]||("Class "+x.code))+" "+x.pct.toFixed(1)+"%").join(", ")+'" style="background:conic-gradient('+slices.map(x=>x.color+" "+x.start.toFixed(3)+"% "+x.end.toFixed(3)+"%").join(", ")+')"></div><ul class="habitat-legend">'+slices.map(x=>'<li><span class="legend-swatch" style="background:'+x.color+'"></span><span>'+escapeHtml(labels[x.code]||("Unmapped source class "+x.code))+'</span><b>'+x.pct.toFixed(1)+'%</b></li>').join("")+'</ul></div>':'<p>No valid class-composition records in this radius.</p>';
   return '<div class="habitat-source"><h3>'+escapeHtml(label)+' '+(boundaryArea?'<span class="coverage-inline">'+(validArea/boundaryArea*100).toFixed(1)+'% valid coverage</span>':'')+'</h3>'+
     (top?'<div class="habitat-hero"><strong>'+escapeHtml(labels[top[0]]||("Unmapped source class "+top[0]))+'</strong><span>Most represented class · '+(validArea?(top[1]/validArea*100).toFixed(1):"—")+'% of valid classified area</span></div>':'')+
-    '<span class="coverage-inline">'+(boundaryArea?(validArea/boundaryArea*100).toFixed(1):"—")+'% valid coverage</span>'+
+
     '<p>Valid area: '+(validArea/1e6).toFixed(2)+' km² · '+cells.length.toLocaleString()+' intersecting grid cells</p>'+list+'</div>';
 }
 
