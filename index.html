@@ -715,18 +715,14 @@ function applyObservationDateBounds(manifest){
   if(!Number.isFinite(minYear)||!Number.isFinite(maxYear))return;
   observationDateBounds={minYear,maxYear};
   for(const prefix of ["date","species-date"]){
-    for(const suffix of ["from-year","to-year"]){const input=document.getElementById(prefix+"-"+suffix);input.min=minYear;input.max=maxYear;}
-    for(const suffix of ["from-month","to-month"]){const input=document.getElementById(prefix+"-"+suffix);input.min=minYear+"-01";input.max=maxYear+"-12";}
-  }
-  const minDate=minYear+"-01-01",maxDate=maxYear+"-12-31";
-  for(const [fromId,toId] of [["date-from","date-to"],["species-date-from","species-date-to"]]){
-    const from=document.getElementById(fromId),to=document.getElementById(toId);
-    from.min=minDate;from.max=maxDate;to.min=minDate;to.max=maxDate;
-    if(!from.value||from.value<minDate)from.value=minDate;
-    if(from.value>maxDate)from.value=maxDate;
-    if(!to.value||to.value>maxDate)to.value=maxDate;
-    if(to.value<minDate)to.value=minDate;
-    if(from.value>to.value)from.value=to.value;
+    for(const side of ["from","to"]){
+      const year=document.getElementById(prefix+"-"+side+"-year");
+      if(!year)continue;
+      const current=Number(year.value);
+      year.innerHTML="";
+      for(let y=minYear;y<=maxYear;y++){const option=document.createElement("option");option.value=String(y);option.textContent=String(y);year.appendChild(option);}
+      year.value=String(Math.min(maxYear,Math.max(minYear,current||minYear)));
+    }
   }
 }
 const DATE_MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -756,7 +752,8 @@ function endpointDate(prefix,side,isEnd){
   return year+"-"+mm+"-"+dd;
 }
 function getDateRange(prefix){
-  return {from:endpointDate(prefix,"from",false),to:endpointDate(prefix,"to",true)};
+  const from=endpointDate(prefix,"from",false),to=endpointDate(prefix,"to",true);
+  return {from,to};
 }
 function setupDatePresets(){
   for(const prefix of ["date","species-date"]){
