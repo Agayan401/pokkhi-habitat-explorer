@@ -32,6 +32,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
 .radius-slider{width:100%;accent-color:#2f7652;cursor:pointer;padding:0;border:0;background:transparent}
 .radius-scale{display:flex;justify-content:space-between;color:#7a887e;font-size:10px;margin-top:5px}
 .radius-picker[hidden]{display:none!important}
+.date-precision{margin:7px 0 10px}.date-grid[hidden]{display:none!important}
 .species-scope-chooser{margin:15px 0}.scope-heading{font-size:12px;font-weight:750;color:#405349;margin:0 0 8px}
 .species-scope-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .species-scope-option{padding:11px 8px;border:1px solid #dce7df;border-radius:10px;background:#f7faf7;color:#496252;font-size:12px;font-weight:750;cursor:pointer}
@@ -233,9 +234,18 @@ body{background:#edf2ed}
       <p class="intro">Discover birds recorded near your chosen place, within your selected dates.</p>
       <div class="field">
         <label>Observation date range</label>
-        <div class="date-grid date-range-card">
+        <select id="date-precision" class="date-precision"><option value="year">Years only</option><option value="month">Years and months</option><option value="date" selected>Full dates</option></select>
+        <div class="date-grid date-range-card" data-date-mode="date">
           <div><label for="date-from">From</label><input id="date-from" type="date" value="2000-01-01"></div>
           <div><label for="date-to">To</label><input id="date-to" type="date" value="2026-12-31"></div>
+        </div>
+        <div class="date-grid date-range-card" data-date-mode="month" hidden>
+          <div><label>From month</label><input id="date-from-month" type="month" value="2000-01"></div>
+          <div><label>To month</label><input id="date-to-month" type="month" value="2026-12"></div>
+        </div>
+        <div class="date-grid date-range-card" data-date-mode="year" hidden>
+          <div><label>From year</label><input id="date-from-year" type="number" min="1848" max="2026" value="2000"></div>
+          <div><label>To year</label><input id="date-to-year" type="number" min="1848" max="2026" value="2026"></div>
         </div>
         <div class="date-presets" data-date-presets="nearby">
           <button class="date-preset" type="button" data-years="5">Recent 5 years in archive</button>
@@ -297,9 +307,18 @@ body{background:#edf2ed}
       </div>
       <div class="field">
         <label>Observation date range</label>
-        <div class="date-grid date-range-card">
+        <select id="species-date-precision" class="date-precision"><option value="year">Years only</option><option value="month">Years and months</option><option value="date" selected>Full dates</option></select>
+        <div class="date-grid date-range-card" data-date-mode="date">
           <div><label for="species-date-from">From</label><input id="species-date-from" type="date" value="1900-01-01"></div>
           <div><label for="species-date-to">To</label><input id="species-date-to" type="date" value="2026-12-31"></div>
+        </div>
+        <div class="date-grid date-range-card" data-date-mode="month" hidden>
+          <div><label>From month</label><input id="species-date-from-month" type="month" value="1900-01"></div>
+          <div><label>To month</label><input id="species-date-to-month" type="month" value="2026-12"></div>
+        </div>
+        <div class="date-grid date-range-card" data-date-mode="year" hidden>
+          <div><label>From year</label><input id="species-date-from-year" type="number" min="1848" max="2026" value="1900"></div>
+          <div><label>To year</label><input id="species-date-to-year" type="number" min="1848" max="2026" value="2026"></div>
         </div>
         <div class="date-presets" data-date-presets="species">
           <button class="date-preset" type="button" data-years="5">Recent 5 years in archive</button>
@@ -716,12 +735,34 @@ function applyObservationDateBounds(manifest){
     if(from.value>to.value)from.value=to.value;
   }
 }
+function getDateRange(prefix){
+  const mode=document.getElementById(prefix+"-precision").value;
+  if(mode==="year"){
+    const a=document.getElementById(prefix+"-from-year").value,b=document.getElementById(prefix+"-to-year").value;
+    return {from:a?String(a)+"-01-01":"",to:b?String(b)+"-12-31":""};
+  }
+  if(mode==="month"){
+    const a=document.getElementById(prefix+"-from-month").value,b=document.getElementById(prefix+"-to-month").value;
+    return {from:a?a+"-01":"",to:b?b+"-31":""};
+  }
+  return {from:document.getElementById(prefix+"-from").value,to:document.getElementById(prefix+"-to").value};
+}
+document.querySelectorAll(".date-precision").forEach(select=>select.addEventListener("change",()=>{
+  const prefix=select.id.replace("-precision","");
+  document.querySelectorAll("[data-date-mode]").forEach(group=>{
+    const within=group.closest(".field")?.querySelector("#"+prefix+"-precision");
+    if(within)group.hidden=group.dataset.dateMode!==select.value;
+  });
+}));
 function setupDatePresets(){
   document.querySelectorAll("[data-date-presets]").forEach(group=>{
     group.querySelectorAll("button[data-years]").forEach(button=>button.addEventListener("click",()=>{
       const species=group.dataset.datePresets==="species";
-      const from=document.getElementById(species?"species-date-from":"date-from");
-      const to=document.getElementById(species?"species-date-to":"date-to");
+      const prefix=species?"species-date":"date";
+      document.getElementById(prefix+"-precision").value="date";
+      document.querySelectorAll("[data-date-mode]").forEach(group=>{if(group.closest(".field")?.querySelector("#"+prefix+"-precision"))group.hidden=group.dataset.dateMode!=="date";});
+      const from=document.getElementById(prefix+"-from");
+      const to=document.getElementById(prefix+"-to");
       const endYear=observationDateBounds.maxYear;
       const years=button.dataset.years;
       const startYear=years==="all"?observationDateBounds.minYear:Math.max(observationDateBounds.minYear,endYear-Number(years)+1);
@@ -838,8 +879,7 @@ let observationSearchController=null;
 let observationSearchRun=0;
 async function searchNearbyObservations() {
   if (!selectedPoint) {setObservationStatus("Choose a location on the map first.",true);return;}
-  const from=document.getElementById("date-from").value;
-  const to=document.getElementById("date-to").value;
+  const {from,to}=getDateRange("date");
   if (!from || !to || from>to) {setObservationStatus("Enter a valid date range.",true);return;}
   const run=++observationSearchRun;
   observationSearchController=new AbortController();
@@ -1172,8 +1212,7 @@ async function scanSpeciesTile(entry,taxonId,scope){
 }
 async function exploreSelectedSpecies(){
   if(!speciesExplorerSelection){setSpeciesExplorerStatus("Select a bird from the suggestions first.",true);return;}
-  const from=document.getElementById("species-date-from").value;
-  const to=document.getElementById("species-date-to").value;
+  const {from,to}=getDateRange("species-date");
   let scope;
   if(speciesExplorerScopeMode==="state"){
     const state=document.getElementById("species-state-filter").value;
@@ -1276,6 +1315,9 @@ function setSpeciesExplorerScope(mode){
   if(selectedSpeciesStateLayer){selectedSpeciesStateLayer.setStyle({color:"#64796c",weight:1.1,opacity:.8,fillColor:"#aebdb1",fillOpacity:.035});selectedSpeciesStateLayer=null;}
   if(mode==="state"){
     speciesExplorerPoint=null;
+    if(marker){map.removeLayer(marker);marker=null;}
+    if(radiusCircle){map.removeLayer(radiusCircle);radiusCircle=null;}
+    selectedPoint=null;
     document.getElementById("radius-field").hidden=true;
     radiusInput.disabled=true;
     const chosen=document.getElementById("species-state-filter").value;
@@ -1377,6 +1419,10 @@ function clearLocation() {
 
 map.on("click", event => {
   if(speciesExplorerScopeMode==="location" && speciesExplorerLocationPicking){
+    if(!isInsideBoundary(event.latlng.lng,event.latlng.lat)){
+      document.getElementById("species-location-status").textContent="Choose a point inside the Northeast India boundary.";
+      return;
+    }
     speciesExplorerPoint={lat:event.latlng.lat,lon:event.latlng.lng};
     speciesExplorerLocationPicking=false;
     if(speciesExplorerLocationMarker)map.removeLayer(speciesExplorerLocationMarker);
@@ -1392,7 +1438,8 @@ map.on("click", event => {
     map.fitBounds(speciesExplorerRadiusCircle.getBounds(),{maxZoom:12,padding:[25,25]});
     return;
   }
-  if(!document.getElementById("explorer-navigation").hidden)chooseLocation(event.latlng.lat,event.latlng.lng,false);
+  if(!document.getElementById("prelocation-species-card").hidden || !document.getElementById("explorer-navigation").hidden)
+    chooseLocation(event.latlng.lat,event.latlng.lng,false);
 });
 document.getElementById("apply-coordinates").addEventListener("click", () => {
   chooseLocation(Number(latInput.value), Number(lonInput.value), true);
