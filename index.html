@@ -184,7 +184,8 @@ body{background:#edf2ed}
 #open-species-explorer{white-space:nowrap;flex:0 0 auto}
 .leaflet-control-attribution{background:rgba(255,255,255,.82)!important}
 @media(max-width:680px){.prelocation-species-card{align-items:stretch;flex-direction:column}.prelocation-species-card .btn{width:100%}}
- .species-regional-display{margin:8px 0 10px;padding:9px 11px;border-left:3px solid #4d8a64;border-radius:7px;background:#f1f7f2;color:#315744;font-size:12px;line-height:1.55}.species-regional-display strong{display:block;font-size:15px;font-weight:700}.species-regional-display span{display:block;color:#68786f;font-size:11px;margin-top:2px}.species-suggestion .regional-name{color:#315744;font-size:13px}.species-search-suggestions{position:relative;z-index:1200;margin-top:5px;border:1px solid #d8e5dc;border-radius:12px;background:#fff;box-shadow:0 12px 28px #193b2a20;max-height:280px;overflow:auto}.species-suggestion{display:flex;width:100%;flex-direction:column;gap:2px;text-align:left;padding:10px 13px;border:0;border-bottom:1px solid #edf1ed;background:#fff;color:#234b3b;cursor:pointer}.species-suggestion:hover{background:#edf6ef}.species-suggestion span{font-size:12px;color:#738078}.species-search-actions{display:flex;gap:9px}.species-search-actions .btn{flex:1}.species-search-actions{margin-top:18px;padding-top:4px}.date-presets{margin-bottom:10px}
+ .species-regional-display{margin:8px 0 10px;padding:9px 11px;border-left:3px solid #4d8a64;border-radius:7px;background:#f1f7f2;color:#315744;font-size:12px;line-height:1.55}.species-regional-display strong{display:block;font-size:15px;font-weight:700}.species-regional-display span{display:block;color:#68786f;font-size:11px;margin-top:2px}.species-suggestion .regional-name{color:#315744;font-size:13px}.home-species-search-wrap{position:relative;flex:1;min-width:220px}.home-species-search-wrap input{width:100%;min-height:42px;padding:10px 12px;border:1px solid #cbd9cf;border-radius:9px;background:#fff;color:#244b39;font:inherit;font-size:13px}.home-species-search-wrap .species-search-suggestions{position:absolute;left:0;right:0;top:100%;margin-top:5px;max-height:260px;overflow:auto;z-index:1500}.prelocation-species-card{align-items:center;gap:14px}.prelocation-species-copy{flex:0 0 100%}@media(min-width:681px){.prelocation-species-card{display:block}.home-species-search-wrap{margin-top:12px}}@media(max-width:680px){.home-species-search-wrap{width:100%;min-width:0}}
+.species-search-suggestions{position:relative;z-index:1200;margin-top:5px;border:1px solid #d8e5dc;border-radius:12px;background:#fff;box-shadow:0 12px 28px #193b2a20;max-height:280px;overflow:auto}.species-suggestion{display:flex;width:100%;flex-direction:column;gap:2px;text-align:left;padding:10px 13px;border:0;border-bottom:1px solid #edf1ed;background:#fff;color:#234b3b;cursor:pointer}.species-suggestion:hover{background:#edf6ef}.species-suggestion span{font-size:12px;color:#738078}.species-search-actions{display:flex;gap:9px}.species-search-actions .btn{flex:1}.species-search-actions{margin-top:18px;padding-top:4px}.date-presets{margin-bottom:10px}
 .home-button{flex:0 0 auto;min-width:84px;border:1px solid #a9c4b5;background:#ffffff14;color:#fff;border-radius:9px;padding:9px 15px;font-weight:750;cursor:pointer}.home-button:hover{background:#ffffff25}.top .home-button{margin-left:auto}.panel p{text-align:justify;text-justify:inter-word}.date-presets{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;margin-top:10px}.date-preset{display:flex;align-items:center;justify-content:center;width:100%;min-height:38px;text-align:center;white-space:normal}.date-selects input[type=number]{min-width:0;width:100%;padding:10px 7px;border:1px solid #ccd8d0;border-radius:7px;background:#f4f7f4;color:#244b39;font-size:12px}@media(max-width:420px){.home-button{min-width:70px;padding:8px 11px}} 
 .coverage-inline{display:inline-block;margin-left:7px;padding:3px 7px;border-radius:7px;background:#edf5ee;color:#426b50;font-size:10px;font-weight:750;vertical-align:middle;white-space:nowrap}
 .habitat-chart-wrap{display:grid;grid-template-columns:minmax(112px,.75fr) minmax(0,1.5fr);align-items:center;gap:14px;margin:12px 0 6px}
@@ -263,15 +264,13 @@ body{background:#edf2ed}
 
       </div>
     </section>
-    <div class="prelocation-species-card" id="prelocation-species-card"><div class="prelocation-species-copy"><span class="prelocation-species-icon">⌕</span><div><strong>Explore a species</strong><p>Search for a bird and explore where it has been recorded across the region.</p></div></div><button type="button" class="btn secondary" id="open-species-explorer">Find a species</button></div>
-
-    <section class="home-explore-guide" id="home-explore-guide" aria-label="Explore Pokkhi EcoExplorer">
-      <h3>Explore the region</h3>
-      <div class="home-guide-item"><span class="home-guide-icon">◈</span><div><strong>Landscape and wetlands</strong><p>Understand the land cover and wetland surroundings of a selected place.</p></div></div>
-      <div class="home-guide-item"><span class="home-guide-icon">⌖</span><div><strong>Bird observations</strong><p>Explore recorded bird observations and follow links to their sources.</p></div></div>
-      <div class="home-guide-item"><span class="home-guide-icon">✧</span><div><strong>Species distributions</strong><p>Trace where bird species have been recorded across Northeast India.</p></div></div>
-    </section>
-    <div class="field" id="radius-field" hidden>
+    <div class="prelocation-species-card" id="prelocation-species-card">
+      <div class="prelocation-species-copy"><span class="prelocation-species-icon">⌕</span><div><strong>Explore a species</strong><p>Search the bird catalogue and explore its recorded distribution.</p></div></div>
+      <div class="home-species-search-wrap">
+        <input id="home-species-search-input" type="search" placeholder="Search English, scientific or Assamese name…" autocomplete="off" aria-label="Search for a bird species">
+        <div id="home-species-search-suggestions" class="species-search-suggestions" hidden></div>
+      </div>
+    </div>    <div class="field" id="radius-field" hidden>
       <label for="radius">Search radius</label>
       <div class="radius-picker" id="radius-picker" aria-label="Choose search radius" hidden>
         <div class="radius-picker-head"><label for="radius">Search radius</label><strong id="radius-value">5 km</strong></div>
@@ -1412,6 +1411,34 @@ async function prepareSpeciesExplorer(){
     speciesSearchOptions.querySelectorAll("button").forEach((button,i)=>button.addEventListener("click",()=>choose(matches[i])));
     return matches;
   }
+  const homeSpeciesInput=document.getElementById("home-species-search-input");
+  const homeSpeciesOptions=document.getElementById("home-species-search-suggestions");
+  function openSelectedSpecies(item){
+    choose(item);
+    document.getElementById("welcome-home-message").hidden=true;
+    document.getElementById("prelocation-species-card").hidden=true;
+    document.getElementById("explorer-navigation").hidden=false;
+    document.querySelectorAll(".tab-pane").forEach(pane=>pane.classList.toggle("active",pane.dataset.pane==="species"));
+    document.querySelectorAll(".explorer-tab[data-view]").forEach(tab=>{tab.classList.toggle("active",tab.dataset.view==="species");tab.setAttribute("aria-selected",tab.dataset.view==="species"?"true":"false");});
+    document.getElementById("species-explorer").scrollIntoView({behavior:"smooth",block:"start"});
+    speciesSearchInput.value=(item.common_name||item.scientific_name)+" — "+item.scientific_name;
+    updateSpeciesExplorerButtonState();
+  }
+  function renderHomeSpeciesSuggestions(query){
+    homeSpeciesOptions.innerHTML="";
+    if(query.trim().length<2){homeSpeciesOptions.hidden=true;return;}
+    const matches=findMatchingSpecies(entries,query).slice(0,6);
+    if(!matches.length){homeSpeciesOptions.hidden=true;return;}
+    homeSpeciesOptions.innerHTML=matches.map(item=>'<button type="button" class="species-suggestion"><strong>'+escapeHtml(item.common_name||item.scientific_name)+'</strong>'+(item.regionalNames?'<span class="regional-name">'+escapeHtml(item.regionalNames.assameseName)+' · '+escapeHtml(item.regionalNames.assameseTransliteration)+'</span>':'')+'<span>'+escapeHtml(item.scientific_name)+'</span></button>').join("");
+    homeSpeciesOptions.hidden=false;
+    homeSpeciesOptions.querySelectorAll("button").forEach((button,index)=>button.addEventListener("click",()=>openSelectedSpecies(matches[index])));
+  }
+  homeSpeciesInput.addEventListener("input",()=>renderHomeSpeciesSuggestions(homeSpeciesInput.value));
+  homeSpeciesInput.addEventListener("keydown",event=>{
+    if(event.key==="Enter"&&!homeSpeciesOptions.hidden){const first=homeSpeciesOptions.querySelector("button");if(first){event.preventDefault();first.click();}}
+    if(event.key==="Escape")homeSpeciesOptions.hidden=true;
+  });
+  document.addEventListener("click",event=>{if(!homeSpeciesInput.contains(event.target)&&!homeSpeciesOptions.contains(event.target))homeSpeciesOptions.hidden=true;});
   speciesSearchInput.addEventListener("input",()=>renderSuggestions(speciesSearchInput.value));
   speciesSearchInput.addEventListener("keydown",event=>{
     if(event.key==="Enter"&&!speciesSearchOptions.hidden){
@@ -1688,7 +1715,7 @@ function chooseLocation(lat, lon, zoom) {
 
   selectedPoint = {lat, lon};
   document.getElementById("welcome-home-message").hidden=true;
-  document.getElementById("home-explore-guide").hidden=true;
+  
   document.getElementById("explorer-navigation").hidden = false;
   document.getElementById("prelocation-species-card").hidden = true;
   document.querySelectorAll(".tab-pane").forEach(pane=>pane.classList.toggle("active",pane.dataset.pane==="landscape"));
@@ -1847,15 +1874,20 @@ async function loadBoundary() {
       // the initial boundary fit so raster tiles align with vector boundaries.
       requestAnimationFrame(()=>requestAnimationFrame(()=>{
         map.invalidateSize({pan:false,debounceMoveend:false});
-        // A small animated zoom step after sizing makes Leaflet request the
-        // correct initial habitat tiles at the final viewport dimensions.
-        map.setZoom(Math.min(14,fittedZoom+0.5),{animate:true,duration:0.45});
         if(activeBaseMap==="habitat"){
-          if(map.hasLayer(habitatMapLayer))map.removeLayer(habitatMapLayer);
-          habitatMapLayer.addTo(map);
           const status=document.getElementById("habitat-overlay-status");
-          if(status)status.textContent="Loading habitat map tiles…";
-          map.once("zoomend",()=>habitatMapLayer.redraw());
+          if(status)status.textContent="Preparing habitat map…";
+          // Let Leaflet finish its first layout pass before requesting raster
+          // tiles. Reattaching after the animated zoom avoids a stale tile grid.
+          map.setZoom(Math.min(14,fittedZoom+0.5),{animate:true,duration:0.45});
+          const attachHabitatTiles=()=>{
+            if(activeBaseMap!=="habitat")return;
+            if(map.hasLayer(habitatMapLayer))map.removeLayer(habitatMapLayer);
+            habitatMapLayer.addTo(map);
+            habitatMapLayer.redraw();
+          };
+          map.once("zoomend",attachHabitatTiles);
+          setTimeout(attachHabitatTiles,700);
         }
       }));
     }
@@ -1918,15 +1950,9 @@ document.getElementById("return-home").addEventListener("click",()=>{
   document.getElementById("species-location-status").textContent="No location selected yet.";
   map.closePopup();
   document.getElementById("welcome-home-message").hidden=false;
-  document.getElementById("home-explore-guide").hidden=false;
+  document.getElementById("home-species-search-suggestions").hidden=true;
   map.setView(DEFAULT_VIEW,DEFAULT_ZOOM);
   setTimeout(()=>map.invalidateSize({pan:false}),100);
-});
-document.getElementById("open-species-explorer").addEventListener("click",()=>{
-  document.getElementById("welcome-home-message").hidden=true;
-  document.getElementById("prelocation-species-card").hidden=true;
-  document.querySelectorAll(".tab-pane").forEach(pane=>pane.classList.toggle("active",pane.dataset.pane==="species"));
-  document.getElementById("species-explorer").scrollIntoView({behavior:"smooth",block:"start"});
 });
 Promise.all([loadBoundary(), loadHabitatManifest().catch(error => {
   setStatus("Boundary is available, but habitat data could not be indexed: " + error.message, "error");
