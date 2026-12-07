@@ -107,6 +107,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
 .state-counts{list-style:none;padding:0;margin:7px 0}
 .state-counts li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #edf1ee;font-size:11px}
 .species-explorer-records{max-height:260px;overflow:auto;padding-left:18px;font-size:11px;line-height:1.5}
+.species-live-overlay{position:absolute;z-index:500;left:50%;bottom:28px;transform:translateX(-50%);width:min(360px,calc(100% - 36px));display:flex;align-items:center;gap:14px;padding:14px 17px;border:1px solid #b7d4c1;border-radius:18px;background:linear-gradient(130deg,#102f28f2,#245a43f2);color:#f5fff7;box-shadow:0 14px 40px #09291f55;backdrop-filter:blur(12px);animation:liveRise .55s cubic-bezier(.2,.8,.2,1) both}.species-live-overlay[hidden]{display:none!important}.live-orbit-scene{position:relative;width:66px;height:66px;flex:0 0 66px;display:grid;place-items:center}.live-core{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;background:#e4f7e9;color:#2c8057;box-shadow:0 0 22px #a7e7ba;animation:corePulse 1.8s ease-in-out infinite}.live-orbit{position:absolute;inset:5px;border:1px solid #a8d8b7a8;border-radius:50%;animation:radarSpin 3s linear infinite}.orbit-two{inset:0;border-style:dashed;animation-duration:5s;animation-direction:reverse}.live-bird{position:absolute;color:#d7f6df;font-size:19px;text-shadow:0 0 10px #b5ffd0;animation:birdDrift 2.8s ease-in-out infinite}.bird-one{top:0;left:26px}.bird-two{right:0;bottom:9px;animation-delay:-.9s}.bird-three{left:0;bottom:12px;animation-delay:-1.7s}.live-copy{min-width:0;flex:1}.live-copy strong{display:block;font-size:13px;letter-spacing:.01em}.live-copy span{display:block;margin:4px 0 9px;color:#c7e6d0;font-size:11px;line-height:1.35}.live-track{height:4px;background:#ffffff2c;border-radius:9px;overflow:hidden}.live-track i{display:block;width:0;height:100%;background:linear-gradient(90deg,#9de8ae,#fff2a8);border-radius:9px;transition:width .25s ease}@keyframes liveRise{from{opacity:0;transform:translate(-50%,14px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}@keyframes radarSpin{to{transform:rotate(360deg)}}@keyframes corePulse{50%{transform:scale(1.2);box-shadow:0 0 30px #a7e7ba}}@keyframes birdDrift{0%,100%{transform:translate(0,0) rotate(-8deg)}50%{transform:translate(4px,-5px) rotate(8deg)}}@media(prefers-reduced-motion:reduce){.species-live-overlay,.live-orbit,.live-core,.live-bird{animation:none}}
 .species-explorer-progress{height:6px;background:#e8eee9;border-radius:8px;overflow:hidden;margin:8px 0}
 .species-explorer-progress span{display:block;height:100%;width:0;background:#397b5b;transition:width .15s}
 .date-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -195,6 +196,10 @@ body{background:#edf2ed}
 <main class="app">
   <section class="map-wrap" aria-label="Northeast India interactive map">
     <div id="map"></div>
+    <div id="species-live-overlay" class="species-live-overlay" hidden aria-live="polite">
+      <div class="live-orbit-scene" aria-hidden="true"><div class="live-orbit orbit-one"></div><div class="live-orbit orbit-two"></div><div class="live-core">✦</div><span class="live-bird bird-one">⌁</span><span class="live-bird bird-two">⌁</span><span class="live-bird bird-three">⌁</span></div>
+      <div class="live-copy"><strong>Following the bird trail</strong><span id="species-live-count">Searching the observation archive…</span><div class="live-track"><i id="species-live-track"></i></div></div>
+    </div>
     <div class="map-hint">✦ Explore a place on the map, or begin with a bird species</div>
   </section>
   <aside class="panel">
@@ -315,7 +320,7 @@ body{background:#edf2ed}
           <button class="date-preset" type="button" data-years="all">Full archive</button>
         </div>
       </div>
-      <div class="species-search-actions"><button class="btn" id="species-explorer-search" type="button">Find this bird</button><button class="btn secondary" id="species-explorer-cancel" type="button" hidden>Cancel search</button></div>
+      <div class="species-search-actions"><button class="btn" id="species-explorer-search" type="button" disabled>Find this bird</button><button class="btn secondary" id="species-explorer-cancel" type="button" hidden>Cancel search</button></div>
       <div id="species-explorer-status" class="result-summary" role="status" aria-live="polite">Choose a species to begin.</div>
       <div id="species-explorer-progress" class="species-explorer-progress" hidden><span></span></div>
       <div id="species-explorer-results" hidden>
@@ -720,8 +725,9 @@ function applyObservationDateBounds(manifest){
       if(!year)continue;
       const current=Number(year.value);
       year.innerHTML="";
+      const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Year";placeholder.disabled=true;placeholder.selected=!current;year.appendChild(placeholder);
       for(let y=minYear;y<=maxYear;y++){const option=document.createElement("option");option.value=String(y);option.textContent=String(y);year.appendChild(option);}
-      year.value=String(Math.min(maxYear,Math.max(minYear,current||minYear)));
+      year.value=current?String(Math.min(maxYear,Math.max(minYear,current))):"";
     }
   }
 }
@@ -730,8 +736,9 @@ function setupDateEndpoint(prefix,side,defaultYear){
   const year=document.getElementById(prefix+"-"+side+"-year");
   const month=document.getElementById(prefix+"-"+side+"-month");
   const day=document.getElementById(prefix+"-"+side+"-day");
-  for(let y=1848;y<=2026;y++){const option=document.createElement("option");option.value=String(y);option.textContent=String(y);year.appendChild(option);}
-  year.value=String(defaultYear);
+  const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Year";placeholder.disabled=true;placeholder.selected=true;year.appendChild(placeholder);
+  for(let y=observationDateBounds.minYear;y<=observationDateBounds.maxYear;y++){const option=document.createElement("option");option.value=String(y);option.textContent=String(y);year.appendChild(option);}
+  year.value="";
   DATE_MONTHS.forEach((name,index)=>{const option=document.createElement("option");option.value=String(index+1).padStart(2,"0");option.textContent=name;month.appendChild(option);});
   function refreshDays(){
     const old=day.value;day.innerHTML='<option value="">Any day</option>';
@@ -775,6 +782,11 @@ function setupDatePresets(){
   });
 }
 setupDatePresets();
+for(const prefix of ["species-date"]){
+  for(const side of ["from","to"])for(const part of ["year","month","day"])
+    document.getElementById(prefix+"-"+side+"-"+part).addEventListener("change",updateSpeciesExplorerButtonState);
+}
+updateSpeciesExplorerButtonState();
 async function loadObservationManifest() {
   if (observationManifest) return observationManifest;
   const response = await fetchObservationResource(OBSERVATION_MANIFEST_URL, "Observation manifest");
@@ -1124,6 +1136,9 @@ const speciesExplorerStatus=document.getElementById("species-explorer-status");
 const speciesExplorerResults=document.getElementById("species-explorer-results");
 const speciesExplorerProgress=document.getElementById("species-explorer-progress");
 const speciesExplorerProgressBar=speciesExplorerProgress.querySelector("span");
+const speciesLiveOverlay=document.getElementById("species-live-overlay");
+const speciesLiveCount=document.getElementById("species-live-count");
+const speciesLiveTrack=document.getElementById("species-live-track");
 let speciesExplorerSelection=null;
 let speciesExplorerMarkers=L.layerGroup().addTo(map);
 let speciesExplorerRun=0;
@@ -1139,13 +1154,21 @@ function setSpeciesExplorerStatus(message,error=false){
   speciesExplorerStatus.textContent=message;
   speciesExplorerStatus.style.color=error?"#8b3025":"#405349";
 }
+function updateSpeciesExplorerButtonState(){
+  const hasSpecies=!!speciesExplorerSelection;
+  const state=document.getElementById("species-state-filter").value;
+  const hasScope=speciesExplorerScopeMode==="state"?!!state:!!speciesExplorerPoint;
+  const {from,to}=getDateRange("species-date");
+  const hasDates=!!from&&!!to&&from<=to;
+  speciesExplorerButton.disabled=!(hasSpecies&&hasScope&&hasDates);
+}
 async function prepareSpeciesExplorer(){
   const speciesMap=await loadTaxonSpeciesMap();
   const entries=Object.entries(speciesMap).map(([taxon,info])=>({taxon,...info}));
   entries.sort((a,b)=>(a.common_name||a.scientific_name).localeCompare(b.common_name||b.scientific_name));
-  function choose(item){speciesExplorerSelection=item;speciesSearchInput.value=(item.common_name||item.scientific_name)+" — "+item.scientific_name;speciesSearchOptions.hidden=true;setSpeciesExplorerStatus("Selected: "+(item.common_name||item.scientific_name)+" ("+item.scientific_name+").");}
+  function choose(item){speciesExplorerSelection=item;speciesSearchInput.value=(item.common_name||item.scientific_name)+" — "+item.scientific_name;speciesSearchOptions.hidden=true;setSpeciesExplorerStatus("Selected: "+(item.common_name||item.scientific_name)+" ("+item.scientific_name+").");updateSpeciesExplorerButtonState();}
   speciesSearchInput.addEventListener("input",()=>{
-    speciesExplorerSelection=null;const q=speciesSearchInput.value.trim().toLocaleLowerCase();speciesSearchOptions.innerHTML="";
+    speciesExplorerSelection=null;updateSpeciesExplorerButtonState();const q=speciesSearchInput.value.trim().toLocaleLowerCase();speciesSearchOptions.innerHTML="";
     if(q.length<2){speciesSearchOptions.hidden=true;return;}
     const matches=entries.filter(x=>(x.common_name||"").toLocaleLowerCase().includes(q)||(x.scientific_name||"").toLocaleLowerCase().includes(q)).slice(0,10);
     if(!matches.length){speciesSearchOptions.hidden=true;return;}
@@ -1208,6 +1231,17 @@ async function scanSpeciesTile(entry,taxonId,scope){
   }
   return matches;
 }
+function addSpeciesPreviewMarkers(records,limit=1000){
+  let added=0;
+  const name=speciesExplorerSelection?.common_name||speciesExplorerSelection?.scientific_name||"Selected bird";
+  records.forEach(item=>{
+    if(speciesExplorerMarkers.getLayers().length>=limit)return;
+    const marker=L.circleMarker([item.lat,item.lon],{radius:4,color:"#fff",weight:1,fillColor:"#d17b35",fillOpacity:.88})
+      .bindPopup("<strong>"+escapeHtml(name)+"</strong><br>"+escapeHtml(item.date||"Date unavailable")+"<br>"+escapeHtml(item.state||"State not recorded"));
+    marker.addTo(speciesExplorerMarkers);added++;
+  });
+  return added;
+}
 async function exploreSelectedSpecies(){
   if(!speciesExplorerSelection){setSpeciesExplorerStatus("Select a bird from the suggestions first.",true);return;}
   const {from,to}=getDateRange("species-date");
@@ -1229,6 +1263,9 @@ async function exploreSelectedSpecies(){
   speciesExplorerProgress.hidden=false;
   speciesExplorerProgressBar.style.width="0%";
   speciesExplorerMarkers.clearLayers();
+  speciesLiveOverlay.hidden=false;
+  speciesLiveCount.textContent="Preparing the observation trail…";
+  speciesLiveTrack.style.width="0%";
   let completed=0;
   try{
     const [manifest,speciesMap]=await Promise.all([loadObservationManifest(),loadTaxonSpeciesMap()]);
@@ -1237,6 +1274,7 @@ async function exploreSelectedSpecies(){
     if(allSpeciesRecords){
       setSpeciesExplorerStatus("Loaded "+allSpeciesRecords.length.toLocaleString()+" cached records for this search.");
       speciesExplorerProgressBar.style.width="100%";
+      speciesLiveTrack.style.width="100%";
     }else{
       let bounds;
       if(scope.mode==="state") bounds=SPECIES_STATE_BOUNDS[scope.state];
@@ -1249,11 +1287,23 @@ async function exploreSelectedSpecies(){
       const worker=async()=>{
         while(next<entries.length&&!failed&&run===speciesExplorerRun){
           const index=next++;
-          try{found.push(...await scanSpeciesTile(entries[index],speciesExplorerSelection.taxon,scope));}
+          let tileMatches;
+          try{tileMatches=await scanSpeciesTile(entries[index],speciesExplorerSelection.taxon,scope);}
           catch(error){failed=error;return;}
+          found.push(...tileMatches);
+          const visibleMatches=tileMatches.filter(item=>dateMatches(item,from,to));
+          const previewAdded=addSpeciesPreviewMarkers(visibleMatches,1000);
+          if(previewAdded&&speciesExplorerMarkers.getLayers().length===previewAdded){
+            const previewBounds=L.latLngBounds(visibleMatches.slice(0,previewAdded).map(item=>[item.lat,item.lon]));
+            if(previewBounds.isValid())map.fitBounds(previewBounds.pad(.12),{maxZoom:9});
+          }
           completed++;
-          speciesExplorerProgressBar.style.width=(completed/Math.max(1,entries.length)*100).toFixed(1)+"%";
-          setSpeciesExplorerStatus("Scanning "+completed+" of "+entries.length+" map tiles · "+found.length.toLocaleString()+" matching records so far.");
+          const pct=completed/Math.max(1,entries.length)*100;
+          speciesExplorerProgressBar.style.width=pct.toFixed(1)+"%";
+          speciesLiveTrack.style.width=pct.toFixed(1)+"%";
+          const previewCount=speciesExplorerMarkers.getLayers().length;
+          speciesLiveCount.textContent=previewCount.toLocaleString()+" matching records mapped · "+completed+" of "+entries.length+" areas explored";
+          setSpeciesExplorerStatus("Exploring "+completed+" of "+entries.length+" map areas · "+visibleMatches.length.toLocaleString()+" new matches in this batch · "+previewCount.toLocaleString()+" shown on map.");
         }
       };
       await Promise.all(Array.from({length:8},worker));
@@ -1275,20 +1325,20 @@ async function exploreSelectedSpecies(){
     const recordLimit=1000;
     document.getElementById("species-explorer-records").innerHTML=found.length?found.slice(0,recordLimit).map(item=>"<li>"+escapeHtml(item.date||"Date unavailable")+" · "+escapeHtml(item.state||"State not recorded")+" · "+item.lat.toFixed(5)+", "+item.lon.toFixed(5)+(item.id?" · GBIF ID "+escapeHtml(item.id):"")+"</li>").join(""):"<li>No matching GBIF records. This does not establish species absence.</li>";
     if(found.length>recordLimit)document.getElementById("species-explorer-records").insertAdjacentHTML("beforeend","<li>Showing the first "+recordLimit.toLocaleString()+" of "+found.length.toLocaleString()+" records.</li>");
-    const allBounds=L.latLngBounds([]);
-    found.slice(0,1000).forEach(item=>{
-      allBounds.extend([item.lat,item.lon]);
-      L.circleMarker([item.lat,item.lon],{radius:4,color:"#fff",weight:1,fillColor:"#b45b28",fillOpacity:.85})
-        .bindPopup("<strong>"+escapeHtml(speciesExplorerSelection.common_name||speciesExplorerSelection.scientific_name)+"</strong><br>"+escapeHtml(item.date||"Date unavailable")+"<br>"+escapeHtml(item.state||"State not recorded")).addTo(speciesExplorerMarkers);
-    });
-    if(found.length)map.fitBounds(allBounds.pad(.12),{maxZoom:9});
+    if(!speciesExplorerMarkers.getLayers().length&&found.length){
+      addSpeciesPreviewMarkers(found,1000);
+      const allBounds=L.latLngBounds(found.slice(0,1000).map(item=>[item.lat,item.lon]));
+      if(allBounds.isValid())map.fitBounds(allBounds.pad(.12),{maxZoom:9});
+    }
     speciesExplorerResults.hidden=false;
+    speciesLiveCount.textContent=found.length.toLocaleString()+" matching records found · search complete";
+    speciesLiveTrack.style.width="100%";
     setSpeciesExplorerStatus("Complete · "+found.length.toLocaleString()+" matching records across "+counts.size+" state(s). "+(found.length>1000?"The map displays the first 1,000 locations.":"All matching locations are mapped."));
   }catch(error){if(run===speciesExplorerRun)setSpeciesExplorerStatus("Species search failed: "+error.message,true);}
-  finally{if(run===speciesExplorerRun){speciesExplorerButton.disabled=false;document.getElementById("species-explorer-cancel").hidden=true;speciesExplorerAbort=null;}}
+  finally{if(run===speciesExplorerRun){speciesExplorerButton.disabled=false;document.getElementById("species-explorer-cancel").hidden=true;speciesExplorerAbort=null;speciesLiveOverlay.hidden=true;updateSpeciesExplorerButtonState();}}
 }
 speciesExplorerButton.addEventListener("click",exploreSelectedSpecies);
-document.getElementById("species-explorer-cancel").addEventListener("click",()=>{speciesExplorerRun++;speciesExplorerAbort?.abort();speciesExplorerAbort=null;speciesExplorerButton.disabled=false;document.getElementById("species-explorer-cancel").hidden=true;speciesExplorerProgress.hidden=true;setSpeciesExplorerStatus("Search cancelled. The current download may finish in the background.");});
+document.getElementById("species-explorer-cancel").addEventListener("click",()=>{speciesExplorerRun++;speciesExplorerAbort?.abort();speciesExplorerAbort=null;speciesExplorerButton.disabled=false;document.getElementById("species-explorer-cancel").hidden=true;speciesExplorerProgress.hidden=true;speciesLiveOverlay.hidden=true;setSpeciesExplorerStatus("Search cancelled. The current download may finish in the background.");updateSpeciesExplorerButtonState();});
 prepareSpeciesExplorer().catch(error=>setSpeciesExplorerStatus("Species list could not be loaded: "+error.message,true));
 
 
@@ -1333,6 +1383,7 @@ function setSpeciesExplorerScope(mode){
       speciesExplorerRadiusCircle=L.circle([speciesExplorerPoint.lat,speciesExplorerPoint.lon],{radius:Number(radiusInput.value)*1000,color:"#245d46",weight:2,fillColor:"#65a985",fillOpacity:.13}).addTo(map);
     }
   }
+  updateSpeciesExplorerButtonState();
 }
 function highlightSpeciesState(stateName){
   if(!stateBoundaryLayer)return;
@@ -1351,6 +1402,7 @@ document.getElementById("species-state-filter").addEventListener("change",event=
   speciesExplorerResults.hidden=true;
   speciesExplorerMarkers.clearLayers();
   if(event.target.value)highlightSpeciesState(event.target.value);
+  updateSpeciesExplorerButtonState();
 });
 function chooseLocation(lat, lon, zoom) {
   if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
@@ -1434,7 +1486,8 @@ map.on("click", event => {
     document.getElementById("radius-picker").hidden=false;
     radiusInput.disabled=false;
     document.getElementById("species-location-status").textContent="Location selected · "+speciesExplorerPoint.lat.toFixed(5)+", "+speciesExplorerPoint.lon.toFixed(5)+" · "+radiusInput.value+" km radius";
-    setSpeciesExplorerStatus("Location selected. Choose a bird and date range, then search.");
+setSpeciesExplorerStatus("Location selected. Choose a bird and date range, then search.");
+    updateSpeciesExplorerButtonState();
     map.fitBounds(speciesExplorerRadiusCircle.getBounds(),{maxZoom:12,padding:[25,25]});
     return;
   }
@@ -1498,7 +1551,7 @@ async function loadBoundary() {
   }
 }
 
-document.querySelectorAll(".explorer-tab[data-view]").forEach(button=>{button.addEventListener("click",()=>{if(!selectedPoint)return;const view=button.dataset.view;document.querySelectorAll(".explorer-tab[data-view]").forEach(tab=>{const active=tab===button;tab.classList.toggle("active",active);tab.setAttribute("aria-selected",String(active));});document.querySelectorAll(".tab-pane").forEach(pane=>pane.classList.toggle("active",pane.dataset.pane===view));setTimeout(()=>map.invalidateSize({pan:false}),100);});});
+document.querySelectorAll(".explorer-tab[data-view]").forEach(button=>{button.addEventListener("click",()=>{const hasSpeciesContext=!!speciesExplorerPoint||(speciesExplorerScopeMode==="state"&&!!document.getElementById("species-state-filter").value);if(!selectedPoint&&!hasSpeciesContext)return;const view=button.dataset.view;document.querySelectorAll(".explorer-tab[data-view]").forEach(tab=>{const active=tab===button;tab.classList.toggle("active",active);tab.setAttribute("aria-selected",String(active));});document.querySelectorAll(".tab-pane").forEach(pane=>pane.classList.toggle("active",pane.dataset.pane===view));setTimeout(()=>map.invalidateSize({pan:false}),100);});});
 document.getElementById("open-species-explorer").addEventListener("click",()=>{
   document.getElementById("prelocation-species-card").hidden=true;
   document.querySelectorAll(".tab-pane").forEach(pane=>pane.classList.toggle("active",pane.dataset.pane==="species"));
