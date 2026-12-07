@@ -108,18 +108,17 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
 .state-counts{list-style:none;padding:0;margin:7px 0}
 .state-counts li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #edf1ee;font-size:11px}
 .species-explorer-records{max-height:260px;overflow:auto;padding-left:18px;font-size:11px;line-height:1.5}
-.species-live-overlay{position:absolute;z-index:500;left:50%;bottom:28px;transform:translateX(-50%);width:min(440px,calc(100% - 36px));display:flex;align-items:center;gap:15px;padding:13px 17px;border:1px solid #b7d4c1;border-radius:19px;background:linear-gradient(130deg,#102f28f5,#245a43f5);color:#f5fff7;box-shadow:0 16px 44px #09291f66;backdrop-filter:blur(14px);animation:liveRise .55s cubic-bezier(.2,.8,.2,1) both;overflow:hidden}.species-live-overlay[hidden]{display:none!important}.flight-scene{position:relative;width:112px;height:78px;flex:0 0 112px;overflow:hidden;border-radius:13px;background:linear-gradient(180deg,#315f50 0%,#719a78 62%,#b7cda9 100%)}.flight-sun{position:absolute;width:23px;height:23px;right:14px;top:10px;border-radius:50%;background:#f3e6a8;box-shadow:0 0 22px #f6e7a677;animation:sunGlow 3s ease-in-out infinite}.flight-hill{position:absolute;bottom:-19px;width:145px;height:54px;border-radius:50% 50% 0 0}.hill-back{left:-38px;background:#779d79;transform:rotate(-9deg)}.hill-front{right:-48px;bottom:-28px;background:#416f56;transform:rotate(8deg)}.flight-route{position:absolute;left:9px;top:32px;width:88px;height:29px;border-top:1.5px dashed #eff9d6;border-radius:50%;transform:rotate(-13deg);opacity:.85}.flight-bird{position:absolute;z-index:2;left:13px;top:20px;font-size:22px;filter:drop-shadow(0 2px 2px #173b2c66);animation:birdJourney 3.8s ease-in-out infinite}.flight-point{position:absolute;z-index:3;width:4px;height:4px;border-radius:50%;background:#fff4c6;box-shadow:0 0 0 4px #fff3c633}.point-a{left:13px;top:55px}.point-b{left:52px;top:34px}.point-c{right:12px;top:26px}.live-copy{min-width:0;flex:1}.live-copy strong{display:block;font-size:13px;letter-spacing:.01em}.live-copy span{display:block;margin:4px 0 9px;color:#c7e6d0;font-size:11px;line-height:1.35}.live-track{height:5px;background:#ffffff2c;border-radius:9px;overflow:hidden}.live-track i{display:block;width:0;height:100%;background:linear-gradient(90deg,#9de8ae,#fff2a8);border-radius:9px;transition:width .25s ease}@keyframes liveRise{from{opacity:0;transform:translate(-50%,14px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}@keyframes birdJourney{0%{transform:translate(0,8px) rotate(-12deg)}30%{transform:translate(28px,-7px) rotate(5deg)}65%{transform:translate(58px,-1px) rotate(-5deg)}100%{transform:translate(83px,-12px) rotate(8deg)}}@keyframes sunGlow{50%{box-shadow:0 0 28px #f6e7a6aa;transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){.species-live-overlay,.flight-bird,.flight-sun{animation:none}}
 .species-explorer-progress{height:6px;background:#e8eee9;border-radius:8px;overflow:hidden;margin:8px 0}
 .species-explorer-progress span{display:block;height:100%;width:0;background:#397b5b;transition:width .15s}
 .date-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .date-preset{border:1px solid #dce7df;border-radius:20px;background:#f7faf7;color:#456454;padding:6px 9px;font-size:10px;font-weight:700;cursor:pointer}
 .date-preset:hover{background:#e7f2e9;border-color:#a9c9b1}.date-range-card{padding:0;border:0;background:transparent}.date-range-card>div{padding:12px;border:1px solid #dbe5dd;border-radius:12px;background:#fff}.date-range-card input{border:0;border-radius:7px;background:#f4f7f4;padding:10px 8px}.date-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}.date-preset{border-radius:10px;padding:10px 6px;font-size:10px;text-align:center}
-.loading-card{display:flex;gap:12px;align-items:center;padding:13px;margin:12px 0;border:1px solid #dce9df;border-radius:13px;background:linear-gradient(110deg,#f4faf5,#eaf5ed);animation:fadeLift .35s ease both}
-.loading-orbit{width:30px;height:30px;flex:0 0 30px;border:3px solid #c8dfce;border-top-color:#347650;border-radius:50%;animation:spin .9s linear infinite}
-.loading-copy strong{display:block;font-size:12px;color:#245b46;margin-bottom:3px}
+.loading-card{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:13px;margin:12px 0;border:1px solid #dce9df;border-radius:13px;background:linear-gradient(110deg,#f4faf5,#eaf5ed);animation:fadeLift .35s ease both}
+.loading-orbit{display:none}
+.loading-copy{flex:1 1 100%}.loading-copy strong{display:block;font-size:12px;color:#245b46;margin-bottom:3px}
 .loading-copy span{display:block;font-size:11px;color:#68786f;line-height:1.45}
  .loading-card[hidden]{display:none!important}
-@keyframes spin{to{transform:rotate(360deg)}}
+.loading-card:after{content:"";display:block;flex:0 0 100%;height:5px;border-radius:8px;background:linear-gradient(90deg,#dcebe0 0%,#4c9569 45%,#dcebe0 90%);background-size:200% 100%;animation:loadingSweep 1.5s linear infinite}@keyframes loadingSweep{to{background-position:-200% 0}}
 @keyframes fadeLift{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:850px){.app{grid-template-columns:1fr;grid-template-rows:54vh auto;height:auto}.panel{box-shadow:none}.top{padding:15px 17px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
@@ -198,10 +197,6 @@ body{background:#edf2ed}
   <section class="map-wrap" aria-label="Northeast India interactive map">
     <div id="map"></div>
     <div id="map-location-label" class="map-location-label" hidden><span>Selected coordinates</span><strong id="map-location-coordinates"></strong></div>
-    <div id="species-live-overlay" class="species-live-overlay" hidden aria-live="polite">
-      <div class="flight-scene" aria-hidden="true"><div class="flight-sun"></div><div class="flight-hill hill-back"></div><div class="flight-hill hill-front"></div><div class="flight-route"></div><div class="flight-bird">🕊</div><span class="flight-point point-a"></span><span class="flight-point point-b"></span><span class="flight-point point-c"></span></div>
-      <div class="live-copy"><strong id="species-live-title">Following the bird trail</strong><span id="species-live-count">Searching the observation archive…</span><div class="live-track"><i id="species-live-track"></i></div></div>
-    </div>
     <div class="map-hint">✦ Explore a place on the map, or begin with a bird species</div>
   </section>
   <aside class="panel">
@@ -259,8 +254,7 @@ body{background:#edf2ed}
       </div>
       <div class="species-search-actions"><button class="btn" id="search-observations" type="button" disabled>Search bird records</button><button class="btn secondary" id="cancel-observation-search" type="button" hidden>Cancel search</button></div>
       <div id="observation-loading" class="loading-card" hidden>
-        <div class="loading-orbit" aria-hidden="true"></div>
-        <div class="loading-copy"><strong>Searching bird records…</strong><span id="observation-loading-message">Searching within your selected location and dates…</span></div>
+        <div class="loading-copy"><strong>Searching bird records…</strong><span id="observation-loading-message">Checking records in your selected area and date range…</span></div>
       </div>
       <div id="observation-progress" class="species-explorer-progress" hidden><span></span></div>
       <div id="observation-status" class="result-summary" role="status" aria-live="polite" hidden></div>
@@ -334,7 +328,7 @@ body{background:#edf2ed}
         <h3 style="font-size:13px;margin:14px 0 5px">State-wise records</h3>
         <ul id="species-state-counts" class="state-counts"></ul>
         <h3 style="font-size:13px;margin:14px 0 5px">Occurrence records</h3>
-        <p class="intro">Map markers are capped at 1,000 for browser performance. The record list includes all matches.</p>
+        <p class="intro">All matching records are listed for state searches. Location searches highlight up to 1,000 places with the most observations.</p>
         <ol id="species-explorer-records" class="species-explorer-records"></ol>
       </div>
     </section>
@@ -616,7 +610,7 @@ let habitatQueryRun=0;
 async function updateHabitatContext(lat,lon,radiusKm=Number(radiusInput.value)){
   const run=++habitatQueryRun;
   habitatResults.hidden=false;
-  habitatSummary.innerHTML='<div class="loading-card"><div class="loading-orbit"></div><div class="loading-copy"><strong>Reading the landscape</strong><span>Finding habitat grid cells within '+radiusKm+' km…</span></div></div>';
+  habitatSummary.innerHTML='<div class="loading-card"><div class="loading-copy"><strong>Reading the landscape</strong><span>Finding habitat grid cells within '+radiusKm+' km…</span></div></div>';
   try{
     const result=await queryNeighbourhood(lat,lon,radiusKm);
     if(run!==habitatQueryRun)return;
@@ -902,10 +896,7 @@ async function searchLocationObservations() {
   observationSummary.textContent="";
   speciesResults.innerHTML="";
   document.getElementById("observation-loading").hidden=false;
-  speciesLiveOverlay.hidden=false;
   document.getElementById("species-live-title").textContent="Exploring bird records";
-  speciesLiveCount.textContent="Preparing the observation map…";
-  speciesLiveTrack.style.width="0%";
   const observationProgress=document.getElementById("observation-progress");
   const observationProgressBar=observationProgress.querySelector("span");
   observationProgress.hidden=false;
@@ -1037,8 +1028,6 @@ async function searchLocationObservations() {
       completed++;
       const progressPct=completed/Math.max(1,loadEntries.length)*100;
       observationProgressBar.style.width=progressPct.toFixed(1)+"%";
-      speciesLiveTrack.style.width=progressPct.toFixed(1)+"%";
-      speciesLiveCount.textContent=found.length.toLocaleString()+" records found · "+completed+" of "+loadEntries.length+" areas explored";
       setObservationStatus("Searching "+completed+" of "+loadEntries.length+" partitions · "+found.length.toLocaleString()+" records found · "+markersShown.toLocaleString()+" distinct map locations.");
     };
     const worker=async()=>{
@@ -1087,7 +1076,6 @@ async function searchLocationObservations() {
     clearInterval(loadingTicker);
     if(run===observationSearchRun){
       document.getElementById("observation-loading").hidden=true;
-       speciesLiveOverlay.hidden=true;
       document.getElementById("observation-progress").hidden=true;
       document.getElementById("cancel-observation-search").hidden=true;
       observationSearchController=null;
@@ -1185,9 +1173,6 @@ const speciesExplorerStatus=document.getElementById("species-explorer-status");
 const speciesExplorerResults=document.getElementById("species-explorer-results");
 const speciesExplorerProgress=document.getElementById("species-explorer-progress");
 const speciesExplorerProgressBar=speciesExplorerProgress.querySelector("span");
-const speciesLiveOverlay=document.getElementById("species-live-overlay");
-const speciesLiveCount=document.getElementById("species-live-count");
-const speciesLiveTrack=document.getElementById("species-live-track");
 let speciesExplorerSelection=null;
 let speciesExplorerMarkers=L.layerGroup().addTo(map);
 let speciesExplorerRun=0;
@@ -1275,16 +1260,14 @@ async function scanSpeciesTile(entry,taxonId,scope,from,to){
   }
   return matches;
 }
-function addSpeciesPreviewMarkers(records,limit=1000){
-  let added=0;
-  const name=speciesExplorerSelection?.common_name||speciesExplorerSelection?.scientific_name||"Selected bird";
-  records.forEach(item=>{
-    if(speciesExplorerMarkers.getLayers().length>=limit)return;
-    const marker=L.circleMarker([item.lat,item.lon],{radius:4,color:"#fff",weight:1,fillColor:"#d17b35",fillOpacity:.88})
-      .bindPopup("<strong>"+escapeHtml(name)+"</strong><br>"+escapeHtml(item.date||"Date unavailable")+"<br>"+escapeHtml(item.state||"State not recorded"));
-    marker.addTo(speciesExplorerMarkers);added++;
-  });
-  return added;
+function addSpeciesPreviewMarkers(records,scope){
+  speciesExplorerMarkers.clearLayers();
+  const name=speciesExplorerSelection?.common_name||speciesExplorerSelection?.scientific_name||"Selected bird",groups=new Map();
+  for(const item of records){const key=item.lat.toFixed(5)+","+item.lon.toFixed(5);if(!groups.has(key))groups.set(key,{lat:item.lat,lon:item.lon,count:0,states:new Set(),dates:[]});const g=groups.get(key);g.count++;if(item.state)g.states.add(item.state);if(item.date)g.dates.push(item.date);}
+  let locations=[...groups.values()];
+  if(scope.mode==="location")locations.sort((a,b)=>b.count-a.count||a.lat-b.lat||a.lon-b.lon).splice(1000);
+  for(const p of locations){const dates=p.dates.sort();L.circleMarker([p.lat,p.lon],{radius:Math.min(10,4+Math.log2(p.count+1)),color:"#fff",weight:1,fillColor:"#d17b35",fillOpacity:.88}).bindPopup("<strong>"+escapeHtml(name)+"</strong><br>"+p.count.toLocaleString()+" observations recorded here<br>"+escapeHtml([...p.states].join(", ")||"State not recorded")+"<br>"+(dates.length?escapeHtml(dates[0])+" – "+escapeHtml(dates[dates.length-1]):"Date unavailable")).addTo(speciesExplorerMarkers);}
+  return {locations:locations.length,totalLocations:groups.size};
 }
 async function exploreSelectedSpecies(){
   if(!speciesExplorerSelection){setSpeciesExplorerStatus("Select a bird from the suggestions first.",true);return;}
@@ -1307,9 +1290,6 @@ async function exploreSelectedSpecies(){
   speciesExplorerProgress.hidden=false;
   speciesExplorerProgressBar.style.width="0%";
   speciesExplorerMarkers.clearLayers();
-  speciesLiveOverlay.hidden=false;
-  speciesLiveCount.textContent="Preparing the observation trail…";
-  speciesLiveTrack.style.width="0%";
   let completed=0;
   try{
     const [manifest,speciesMap]=await Promise.all([loadObservationManifest(),loadTaxonSpeciesMap()]);
@@ -1318,7 +1298,6 @@ async function exploreSelectedSpecies(){
     if(allSpeciesRecords){
       setSpeciesExplorerStatus("Loaded "+allSpeciesRecords.length.toLocaleString()+" cached records for this search.");
       speciesExplorerProgressBar.style.width="100%";
-      speciesLiveTrack.style.width="100%";
     }else{
       let bounds;
       if(scope.mode==="state") bounds=SPECIES_STATE_BOUNDS[scope.state];
@@ -1360,14 +1339,10 @@ async function exploreSelectedSpecies(){
           try{tileMatches=await scanSpeciesTile(entries[index],speciesExplorerSelection.taxon,scope,from,to);}
           catch(error){failed=error;return;}
           found.push(...tileMatches);
-          const visibleMatches=tileMatches.filter(item=>dateMatches(item,from,to));
-          const previewAdded=addSpeciesPreviewMarkers(visibleMatches,1000);
           completed++;
           const pct=completed/Math.max(1,entries.length)*100;
           speciesExplorerProgressBar.style.width=pct.toFixed(1)+"%";
-          speciesLiveTrack.style.width=pct.toFixed(1)+"%";
           const previewCount=speciesExplorerMarkers.getLayers().length;
-          speciesLiveCount.textContent=previewCount.toLocaleString()+" matching records mapped · "+completed+" of "+entries.length+" areas explored";
           setSpeciesExplorerStatus("Exploring "+completed+" of "+entries.length+" map areas · "+visibleMatches.length.toLocaleString()+" new matches in this batch · "+previewCount.toLocaleString()+" shown on map.");
         }
       };
@@ -1387,21 +1362,21 @@ async function exploreSelectedSpecies(){
     document.getElementById("species-record-count").textContent=found.length.toLocaleString();
     document.getElementById("species-state-count").textContent=counts.size.toLocaleString();
     document.getElementById("species-state-counts").innerHTML=sortedStates.length?sortedStates.map(([name,count])=>"<li><span>"+escapeHtml(name)+"</span><b>"+count.toLocaleString()+"</b></li>").join(""):"<li>No records were found for this species and search area.</li>";
-    const recordLimit=1000;
-    document.getElementById("species-explorer-records").innerHTML=found.length?found.slice(0,recordLimit).map(item=>"<li>"+escapeHtml(item.date||"Date unavailable")+" · "+escapeHtml(item.state||"State not recorded")+" · "+item.lat.toFixed(5)+", "+item.lon.toFixed(5)+(item.id?" · GBIF ID "+escapeHtml(item.id):"")+"</li>").join(""):"<li>No matching GBIF records. This does not establish species absence.</li>";
-    if(found.length>recordLimit)document.getElementById("species-explorer-records").insertAdjacentHTML("beforeend","<li>Showing the first "+recordLimit.toLocaleString()+" of "+found.length.toLocaleString()+" records.</li>");
-    if(!speciesExplorerMarkers.getLayers().length&&found.length){
-      addSpeciesPreviewMarkers(found,1000);
+    const markerSummary=addSpeciesPreviewMarkers(found,scope),recordsList=document.getElementById("species-explorer-records");
+    if(scope.mode==="state"){
+      recordsList.innerHTML=found.length?found.map(item=>"<li>"+escapeHtml(item.date||"Date unavailable")+" · "+escapeHtml(item.state||"State not recorded")+" · "+item.lat.toFixed(5)+", "+item.lon.toFixed(5)+(item.id?" · GBIF ID "+escapeHtml(item.id):"")+"</li>").join(""):"<li>No matching GBIF records. This does not establish species absence.</li>";
+      document.getElementById("species-records-help").textContent="All "+found.length.toLocaleString()+" matching records are listed and mapped for the selected state.";
+    }else{
+      const places=new Map();for(const item of found){const key=item.lat.toFixed(5)+","+item.lon.toFixed(5);if(!places.has(key))places.set(key,{lat:item.lat,lon:item.lon,count:0,state:item.state||"State not recorded",dates:[]});const p=places.get(key);p.count++;if(item.date)p.dates.push(item.date);}
+      const top=[...places.values()].sort((a,b)=>b.count-a.count||a.lat-b.lat||a.lon-b.lon);
+      recordsList.innerHTML=top.slice(0,1000).map(p=>"<li><strong>"+p.count.toLocaleString()+" observations</strong> · "+escapeHtml(p.state)+" · "+p.lat.toFixed(5)+", "+p.lon.toFixed(5)+(p.dates.length?" · "+escapeHtml(p.dates.sort()[0])+" to "+escapeHtml(p.dates.sort().at(-1)):"")+"</li>").join("")||"<li>No matching GBIF records. This does not establish species absence.</li>";
+      document.getElementById("species-records-help").textContent="Showing up to 1,000 locations ranked by observation count. All "+found.length.toLocaleString()+" matching records are included in the total.";
     }
     speciesExplorerResults.hidden=false;
-    speciesLiveCount.textContent=found.length.toLocaleString()+" matching records found · search complete";
-    speciesLiveTrack.style.width="100%";
-    setSpeciesExplorerStatus("Complete · "+found.length.toLocaleString()+" matching records across "+counts.size+" state(s). "+(found.length>1000?"The map displays the first 1,000 locations.":"All matching locations are mapped."));
+    setSpeciesExplorerStatus("Search complete. Found "+found.length.toLocaleString()+" records across "+counts.size.toLocaleString()+" state(s), at "+markerSummary.totalLocations.toLocaleString()+" recorded locations. "+(scope.mode==="location"?"The 1,000 most frequently recorded locations are shown.":"All recorded locations are shown."));
   }catch(error){if(run===speciesExplorerRun)setSpeciesExplorerStatus("Species search failed: "+error.message,true);}
-  finally{if(run===speciesExplorerRun){speciesExplorerButton.disabled=false;document.getElementById("species-explorer-cancel").hidden=true;speciesExplorerAbort=null;speciesLiveOverlay.hidden=true;updateSpeciesExplorerButtonState();}}
 }
 speciesExplorerButton.addEventListener("click",exploreSelectedSpecies);
-document.getElementById("species-explorer-cancel").addEventListener("click",()=>{speciesExplorerRun++;speciesExplorerAbort?.abort();speciesExplorerAbort=null;speciesExplorerButton.disabled=false;document.getElementById("species-explorer-cancel").hidden=true;speciesExplorerProgress.hidden=true;speciesLiveOverlay.hidden=true;setSpeciesExplorerStatus("Search cancelled. The current download may finish in the background.");updateSpeciesExplorerButtonState();});
 prepareSpeciesExplorer().catch(error=>setSpeciesExplorerStatus("Species list could not be loaded: "+error.message,true));
 
 
