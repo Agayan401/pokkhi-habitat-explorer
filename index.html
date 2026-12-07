@@ -32,6 +32,10 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
 .radius-slider{width:100%;accent-color:#2f7652;cursor:pointer;padding:0;border:0;background:transparent}
 .radius-scale{display:flex;justify-content:space-between;color:#7a887e;font-size:10px;margin-top:5px}
 .radius-picker[hidden]{display:none!important}
+.date-entry{border:1px solid #dce7df;border-radius:11px;background:#fbfdfb;padding:11px 12px;margin:8px 0 10px}
+.date-entry summary{cursor:pointer;font-size:12px;font-weight:750;color:#285b47;list-style:none;display:flex;align-items:center;justify-content:space-between}
+.date-entry summary::-webkit-details-marker{display:none}.date-entry summary:after{content:"＋";font-size:16px;color:#397b5b}
+.date-entry[open] summary{margin-bottom:10px}.date-entry[open] summary:after{content:"−"}
 .date-precision{margin:7px 0 10px}.date-grid[hidden]{display:none!important}
 .species-scope-chooser{margin:15px 0}.scope-heading{font-size:12px;font-weight:750;color:#405349;margin:0 0 8px}
 .species-scope-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -233,6 +237,7 @@ body{background:#edf2ed}
       <h2>GBIF bird observations</h2>
       <p class="intro">Discover birds recorded near your chosen place, within your selected dates.</p>
       <div class="field">
+        <details class="date-entry"><summary>Enter dates</summary>
         <label>Observation date range</label>
         <select id="date-precision" class="date-precision"><option value="year">Years only</option><option value="month">Years and months</option><option value="date" selected>Full dates</option></select>
         <div class="date-grid date-range-card" data-date-mode="date">
@@ -246,7 +251,7 @@ body{background:#edf2ed}
         <div class="date-grid date-range-card" data-date-mode="year" hidden>
           <div><label>From year</label><input id="date-from-year" type="number" min="1848" max="2026" value="2000"></div>
           <div><label>To year</label><input id="date-to-year" type="number" min="1848" max="2026" value="2026"></div>
-        </div>
+        </div></details>
         <div class="date-presets" data-date-presets="nearby">
           <button class="date-preset" type="button" data-years="5">Recent 5 years in archive</button>
           <button class="date-preset" type="button" data-years="10">Recent 10 years</button>
@@ -306,6 +311,7 @@ body{background:#edf2ed}
         <p class="result-summary">The selected state will be highlighted on the map. No location pin is used in this mode.</p>
       </div>
       <div class="field">
+        <details class="date-entry"><summary>Enter dates</summary>
         <label>Observation date range</label>
         <select id="species-date-precision" class="date-precision"><option value="year">Years only</option><option value="month">Years and months</option><option value="date" selected>Full dates</option></select>
         <div class="date-grid date-range-card" data-date-mode="date">
@@ -319,7 +325,7 @@ body{background:#edf2ed}
         <div class="date-grid date-range-card" data-date-mode="year" hidden>
           <div><label>From year</label><input id="species-date-from-year" type="number" min="1848" max="2026" value="1900"></div>
           <div><label>To year</label><input id="species-date-to-year" type="number" min="1848" max="2026" value="2026"></div>
-        </div>
+        </div></details>
         <div class="date-presets" data-date-presets="species">
           <button class="date-preset" type="button" data-years="5">Recent 5 years in archive</button>
           <button class="date-preset" type="button" data-years="10">Recent 10 years</button>
@@ -725,6 +731,10 @@ function applyObservationDateBounds(manifest){
   const maxYear=Math.max(...entries.map(t=>Number(t.max_year)).filter(Number.isFinite));
   if(!Number.isFinite(minYear)||!Number.isFinite(maxYear))return;
   observationDateBounds={minYear,maxYear};
+  for(const prefix of ["date","species-date"]){
+    for(const suffix of ["from-year","to-year"]){const input=document.getElementById(prefix+"-"+suffix);input.min=minYear;input.max=maxYear;}
+    for(const suffix of ["from-month","to-month"]){const input=document.getElementById(prefix+"-"+suffix);input.min=minYear+"-01";input.max=maxYear+"-12";}
+  }
   const minDate=minYear+"-01-01",maxDate=maxYear+"-12-31";
   for(const [fromId,toId] of [["date-from","date-to"],["species-date-from","species-date-to"]]){
     const from=document.getElementById(fromId),to=document.getElementById(toId);
@@ -1235,7 +1245,7 @@ async function exploreSelectedSpecies(){
   let completed=0;
   try{
     const [manifest,speciesMap]=await Promise.all([loadObservationManifest(),loadTaxonSpeciesMap()]);
-    const cacheScope=scope.mode==="state"?scope.state:"location:"+scope.point.lat.toFixed(3)+","+scope.point.lon.toFixed(3)+":"+scope.radius;
+    const cacheScope=scope.mode==="state"?scope.state:"location:"+scope.point.lat.toFixed(5)+","+scope.point.lon.toFixed(5)+":"+scope.radius;
     let allSpeciesRecords=await readSpeciesCache(speciesExplorerSelection.taxon+"|"+cacheScope);
     if(allSpeciesRecords){
       setSpeciesExplorerStatus("Loaded "+allSpeciesRecords.length.toLocaleString()+" cached records for this search.");
