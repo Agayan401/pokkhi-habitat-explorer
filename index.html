@@ -1265,7 +1265,7 @@ function addSpeciesPreviewMarkers(records,scope){
   for(const item of records){const key=item.lat.toFixed(5)+","+item.lon.toFixed(5);if(!groups.has(key))groups.set(key,{lat:item.lat,lon:item.lon,count:0,states:new Set(),dates:[]});const g=groups.get(key);g.count++;if(item.state)g.states.add(item.state);if(item.date)g.dates.push(item.date);}
   let locations=[...groups.values()];
   if(scope.mode==="location")locations.sort((a,b)=>b.count-a.count||a.lat-b.lat||a.lon-b.lon).splice(1000);
-  for(const p of locations){const dates=p.dates.sort();L.circleMarker([p.lat,p.lon],{radius:Math.min(10,4+Math.log2(p.count+1)),color:"#fff",weight:1,fillColor:"#d17b35",fillOpacity:.88}).bindPopup("<strong>"+escapeHtml(name)+"</strong><br>"+p.count.toLocaleString()+" observations recorded here<br>"+escapeHtml([...p.states].join(", ")||"State not recorded")+"<br>"+(dates.length?escapeHtml(dates[0])+" – "+escapeHtml(dates[dates.length-1]):"Date unavailable")).addTo(speciesExplorerMarkers);}
+  for(const p of locations){const dates=p.dates.sort();L.circleMarker([p.lat,p.lon],{renderer:observationCanvasRenderer,radius:Math.min(10,4+Math.log2(p.count+1)),color:"#fff",weight:1,fillColor:"#d17b35",fillOpacity:.88}).bindPopup("<strong>"+escapeHtml(name)+"</strong><br>"+p.count.toLocaleString()+" observations recorded here<br>"+escapeHtml([...p.states].join(", ")||"State not recorded")+"<br>"+(dates.length?escapeHtml(dates[0])+" – "+escapeHtml(dates[dates.length-1]):"Date unavailable")).addTo(speciesExplorerMarkers);}
   return {locations:locations.length,totalLocations:groups.size};
 }
 async function exploreSelectedSpecies(){
