@@ -386,6 +386,9 @@ const satellite=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/service
 street.addTo(map);
 document.querySelectorAll('input[name="base-map"]').forEach(input=>input.addEventListener("change",()=>{if(!input.checked)return;if(input.value==="satellite"){if(map.hasLayer(street))map.removeLayer(street);satellite.addTo(map);}else{if(map.hasLayer(satellite))map.removeLayer(satellite);street.addTo(map);}}));
 
+document.getElementById("habitat-overlay-toggle").addEventListener("change",refreshHabitatMapOverlay);
+map.on("moveend zoomend",()=>{if(document.getElementById("habitat-overlay-toggle").checked)refreshHabitatMapOverlay();});
+
 const statusEl = document.getElementById("status");
 const latInput = document.getElementById("latitude");
 const lonInput = document.getElementById("longitude");
@@ -399,6 +402,40 @@ let habitatManifest = null;
 const habitatBlockCache = new Map();
 const habitatResults = document.getElementById("habitat-results");
 const habitatSummary = document.getElementById("habitat-summary");
+let habitatMapLayer=L.layerGroup();
+let habitatOverlayRun=0;
+const habitatMapPalette={10:"#e7c96b",11:"#e7c96b",12:"#e7c96b",20:"#d9b85b",51:"#75a96a",52:"#286b45",61:"#9abd78",62:"#4f8b59",71:"#4d8061",72:"#315e49",81:"#8ba77b",82:"#56735c",91:"#7f9e70",92:"#527b55",120:"#b4a46b",121:"#8a9e59",122:"#b7a06a",130:"#c4b96c",140:"#c9d0b1",150:"#c8b89b",153:"#b7c28b",181:"#4c8c91",182:"#5a9eaa",183:"#78b6b4",190:"#b77b72",200:"#c4b9a4",201:"#b8aa91",210:"#4b8fb7",220:"#d8e3e8"};
+function habitatClassColor(code){return habitatMapPalette[code]||"#9b9b83";}
+async function refreshHabitatMapOverlay(){
+ const status=document.getElementById("habitat-overlay-status");
+ if(!document.getElementById("habitat-overlay-toggle").checked){habitatOverlayRun++;habitatMapLayer.clearLayers();if(map.hasLayer(habitatMapLayer))map.removeLayer(habitatMapLayer);status.textContent="Overlay off";return;}
+ if(map.getZoom()<8){habitatMapLayer.clearLayers();if(map.hasLayer(habitatMapLayer))map.removeLayer(habitatMapLayer);status.textContent="Zoom in one or two levels to view habitat cells.";return;}
+ const run=++habitatOverlayRun;status.textContent="Loading habitat cells…";
+ try{
+  if(!habitatManifest)await loadHabitatManifest();
+  const b=map.getBounds(),nw=transformCoordinates("EPSG:4326",HABITAT_CRS,[b.getWest(),b.getNorth()]),se=transformCoordinates("EPSG:4326",HABITAT_CRS,[b.getEast(),b.getSouth()]);
+  const left=-444600,top=444600,size=900;
+  const minCol=Math.max(0,Math.floor((Math.min(nw[0],se[0])-left)/size)),maxCol=Math.min(1030,Math.floor((Math.max(nw[0],se[0])-left)/size));
+  const minRow=Math.max(0,Math.floor((top-Math.max(nw[1],se[1]))/size)),maxRow=Math.min(932,Math.floor((top-Math.min(nw[1],se[1]))/size));
+  const keys=[];for(let br=Math.floor(minRow/32);br<=Math.floor(maxRow/32);br++)for(let bc=Math.floor(minCol/32);bc<=Math.floor(maxCol/32);bc++){const key=br+"_"+bc;if(habitatManifest.blocks[key])keys.push(key);}
+  if(keys.length>72){status.textContent="Zoom in further to load this area’s habitat overlay.";return;}
+  const blocks=await Promise.all(keys.map(key=>{const [r,c]=key.split("_").map(Number);return loadHabitatBlock(r,c);}));
+  if(run!==habitatOverlayRun)return;
+  const features=[];
+  for(const block of blocks.filter(Boolean))for(const cell of block.cells){
+   const row=cell[0],col=cell[1];if(row<minRow||row>maxRow||col<minCol||col>maxCol||!(cell[3]>0))continue;
+   const comps=block.composition.filter(x=>x[0]===row&&x[1]===col&&x[2]===0);
+   if(!comps.length)continue;
+   let dominant=comps[0];for(const c of comps)if(c[4]>dominant[4])dominant=c;
+   const x0=left+col*size,y1=top-row*size,x1=x0+size,y0=y1-size;
+   const corners=[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]].map(pt=>transformCoordinates(HABITAT_CRS,"EPSG:4326",pt).reverse());
+   features.push(L.polygon(corners,{color:habitatClassColor(dominant[3]),weight:.35,opacity:.65,fillColor:habitatClassColor(dominant[3]),fillOpacity:.58,interactive:false}));
+  }
+  if(run!==habitatOverlayRun)return;
+  habitatMapLayer.clearLayers();features.forEach(layer=>habitatMapLayer.addLayer(layer));habitatMapLayer.addTo(map);
+  status.textContent=features.length.toLocaleString()+" habitat cells · dominant land-cover class";
+ }catch(error){if(run===habitatOverlayRun)status.textContent="Habitat overlay unavailable: "+error.message;}
+}
 
 function setStatus(message, kind) {
   statusEl.textContent = message;
@@ -1674,14 +1711,7 @@ map.on("click", event => {
   const speciesPaneActive=document.querySelector('.tab-pane[data-pane="species"].active')!==null;
   if(speciesPaneActive && speciesExplorerScopeMode==="state")return;
   if(speciesPaneActive && speciesExplorerScopeMode==="location"){
-    if(speciesExplorerPoint){
-      document.getElementById("species-location-status").textContent="A location is already selected. Return Home to clear it before choosing another location.";
-      return;
-    }
-    if(selectedPoint){
-      document.getElementById("species-location-status").textContent="A location is already selected. Use the existing location, or return Home to clear it first.";
-      return;
-    }
+    // A map click in Species Explorer intentionally replaces the current selected location.
     if(!isInsideBoundary(event.latlng.lng,event.latlng.lat)){
       document.getElementById("species-location-status").textContent="Choose a point inside the Northeast India boundary.";
       return;
