@@ -182,7 +182,7 @@ body{background:#edf2ed}
 #open-species-explorer{white-space:nowrap;flex:0 0 auto}
 .leaflet-control-attribution{background:rgba(255,255,255,.82)!important}
 @media(max-width:680px){.prelocation-species-card{align-items:stretch;flex-direction:column}.prelocation-species-card .btn{width:100%}}
- .species-search-suggestions{position:relative;z-index:1200;margin-top:5px;border:1px solid #d8e5dc;border-radius:12px;background:#fff;box-shadow:0 12px 28px #193b2a20;max-height:280px;overflow:auto}.species-suggestion{display:flex;width:100%;flex-direction:column;gap:2px;text-align:left;padding:10px 13px;border:0;border-bottom:1px solid #edf1ed;background:#fff;color:#234b3b;cursor:pointer}.species-suggestion:hover{background:#edf6ef}.species-suggestion span{font-size:12px;color:#738078}.species-search-actions{display:flex;gap:9px}.species-search-actions .btn{flex:1}
+ .species-regional-display{margin:8px 0 10px;padding:9px 11px;border-left:3px solid #4d8a64;border-radius:7px;background:#f1f7f2;color:#315744;font-size:12px;line-height:1.55}.species-regional-display strong{display:block;font-size:15px;font-weight:700}.species-regional-display span{display:block;color:#68786f;font-size:11px;margin-top:2px}.species-suggestion .regional-name{color:#315744;font-size:13px}.species-search-suggestions{position:relative;z-index:1200;margin-top:5px;border:1px solid #d8e5dc;border-radius:12px;background:#fff;box-shadow:0 12px 28px #193b2a20;max-height:280px;overflow:auto}.species-suggestion{display:flex;width:100%;flex-direction:column;gap:2px;text-align:left;padding:10px 13px;border:0;border-bottom:1px solid #edf1ed;background:#fff;color:#234b3b;cursor:pointer}.species-suggestion:hover{background:#edf6ef}.species-suggestion span{font-size:12px;color:#738078}.species-search-actions{display:flex;gap:9px}.species-search-actions .btn{flex:1}
 </style>
 </head>
 <body>
@@ -317,6 +317,7 @@ body{background:#edf2ed}
       </div>
       <div class="species-search-actions"><button class="btn" id="species-explorer-search" type="button" disabled>Find this bird</button><button class="btn secondary" id="species-explorer-cancel" type="button" hidden>Cancel search</button></div>
       <div id="species-explorer-status" class="result-summary" role="status" aria-live="polite">Choose a species to begin.</div>
+      <div id="species-regional-display" class="species-regional-display" hidden></div>
       <div id="species-explorer-progress" class="species-explorer-progress" hidden><span></span></div>
       <div id="species-explorer-results" hidden>
         <div class="species-explorer-stats">
@@ -1196,17 +1197,27 @@ function updateSpeciesExplorerButtonState(){
   const hasDates=!!from&&!!to&&from<=to;
   speciesExplorerButton.disabled=!(hasSpecies&&hasScope&&hasDates);
 }
+let regionalNameMap=null;
+function normaliseRegionalName(value){return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ");}
+async function loadRegionalNames(){
+  if(regionalNameMap)return regionalNameMap;
+  const response=await fetchObservationResource("data/pokkhi_regional_names_v1.json","Pokkhi regional names");
+  const data=await response.json();
+  if(data.schema!=="pokkhi_regional_names_v1"||data.species_count!==555||!Array.isArray(data.species)||data.species.length!==555)throw new Error("Unexpected or incomplete Pokkhi regional-names file.");
+  regionalNameMap=new Map(data.species.map(item=>[normaliseRegionalName(item.name),item]));
+  return regionalNameMap;
+}
 async function prepareSpeciesExplorer(){
-  const speciesMap=await loadTaxonSpeciesMap();
-  const entries=Object.entries(speciesMap).map(([taxon,info])=>({taxon,...info}));
+  const [speciesMap,regionalNames]=await Promise.all([loadTaxonSpeciesMap(),loadRegionalNames()]);
+  const entries=Object.entries(speciesMap).map(([taxon,info])=>({taxon,...info,regionalNames:regionalNames.get(normaliseRegionalName(info.common_name||""))||null}));
   entries.sort((a,b)=>(a.common_name||a.scientific_name).localeCompare(b.common_name||b.scientific_name));
-  function choose(item){speciesExplorerSelection=item;speciesSearchInput.value=(item.common_name||item.scientific_name)+" — "+item.scientific_name;speciesSearchOptions.hidden=true;setSpeciesExplorerStatus("Selected: "+(item.common_name||item.scientific_name)+" ("+item.scientific_name+").");updateSpeciesExplorerButtonState();}
+  function choose(item){speciesExplorerSelection=item;speciesSearchInput.value=(item.common_name||item.scientific_name)+" — "+item.scientific_name;speciesSearchOptions.hidden=true;const regional=item.regionalNames;const display=document.getElementById("species-regional-display");display.hidden=!regional;display.innerHTML=regional?'<strong>'+escapeHtml(regional.assameseName)+'</strong><span>Assamese · '+escapeHtml(regional.assameseTransliteration)+'</span>':"";setSpeciesExplorerStatus("Selected: "+(item.common_name||item.scientific_name)+" ("+item.scientific_name+")."+(regional?" Regional name available.":""));updateSpeciesExplorerButtonState();}
   speciesSearchInput.addEventListener("input",()=>{
     speciesExplorerSelection=null;updateSpeciesExplorerButtonState();const q=speciesSearchInput.value.trim().toLocaleLowerCase();speciesSearchOptions.innerHTML="";
     if(q.length<2){speciesSearchOptions.hidden=true;return;}
     const matches=entries.filter(x=>(x.common_name||"").toLocaleLowerCase().includes(q)||(x.scientific_name||"").toLocaleLowerCase().includes(q)).slice(0,10);
     if(!matches.length){speciesSearchOptions.hidden=true;return;}
-    speciesSearchOptions.innerHTML=matches.map(x=>'<button type="button" class="species-suggestion"><strong>'+escapeHtml(x.common_name||x.scientific_name)+'</strong><span>'+escapeHtml(x.scientific_name)+'</span></button>').join("");
+    speciesSearchOptions.innerHTML=matches.map(x=>'<button type="button" class="species-suggestion"><strong>'+escapeHtml(x.common_name||x.scientific_name)+'</strong>'+(x.regionalNames?'<span class="regional-name">'+escapeHtml(x.regionalNames.assameseName)+' · '+escapeHtml(x.regionalNames.assameseTransliteration)+'</span>':'')+'<span>'+escapeHtml(x.scientific_name)+'</span></button>').join("");
     speciesSearchOptions.hidden=false;speciesSearchOptions.querySelectorAll("button").forEach((b,i)=>b.addEventListener("click",()=>choose(matches[i])));
   });
   document.addEventListener("click",e=>{if(!speciesSearchInput.contains(e.target)&&!speciesSearchOptions.contains(e.target))speciesSearchOptions.hidden=true;});
@@ -1265,7 +1276,7 @@ function addSpeciesPreviewMarkers(records,scope){
   for(const item of records){const key=item.lat.toFixed(5)+","+item.lon.toFixed(5);if(!groups.has(key))groups.set(key,{lat:item.lat,lon:item.lon,count:0,states:new Set(),dates:[]});const g=groups.get(key);g.count++;if(item.state)g.states.add(item.state);if(item.date)g.dates.push(item.date);}
   let locations=[...groups.values()];
   if(scope.mode==="location")locations.sort((a,b)=>b.count-a.count||a.lat-b.lat||a.lon-b.lon).splice(1000);
-  for(const p of locations){const dates=p.dates.sort();L.circleMarker([p.lat,p.lon],{renderer:observationCanvasRenderer,radius:Math.min(10,4+Math.log2(p.count+1)),color:"#fff",weight:1,fillColor:"#d17b35",fillOpacity:.88}).bindPopup("<strong>"+escapeHtml(name)+"</strong><br>"+p.count.toLocaleString()+" observations recorded here<br>"+escapeHtml([...p.states].join(", ")||"State not recorded")+"<br>"+(dates.length?escapeHtml(dates[0])+" – "+escapeHtml(dates[dates.length-1]):"Date unavailable")).addTo(speciesExplorerMarkers);}
+  for(const p of locations){const dates=p.dates.sort();L.circleMarker([p.lat,p.lon],{renderer:observationCanvasRenderer,radius:Math.min(10,4+Math.log2(p.count+1)),color:"#fff",weight:1,fillColor:"#d17b35",fillOpacity:.88}).bindPopup("<strong>"+escapeHtml(name)+"</strong>"+(speciesExplorerSelection?.regionalNames?"<br>"+escapeHtml(speciesExplorerSelection.regionalNames.assameseName):"")+"<br>"+p.count.toLocaleString()+" observations recorded here<br>"+escapeHtml([...p.states].join(", ")||"State not recorded")+"<br>"+(dates.length?escapeHtml(dates[0])+" – "+escapeHtml(dates[dates.length-1]):"Date unavailable")).addTo(speciesExplorerMarkers);}
   return {locations:locations.length,totalLocations:groups.size};
 }
 async function exploreSelectedSpecies(){
