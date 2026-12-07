@@ -884,6 +884,7 @@ function haversineKm(lat1,lon1,lat2,lon2) {
 function dateMatches(item, from, to) {
   if (!item.date) return false;
   if (item.date.length===4) return Number(item.date)>=Number(from.slice(0,4)) && Number(item.date)<=Number(to.slice(0,4));
+  if (item.date.length===7) return item.date>=from.slice(0,7) && item.date<=to.slice(0,7);
   return item.date>=from && item.date<=to;
 }
 let observationSearchController=null;
