@@ -1089,6 +1089,13 @@ const speciesExplorerProgressBar=speciesExplorerProgress.querySelector("span");
 let speciesExplorerSelection=null;
 let speciesExplorerMarkers=L.layerGroup().addTo(map);
 let speciesExplorerRun=0;
+let speciesExplorerScopeMode="location";
+let speciesExplorerLocationPicking=false;
+let speciesExplorerPoint=null;
+let speciesExplorerLocationMarker=null;
+let speciesExplorerRadiusCircle=null;
+let stateBoundaryLayer=null;
+let selectedSpeciesStateLayer=null;
 let speciesExplorerAbort=null;
 function setSpeciesExplorerStatus(message,error=false){
   speciesExplorerStatus.textContent=message;
@@ -1137,38 +1144,45 @@ async function writeSpeciesCache(taxonId,records){
     }catch(_){resolve(false);}
   });
 }
-async function scanSpeciesTile(entry,taxonId,stateFilter){
+function foldStateName(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase().trim();}
+function distanceKm(a,b){
+  const rad=x=>x*Math.PI/180, dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon);
+  const h=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;
+  return 6371*2*Math.asin(Math.sqrt(h));
+}
+async function scanSpeciesTile(entry,taxonId,scope){
   const url=OBSERVATION_TILE_BASE+entry.file;
   const response=await fetchObservationResource(url,"Species observation tile",speciesExplorerAbort?.signal);
   const compressed=await response.arrayBuffer();
   if(!compressed.byteLength) throw new Error("Empty observation tile: "+entry.file);
   const text=new TextDecoder("utf-8").decode(window.pako.ungzip(new Uint8Array(compressed)));
-  const matches=[];
-  const lines=text.split(/\r?\n/);
+  const matches=[],lines=text.split(/\r?\n/);
   for(let i=0;i<lines.length;i++){
     if(!lines[i]) continue;
     let raw;
     try{raw=JSON.parse(lines[i]);}catch(error){throw new Error("Invalid NDJSON in "+entry.file+" line "+(i+1)+": "+error.message);}
     if(String(valueOf(raw,["taxon","pokkhi_taxon_id"])||"")!==taxonId) continue;
-    if(String(valueOf(raw,["state","stateProvince"])||"").toLocaleLowerCase()!==stateFilter.toLocaleLowerCase()) continue;
     const item=normaliseObservation(raw,taxonSpeciesMap);
     if(!Number.isFinite(item.lat)||!Number.isFinite(item.lon)) continue;
+    if(scope.mode==="state" && foldStateName(item.state)!==foldStateName(scope.state)) continue;
+    if(scope.mode==="location" && distanceKm(scope.point,{lat:item.lat,lon:item.lon})>scope.radius) continue;
     matches.push({id:item.id,date:item.date,year:item.year,lat:item.lat,lon:item.lon,state:item.state,basisOfRecord:item.basisOfRecord});
   }
   return matches;
 }
 async function exploreSelectedSpecies(){
-  if(!speciesExplorerSelection){
-    const value=speciesSearchInput.value.trim().toLocaleLowerCase();
-    const options=[...speciesSearchOptions.options];
-    const match=options.find(option=>option.value.toLocaleLowerCase()===value);
-    if(match) speciesSearchInput.dispatchEvent(new Event("change"));
-  }
   if(!speciesExplorerSelection){setSpeciesExplorerStatus("Select a bird from the suggestions first.",true);return;}
   const from=document.getElementById("species-date-from").value;
   const to=document.getElementById("species-date-to").value;
-  const stateFilter=document.getElementById("species-state-filter").value;
-  if(!stateFilter){setSpeciesExplorerStatus("Choose one state to keep the search fast.",true);return;}
+  let scope;
+  if(speciesExplorerScopeMode==="state"){
+    const state=document.getElementById("species-state-filter").value;
+    if(!state){setSpeciesExplorerStatus("Choose a state first.",true);return;}
+    scope={mode:"state",state};
+  }else{
+    if(!speciesExplorerPoint){setSpeciesExplorerStatus("Pick a location on the map first.",true);return;}
+    scope={mode:"location",point:speciesExplorerPoint,radius:Number(radiusInput.value)};
+  }
   if(!from||!to||from>to){setSpeciesExplorerStatus("Enter a valid observation date range.",true);return;}
   const run=++speciesExplorerRun;
   speciesExplorerAbort=new AbortController();
@@ -1178,79 +1192,63 @@ async function exploreSelectedSpecies(){
   speciesExplorerProgress.hidden=false;
   speciesExplorerProgressBar.style.width="0%";
   speciesExplorerMarkers.clearLayers();
+  let completed=0;
   try{
     const [manifest,speciesMap]=await Promise.all([loadObservationManifest(),loadTaxonSpeciesMap()]);
-    let allSpeciesRecords=await readSpeciesCache(speciesExplorerSelection.taxon+"|"+stateFilter);
+    const cacheScope=scope.mode==="state"?scope.state:"location:"+scope.point.lat.toFixed(3)+","+scope.point.lon.toFixed(3)+":"+scope.radius;
+    let allSpeciesRecords=await readSpeciesCache(speciesExplorerSelection.taxon+"|"+cacheScope);
     if(allSpeciesRecords){
-      setSpeciesExplorerStatus("Loaded "+allSpeciesRecords.length.toLocaleString()+" cached records for this species.");
+      setSpeciesExplorerStatus("Loaded "+allSpeciesRecords.length.toLocaleString()+" cached records for this search.");
       speciesExplorerProgressBar.style.width="100%";
     }else{
-      const bounds=SPECIES_STATE_BOUNDS[stateFilter];
+      let bounds;
+      if(scope.mode==="state") bounds=SPECIES_STATE_BOUNDS[scope.state];
+      else{
+        const dLat=scope.radius/111,dLon=scope.radius/(111*Math.max(.2,Math.cos(scope.point.lat*Math.PI/180)));
+        bounds={west:scope.point.lon-dLon,east:scope.point.lon+dLon,south:scope.point.lat-dLat,north:scope.point.lat+dLat};
+      }
       const entries=Object.values(manifest.tiles).filter(t=>t.east>=bounds.west&&t.west<=bounds.east&&t.north>=bounds.south&&t.south<=bounds.north);
-      const found=[];
-      let next=0,completed=0,failed=null;
+      const found=[];let next=0,failed=null;
       const worker=async()=>{
-        while(next<entries.length && !failed && run===speciesExplorerRun){
+        while(next<entries.length&&!failed&&run===speciesExplorerRun){
           const index=next++;
-          try{
-            const rows=await scanSpeciesTile(entries[index],speciesExplorerSelection.taxon,stateFilter);
-            found.push(...rows);
-          }catch(error){failed=error;return;}
+          try{found.push(...await scanSpeciesTile(entries[index],speciesExplorerSelection.taxon,scope));}
+          catch(error){failed=error;return;}
           completed++;
-          speciesExplorerProgressBar.style.width=(completed/entries.length*100).toFixed(1)+"%";
-          setSpeciesExplorerStatus("First search: scanning "+completed+" of "+entries.length+" tiles · "+found.length.toLocaleString()+" records found for this species.");
+          speciesExplorerProgressBar.style.width=(completed/Math.max(1,entries.length)*100).toFixed(1)+"%";
+          setSpeciesExplorerStatus("Scanning "+completed+" of "+entries.length+" map tiles · "+found.length.toLocaleString()+" matching records so far.");
         }
       };
-      await Promise.all(Array.from({length:10},worker));
+      await Promise.all(Array.from({length:8},worker));
       if(run!==speciesExplorerRun)return;
-      if(failed) throw failed;
+      if(failed)throw failed;
       allSpeciesRecords=found;
-      setSpeciesExplorerStatus("Scan complete. Saving "+found.length.toLocaleString()+" species records for faster future searches…");
-      await writeSpeciesCache(speciesExplorerSelection.taxon+"|"+stateFilter,allSpeciesRecords);
+      setSpeciesExplorerStatus("Saving results for faster future searches…");
+      await writeSpeciesCache(speciesExplorerSelection.taxon+"|"+cacheScope,allSpeciesRecords);
     }
-    const found=allSpeciesRecords.filter(item=>
-      dateMatches(item,from,to) &&
-      (!stateFilter || (item.state||"").toLocaleLowerCase()===stateFilter.toLocaleLowerCase())
-    );
+    const found=allSpeciesRecords.filter(item=>dateMatches(item,from,to));
     if(run!==speciesExplorerRun)return;
-    if(failed) throw failed;
     found.sort((a,b)=>(a.date||"").localeCompare(b.date||"")||a.lat-b.lat);
     const counts=new Map();
-    for(const item of found){
-      const state=item.state||"State not recorded";
-      counts.set(state,(counts.get(state)||0)+1);
-    }
+    for(const item of found){const state=item.state||"State not recorded";counts.set(state,(counts.get(state)||0)+1);}
     const sortedStates=[...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
     document.getElementById("species-record-count").textContent=found.length.toLocaleString();
     document.getElementById("species-state-count").textContent=counts.size.toLocaleString();
-    document.getElementById("species-state-counts").innerHTML=sortedStates.length?
-      sortedStates.map(([name,count])=>"<li><span>"+escapeHtml(name)+"</span><b>"+count.toLocaleString()+"</b></li>").join("") :
-      "<li>No records were found for this species and filter combination.</li>";
+    document.getElementById("species-state-counts").innerHTML=sortedStates.length?sortedStates.map(([name,count])=>"<li><span>"+escapeHtml(name)+"</span><b>"+count.toLocaleString()+"</b></li>").join(""):"<li>No records were found for this species and search area.</li>";
     const recordLimit=1000;
-    document.getElementById("species-explorer-records").innerHTML=found.length?
-      found.slice(0,recordLimit).map(item=>"<li>"+escapeHtml(item.date||"Date unavailable")+" · "+escapeHtml(item.state||"State not recorded")+" · "+item.lat.toFixed(5)+", "+item.lon.toFixed(5)+(item.id?" · GBIF ID "+escapeHtml(item.id):"")+"</li>").join("") :
-      "<li>No matching GBIF records. This means no records in this dataset/filter combination; it does not establish species absence.</li>";
-    if(found.length>recordLimit){
-      document.getElementById("species-explorer-records").insertAdjacentHTML("beforeend","<li>Showing the first "+recordLimit.toLocaleString()+" of "+found.length.toLocaleString()+" records. All matching records are included in the count.</li>");
-    }
-    const markerLimit=1000;
+    document.getElementById("species-explorer-records").innerHTML=found.length?found.slice(0,recordLimit).map(item=>"<li>"+escapeHtml(item.date||"Date unavailable")+" · "+escapeHtml(item.state||"State not recorded")+" · "+item.lat.toFixed(5)+", "+item.lon.toFixed(5)+(item.id?" · GBIF ID "+escapeHtml(item.id):"")+"</li>").join(""):"<li>No matching GBIF records. This does not establish species absence.</li>";
+    if(found.length>recordLimit)document.getElementById("species-explorer-records").insertAdjacentHTML("beforeend","<li>Showing the first "+recordLimit.toLocaleString()+" of "+found.length.toLocaleString()+" records.</li>");
     const allBounds=L.latLngBounds([]);
-    found.forEach(item=>allBounds.extend([item.lat,item.lon]));
-    found.slice(0,markerLimit).forEach(item=>{
+    found.slice(0,1000).forEach(item=>{
+      allBounds.extend([item.lat,item.lon]);
       L.circleMarker([item.lat,item.lon],{radius:4,color:"#fff",weight:1,fillColor:"#b45b28",fillOpacity:.85})
-       .bindPopup("<strong>"+escapeHtml(speciesExplorerSelection.common_name||speciesExplorerSelection.scientific_name)+"</strong><br>"+
-        escapeHtml(item.date||"Date unavailable")+"<br>"+escapeHtml(item.state||"State not recorded")+
-        (item.id?"<br>GBIF ID "+escapeHtml(item.id):""))
-       .addTo(speciesExplorerMarkers);
+        .bindPopup("<strong>"+escapeHtml(speciesExplorerSelection.common_name||speciesExplorerSelection.scientific_name)+"</strong><br>"+escapeHtml(item.date||"Date unavailable")+"<br>"+escapeHtml(item.state||"State not recorded")).addTo(speciesExplorerMarkers);
     });
-    if(found.length) map.fitBounds(allBounds.pad(0.12),{maxZoom:9});
+    if(found.length)map.fitBounds(allBounds.pad(.12),{maxZoom:9});
     speciesExplorerResults.hidden=false;
-    setSpeciesExplorerStatus("Complete · "+found.length.toLocaleString()+" matching records across "+counts.size+" state(s). Checked "+completed+" tiles. "+(found.length>markerLimit?"Map displays the first "+markerLimit.toLocaleString()+" record locations.":"All matching locations are mapped."));
-  }catch(error){
-    if(run===speciesExplorerRun) setSpeciesExplorerStatus("Species search failed: "+error.message,true);
-  }finally{
-    if(run===speciesExplorerRun){speciesExplorerButton.disabled=false;document.getElementById("species-explorer-cancel").hidden=true;speciesExplorerAbort=null;}
-  }
+    setSpeciesExplorerStatus("Complete · "+found.length.toLocaleString()+" matching records across "+counts.size+" state(s). "+(found.length>1000?"The map displays the first 1,000 locations.":"All matching locations are mapped."));
+  }catch(error){if(run===speciesExplorerRun)setSpeciesExplorerStatus("Species search failed: "+error.message,true);}
+  finally{if(run===speciesExplorerRun){speciesExplorerButton.disabled=false;document.getElementById("species-explorer-cancel").hidden=true;speciesExplorerAbort=null;}}
 }
 speciesExplorerButton.addEventListener("click",exploreSelectedSpecies);
 document.getElementById("species-explorer-cancel").addEventListener("click",()=>{speciesExplorerRun++;speciesExplorerAbort?.abort();speciesExplorerAbort=null;speciesExplorerButton.disabled=false;document.getElementById("species-explorer-cancel").hidden=true;speciesExplorerProgress.hidden=true;setSpeciesExplorerStatus("Search cancelled. The current download may finish in the background.");});
