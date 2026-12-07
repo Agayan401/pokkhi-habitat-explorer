@@ -28,8 +28,16 @@ label{display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:#4254
 input,select,button{font:inherit}
 input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;background:#fff;color:#1c2b23}
 .coord-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.radius-line{display:flex;align-items:center;gap:10px}
-.radius-line select{flex:1}.radius-native{display:none}
+.radius-line{display:flex;align-items:center;gap:10px}.radius-native{display:none}
+.radius-slider{width:100%;accent-color:#2f7652;cursor:pointer;padding:0;border:0;background:transparent}
+.radius-scale{display:flex;justify-content:space-between;color:#7a887e;font-size:10px;margin-top:5px}
+.radius-picker[hidden]{display:none!important}
+.species-scope-chooser{margin:15px 0}.scope-heading{font-size:12px;font-weight:750;color:#405349;margin:0 0 8px}
+.species-scope-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.species-scope-option{padding:11px 8px;border:1px solid #dce7df;border-radius:10px;background:#f7faf7;color:#496252;font-size:12px;font-weight:750;cursor:pointer}
+.species-scope-option.active{background:#1f5942;color:#fff;border-color:#1f5942}
+.species-scope-pane{padding:12px;border:1px solid #e0e9e2;border-radius:12px;background:#fbfdfb;margin:8px 0 15px}
+.species-scope-pane[hidden]{display:none!important}
 .radius-picker{margin-top:9px;padding:13px;border:1px solid #dce9df;border-radius:14px;background:linear-gradient(135deg,#f3f8f3,#fff);box-shadow:0 5px 16px #214d350b;animation:fadeLift .28s ease both}
 .radius-picker[hidden]{display:none!important}.radius-picker-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;color:#4c6255;font-size:12px;font-weight:700}.radius-picker-head strong{color:#205b42;font-size:16px}.radius-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.radius-options button{border:1px solid #d9e6dc;border-radius:9px;background:#fff;color:#4d6556;padding:9px 4px;font-size:11px;font-weight:750;cursor:pointer;transition:transform .18s,background .18s,border-color .18s,box-shadow .18s}.radius-options button:hover{transform:translateY(-2px);border-color:#8ab69a}.radius-options button.active{background:#205b42;color:#fff;border-color:#205b42;box-shadow:0 4px 12px #205b4230}.radius-picker p{margin:9px 0 0;color:#748278;font-size:10px;line-height:1.4}
 .btn{border:0;border-radius:10px;padding:11px 14px;background:linear-gradient(135deg,#285b47,#397b5b);color:white;font-weight:750;cursor:pointer;box-shadow:0 4px 12px #285b4724}
@@ -204,23 +212,11 @@ body{background:#edf2ed}
     </div>
     <div class="field" id="radius-field" hidden>
       <label for="radius">Search radius</label>
-      <div class="radius-line">
-        <select id="radius" class="radius-native">
-          <option value="1">1 km</option>
-          <option value="2">2 km</option>
-          <option value="5" selected>5 km</option>
-          <option value="10">10 km</option>
-          <option value="20">20 km</option>
-          <option value="25">25 km</option>
-          <option value="50">50 km</option>
-          <option value="100">100 km</option>
-        </select>
-      </div>
       <div class="radius-picker" id="radius-picker" aria-label="Choose search radius" hidden>
-        <div class="radius-picker-head"><span>Search area</span><strong id="radius-value">5 km</strong></div>
-        <div class="radius-options">
-          <button type="button" data-radius="1">1 km</button><button type="button" data-radius="2">2 km</button><button type="button" data-radius="5" class="active">5 km</button><button type="button" data-radius="10">10 km</button><button type="button" data-radius="20">20 km</button><button type="button" data-radius="25">25 km</button><button type="button" data-radius="50">50 km</button><button type="button" data-radius="100">100 km</button>
-        </div><p>The circle on the map updates as you choose a radius.</p>
+        <div class="radius-picker-head"><label for="radius">Search radius</label><strong id="radius-value">5 km</strong></div>
+        <input id="radius" class="radius-slider" type="range" min="1" max="100" step="1" value="5" disabled>
+        <div class="radius-scale"><span>1 km</span><span>100 km</span></div>
+        <p>The map circle and search area update as you move the slider.</p>
       </div>
     </div>
 
@@ -277,12 +273,27 @@ body{background:#edf2ed}
         <input id="species-search-input" placeholder="Type at least 2 letters…" autocomplete="off">
         <div id="species-search-suggestions" class="species-search-suggestions" hidden></div>
       </div>
-      <div class="field">
-        <label for="species-state-filter">State</label>
-        <select id="species-state-filter">
-          <option value="" selected disabled>Choose a state</option>
-          <option>Arunachal Pradesh</option><option>Assam</option><option>Manipur</option><option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option><option>Sikkim</option><option>Tripura</option>
-        </select>
+      <div class="species-scope-chooser">
+        <p class="scope-heading">Where would you like to explore this bird?</p>
+        <div class="species-scope-options">
+          <button type="button" class="species-scope-option active" data-scope="location">Choose a location</button>
+          <button type="button" class="species-scope-option" data-scope="state">Choose a state</button>
+        </div>
+      </div>
+      <div id="species-location-scope" class="species-scope-pane">
+        <div class="location-message"><span class="location-message-icon">⌖</span><div><strong>Select a place on the map</strong><p>Choose “Pick a place”, then click anywhere inside the outlined Northeast India region. The radius slider sets the search area.</p></div></div>
+        <button type="button" class="btn secondary" id="species-pick-location">Pick a place on the map</button>
+        <p id="species-location-status" class="result-summary">No location selected yet.</p>
+      </div>
+      <div id="species-state-scope" class="species-scope-pane" hidden>
+        <div class="field">
+          <label for="species-state-filter">Select a state</label>
+          <select id="species-state-filter">
+            <option value="" selected disabled>Choose a state</option>
+            <option>Arunachal Pradesh</option><option>Assam</option><option>Manipur</option><option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option><option>Sikkim</option><option>Tripura</option>
+          </select>
+        </div>
+        <p class="result-summary">The selected state will be highlighted on the map. No location pin is used in this mode.</p>
       </div>
       <div class="field">
         <label>Observation date range</label>
@@ -1249,11 +1260,6 @@ prepareSpeciesExplorer().catch(error=>setSpeciesExplorerStatus("Species list cou
 
 function syncRadiusPicker(){
   document.getElementById("radius-value").textContent=radiusInput.value+" km";
-  document.querySelectorAll("#radius-picker [data-radius]").forEach(button=>{
-    const active=Number(button.dataset.radius)===Number(radiusInput.value);
-    button.classList.toggle("active",active);
-    button.setAttribute("aria-pressed",String(active));
-  });
 }
 function updateRadius() {
   syncRadiusPicker();
@@ -1330,11 +1336,13 @@ document.getElementById("apply-coordinates").addEventListener("click", () => {
   chooseLocation(Number(latInput.value), Number(lonInput.value), true);
 });
 document.getElementById("clear-location").addEventListener("click", clearLocation);
-document.querySelectorAll("#radius-picker [data-radius]").forEach(button=>button.addEventListener("click",()=>{
-  if(!selectedPoint)return;
-  radiusInput.value=button.dataset.radius;
-  radiusInput.dispatchEvent(new Event("change",{bubbles:true}));
-}));
+radiusInput.addEventListener("input",()=>{
+  syncRadiusPicker();
+  if(radiusCircle) radiusCircle.setRadius(Number(radiusInput.value)*1000);
+  if(speciesExplorerPoint && speciesExplorerScopeMode==="location" && speciesExplorerRadiusCircle)
+    speciesExplorerRadiusCircle.setRadius(Number(radiusInput.value)*1000);
+});
+
 radiusInput.addEventListener("change",()=>{
   updateRadius();
   if(selectedPoint){
