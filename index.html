@@ -621,13 +621,13 @@ function setObservationStatus(message, error=false) {
   observationStatus.textContent = message;
   observationStatus.style.color = error ? "#8b3025" : "#405349";
 }
-async function fetchObservationResource(url, label) {
+async function fetchObservationResource(url, label, signal=null) {
   let response;
   const separator = url.includes("?") ? "&" : "?";
   const freshUrl = url + separator + "pokkhi_data_version=2";
   try {
     // Avoid reusing stale partial (206) responses from the browser or an intermediary cache.
-    response = await fetch(freshUrl, {cache:"no-store"});
+    response = await fetch(freshUrl, {cache:"no-store", ...(signal?{signal}:{})});
   } catch (error) {
     throw new Error(label + " could not be fetched: " + freshUrl + " (" + error.message + "). Check the browser network request for this exact file.");
   }
@@ -1044,6 +1044,7 @@ const speciesExplorerProgressBar=speciesExplorerProgress.querySelector("span");
 let speciesExplorerSelection=null;
 let speciesExplorerMarkers=L.layerGroup().addTo(map);
 let speciesExplorerRun=0;
+let speciesExplorerAbort=null;
 function setSpeciesExplorerStatus(message,error=false){
   speciesExplorerStatus.textContent=message;
   speciesExplorerStatus.style.color=error?"#8b3025":"#405349";
@@ -1093,7 +1094,7 @@ async function writeSpeciesCache(taxonId,records){
 }
 async function scanSpeciesTile(entry,taxonId,stateFilter){
   const url=OBSERVATION_TILE_BASE+entry.file;
-  const response=await fetchObservationResource(url,"Species observation tile");
+  const response=await fetchObservationResource(url,"Species observation tile",speciesExplorerAbort?.signal);
   const compressed=await response.arrayBuffer();
   if(!compressed.byteLength) throw new Error("Empty observation tile: "+entry.file);
   const text=new TextDecoder("utf-8").decode(window.pako.ungzip(new Uint8Array(compressed)));
@@ -1125,6 +1126,7 @@ async function exploreSelectedSpecies(){
   if(!stateFilter){setSpeciesExplorerStatus("Choose one state to keep the search fast.",true);return;}
   if(!from||!to||from>to){setSpeciesExplorerStatus("Enter a valid observation date range.",true);return;}
   const run=++speciesExplorerRun;
+  speciesExplorerAbort=new AbortController();
   speciesExplorerButton.disabled=true;
   document.getElementById("species-explorer-cancel").hidden=false;
   speciesExplorerResults.hidden=true;
@@ -1206,7 +1208,7 @@ async function exploreSelectedSpecies(){
   }
 }
 speciesExplorerButton.addEventListener("click",exploreSelectedSpecies);
-document.getElementById("species-explorer-cancel").addEventListener("click",()=>{speciesExplorerRun++;speciesExplorerButton.disabled=false;document.getElementById("species-explorer-cancel").hidden=true;speciesExplorerProgress.hidden=true;setSpeciesExplorerStatus("Search cancelled. The current download may finish in the background.");});
+document.getElementById("species-explorer-cancel").addEventListener("click",()=>{speciesExplorerRun++;speciesExplorerAbort?.abort();speciesExplorerAbort=null;speciesExplorerButton.disabled=false;document.getElementById("species-explorer-cancel").hidden=true;speciesExplorerProgress.hidden=true;setSpeciesExplorerStatus("Search cancelled. The current download may finish in the background.");});
 prepareSpeciesExplorer().catch(error=>setSpeciesExplorerStatus("Species list could not be loaded: "+error.message,true));
 
 
