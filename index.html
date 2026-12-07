@@ -437,60 +437,26 @@ let habitatManifest = null;
 const habitatBlockCache = new Map();
 const habitatResults = document.getElementById("habitat-results");
 const habitatSummary = document.getElementById("habitat-summary");
-let habitatMapLayer=L.layerGroup();
+const habitatMapLayer=L.tileLayer("data/habitat_tiles/{z}/{x}/{y}.png",{
+ minZoom:4,maxZoom:14,minNativeZoom:4,maxNativeZoom:8,
+ opacity:1,updateWhenIdle:true,keepBuffer:3,
+ attribution:"Habitat map: Pokkhi EcoExplorer"
+});
 let habitatOverlayRun=0;
-const habitatMapPalette={10:"#f2c14e",11:"#f6bd60",12:"#f7a072",20:"#e76f51",51:"#70c1b3",52:"#2a9d8f",61:"#a7c957",62:"#6a994e",71:"#386641",72:"#1b4332",81:"#90be6d",82:"#43aa8b",91:"#8ac926",92:"#1982c4",120:"#c9a66b",121:"#bc6c25",122:"#dda15e",130:"#e9c46a",140:"#d8e2dc",150:"#b08968",153:"#a7c957",181:"#00b4d8",182:"#48cae4",183:"#90e0ef",190:"#d1495b",200:"#9c6644",201:"#7f5539",210:"#277da1",220:"#caf0f8"};
-function habitatClassColor(code){return habitatMapPalette[code]||"#9b9b83";}
-async function refreshHabitatMapOverlay(){
+habitatMapLayer.on("loading",()=>{const el=document.getElementById("habitat-overlay-status");if(el)el.textContent="Loading habitat map tiles…";});
+habitatMapLayer.on("load",()=>{const el=document.getElementById("habitat-overlay-status");if(el)el.textContent="High-resolution habitat map · pre-rendered 900 m grid";});
+habitatMapLayer.on("tileerror",()=>{const el=document.getElementById("habitat-overlay-status");if(el)el.textContent="Some habitat tiles could not be loaded. Please refresh.";});
+function refreshHabitatMapOverlay(){
  const status=document.getElementById("habitat-overlay-status");
- if(activeBaseMap!=="habitat"){habitatOverlayRun++;habitatMapLayer.clearLayers();if(map.hasLayer(habitatMapLayer))map.removeLayer(habitatMapLayer);return;}
- const run=++habitatOverlayRun;status.textContent="Preparing habitat map…";
- try{
-  if(!habitatManifest)await loadHabitatManifest();
-  const bounds=map.getBounds(),west=bounds.getWest(),east=bounds.getEast(),south=bounds.getSouth(),north=bounds.getNorth();
-  const entries=Object.entries(habitatManifest.blocks).filter(([key,meta])=>{
-   const g=meta.geographic_bounds;return g&&g.east>=west&&g.west<=east&&g.north>=south&&g.south<=north;
-  });
-  if(!entries.length){status.textContent="No habitat data in this map extent.";return;}
-  const factor=entries.length>120?6:entries.length>45?3:(map.getZoom()<=7?3:1);
-  const blocks=[];
-  for(let i=0;i<entries.length;i+=64){
-   if(run!==habitatOverlayRun)return;
-   const batch=await Promise.all(entries.slice(i,i+64).map(async ([key,meta])=>{
-    const [r,c]=key.split("_").map(Number);return await loadHabitatBlock(r,c);
-   }));
-   blocks.push(...batch.filter(Boolean));
-   status.textContent="Loading habitat data… "+Math.min(i+64,entries.length)+" / "+entries.length+" blocks";
-  }
-  if(run!==habitatOverlayRun)return;
-  const groups=new Map();
-  for(const block of blocks){
-   const compMap=new Map();
-   for(const comp of block.composition){if(comp[2]!==0)continue;const k=comp[0]+"_"+comp[1];if(!compMap.has(k))compMap.set(k,[]);compMap.get(k).push(comp);}
-   for(const cell of block.cells){
-    if(!(cell[3]>0))continue;
-    const row=cell[0],col=cell[1],comps=compMap.get(row+"_"+col);if(!comps?.length)continue;
-    let dominant=comps[0];for(const c of comps)if(c[4]>dominant[4])dominant=c;
-    const gr=Math.floor(row/factor),gc=Math.floor(col/factor),key=gr+"_"+gc;
-    if(!groups.has(key))groups.set(key,{row:gr,col:gc,classes:new Map()});
-    const tally=groups.get(key).classes;tally.set(dominant[3],(tally.get(dominant[3])||0)+1);
-   }
-  }
-  if(run!==habitatOverlayRun)return;
-  const renderer=L.canvas({padding:.5}),features=[];
-  for(const group of groups.values()){
-   let code=null,count=-1;for(const [candidate,n] of group.classes)if(n>count){code=candidate;count=n;}
-   const x0=-444600+group.col*factor*900,y1=444600-group.row*factor*900,x1=x0+factor*900,y0=y1-factor*900;
-   const corners=[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]].map(pt=>transformCoordinates(HABITAT_CRS,"EPSG:4326",pt).reverse());
-   const color=habitatClassColor(code);
-   features.push(L.polygon(corners,{renderer,color,weight:.2,opacity:.85,fillColor:color,fillOpacity:.96,interactive:false,smoothFactor:0}));
-  }
-  if(run!==habitatOverlayRun)return;
-  habitatMapLayer.clearLayers();features.forEach(layer=>habitatMapLayer.addLayer(layer));habitatMapLayer.addTo(map);
-  status.textContent=features.length.toLocaleString()+" habitat areas · "+(factor===1?"900 m detail":factor===3?"2.7 km regional view":"5.4 km regional view");
- }catch(error){if(run===habitatOverlayRun)status.textContent="Habitat map unavailable: "+error.message;}
+ if(activeBaseMap!=="habitat"){
+  habitatOverlayRun++;
+  if(map.hasLayer(habitatMapLayer))map.removeLayer(habitatMapLayer);
+  return;
+ }
+ habitatOverlayRun++;
+ if(!map.hasLayer(habitatMapLayer))habitatMapLayer.addTo(map);
+ if(status)status.textContent="Loading pre-rendered habitat map…";
 }
-
 function setStatus(message, kind) {
   statusEl.textContent = message;
   statusEl.className = kind ? "status-" + kind : "";
