@@ -154,6 +154,8 @@ body{background:#edf2ed}
 .leaflet-control-attribution img{display:none!important}
 .leaflet-control-attribution{font-size:10px!important}
 @media(min-width:681px){.panel{width:100%}}
+#radius:disabled{opacity:.5;cursor:not-allowed}
+.explorer-tabs .explorer-tab:disabled{pointer-events:none}
 </style>
 </head>
 <body>
@@ -1217,6 +1219,8 @@ function chooseLocation(lat, lon, zoom) {
   }
 
   selectedPoint = {lat, lon};
+  document.querySelectorAll(".explorer-tab[data-view]").forEach(tab=>tab.disabled=false);
+  document.getElementById("radius").disabled = false;
   latInput.value = lat.toFixed(6);
   lonInput.value = lon.toFixed(6);
 
@@ -1245,6 +1249,10 @@ function clearLocation() {
   marker = null;
   radiusCircle = null;
   selectedPoint = null;
+  document.querySelectorAll(".explorer-tab[data-view]").forEach(tab=>{tab.disabled=true;tab.classList.remove("active");tab.setAttribute("aria-selected","false");});
+  document.querySelector(".location-current")?.classList.add("active");
+  document.querySelectorAll(".tab-pane").forEach(pane=>pane.classList.toggle("active",pane.dataset.pane==="location"));
+  document.getElementById("radius").disabled = true;
   searchObservationsButton.disabled = true;
   observationResults.hidden = true;
   observationMarkerLayer.clearLayers();
@@ -1252,7 +1260,7 @@ function clearLocation() {
   habitatSummary.textContent = "";
   latInput.value = "";
   lonInput.value = "";
-  setStatus("Select a location inside the Northeast India boundary.");
+  statusEl.hidden = true;
 }
 
 map.on("click", event => chooseLocation(event.latlng.lat, event.latlng.lng, false));
