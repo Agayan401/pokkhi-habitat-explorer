@@ -1204,7 +1204,7 @@ async function exploreSelectedSpecies(){
   }catch(error){
     if(run===speciesExplorerRun) setSpeciesExplorerStatus("Species search failed: "+error.message,true);
   }finally{
-    if(run===speciesExplorerRun) speciesExplorerButton.disabled=false;
+    if(run===speciesExplorerRun){speciesExplorerButton.disabled=false;document.getElementById("species-explorer-cancel").hidden=true;speciesExplorerAbort=null;}
   }
 }
 speciesExplorerButton.addEventListener("click",exploreSelectedSpecies);
