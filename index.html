@@ -1023,11 +1023,11 @@ async function searchLocationObservations() {
           existing.count++;
           existing.marker.setRadius(Math.min(10,4+Math.log2(existing.count)));
           existing.marker.setStyle({fillOpacity:Math.min(.95,.72+Math.log2(existing.count)*.06)});
-          existing.marker.setPopupContent("<strong>"+existing.count.toLocaleString()+" observations at this location</strong><br>"+escapeHtml(item.scientificName)+"<br>"+escapeHtml(item.date||"Date unavailable")+"<br>"+item.distanceKm.toFixed(2)+" km from selected point");
+          existing.marker.setPopupContent("<strong>"+existing.count.toLocaleString()+" observations at this location</strong><br>"+escapeHtml(item.scientificName)+"<br>"+escapeHtml(item.date||"Date unavailable")+"<br>"+match.distanceKm.toFixed(2)+" km from selected point");
           mappedObservationCount++;
         }else if(markersShown<markerLimit){
           const markerLayer=L.circleMarker([rawMatch.lat,rawMatch.lon],{renderer:observationCanvasRenderer,radius:4,color:"#fff",weight:1,fillColor:"#245b46",fillOpacity:.82});
-          markerLayer.bindPopup("<strong>1 observation at this location</strong><br>"+escapeHtml(item.scientificName)+"<br>"+escapeHtml(item.date||"Date unavailable")+"<br>"+item.distanceKm.toFixed(2)+" km from selected point");
+          markerLayer.bindPopup("<strong>1 observation at this location</strong><br>"+escapeHtml(item.scientificName)+"<br>"+escapeHtml(item.date||"Date unavailable")+"<br>"+match.distanceKm.toFixed(2)+" km from selected point");
           markerLayer.addTo(observationMarkerLayer);
           markerByCoordinate.set(coordinateKey,{marker:markerLayer,count:1});
           markersShown++;
