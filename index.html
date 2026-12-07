@@ -866,6 +866,18 @@ function haversineKm(lat1,lon1,lat2,lon2) {
   const a=Math.sin(dLat/2)**2+Math.cos(lat1*rad)*Math.cos(lat2*rad)*Math.sin(dLon/2)**2;
   return 6371.0088*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
 }
+function rawObservationMatches(raw,from,to,centerLat,centerLon,radiusKm){
+  const lat=Number(valueOf(raw,["lat","decimalLatitude","latitude"]));
+  const lon=Number(valueOf(raw,["lon","decimalLongitude","longitude","lng"]));
+  if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat>90||lon < -180||lon>180)return null;
+  if(haversineKm(centerLat,centerLon,lat,lon)>radiusKm)return null;
+  const eventDate=valueOf(raw,["date","eventDate","event_date","verbatimEventDate"]);
+  const yearValue=valueOf(raw,["year","eventYear"]);
+  let date=eventDate?String(eventDate).slice(0,10):(yearValue?String(yearValue).slice(0,4):"");
+  if(!date&&yearValue)date=String(yearValue);
+  if(!dateMatches({date},from,to))return null;
+  return {lat,lon,date};
+}
 function dateMatches(item, from, to) {
   if (!item.date) return false;
   if (item.date.length===4) return Number(item.date)>=Number(from.slice(0,4)) && Number(item.date)<=Number(to.slice(0,4));
@@ -977,7 +989,6 @@ async function searchLocationObservations() {
     const found=[];
     const markerLimit=600;
     let markersShown=0;
-    let firstMarkerBatch=true;
     // Keep workers busy and publish each completed partition immediately.
     const tileConcurrency=8;
     let completed=0;
@@ -995,24 +1006,16 @@ async function searchLocationObservations() {
       scanned+=rows.length;
       const newLocations=[];
       for(const raw of rows){
+        const rawMatch=rawObservationMatches(raw,from,to,selectedPoint.lat,selectedPoint.lon,radius);
+        if(!rawMatch)continue;
         const item=normaliseObservation(raw,speciesMap);
-        if(!Number.isFinite(item.lat)||!Number.isFinite(item.lon)||item.lat < -90||item.lat>90||item.lon < -180||item.lon>180)continue;
-        if(!dateMatches(item,from,to))continue;
-        const distance=haversineKm(selectedPoint.lat,selectedPoint.lon,item.lat,item.lon);
-        if(distance<=radius){
-          const match={...item,distanceKm:distance};
-          found.push(match);
-          if(markersShown<markerLimit){newLocations.push(match);markersShown++;}
-        }
+        const match={...item,...rawMatch,distanceKm:haversineKm(selectedPoint.lat,selectedPoint.lon,rawMatch.lat,rawMatch.lon)};
+        found.push(match);
+        if(markersShown<markerLimit){newLocations.push(match);markersShown++;}
       }
       newLocations.forEach(item=>L.circleMarker([item.lat,item.lon],{radius:4,color:"#fff",weight:1,fillColor:"#245b46",fillOpacity:.85})
         .bindPopup("<strong>"+escapeHtml(item.scientificName)+"</strong><br>"+escapeHtml(item.date||"Date unavailable")+"<br>"+item.distanceKm.toFixed(2)+" km")
         .addTo(observationMarkerLayer));
-      if(firstMarkerBatch&&newLocations.length){
-        const firstBounds=L.latLngBounds(newLocations.map(item=>[item.lat,item.lon]));
-        if(firstBounds.isValid())map.fitBounds(firstBounds.pad(.15),{maxZoom:11});
-        firstMarkerBatch=false;
-      }
       completed++;
       const progressPct=completed/Math.max(1,loadEntries.length)*100;
       observationProgressBar.style.width=progressPct.toFixed(1)+"%";
