@@ -418,18 +418,22 @@ async function refreshHabitatMapOverlay(){
   const minCol=Math.max(0,Math.floor((Math.min(nw[0],se[0])-left)/size)),maxCol=Math.min(1030,Math.floor((Math.max(nw[0],se[0])-left)/size));
   const minRow=Math.max(0,Math.floor((top-Math.max(nw[1],se[1]))/size)),maxRow=Math.min(932,Math.floor((top-Math.min(nw[1],se[1]))/size));
   const keys=[];for(let br=Math.floor(minRow/32);br<=Math.floor(maxRow/32);br++)for(let bc=Math.floor(minCol/32);bc<=Math.floor(maxCol/32);bc++){const key=br+"_"+bc;if(habitatManifest.blocks[key])keys.push(key);}
-  if(keys.length>72){status.textContent="Zoom in further to load this area’s habitat overlay.";return;}
+  if(keys.length>36){status.textContent="Zoom in further to load this area’s habitat overlay.";return;}
   const blocks=await Promise.all(keys.map(key=>{const [r,c]=key.split("_").map(Number);return loadHabitatBlock(r,c);}));
   if(run!==habitatOverlayRun)return;
   const features=[];
-  for(const block of blocks.filter(Boolean))for(const cell of block.cells){
+  for(const block of blocks.filter(Boolean)){
+   const compMap=new Map();
+   for(const comp of block.composition){const k=comp[0]+"_"+comp[1];if(!compMap.has(k))compMap.set(k,[]);if(comp[2]===0)compMap.get(k).push(comp);}
+   for(const cell of block.cells){
    const row=cell[0],col=cell[1];if(row<minRow||row>maxRow||col<minCol||col>maxCol||!(cell[3]>0))continue;
-   const comps=block.composition.filter(x=>x[0]===row&&x[1]===col&&x[2]===0);
+   const comps=compMap.get(row+"_"+col)||[];
    if(!comps.length)continue;
    let dominant=comps[0];for(const c of comps)if(c[4]>dominant[4])dominant=c;
    const x0=left+col*size,y1=top-row*size,x1=x0+size,y0=y1-size;
    const corners=[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]].map(pt=>transformCoordinates(HABITAT_CRS,"EPSG:4326",pt).reverse());
    features.push(L.polygon(corners,{color:habitatClassColor(dominant[3]),weight:.35,opacity:.65,fillColor:habitatClassColor(dominant[3]),fillOpacity:.58,interactive:false}));
+   }
   }
   if(run!==habitatOverlayRun)return;
   habitatMapLayer.clearLayers();features.forEach(layer=>habitatMapLayer.addLayer(layer));habitatMapLayer.addTo(map);
