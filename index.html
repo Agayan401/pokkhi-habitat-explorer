@@ -211,7 +211,7 @@ body{background:#edf2ed}
   <label><input type="radio" name="base-map" value="satellite"> Satellite</label>
   <label><input type="radio" name="base-map" value="street"> Street</label>
   <small id="habitat-overlay-status">Loading habitat map…</small>
-  <details class="habitat-legend" open>
+  <details class="habitat-legend" id="habitat-colour-legend" open>
     <summary>Habitat colour legend</summary>
     <div class="habitat-legend-list">
       <span><i style="background:#f2c14e"></i>Rainfed cropland</span>
@@ -411,9 +411,15 @@ map.attributionControl.setPrefix(false);
 const street=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{attribution:"Tiles © Esri",maxZoom:19});
 const satellite=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{attribution:"Imagery © Esri",maxZoom:19});
 let activeBaseMap="habitat";
+const habitatLegend=document.getElementById("habitat-colour-legend");
+function updateHabitatLegendVisibility(){
+ if(habitatLegend)habitatLegend.hidden=activeBaseMap!=="habitat";
+}
+updateHabitatLegendVisibility();
 document.querySelectorAll('input[name="base-map"]').forEach(input=>input.addEventListener("change",()=>{
  if(!input.checked)return;
  activeBaseMap=input.value;
+ updateHabitatLegendVisibility();
  if(map.hasLayer(street))map.removeLayer(street);
  if(map.hasLayer(satellite))map.removeLayer(satellite);
  if(activeBaseMap==="street")street.addTo(map);
@@ -1826,6 +1832,15 @@ async function loadBoundary() {
       map.options.maxBoundsViscosity=1;
       map.setZoom(Math.min(14,fittedZoom+0.5),{animate:false});
       map.panInsideBounds(allowedBounds,{animate:false});
+      // The map sits in a responsive split pane; recalculate its size after
+      // the initial boundary fit so raster tiles align with vector boundaries.
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        map.invalidateSize({pan:false,debounceMoveend:false});
+        if(activeBaseMap==="habitat"){
+          habitatMapLayer.redraw();
+          refreshHabitatMapOverlay();
+        }
+      }));
     }
     statusEl.hidden = true;
   } catch (error) {
