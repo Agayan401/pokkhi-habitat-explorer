@@ -783,7 +783,7 @@ function setupDatePresets(){
       }
       document.getElementById(prefix+"-from-year").value=String(startYear);
       document.getElementById(prefix+"-to-year").value=String(endYear);
-      if(prefix==="species-date")updateSpeciesExplorerButtonState();
+      if(prefix==="species-date")updateSpeciesExplorerButtonState();else updateObservationSearchButtonState();
     }));
   });
 }
@@ -1139,7 +1139,7 @@ function showSpeciesOccurrences(group) {
     .addTo(observationMarkerLayer));
   if(group.records.length) map.fitBounds(L.latLngBounds(group.records.map(item=>[item.lat,item.lon])).pad(0.15),{maxZoom:12});
 }
-searchObservationsButton.addEventListener("click",searchNearbyObservations);
+searchObservationsButton.addEventListener("click",searchLocationObservations);
 document.getElementById("cancel-observation-search").addEventListener("click",()=>{
   if(!observationSearchController)return;
   observationSearchRun++;
