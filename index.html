@@ -753,21 +753,55 @@ function applyObservationDateBounds(manifest){
   }
 }
 const DATE_MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+let datePrecision="year";
+function renderCalendar(prefix,side){
+  if(prefix!=="date")return;
+  const year=document.getElementById(prefix+"-"+side+"-year"),month=document.getElementById(prefix+"-"+side+"-month"),day=document.getElementById(prefix+"-"+side+"-day"),grid=document.getElementById(prefix+"-"+side+"-calendar");
+  grid.innerHTML="";
+  const y=Number(year.value),m=Number(month.value);
+  if(!y||!m){for(let i=0;i<7;i++){const blank=document.createElement("span");blank.className="empty";grid.appendChild(blank);}return;}
+  const first=new Date(y,m-1,1).getDay(),count=new Date(y,m,0).getDate();
+  for(let i=0;i<first;i++){const blank=document.createElement("span");blank.className="empty";grid.appendChild(blank);}
+  for(let d=1;d<=count;d++){
+    const button=document.createElement("button");button.type="button";button.textContent=String(d);
+    if(Number(day.value)===d)button.classList.add("selected");
+    button.disabled=datePrecision!=="day";
+    button.addEventListener("click",()=>{day.value=String(d).padStart(2,"0");renderCalendar(prefix,side);updateObservationSearchButtonState();});
+    grid.appendChild(button);
+  }
+}
+function applyDatePrecision(mode){
+  datePrecision=mode;
+  document.querySelectorAll(".date-precision-option").forEach(button=>button.classList.toggle("active",button.dataset.precision===mode));
+  for(const side of ["from","to"]){
+    const month=document.getElementById("date-"+side+"-month"),day=document.getElementById("date-"+side+"-day");
+    month.disabled=mode==="year";day.disabled=mode!=="day";
+    if(mode==="year"){month.value="";day.value="";}
+    else if(mode==="month")day.value="";
+    renderCalendar("date",side);
+  }
+  updateObservationSearchButtonState();
+}
 function setupDateEndpoint(prefix,side,defaultYear){
   const year=document.getElementById(prefix+"-"+side+"-year");
   const month=document.getElementById(prefix+"-"+side+"-month");
   const day=document.getElementById(prefix+"-"+side+"-day");
-  year.min=String(observationDateBounds.minYear);year.max=String(observationDateBounds.maxYear);
-  year.placeholder="Year";
+  year.min=String(observationDateBounds.minYear);year.max=String(observationDateBounds.maxYear);year.placeholder="Year";
+  DATE_MONTHS.forEach((name,index)=>{const option=document.createElement("option");option.value=String(index+1).padStart(2,"0");option.textContent=name;month.appendChild(option);});
   function refreshDays(){
     const old=day.value;day.innerHTML='<option value="">Any day</option>';
-    if(!month.value||!year.value)return;
-    const count=new Date(Number(year.value),Number(month.value),0).getDate();
-    for(let d=1;d<=count;d++){const option=document.createElement("option");option.value=String(d).padStart(2,"0");option.textContent=String(d);day.appendChild(option);}
-    if(old&&Number(old)<=count)day.value=old;
+    if(month.value&&year.value){
+      const count=new Date(Number(year.value),Number(month.value),0).getDate();
+      for(let d=1;d<=count;d++){const option=document.createElement("option");option.value=String(d).padStart(2,"0");option.textContent=String(d);day.appendChild(option);}
+      if(old&&Number(old)<=count)day.value=old;
+    }
+    renderCalendar(prefix,side);
+    if(prefix==="date")updateObservationSearchButtonState();
   }
   year.addEventListener("change",refreshDays);month.addEventListener("change",refreshDays);
-  year.addEventListener("input",()=>{if(year.value.length>4)year.value=year.value.slice(0,4);refreshDays();});
+  year.addEventListener("input",()=>{if(year.value.length>4)year.value=year.value.slice(0,4);});
+  year.addEventListener("change",()=>{if(year.value)year.value=String(Math.max(observationDateBounds.minYear,Math.min(observationDateBounds.maxYear,Number(year.value))));refreshDays();});
+  if(prefix==="date"){month.addEventListener("change",()=>{if(datePrecision==="year")applyDatePrecision("month");});renderCalendar(prefix,side);}
 }
 function endpointDate(prefix,side,isEnd){
   const year=document.getElementById(prefix+"-"+side+"-year").value;
@@ -808,6 +842,7 @@ function setupDatePresets(){
   });
 }
 setupDatePresets();
+document.querySelectorAll(".date-precision-option").forEach(button=>button.addEventListener("click",()=>applyDatePrecision(button.dataset.precision)));
 for(const prefix of ["species-date","date"]){
   for(const side of ["from","to"])for(const part of ["year","month","day"])
     document.getElementById(prefix+"-"+side+"-"+part).addEventListener("change",prefix==="species-date"?updateSpeciesExplorerButtonState:updateObservationSearchButtonState);
