@@ -1261,22 +1261,16 @@ function distanceKm(a,b){
   const h=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;
   return 6371*2*Math.asin(Math.sqrt(h));
 }
-async function scanSpeciesTile(entry,taxonId,scope){
-  const url=OBSERVATION_TILE_BASE+entry.file;
-  const response=await fetchObservationResource(url,"Species observation tile",speciesExplorerAbort?.signal);
-  const compressed=await response.arrayBuffer();
-  if(!compressed.byteLength) throw new Error("Empty observation tile: "+entry.file);
-  const text=new TextDecoder("utf-8").decode(window.pako.ungzip(new Uint8Array(compressed)));
-  const matches=[],lines=text.split(/\r?\n/);
-  for(let i=0;i<lines.length;i++){
-    if(!lines[i]) continue;
-    let raw;
-    try{raw=JSON.parse(lines[i]);}catch(error){throw new Error("Invalid NDJSON in "+entry.file+" line "+(i+1)+": "+error.message);}
-    if(String(valueOf(raw,["taxon","pokkhi_taxon_id"])||"")!==taxonId) continue;
+async function scanSpeciesTile(entry,taxonId,scope,from,to){
+  const rows=await loadObservationTile(entry,speciesExplorerAbort?.signal);
+  const matches=[];
+  for(const raw of rows){
+    if(String(valueOf(raw,["taxon","pokkhi_taxon_id"])||"")!==taxonId)continue;
     const item=normaliseObservation(raw,taxonSpeciesMap);
-    if(!Number.isFinite(item.lat)||!Number.isFinite(item.lon)) continue;
-    if(scope.mode==="state" && foldStateName(item.state)!==foldStateName(scope.state)) continue;
-    if(scope.mode==="location" && distanceKm(scope.point,{lat:item.lat,lon:item.lon})>scope.radius) continue;
+    if(!Number.isFinite(item.lat)||!Number.isFinite(item.lon))continue;
+    if(!dateMatches(item,from,to))continue;
+    if(scope.mode==="state"&&foldStateName(item.state)!==foldStateName(scope.state))continue;
+    if(scope.mode==="location"&&distanceKm(scope.point,{lat:item.lat,lon:item.lon})>scope.radius)continue;
     matches.push({id:item.id,date:item.date,year:item.year,lat:item.lat,lon:item.lon,state:item.state,basisOfRecord:item.basisOfRecord});
   }
   return matches;
@@ -1332,21 +1326,42 @@ async function exploreSelectedSpecies(){
         const dLat=scope.radius/111,dLon=scope.radius/(111*Math.max(.2,Math.cos(scope.point.lat*Math.PI/180)));
         bounds={west:scope.point.lon-dLon,east:scope.point.lon+dLon,south:scope.point.lat-dLat,north:scope.point.lat+dLat};
       }
-      const entries=Object.values(manifest.tiles).filter(t=>t.east>=bounds.west&&t.west<=bounds.east&&t.north>=bounds.south&&t.south<=bounds.north);
+      const minYear=Number(from.slice(0,4)),maxYear=Number(to.slice(0,4));
+      const candidates=Object.entries(manifest.tiles)
+        .filter(([key,t])=>t.max_year>=minYear&&t.min_year<=maxYear&&t.east>=bounds.west&&t.west<=bounds.east&&t.north>=bounds.south&&t.south<=bounds.north)
+        .map(([sourceTile,t])=>({...t,sourceTile}));
+      let spatialManifest=null;
+      try{spatialManifest=await loadObservationSpatialManifest(speciesExplorerAbort?.signal);}
+      catch(error){console.warn("Spatial index unavailable for species search; using source tiles.",error);}
+      const cellsBySource=new Map();
+      if(spatialManifest){
+        for(const cell of Object.values(spatialManifest.cells)){
+          if(!cellsBySource.has(cell.source_tile))cellsBySource.set(cell.source_tile,[]);
+          cellsBySource.get(cell.source_tile).push(cell);
+        }
+      }
+      const entries=[];
+      for(const tile of candidates){
+        const cells=cellsBySource.get(tile.sourceTile);
+        if(!cells?.length){entries.push({...tile,spatialCell:false});continue;}
+        const matching=cells.filter(cell=>cell.max_year>=minYear&&cell.min_year<=maxYear&&cell.east>=bounds.west&&cell.west<=bounds.east&&cell.north>=bounds.south&&cell.south<=bounds.north);
+        if(matching.length)entries.push(...matching.map(cell=>({...cell,spatialCell:true})));
+        else entries.push({...tile,spatialCell:false});
+      }
+      if(!entries.length){
+        allSpeciesRecords=[];
+        setSpeciesExplorerStatus("No observation partitions intersect this state and date range.");
+      }
       const found=[];let next=0,failed=null;
       const worker=async()=>{
         while(next<entries.length&&!failed&&run===speciesExplorerRun){
           const index=next++;
           let tileMatches;
-          try{tileMatches=await scanSpeciesTile(entries[index],speciesExplorerSelection.taxon,scope);}
+          try{tileMatches=await scanSpeciesTile(entries[index],speciesExplorerSelection.taxon,scope,from,to);}
           catch(error){failed=error;return;}
           found.push(...tileMatches);
           const visibleMatches=tileMatches.filter(item=>dateMatches(item,from,to));
           const previewAdded=addSpeciesPreviewMarkers(visibleMatches,1000);
-          if(previewAdded&&speciesExplorerMarkers.getLayers().length===previewAdded){
-            const previewBounds=L.latLngBounds(visibleMatches.slice(0,previewAdded).map(item=>[item.lat,item.lon]));
-            if(previewBounds.isValid())map.fitBounds(previewBounds.pad(.12),{maxZoom:9});
-          }
           completed++;
           const pct=completed/Math.max(1,entries.length)*100;
           speciesExplorerProgressBar.style.width=pct.toFixed(1)+"%";
@@ -1377,8 +1392,6 @@ async function exploreSelectedSpecies(){
     if(found.length>recordLimit)document.getElementById("species-explorer-records").insertAdjacentHTML("beforeend","<li>Showing the first "+recordLimit.toLocaleString()+" of "+found.length.toLocaleString()+" records.</li>");
     if(!speciesExplorerMarkers.getLayers().length&&found.length){
       addSpeciesPreviewMarkers(found,1000);
-      const allBounds=L.latLngBounds(found.slice(0,1000).map(item=>[item.lat,item.lon]));
-      if(allBounds.isValid())map.fitBounds(allBounds.pad(.12),{maxZoom:9});
     }
     speciesExplorerResults.hidden=false;
     speciesLiveCount.textContent=found.length.toLocaleString()+" matching records found · search complete";
