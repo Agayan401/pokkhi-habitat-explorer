@@ -1209,7 +1209,7 @@ async function loadRegionalNames(){
 }
 async function prepareSpeciesExplorer(){
   const [speciesMap,regionalNames]=await Promise.all([loadTaxonSpeciesMap(),loadRegionalNames()]);
-  const entries=Object.entries(speciesMap).map(([taxon,info])=>({taxon,...info,regionalNames:regionalNames.get(normaliseRegionalName(info.common_name||""))||null}));
+  const entries=Object.entries(speciesMap).map(([taxon,info])=>({taxon,...info,regionalNames:Array.from(regionalNames.values()).find(item=>item.canonicalScientificName===info.scientific_name)||null}));
   entries.sort((a,b)=>(a.common_name||a.scientific_name).localeCompare(b.common_name||b.scientific_name));
   function choose(item){speciesExplorerSelection=item;speciesSearchInput.value=(item.common_name||item.scientific_name)+" — "+item.scientific_name;speciesSearchOptions.hidden=true;const regional=item.regionalNames;const display=document.getElementById("species-regional-display");display.hidden=!regional;display.innerHTML=regional?'<strong>'+escapeHtml(regional.assameseName)+'</strong><span>Assamese · '+escapeHtml(regional.assameseTransliteration)+'</span>':"";setSpeciesExplorerStatus("Selected: "+(item.common_name||item.scientific_name)+" ("+item.scientific_name+")."+(regional?" Regional name available.":""));updateSpeciesExplorerButtonState();}
   speciesSearchInput.addEventListener("input",()=>{
