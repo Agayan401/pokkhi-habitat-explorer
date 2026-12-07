@@ -1592,8 +1592,7 @@ function setSpeciesExplorerScope(mode){
     speciesExplorerPoint={lat:selectedPoint.lat,lon:selectedPoint.lon};
     if(marker){map.removeLayer(marker);marker=null;}
     if(radiusCircle){map.removeLayer(radiusCircle);radiusCircle=null;}
-    selectedPoint=null;
-    document.getElementById("map-location-label").hidden=true;
+    document.getElementById("map-location-label").hidden=false;
   }
   document.querySelectorAll(".species-scope-option").forEach(button=>button.classList.toggle("active",button.dataset.scope===mode));
   document.getElementById("species-location-scope").hidden=mode!=="location";
@@ -1808,7 +1807,6 @@ document.querySelectorAll(".explorer-tab[data-view]").forEach(button=>{button.ad
  const hasSpeciesState=speciesExplorerScopeMode==="state"&&!!document.getElementById("species-state-filter").value;
  if(!selectedPoint&&!speciesExplorerPoint&&!hasSpeciesState)return;
  if(view==="species"&&speciesExplorerScopeMode==="location"&&!speciesExplorerPoint&&selectedPoint){
-  speciesExplorerPoint={lat:selectedPoint.lat,lon:selectedPoint.lon};
   setSpeciesExplorerScope("location");
  }
  const showRadius=view==="landscape"||(view==="species"&&speciesExplorerScopeMode==="location"&&!!speciesExplorerPoint)||(view==="birds"&&!!selectedPoint);
