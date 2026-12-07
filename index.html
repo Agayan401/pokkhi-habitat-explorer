@@ -1376,6 +1376,16 @@ async function exploreSelectedSpecies(){
   finally{if(run===speciesExplorerRun){speciesExplorerButton.disabled=false;document.getElementById("species-explorer-cancel").hidden=true;speciesExplorerAbort=null;updateSpeciesExplorerButtonState();}}
 }
 speciesExplorerButton.addEventListener("click",exploreSelectedSpecies);
+document.getElementById("species-explorer-cancel").addEventListener("click",()=>{
+  speciesExplorerRun++;
+  speciesExplorerAbort?.abort();
+  speciesExplorerAbort=null;
+  speciesExplorerButton.disabled=false;
+  document.getElementById("species-explorer-cancel").hidden=true;
+  speciesExplorerProgress.hidden=true;
+  setSpeciesExplorerStatus("Search cancelled. You can change the search and try again.");
+  updateSpeciesExplorerButtonState();
+});
 prepareSpeciesExplorer().catch(error=>setSpeciesExplorerStatus("Species list could not be loaded: "+error.message,true));
 
 
