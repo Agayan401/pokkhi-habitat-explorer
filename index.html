@@ -105,6 +105,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
 @keyframes fadeLift{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:850px){.app{grid-template-columns:1fr;grid-template-rows:54vh auto;height:auto}.panel{box-shadow:none}.top{padding:15px 17px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+html,body{height:100%;overflow:hidden}.top{height:72px;padding:12px 24px}.app{display:block;position:relative;height:calc(100vh - 72px);min-height:0}.map-wrap{position:absolute;inset:0;min-height:0}#map{position:absolute;inset:0}.panel{position:absolute;z-index:550;left:50%;bottom:18px;transform:translateX(-50%);width:min(960px,calc(100% - 36px));max-height:min(48vh,440px);overflow:auto;border:1px solid #d5e2d8;border-radius:20px;padding:16px 20px 18px;box-shadow:0 16px 48px #173c3230;background:rgba(255,255,255,.97);backdrop-filter:blur(14px)}.panel>h2,.panel>.intro{display:none}.explorer-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 0 13px;margin-bottom:13px;border-bottom:1px solid #e5ece6}.explorer-tab{flex:0 0 auto;border:1px solid #dce7df;border-radius:999px;background:#f6faf6;color:#486354;padding:9px 15px;font-size:12px;font-weight:750;cursor:pointer}.explorer-tab.active{background:#1f5942;color:white;border-color:#1f5942}.tab-pane{display:none}.tab-pane.active{display:block}.panel .field{margin-bottom:10px}#status{margin:8px 0 0}#habitat-results,#observation-controls,#observation-results,#species-explorer{border:0;padding:0;margin:0}#observation-results{margin-top:12px}#species-explorer-results{max-height:210px;overflow:auto}.note{border:0;margin:0;padding:0;font-size:12px}.note strong{display:block;margin:0 0 5px}.map-hint{bottom:18px;left:18px;border-radius:12px;padding:10px 13px}@media(max-width:850px){html,body{overflow:hidden}.top{height:66px;padding:10px 15px}.brand h1{font-size:18px}.brand p{font-size:11px}.app{height:calc(100dvh - 66px)}.panel{left:10px;right:10px;bottom:10px;transform:none;width:auto;max-height:48dvh;border-radius:17px;padding:12px 13px 14px}.explorer-tabs{gap:6px;padding-bottom:10px;margin-bottom:10px}.explorer-tab{padding:8px 12px;font-size:11px}.map-hint{bottom:calc(48dvh + 20px);left:10px;font-size:10px;max-width:calc(100% - 20px)}}@media(max-width:420px){.version{display:none}.panel{padding:10px 11px 12px}}
 </style>
 </head>
 <body>
@@ -118,14 +119,15 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
 <main class="app">
   <section class="map-wrap" aria-label="Northeast India interactive map">
     <div id="map"></div>
-    <div class="map-hint">✦ Select a point inside the study boundary to explore its landscape</div>
+    <div class="map-hint">✦ Choose a place on the map to discover its birds and landscape</div>
   </section>
   <aside class="panel">
     <h2>Choose a location</h2>
     <p class="intro">Select a point on the map or enter coordinates. The official Northeast India boundary is used to validate the selected location.</p>
 
+    <nav class="explorer-tabs" aria-label="Explore the map"><button type="button" class="explorer-tab active" data-view="location" aria-selected="true">Location</button><button type="button" class="explorer-tab" data-view="landscape" aria-selected="false">Landscape</button><button type="button" class="explorer-tab" data-view="birds" aria-selected="false">Bird records</button><button type="button" class="explorer-tab" data-view="species" aria-selected="false">Species</button><button type="button" class="explorer-tab" data-view="about" aria-selected="false">About</button></nav><div class="tab-pane active" data-pane="location">
     <div class="field">
-      <label for="latitude">Coordinates (WGS84)</label>
+      <label for="latitude">Choose a place</label>
       <div class="coord-grid">
         <div><input id="latitude" type="number" step="any" min="-90" max="90" placeholder="Latitude" inputmode="decimal"></div>
         <div><input id="longitude" type="number" step="any" min="-180" max="180" placeholder="Longitude" inputmode="decimal"></div>
@@ -154,16 +156,15 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
 
     <div id="status" role="status" aria-live="polite">Loading the official Northeast India boundary…</div>
 
-    <section id="habitat-results" aria-live="polite" hidden>
-      <h2>Neighbouring habitat context</h2>
-      <p class="intro">Selected cell and its surrounding 3 × 3 grid neighbourhood. Source percentages are calculated independently.</p>
+    </div><section id="habitat-results" class="tab-pane" data-pane="landscape" aria-live="polite" hidden>
+      <h2>Landscape around this place</h2><p class="intro">A picture of the land and wetlands within your selected search area.</p>
       <div id="habitat-summary"></div>
     </section>
 
 
-    <section id="observation-controls">
+    <section class="tab-pane" data-pane="birds"><section id="observation-controls">
       <h2>GBIF bird observations</h2>
-      <p class="intro">Find records within the selected radius and date range. Results are filtered precisely by distance after candidate tiles are loaded.</p>
+      <p class="intro">Discover birds recorded near your chosen place, within your selected dates.</p>
       <div class="field">
         <label>Observation date range</label>
         <div class="date-grid">
@@ -176,19 +177,19 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
           <button class="date-preset" type="button" data-years="all">All available</button>
         </div>
       </div>
-      <button class="btn" id="search-observations" type="button" disabled>Explore observations</button>
+      <button class="btn" id="search-observations" type="button" disabled>Find nearby birds</button>
       <div id="observation-loading" class="loading-card" hidden>
         <div class="loading-orbit" aria-hidden="true"></div>
-        <div class="loading-copy"><strong>Exploring the landscape</strong><span id="observation-loading-message">Finding relevant observation tiles…</span></div>
+        <div class="loading-copy"><strong>Finding nearby birds…</strong><span id="observation-loading-message">Looking for bird records near your chosen place…</span></div>
       </div>
-      <div id="observation-status" class="result-summary" role="status" aria-live="polite">Choose a location to enable observation search.</div>
+      <div id="observation-status" class="result-summary" role="status" aria-live="polite">Choose a place on the map to begin.</div>
     </section>
     <section id="observation-results" hidden aria-live="polite">
       <h2>Observed species</h2>
       <div id="observation-summary" class="result-summary"></div>
       <div class="field"><label for="species-sort">Sort observed species</label><select id="species-sort"><option value="most">Most observed</option><option value="least">Least observed</option><option value="alpha">Alphabetical (A–Z)</option><option value="family">Family-wise</option></select></div>
       <div class="field" id="family-select-wrap" hidden><label for="family-select">Select a family</label><select id="family-select"><option value="">Choose a family…</option></select></div>
-      <p class="intro">Counts are GBIF occurrence records matching the selected location, radius and date range—not numbers of individual birds or estimates of probability of presence.</p>
+      <p class="intro">These are recorded observations, not estimates of the number of individual birds.</p>
       <ul id="species-results" class="species-list"></ul>
       <div id="species-detail" hidden>
         <h2>Species occurrences</h2>
@@ -198,9 +199,9 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
     </section>
 
 
-    <section id="species-explorer">
+    </section><section id="species-explorer" class="tab-pane" data-pane="species">
       <h2>Species Explorer</h2>
-      <p class="intro">Explore GBIF records for a selected Pokkhi species across Northeast India or within one state. This scans the regional observation tiles and retains only the selected species' records.</p>
+      <p class="intro">See where this bird has been recorded across Northeast India.</p>
       <div class="field">
         <label for="species-search-input">Select a species (common or scientific name)</label>
         <input id="species-search-input" list="species-search-options" placeholder="Start typing a bird name…" autocomplete="off">
@@ -225,7 +226,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
           <button class="date-preset" type="button" data-years="all">All available</button>
         </div>
       </div>
-      <button class="btn" id="species-explorer-search" type="button">Explore species</button>
+      <button class="btn" id="species-explorer-search" type="button">Find this bird</button>
       <div id="species-explorer-status" class="result-summary" role="status" aria-live="polite">Choose a species to begin.</div>
       <div id="species-explorer-progress" class="species-explorer-progress" hidden><span></span></div>
       <div id="species-explorer-results" hidden>
@@ -241,22 +242,11 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
       </div>
     </section>
 
-    <section id="validation-panel" style="border-top:1px solid #e4eae6;padding-top:14px;margin-top:18px">
-      <h2>Coordinate validation</h2>
-      <p class="intro">Run the 120 reference checks against this page. Choose the supplied JSON test-vector file; it is used locally in your browser and is not uploaded.</p>
-      <div class="field">
-        <label for="test-vector-file">Reference test vectors (JSON)</label>
-        <input id="test-vector-file" type="file" accept=".json,application/json">
-      </div>
-      <button class="btn" id="run-coordinate-tests" type="button" disabled>Run 120 coordinate tests</button>
-      <div id="coordinate-test-results" role="status" aria-live="polite" style="font-size:12px;line-height:1.5;margin-top:12px"></div>
-    </section>
-
-    <div class="note">
+    <div class="note tab-pane" data-pane="about">
       <strong>What this explorer will provide</strong><br>
-      Search GBIF observations by location, radius and date; inspect individual species records; and summarise neighbouring 900 m habitat cells using GLC_FCS30D and GWL_FCS30D as independent sources.
+      Explore bird records and learn about the landscapes and wetlands around them.
       <br><br>
-      <strong>Data packages connected:</strong> 2,713,708 GBIF observations, 433 observation tiles, 325,206 active habitat cells, and the official eight-state boundary.
+      <strong>Our sources</strong><br>Bird observations come from GBIF. Landscape information comes from GLC_FCS30D land cover and GWL_FCS30D surface water. The study area covers the eight states of Northeast India.
     </div>
   </aside>
 </main>
@@ -496,7 +486,7 @@ Object.assign(HABITAT_CLASS_LABELS[0], {
   182: "Marsh",
   183: "Flooded flat",
   185: "Mangrove (reserved)",
-  190: "Impervious surfaces (Pokkhi habitat: built-up area)",
+  190: "Impervious surfaces (Settlements and built-up land)",
   200: "Bare areas",
   201: "Consolidated bare areas",
   210: "Water bodies",
@@ -1162,86 +1152,7 @@ async function exploreSelectedSpecies(){
 speciesExplorerButton.addEventListener("click",exploreSelectedSpecies);
 prepareSpeciesExplorer().catch(error=>setSpeciesExplorerStatus("Species list could not be loaded: "+error.message,true));
 
-const testVectorFile = document.getElementById("test-vector-file");
-const runTestsButton = document.getElementById("run-coordinate-tests");
-const testResults = document.getElementById("coordinate-test-results");
-let loadedTestVectors = null;
 
-testVectorFile.addEventListener("change", async () => {
-  loadedTestVectors = null;
-  runTestsButton.disabled = true;
-  testResults.textContent = "";
-  const file = testVectorFile.files && testVectorFile.files[0];
-  if (!file) return;
-  try {
-    const data = JSON.parse(await file.text());
-    if (!Array.isArray(data.test_vectors) || data.test_vectors.length !== 120 ||
-        data.reference_crs !== HABITAT_PROJ ||
-        data.grid.cell_size_m !== 900 || data.grid.left !== -444600 || data.grid.top !== 444600) {
-      throw new Error("File schema, CRS, grid definition, or expected 120-vector count does not match.");
-    }
-    loadedTestVectors = data.test_vectors;
-    runTestsButton.disabled = false;
-    testResults.textContent = "Loaded " + loadedTestVectors.length + " reference vectors.";
-  } catch (error) {
-    testResults.textContent = "Could not load test vectors: " + error.message;
-  }
-});
-
-async function runCoordinateTests() {
-  if (!loadedTestVectors) return;
-  runTestsButton.disabled = true;
-  testResults.textContent = "Running boundary, projection, grid-index and active-cell checks…";
-  const totals = {boundary:0, projection:0, grid:0, lookup:0};
-  const failures = [];
-  try {
-    if (!boundaryGeoJSON) throw new Error("Study-area boundary has not loaded.");
-    if (!habitatManifest) await loadHabitatManifest();
-    for (const vector of loadedTestVectors) {
-      const lat = vector.input.latitude, lon = vector.input.longitude, expected = vector.expected;
-      const inside = isInsideBoundary(lon, lat);
-      const boundaryPass = inside === (expected.boundary_status === "inside");
-      if (boundaryPass) totals.boundary++;
-
-      const [x,y] = transformCoordinates("EPSG:4326", HABITAT_CRS, [lon,lat]);
-      const projectionPass = Math.hypot(x-expected.albers_x_m,y-expected.albers_y_m) <= 0.01;
-      if (projectionPass) totals.projection++;
-
-      const col = Math.floor((x+444600)/900);
-      const row = Math.floor((444600-y)/900);
-      const gridPass = row === expected.grid_row && col === expected.grid_col;
-      if (gridPass) totals.grid++;
-
-      let lookupPass = true;
-      if (expected.lookup_status === "success") {
-        const block = await loadHabitatBlock(Math.floor(row/32),Math.floor(col/32));
-        lookupPass = Boolean(block && block.cells.some(cell => cell[0] === row && cell[1] === col));
-      } else if (expected.lookup_status === "outside_study_area") {
-        lookupPass = !inside;
-      }
-      if (lookupPass) totals.lookup++;
-
-      if (!boundaryPass || !projectionPass || !gridPass || !lookupPass) {
-        failures.push({id:vector.test_id,boundaryPass,projectionPass,gridPass,lookupPass});
-      }
-    }
-    const n = loadedTestVectors.length;
-    const allPass = Object.values(totals).every(v=>v===n);
-    testResults.innerHTML = '<p><strong>' + (allPass ? "PASS" : "CHECK FAILURES") + '</strong> · ' + n + ' vectors tested</p>' +
-      '<ul style="padding-left:18px;margin:6px 0">' +
-      '<li>Boundary classification: ' + totals.boundary + '/' + n + '</li>' +
-      '<li>Projection (≤ 0.01 m): ' + totals.projection + '/' + n + '</li>' +
-      '<li>Grid row/column: ' + totals.grid + '/' + n + '</li>' +
-      '<li>Active-cell / outside-area lookup: ' + totals.lookup + '/' + n + '</li></ul>' +
-      (failures.length ? '<details><summary>' + failures.length + ' failing vector(s)</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">' +
-        JSON.stringify(failures,null,2) + '</pre></details>' : '<p>All reference checks passed.</p>');
-  } catch (error) {
-    testResults.textContent = "Test run stopped: " + error.message;
-  } finally {
-    runTestsButton.disabled = false;
-  }
-}
-runTestsButton.addEventListener("click", runCoordinateTests);
 
 function updateRadius() {
   if (!selectedPoint || !radiusCircle) return;
@@ -1330,6 +1241,7 @@ async function loadBoundary() {
   }
 }
 
+document.querySelectorAll(".explorer-tab").forEach(button=>{button.addEventListener("click",()=>{const view=button.dataset.view;document.querySelectorAll(".explorer-tab").forEach(tab=>{const active=tab===button;tab.classList.toggle("active",active);tab.setAttribute("aria-selected",String(active));});document.querySelectorAll(".tab-pane").forEach(pane=>pane.classList.toggle("active",pane.dataset.pane===view));setTimeout(()=>map.invalidateSize({pan:false}),80);});});
 Promise.all([loadBoundary(), loadHabitatManifest().catch(error => {
   setStatus("Boundary is available, but habitat data could not be indexed: " + error.message, "error");
 })]);
