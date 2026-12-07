@@ -208,7 +208,7 @@ body{background:#edf2ed}
 
     <div class="prelocation-species-card" id="prelocation-species-card"><div class="prelocation-species-copy"><span class="prelocation-species-icon">⌕</span><div><strong>Start with a species</strong><p>Search for a bird and explore where it has been recorded across the region.</p></div></div><button type="button" class="btn secondary" id="open-species-explorer">Find a species</button></div>
     <div class="tab-pane active" data-pane="location">
-    <div class="location-message"><span class="location-message-icon">⌖</span><div><strong>Or choose a place on the map</strong><p>Click anywhere inside the Northeast India boundary to explore the landscape and bird records nearby.</p></div></div>
+    <div class="location-message"><span class="location-message-icon">⌖</span><div><strong>Or choose a place on the map</strong><p>Click anywhere inside the Northeast India boundary to explore the landscape and bird records in the surrounding area.</p></div></div>
     <div class="field">
       <details class="coordinate-details"><summary>Enter coordinates manually <span>Optional</span></summary>
         <div class="coord-grid">
@@ -892,7 +892,7 @@ function dateMatches(item, from, to) {
 }
 let observationSearchController=null;
 let observationSearchRun=0;
-async function searchNearbyObservations() {
+async function searchLocationObservations() {
   if (!selectedPoint) {setObservationStatus("Choose a location on the map first.",true);return;}
   const {from,to}=getDateRange("date");
   if (!from || !to || from>to) {setObservationStatus("Enter a valid date range.",true);return;}
