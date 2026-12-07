@@ -1110,7 +1110,7 @@ function renderSpeciesGroups() {
     speciesResults.innerHTML=sorted.map(g=>'<li><button type="button" class="species-pick" data-species-index="' +
       currentSpeciesGroups.indexOf(g) + '">' + escapeHtml(g.common || g.name) + '</button>' +
       '<div class="species-scientific">' + escapeHtml(g.name) + '</div>' +
-      '<div class="species-meta">' + g.count.toLocaleString() + ' GBIF record(s)</div></li>').join("");
+      '<div class="species-meta">' + g.count.toLocaleString() + ' observations</div></li>').join("");
   }
   speciesResults.querySelectorAll("button.species-pick").forEach(button=>button.addEventListener("click",()=>{
     showSpeciesOccurrences(currentSpeciesGroups[Number(button.dataset.speciesIndex)]);
@@ -1139,7 +1139,7 @@ function escapeHtml(value) {
 }
 function showSpeciesOccurrences(group) {
   speciesDetail.hidden=false;
-  document.getElementById("species-detail-heading").textContent=(group.common || group.name)+" ("+group.name+") — "+group.count+" GBIF record(s)";
+  document.getElementById("species-detail-heading").textContent=(group.common || group.name)+" ("+group.name+") — "+group.count+" observations";
   occurrenceList.innerHTML=group.records.map(item=>"<li>"+escapeHtml(item.date||"Date unavailable")+" · "+item.distanceKm.toFixed(2)+" km"+
     (item.state?" · "+escapeHtml(item.state):"")+(item.basisOfRecord?" · "+escapeHtml(item.basisOfRecord):"")+
     (item.id?" · Record ID "+escapeHtml(item.id):"")+"</li>").join("");
@@ -1473,12 +1473,12 @@ async function exploreSelectedSpecies(){
     document.getElementById("species-state-counts").innerHTML=sortedStates.length?sortedStates.map(([name,count])=>"<li><span>"+escapeHtml(name)+"</span><b>"+count.toLocaleString()+"</b></li>").join(""):"<li>No records were found for this species and search area.</li>";
     const markerSummary=addSpeciesPreviewMarkers(found,scope),recordsList=document.getElementById("species-explorer-records");
     if(scope.mode==="state"){
-      recordsList.innerHTML=found.length?found.map(item=>"<li>"+escapeHtml(item.date||"Date unavailable")+" · "+escapeHtml(item.state||"State not recorded")+" · "+item.lat.toFixed(5)+", "+item.lon.toFixed(5)+(item.id?" · GBIF ID "+escapeHtml(item.id):"")+"</li>").join(""):"<li>No matching records. This does not establish species absence.</li>";
+      recordsList.innerHTML=found.length?found.map(item=>"<li>"+escapeHtml(item.date||"Date unavailable")+" · "+escapeHtml(item.state||"State not recorded")+" · "+item.lat.toFixed(5)+", "+item.lon.toFixed(5)+(item.id?" · Record ID "+escapeHtml(item.id):"")+"</li>").join(""):"<li>No matching records. This does not establish species absence.</li>";
       document.getElementById("species-records-help").textContent="All "+found.length.toLocaleString()+" matching records are listed and mapped for the selected state.";
     }else{
       const places=new Map();for(const item of found){const key=item.lat.toFixed(5)+","+item.lon.toFixed(5);if(!places.has(key))places.set(key,{lat:item.lat,lon:item.lon,count:0,state:item.state||"State not recorded",dates:[]});const p=places.get(key);p.count++;if(item.date)p.dates.push(item.date);}
       const top=[...places.values()].sort((a,b)=>b.count-a.count||a.lat-b.lat||a.lon-b.lon);
-      recordsList.innerHTML=top.slice(0,1000).map(p=>"<li><strong>"+p.count.toLocaleString()+" observations</strong> · "+escapeHtml(p.state)+" · "+p.lat.toFixed(5)+", "+p.lon.toFixed(5)+(p.dates.length?" · "+escapeHtml(p.dates.sort()[0])+" to "+escapeHtml(p.dates.sort().at(-1)):"")+"</li>").join("")||"<li>No matching GBIF records. This does not establish species absence.</li>";
+      recordsList.innerHTML=top.slice(0,1000).map(p=>"<li><strong>"+p.count.toLocaleString()+" observations</strong> · "+escapeHtml(p.state)+" · "+p.lat.toFixed(5)+", "+p.lon.toFixed(5)+(p.dates.length?" · "+escapeHtml(p.dates.sort()[0])+" to "+escapeHtml(p.dates.sort().at(-1)):"")+"</li>").join("")||"<li>No matching records. This does not establish species absence.</li>";
       document.getElementById("species-records-help").textContent=top.length>1000?"Showing the 1,000 locations with the most observations. "+top.length.toLocaleString()+" locations matched in total.":"All "+top.length.toLocaleString()+" matching locations are shown.";
     }
     speciesExplorerResults.hidden=false;
