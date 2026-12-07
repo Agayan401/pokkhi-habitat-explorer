@@ -19,6 +19,7 @@ button,input,select{transition:border-color .18s ease,box-shadow .18s ease,trans
 .version{font-size:11px;color:#e2f0e7;border:1px solid #789887;border-radius:20px;padding:6px 10px;white-space:nowrap;background:#ffffff0d}
 .app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:calc(100vh - 78px);min-height:580px;gap:0}
 .map-wrap{position:relative;min-height:420px;overflow:hidden}
+.map-location-label{position:absolute;top:16px;right:16px;z-index:450;max-width:210px;padding:10px 13px;border:1px solid #d5e4da;border-radius:12px;background:rgba(255,255,255,.94);box-shadow:0 5px 18px #173c3220;pointer-events:none;display:flex;flex-direction:column;gap:3px}.map-location-label[hidden]{display:none}.map-location-label span{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#64776c}.map-location-label strong{font-size:13px;color:#173c32;font-variant-numeric:tabular-nums}
 #map{width:100%;height:100%;background:#e5ebe6}
 .panel{background:rgba(255,255,255,.96);border-left:1px solid var(--line);padding:20px;overflow:auto;box-shadow:-8px 0 28px #1c48300a;scrollbar-width:thin;scrollbar-color:#c4d6c9 transparent}
 .panel h2{font-size:16px;margin:0 0 6px}
@@ -196,6 +197,7 @@ body{background:#edf2ed}
 <main class="app">
   <section class="map-wrap" aria-label="Northeast India interactive map">
     <div id="map"></div>
+    <div id="map-location-label" class="map-location-label" hidden><span>Selected coordinates</span><strong id="map-location-coordinates"></strong></div>
     <div id="species-live-overlay" class="species-live-overlay" hidden aria-live="polite">
       <div class="flight-scene" aria-hidden="true"><div class="flight-sun"></div><div class="flight-hill hill-back"></div><div class="flight-hill hill-front"></div><div class="flight-route"></div><div class="flight-bird">🕊</div><span class="flight-point point-a"></span><span class="flight-point point-b"></span><span class="flight-point point-c"></span></div>
       <div class="live-copy"><strong id="species-live-title">Following the bird trail</strong><span id="species-live-count">Searching the observation archive…</span><div class="live-track"><i id="species-live-track"></i></div></div>
@@ -640,6 +642,7 @@ const OBSERVATION_SPATIAL_CELL_BASE = "data/observations_25km_v1/spatial_cells_v
 const TAXON_SPECIES_MAP_URL = "data/pokkhi_taxon_species_map_v2.json";
 let observationManifest = null;
 const observationTileCache = new Map();
+const observationCanvasRenderer=L.canvas({padding:0.5});
 let observationMarkerLayer = L.layerGroup().addTo(map);
 let currentObservations = [];
 let currentSpeciesGroups = [];
@@ -989,6 +992,8 @@ async function searchLocationObservations() {
     const found=[];
     const markerLimit=600;
     let markersShown=0;
+    let mappedObservationCount=0;
+    const markerByCoordinate=new Map();
     // Keep workers busy and publish each completed partition immediately.
     const tileConcurrency=8;
     let completed=0;
@@ -1004,24 +1009,37 @@ async function searchLocationObservations() {
       }
       if(run!==observationSearchRun)return;
       scanned+=rows.length;
-      const newLocations=[];
       for(const raw of rows){
         const rawMatch=rawObservationMatches(raw,from,to,selectedPoint.lat,selectedPoint.lon,radius);
         if(!rawMatch)continue;
         const item=normaliseObservation(raw,speciesMap);
         const match={...item,...rawMatch,distanceKm:haversineKm(selectedPoint.lat,selectedPoint.lon,rawMatch.lat,rawMatch.lon)};
         found.push(match);
-        if(markersShown<markerLimit){newLocations.push(match);markersShown++;}
+        // Several GBIF records can share identical coordinates. Draw one
+        // density marker per coordinate and expose the record count on click.
+        const coordinateKey=rawMatch.lat.toFixed(5)+","+rawMatch.lon.toFixed(5);
+        const existing=markerByCoordinate.get(coordinateKey);
+        if(existing){
+          existing.count++;
+          existing.marker.setRadius(Math.min(10,4+Math.log2(existing.count)));
+          existing.marker.setStyle({fillOpacity:Math.min(.95,.72+Math.log2(existing.count)*.06)});
+          existing.marker.setPopupContent("<strong>"+existing.count.toLocaleString()+" observations at this location</strong><br>"+escapeHtml(item.scientificName)+"<br>"+escapeHtml(item.date||"Date unavailable")+"<br>"+item.distanceKm.toFixed(2)+" km from selected point");
+          mappedObservationCount++;
+        }else if(markersShown<markerLimit){
+          const markerLayer=L.circleMarker([rawMatch.lat,rawMatch.lon],{renderer:observationCanvasRenderer,radius:4,color:"#fff",weight:1,fillColor:"#245b46",fillOpacity:.82});
+          markerLayer.bindPopup("<strong>1 observation at this location</strong><br>"+escapeHtml(item.scientificName)+"<br>"+escapeHtml(item.date||"Date unavailable")+"<br>"+item.distanceKm.toFixed(2)+" km from selected point");
+          markerLayer.addTo(observationMarkerLayer);
+          markerByCoordinate.set(coordinateKey,{marker:markerLayer,count:1});
+          markersShown++;
+          mappedObservationCount++;
+        }
       }
-      newLocations.forEach(item=>L.circleMarker([item.lat,item.lon],{radius:4,color:"#fff",weight:1,fillColor:"#245b46",fillOpacity:.85})
-        .bindPopup("<strong>"+escapeHtml(item.scientificName)+"</strong><br>"+escapeHtml(item.date||"Date unavailable")+"<br>"+item.distanceKm.toFixed(2)+" km")
-        .addTo(observationMarkerLayer));
       completed++;
       const progressPct=completed/Math.max(1,loadEntries.length)*100;
       observationProgressBar.style.width=progressPct.toFixed(1)+"%";
       speciesLiveTrack.style.width=progressPct.toFixed(1)+"%";
       speciesLiveCount.textContent=found.length.toLocaleString()+" records found · "+completed+" of "+loadEntries.length+" areas explored";
-      setObservationStatus("Searching "+completed+" of "+loadEntries.length+" observation partitions · "+found.length.toLocaleString()+" matching records found · "+markersShown.toLocaleString()+" locations appearing on the map.");
+      setObservationStatus("Searching "+completed+" of "+loadEntries.length+" partitions · "+found.length.toLocaleString()+" records found · "+markersShown.toLocaleString()+" distinct map locations.");
     };
     const worker=async()=>{
       while(nextEntry<loadEntries.length&&!failed&&run===observationSearchRun){
@@ -1056,8 +1074,8 @@ async function searchLocationObservations() {
       }
       renderSpeciesGroups();
     }
-    if(found.length>markerLimit) setObservationStatus("Search complete. "+markerLimit+" record locations were progressively mapped; all "+found.length.toLocaleString()+" records remain in the species results.");
-    else setObservationStatus("Search complete · "+found.length.toLocaleString()+" matching records mapped.");
+    if(found.length>mappedObservationCount || markersShown===markerLimit) setObservationStatus("Search complete · "+markersShown.toLocaleString()+" distinct locations mapped, representing "+mappedObservationCount.toLocaleString()+" observations; all "+found.length.toLocaleString()+" records remain in the species results.");
+    else setObservationStatus("Search complete · "+markersShown.toLocaleString()+" distinct locations mapped, representing all "+mappedObservationCount.toLocaleString()+" matching observations.");
   } catch(error) {
     if(error.name==="AbortError"||run!==observationSearchRun){
       setObservationStatus("Search cancelled.");
@@ -1466,9 +1484,9 @@ function chooseLocation(lat, lon, zoom) {
   if (marker) map.removeLayer(marker);
   if (radiusCircle) map.removeLayer(radiusCircle);
 
-  marker = L.marker([lat, lon]).addTo(map).bindPopup(
-    "<strong>Selected location</strong><br>" + lat.toFixed(5) + ", " + lon.toFixed(5)
-  ).openPopup();
+  marker = L.marker([lat, lon]).addTo(map);
+  document.getElementById("map-location-coordinates").textContent=lat.toFixed(5)+", "+lon.toFixed(5);
+  document.getElementById("map-location-label").hidden=false;
 
   radiusCircle = L.circle([lat, lon], {
     radius:Number(radiusInput.value) * 1000,
@@ -1488,6 +1506,7 @@ function clearLocation() {
   marker = null;
   radiusCircle = null;
   selectedPoint = null;
+  document.getElementById("map-location-label").hidden=true;
   document.getElementById("explorer-navigation").hidden = true;
   document.getElementById("prelocation-species-card").hidden = false;
   document.querySelectorAll(".explorer-tab[data-view]").forEach(tab=>{tab.classList.remove("active");tab.setAttribute("aria-selected","false");});
