@@ -4,7 +4,7 @@ on:
   push:
     paths:
       - "data/habitat_900m_v1/**"
-      - "scripts/build_habitat_tiles.py"
+      - "scripts/build_habitat_tiles.py"\n      - "index.html"
       - ".github/workflows/build-habitat-tiles.yml"
 permissions:
   contents: write
