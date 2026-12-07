@@ -192,7 +192,7 @@ body{background:#edf2ed}
 .habitat-legend li b{font-variant-numeric:tabular-nums;color:#315744}
 .legend-swatch{width:9px;height:9px;border-radius:2px}
 @media(max-width:420px){.habitat-chart-wrap{grid-template-columns:1fr}.habitat-pie{width:160px}.habitat-legend{max-height:230px}}
-.date-precision{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:10px 0}.date-precision-option{padding:8px 5px;border:1px solid #dce7df;border-radius:8px;background:#f7faf7;color:#496252;font-size:10px;font-weight:700;cursor:pointer}.date-precision-option.active{background:#1f5942;color:#fff;border-color:#1f5942}.calendar-card{padding:10px;border:1px solid #dbe5dd;border-radius:11px;background:#fff;min-width:0}.calendar-controls{display:grid;grid-template-columns:.8fr 1.2fr;gap:5px;margin:8px 0}.calendar-controls input,.calendar-controls select{min-width:0;width:100%;padding:8px 5px;border:1px solid #ccd8d0;border-radius:7px;font-size:11px}.calendar-weekdays,.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}.calendar-weekdays{margin:9px 0 5px;color:#829087;font-size:9px;font-weight:700}.calendar-days button{border:0;border-radius:7px;background:transparent;color:#314d3d;padding:7px 0;font-size:10px;cursor:pointer}.calendar-days button:hover{background:#e7f1e9}.calendar-days button.selected{background:#1f5942;color:white;font-weight:800}.calendar-days button:disabled{opacity:.22;cursor:default}.calendar-days .empty{min-height:28px}.calendar-card>label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#718076}.note h2,.note h3{color:#245b46;margin:18px 0 8px}.note p{text-align:justify;line-height:1.65}.note li{margin:7px 0;line-height:1.55}.note a{color:#245b46;font-weight:650}</style>
+.date-precision{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:10px 0}.date-precision-option{padding:8px 5px;border:1px solid #dce7df;border-radius:8px;background:#f7faf7;color:#496252;font-size:10px;font-weight:700;cursor:pointer}.date-precision-option.active{background:#1f5942;color:#fff;border-color:#1f5942}.calendar-card{padding:10px;border:1px solid #dbe5dd;border-radius:11px;background:#fff;min-width:0}.calendar-controls{display:grid;grid-template-columns:.8fr 1.2fr;gap:5px;margin:8px 0}.calendar-controls input,.calendar-controls select{min-width:0;width:100%;padding:8px 5px;border:1px solid #ccd8d0;border-radius:7px;font-size:11px}.calendar-weekdays,.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}.calendar-weekdays{margin:9px 0 5px;color:#829087;font-size:9px;font-weight:700}.calendar-days button{border:0;border-radius:7px;background:transparent;color:#314d3d;padding:7px 0;font-size:10px;cursor:pointer}.calendar-days button:hover{background:#e7f1e9}.calendar-days button.selected{background:#1f5942;color:white;font-weight:800}.calendar-days button:disabled{opacity:.22;cursor:default}.calendar-days .empty{min-height:28px}.calendar-card>label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#718076}.note h2,.note h3{color:#245b46;margin:18px 0 8px}.note p{text-align:justify;line-height:1.65}.note li{margin:7px 0;line-height:1.55}.note a{color:#245b46;font-weight:650}.date-precision{display:none!important}.calendar-controls select{min-width:0;width:100%;padding:8px 5px;border:1px solid #ccd8d0;border-radius:7px;font-size:11px}.calendar-hint{margin:7px 0 0;font-size:9px;line-height:1.35;color:#718076}.calendar-days button{cursor:pointer}</style>
 </head>
 <body>
 <header class="top">
@@ -251,11 +251,7 @@ body{background:#edf2ed}
       <div class="field">
         <details class="date-entry"><summary>Enter dates</summary><div class="date-range-picker">
           <p class="date-range-help">Choose a year to begin. Month and day are optional, so you can search by year, month or exact date.</p>
-          <div class="date-precision" role="group" aria-label="Date precision"><button type="button" class="date-precision-option active" data-precision="year">Year only</button><button type="button" class="date-precision-option" data-precision="month">Year + month</button><button type="button" class="date-precision-option" data-precision="day">Full date</button></div>
-          <div class="date-grid date-range-card">
-            <div class="calendar-card"><label>From</label><div class="calendar-controls"><input id="date-from-year" type="number" inputmode="numeric" step="1" placeholder="Year" aria-label="From year"><select id="date-from-month" aria-label="From month"><option value="">Select month</option></select></div><div class="calendar-weekdays"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div id="date-from-calendar" class="calendar-days"></div><select id="date-from-day" aria-label="From day" hidden><option value="">Any day</option></select></div>
-            <div class="calendar-card"><label>To</label><div class="calendar-controls"><input id="date-to-year" type="number" inputmode="numeric" step="1" placeholder="Year" aria-label="To year"><select id="date-to-month" aria-label="To month"><option value="">Select month</option></select></div><div class="calendar-weekdays"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div id="date-to-calendar" class="calendar-days"></div><select id="date-to-day" aria-label="From day" hidden><option value="">Any day</option></select></div>
-          </div>
+          <div class="date-grid date-range-card"><div class="calendar-card"><label>From</label><div class="calendar-controls"><select id="date-from-year" aria-label="from year"><option value="">Select year</option></select><select id="date-from-month" aria-label="from month"><option value="">Any month</option></select></div><div class="calendar-weekdays"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div id="date-from-calendar" class="calendar-days"></div><p class="calendar-hint" id="date-from-hint">Choose a year; select a month or day only if needed.</p><select id="date-from-day" hidden><option value="">Any day</option></select></div><div class="calendar-card"><label>To</label><div class="calendar-controls"><select id="date-to-year" aria-label="to year"><option value="">Select year</option></select><select id="date-to-month" aria-label="to month"><option value="">Any month</option></select></div><div class="calendar-weekdays"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div id="date-to-calendar" class="calendar-days"></div><p class="calendar-hint" id="date-to-hint">Choose a year; select a month or day only if needed.</p><select id="date-to-day" hidden><option value="">Any day</option></select></div></div></div>
         </div></details>
         <div class="date-presets" data-date-presets="location-records">
           <button class="date-preset" type="button" data-years="3">Recent 3 years</button>
@@ -316,11 +312,7 @@ body{background:#edf2ed}
       <div class="field">
         <details class="date-entry"><summary>Enter dates</summary><div class="date-range-picker">
           <p class="date-range-help">Choose a year to begin. Month and day are optional, so you can search by year, month or exact date.</p>
-          <div class="date-precision" role="group" aria-label="Date precision"><button type="button" class="date-precision-option active" data-precision="year">Year only</button><button type="button" class="date-precision-option" data-precision="month">Year + month</button><button type="button" class="date-precision-option" data-precision="day">Full date</button></div>
-          <div class="date-grid date-range-card">
-            <div class="calendar-card"><label>From</label><div class="calendar-controls"><input id="species-date-from-year" type="number" inputmode="numeric" step="1" placeholder="Year" aria-label="From year"><select id="species-date-from-month" aria-label="From month"><option value="">Select month</option></select></div><div class="calendar-weekdays"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div id="species-date-from-calendar" class="calendar-days"></div><select id="species-date-from-day" aria-label="From day" hidden><option value="">Any day</option></select></div>
-            <div class="calendar-card"><label>To</label><div class="calendar-controls"><input id="species-date-to-year" type="number" inputmode="numeric" step="1" placeholder="Year" aria-label="To year"><select id="species-date-to-month" aria-label="To month"><option value="">Select month</option></select></div><div class="calendar-weekdays"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div id="species-date-to-calendar" class="calendar-days"></div><select id="species-date-to-day" aria-label="To day" hidden><option value="">Any day</option></select></div>
-          </div>
+          <div class="date-grid date-range-card"><div class="calendar-card"><label>From</label><div class="calendar-controls"><select id="species-date-from-year" aria-label="from year"><option value="">Select year</option></select><select id="species-date-from-month" aria-label="from month"><option value="">Any month</option></select></div><div class="calendar-weekdays"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div id="species-date-from-calendar" class="calendar-days"></div><p class="calendar-hint" id="species-date-from-hint">Choose a year; select a month or day only if needed.</p><select id="species-date-from-day" hidden><option value="">Any day</option></select></div><div class="calendar-card"><label>To</label><div class="calendar-controls"><select id="species-date-to-year" aria-label="to year"><option value="">Select year</option></select><select id="species-date-to-month" aria-label="to month"><option value="">Any month</option></select></div><div class="calendar-weekdays"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div id="species-date-to-calendar" class="calendar-days"></div><p class="calendar-hint" id="species-date-to-hint">Choose a year; select a month or day only if needed.</p><select id="species-date-to-day" hidden><option value="">Any day</option></select></div></div></div>
         </div></details>
         <div class="date-presets" data-date-presets="species">
           <button class="date-preset" type="button" data-years="3">Recent 3 years</button>
@@ -356,7 +348,7 @@ body{background:#edf2ed}
       <p>Habitat percentages describe mapped composition within the selected circle and are calculated from the classified area available in the underlying grids. Coverage indicates how much of the search area has valid mapped information. Habitat descriptions are ecological context, not definitive habitat requirements or automatic filters for identifying birds. Observation density reflects available records and sampling effort, not necessarily true abundance.</p>
       <h3>Data sources and credits</h3>
       <ul>
-        <li><strong>Bird occurrence data:</strong> GBIF.org (27 November 2026), GBIF Occurrence Download. Download DOI: <em>insert the DOI from the original download confirmation before publication.</em> Download filtered to CC0 1.0 and CC BY 4.0; coordinates required; geospatial issues excluded. Please consult the download citation and contributing dataset publishers for source-level attribution.</li>
+        <li><strong>Bird occurrence data:</strong> <a href="https://doi.org/10.15468/dl.2ex8cz" target="_blank" rel="noopener">GBIF.org (27 November 2026) GBIF Occurrence Download https://doi.org/10.15468/dl.2ex8cz</a>. The download contains 2,995,282 records from 35 published datasets. The download filters specified Aves, India, coordinates present, no geospatial issues, CC0 1.0 or CC BY 4.0 licences, and the listed Northeast Indian state/province names. See the download record for contributing dataset citations.</li>
         <li><strong>Land cover:</strong> GLC_FCS30D global land-cover dataset.</li>
         <li><strong>Wetlands and surface water:</strong> GWL_FCS30D dataset.</li>
         <li><strong>Administrative boundaries:</strong> geoBoundaries, India ADM1 (2011), CC BY 2.5 India; DataMeet India community and Election Commission of India. <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener">geoBoundaries</a>.</li>
@@ -754,55 +746,22 @@ function applyObservationDateBounds(manifest){
   }
 }
 const DATE_MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-let datePrecision="year";
 function renderCalendar(prefix,side){
-  
-  const year=document.getElementById(prefix+"-"+side+"-year"),month=document.getElementById(prefix+"-"+side+"-month"),day=document.getElementById(prefix+"-"+side+"-day"),grid=document.getElementById(prefix+"-"+side+"-calendar");
-  grid.innerHTML="";
-  const y=Number(year.value),m=Number(month.value);
-  if(!y||!m){for(let i=0;i<7;i++){const blank=document.createElement("span");blank.className="empty";grid.appendChild(blank);}return;}
+  const year=document.getElementById(prefix+"-"+side+"-year"),month=document.getElementById(prefix+"-"+side+"-month"),day=document.getElementById(prefix+"-"+side+"-day"),grid=document.getElementById(prefix+"-"+side+"-calendar"),hint=document.getElementById(prefix+"-"+side+"-hint");
+  grid.innerHTML="";const y=Number(year.value),m=Number(month.value);
+  if(!y){hint.textContent="Choose a year; select a month or day only if needed.";return;}
+  if(!m){hint.textContent="Year selected · choose a month or a specific date to narrow the range.";return;}
+  hint.textContent=day.value?"Exact date selected":"Month selected · click a day to narrow to an exact date.";
   const first=new Date(y,m-1,1).getDay(),count=new Date(y,m,0).getDate();
   for(let i=0;i<first;i++){const blank=document.createElement("span");blank.className="empty";grid.appendChild(blank);}
-  for(let d=1;d<=count;d++){
-    const button=document.createElement("button");button.type="button";button.textContent=String(d);
-    if(Number(day.value)===d)button.classList.add("selected");
-    button.disabled=datePrecision!=="day";
-    button.addEventListener("click",()=>{day.value=String(d).padStart(2,"0");renderCalendar(prefix,side);updateObservationSearchButtonState();});
-    grid.appendChild(button);
-  }
-}
-function applyDatePrecision(mode){
-  datePrecision=mode;
-  document.querySelectorAll(".date-precision-option").forEach(button=>button.classList.toggle("active",button.dataset.precision===mode));
-  for(const prefix of ["date","species-date"])for(const side of ["from","to"]){
-    const month=document.getElementById(prefix+"-"+side+"-month"),day=document.getElementById(prefix+"-"+side+"-day");
-    month.disabled=mode==="year";day.disabled=mode!=="day";
-    if(mode==="year"){month.value="";day.value="";}
-    else if(mode==="month")day.value="";
-    renderCalendar(prefix,side);
-  }
-  updateObservationSearchButtonState();updateSpeciesExplorerButtonState();
+  for(let d=1;d<=count;d++){const button=document.createElement("button");button.type="button";button.textContent=String(d);if(Number(day.value)===d)button.classList.add("selected");button.addEventListener("click",()=>{day.value=day.value===String(d).padStart(2,"0")?"":String(d).padStart(2,"0");renderCalendar(prefix,side);if(prefix==="date")updateObservationSearchButtonState();else updateSpeciesExplorerButtonState();});grid.appendChild(button);}
 }
 function setupDateEndpoint(prefix,side,defaultYear){
-  const year=document.getElementById(prefix+"-"+side+"-year");
-  const month=document.getElementById(prefix+"-"+side+"-month");
-  const day=document.getElementById(prefix+"-"+side+"-day");
-  year.min=String(observationDateBounds.minYear);year.max=String(observationDateBounds.maxYear);year.placeholder="Year";
+  const year=document.getElementById(prefix+"-"+side+"-year"),month=document.getElementById(prefix+"-"+side+"-month"),day=document.getElementById(prefix+"-"+side+"-day");
+  for(let y=observationDateBounds.minYear;y<=observationDateBounds.maxYear;y++){const option=document.createElement("option");option.value=String(y);option.textContent=String(y);year.appendChild(option);}
   DATE_MONTHS.forEach((name,index)=>{const option=document.createElement("option");option.value=String(index+1).padStart(2,"0");option.textContent=name;month.appendChild(option);});
-  function refreshDays(){
-    const old=day.value;day.innerHTML='<option value="">Any day</option>';
-    if(month.value&&year.value){
-      const count=new Date(Number(year.value),Number(month.value),0).getDate();
-      for(let d=1;d<=count;d++){const option=document.createElement("option");option.value=String(d).padStart(2,"0");option.textContent=String(d);day.appendChild(option);}
-      if(old&&Number(old)<=count)day.value=old;
-    }
-    renderCalendar(prefix,side);
-    if(prefix==="date")updateObservationSearchButtonState();else updateSpeciesExplorerButtonState();
-  }
-  year.addEventListener("change",refreshDays);month.addEventListener("change",refreshDays);
-  year.addEventListener("input",()=>{if(year.value.length>4)year.value=year.value.slice(0,4);});
-  year.addEventListener("change",()=>{if(year.value)year.value=String(Math.max(observationDateBounds.minYear,Math.min(observationDateBounds.maxYear,Number(year.value))));refreshDays();});
-  month.addEventListener("change",()=>{if(datePrecision==="year")applyDatePrecision("month");});renderCalendar(prefix,side);
+  function refresh(){if(!month.value)day.value="";if(month.value&&year.value&&Number(day.value)>new Date(Number(year.value),Number(month.value),0).getDate())day.value="";renderCalendar(prefix,side);if(prefix==="date")updateObservationSearchButtonState();else updateSpeciesExplorerButtonState();}
+  year.addEventListener("change",()=>{month.value="";day.value="";refresh();});month.addEventListener("change",()=>{day.value="";refresh();});
 }
 function endpointDate(prefix,side,isEnd){
   const year=document.getElementById(prefix+"-"+side+"-year").value;
@@ -843,11 +802,8 @@ function setupDatePresets(){
   });
 }
 setupDatePresets();
-document.querySelectorAll(".date-precision-option").forEach(button=>button.addEventListener("click",()=>applyDatePrecision(button.dataset.precision)));
-for(const prefix of ["species-date","date"]){
-  for(const side of ["from","to"])for(const part of ["year","month","day"])
-    document.getElementById(prefix+"-"+side+"-"+part).addEventListener("change",prefix==="species-date"?updateSpeciesExplorerButtonState:updateObservationSearchButtonState);
-}
+
+
 async function loadObservationManifest() {
   if (observationManifest) return observationManifest;
   const response = await fetchObservationResource(OBSERVATION_MANIFEST_URL, "Observation manifest");
