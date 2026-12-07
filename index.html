@@ -29,7 +29,9 @@ input,select,button{font:inherit}
 input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;background:#fff;color:#1c2b23}
 .coord-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .radius-line{display:flex;align-items:center;gap:10px}
-.radius-line select{flex:1}
+.radius-line select{flex:1}.radius-native{display:none}
+.radius-picker{margin-top:9px;padding:13px;border:1px solid #dce9df;border-radius:14px;background:linear-gradient(135deg,#f3f8f3,#fff);box-shadow:0 5px 16px #214d350b;animation:fadeLift .28s ease both}
+.radius-picker[hidden]{display:none!important}.radius-picker-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;color:#4c6255;font-size:12px;font-weight:700}.radius-picker-head strong{color:#205b42;font-size:16px}.radius-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.radius-options button{border:1px solid #d9e6dc;border-radius:9px;background:#fff;color:#4d6556;padding:9px 4px;font-size:11px;font-weight:750;cursor:pointer;transition:transform .18s,background .18s,border-color .18s,box-shadow .18s}.radius-options button:hover{transform:translateY(-2px);border-color:#8ab69a}.radius-options button.active{background:#205b42;color:#fff;border-color:#205b42;box-shadow:0 4px 12px #205b4230}.radius-picker p{margin:9px 0 0;color:#748278;font-size:10px;line-height:1.4}
 .btn{border:0;border-radius:10px;padding:11px 14px;background:linear-gradient(135deg,#285b47,#397b5b);color:white;font-weight:750;cursor:pointer;box-shadow:0 4px 12px #285b4724}
 .btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 7px 16px #285b4730}
 .btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
@@ -52,7 +54,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
 .habitat-list b{font-variant-numeric:tabular-nums;text-align:right;color:#315744}
 .habitat-bar{height:5px;background:#e5eee7;border-radius:8px;overflow:hidden;margin-top:4px}
 .habitat-bar span{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#74a989,#2e7552)}
-.habitat-muted{font-size:11px;color:#68786f;line-height:1.5}
+.habitat-muted{font-size:11px;color:#68786f;line-height:1.5}.habitat-method{margin:16px 0 4px;padding:13px 14px;border-radius:12px;background:#f3f7f3;border:1px solid #e1ebe3}
 .habitat-hero{padding:14px;border-radius:14px;background:linear-gradient(135deg,#e5f2e8,#f5faf5);border:1px solid #d7e9db;margin:10px 0 12px}
 .habitat-hero strong{display:block;font-size:17px;color:#245b46;margin-bottom:3px}
 .habitat-hero span{font-size:11px;color:#63776a}
@@ -96,7 +98,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
 .species-explorer-progress span{display:block;height:100%;width:0;background:#397b5b;transition:width .15s}
 .date-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .date-preset{border:1px solid #dce7df;border-radius:20px;background:#f7faf7;color:#456454;padding:6px 9px;font-size:10px;font-weight:700;cursor:pointer}
-.date-preset:hover{background:#e7f2e9;border-color:#a9c9b1}
+.date-preset:hover{background:#e7f2e9;border-color:#a9c9b1}.date-range-card{padding:13px;border:1px solid #e0e9e2;border-radius:13px;background:#f8fbf8}.date-range-card input{border-radius:9px;padding:11px 9px}.date-presets{margin-top:10px}.date-preset{font-size:11px;padding:8px 11px}
 .loading-card{display:flex;gap:12px;align-items:center;padding:13px;margin:12px 0;border:1px solid #dce9df;border-radius:13px;background:linear-gradient(110deg,#f4faf5,#eaf5ed);animation:fadeLift .35s ease both}
 .loading-orbit{width:30px;height:30px;flex:0 0 30px;border:3px solid #c8dfce;border-top-color:#347650;border-radius:50%;animation:spin .9s linear infinite}
 .loading-copy strong{display:block;font-size:12px;color:#245b46;margin-bottom:3px}
@@ -151,7 +153,6 @@ body{background:#edf2ed}
 .explorer-tab:disabled{opacity:.42;cursor:not-allowed;background:#f5f7f5;color:#89968d}
 .location-current{cursor:default;user-select:none}
 #status[hidden]{display:none!important}
-.leaflet-control-attribution img{display:none!important}
 .leaflet-control-attribution{font-size:10px!important}
 @media(min-width:681px){.panel{width:100%}}
 #radius:disabled{opacity:.5;cursor:not-allowed}
@@ -164,7 +165,6 @@ body{background:#edf2ed}
 .prelocation-species-copy strong{display:block;color:#245b46;font-size:14px;margin:1px 0 4px}
 .prelocation-species-copy p{margin:0;color:#65766b;font-size:12px;line-height:1.5}
 #open-species-explorer{white-space:nowrap;flex:0 0 auto}
-.leaflet-control-attribution img,.leaflet-control-attribution::before{display:none!important;background-image:none!important}
 .leaflet-control-attribution{background:rgba(255,255,255,.82)!important}
 @media(max-width:680px){.prelocation-species-card{align-items:stretch;flex-direction:column}.prelocation-species-card .btn{width:100%}}
  .species-search-suggestions{position:relative;z-index:1200;margin-top:5px;border:1px solid #d8e5dc;border-radius:12px;background:#fff;box-shadow:0 12px 28px #193b2a20;max-height:280px;overflow:auto}.species-suggestion{display:flex;width:100%;flex-direction:column;gap:2px;text-align:left;padding:10px 13px;border:0;border-bottom:1px solid #edf1ed;background:#fff;color:#234b3b;cursor:pointer}.species-suggestion:hover{background:#edf6ef}.species-suggestion span{font-size:12px;color:#738078}.species-search-actions{display:flex;gap:9px}.species-search-actions .btn{flex:1}
@@ -181,7 +181,7 @@ body{background:#edf2ed}
 <main class="app">
   <section class="map-wrap" aria-label="Northeast India interactive map">
     <div id="map"></div>
-    <div class="map-hint">✦ Choose a place on the map to discover its birds and landscape</div>
+    <div class="map-hint">✦ Explore a place on the map, or begin with a bird species</div>
   </section>
   <aside class="panel">
     <h2>Choose a location</h2>
@@ -190,7 +190,7 @@ body{background:#edf2ed}
     <div class="prelocation-species-card" id="prelocation-species-card"><div class="prelocation-species-copy"><span class="prelocation-species-icon">✦</span><div><strong>Looking for a particular bird?</strong><p>Explore records of a species across Northeast India without choosing a location first.</p></div></div><button type="button" class="btn secondary" id="open-species-explorer">Explore a species</button></div>
     <div class="tab-pane active" data-pane="location">
     <div class="field">
-      <div class="location-prompt"><span class="prompt-icon">⌖</span><div><strong>Choose a place on the map</strong><span>Click anywhere inside the Northeast India boundary to explore its landscape and nearby bird records.</span></div></div>
+      <div class="location-prompt"><span class="prompt-icon">⌖</span><div><strong>Choose a place on the map</strong><span>Choose a place on the map to explore its landscape and nearby birds, or start with a species above.</span></div></div>
       <details class="coordinate-details"><summary>Enter coordinates manually <span>Optional</span></summary>
         <div class="coord-grid">
           <div><label for="latitude">Latitude</label><input id="latitude" type="number" step="any" min="-90" max="90" placeholder="e.g. 26.14" inputmode="decimal"></div>
@@ -203,7 +203,7 @@ body{background:#edf2ed}
     <div class="field">
       <label for="radius">Search radius</label>
       <div class="radius-line">
-        <select id="radius">
+        <select id="radius" class="radius-native">
           <option value="1">1 km</option>
           <option value="2">2 km</option>
           <option value="5" selected>5 km</option>
@@ -213,6 +213,12 @@ body{background:#edf2ed}
           <option value="50">50 km</option>
           <option value="100">100 km</option>
         </select>
+      </div>
+      <div class="radius-picker" id="radius-picker" aria-label="Choose search radius" hidden>
+        <div class="radius-picker-head"><span>Search area</span><strong id="radius-value">5 km</strong></div>
+        <div class="radius-options">
+          <button type="button" data-radius="1">1 km</button><button type="button" data-radius="2">2 km</button><button type="button" data-radius="5" class="active">5 km</button><button type="button" data-radius="10">10 km</button><button type="button" data-radius="20">20 km</button><button type="button" data-radius="25">25 km</button><button type="button" data-radius="50">50 km</button><button type="button" data-radius="100">100 km</button>
+        </div><p>The circle on the map updates as you choose a radius.</p>
       </div>
     </div>
 
@@ -234,17 +240,17 @@ body{background:#edf2ed}
           <div><label for="date-to">To</label><input id="date-to" type="date" value="2026-12-31"></div>
         </div>
         <div class="date-presets" data-date-presets="nearby">
-          <button class="date-preset" type="button" data-years="1">Last year</button>
-          <button class="date-preset" type="button" data-years="5">Last 5 years</button>
-          <button class="date-preset" type="button" data-years="all">All available</button>
+          <button class="date-preset" type="button" data-years="5">Recent 5 years in archive</button>
+          <button class="date-preset" type="button" data-years="10">Recent 10 years</button>
+          <button class="date-preset" type="button" data-years="all">Full archive</button>
         </div>
       </div>
-      <button class="btn" id="search-observations" type="button" disabled>Find nearby birds</button>
+      <div class="species-search-actions"><button class="btn" id="search-observations" type="button" disabled>Find nearby birds</button><button class="btn secondary" id="cancel-observation-search" type="button" hidden>Cancel search</button></div>
       <div id="observation-loading" class="loading-card" hidden>
         <div class="loading-orbit" aria-hidden="true"></div>
         <div class="loading-copy"><strong>Finding nearby birds…</strong><span id="observation-loading-message">Looking for bird records near your chosen place…</span></div>
       </div>
-      <div id="observation-status" class="result-summary" role="status" aria-live="polite">Choose a place on the map to begin.</div>
+      <div id="observation-status" class="result-summary" role="status" aria-live="polite" hidden></div>
     </section>
     <section id="observation-results" hidden aria-live="polite">
       <h2>Observed species</h2>
@@ -283,9 +289,9 @@ body{background:#edf2ed}
           <div><label for="species-date-to">To</label><input id="species-date-to" type="date" value="2026-12-31"></div>
         </div>
         <div class="date-presets" data-date-presets="species">
-          <button class="date-preset" type="button" data-years="1">Last year</button>
-          <button class="date-preset" type="button" data-years="5">Last 5 years</button>
-          <button class="date-preset" type="button" data-years="all">All available</button>
+          <button class="date-preset" type="button" data-years="5">Recent 5 years in archive</button>
+          <button class="date-preset" type="button" data-years="10">Recent 10 years</button>
+          <button class="date-preset" type="button" data-years="all">Full archive</button>
         </div>
       </div>
       <div class="species-search-actions"><button class="btn" id="species-explorer-search" type="button">Find this bird</button><button class="btn secondary" id="species-explorer-cancel" type="button" hidden>Cancel search</button></div>
@@ -306,9 +312,9 @@ body{background:#edf2ed}
 
     <div class="note tab-pane" data-pane="about">
       <strong>What this explorer will provide</strong><br>
-      Explore bird records and learn about the landscapes and wetlands around them.
-      <br><br>
-      <strong>Our sources</strong><br>Bird observations come from GBIF. Landscape information comes from GLC_FCS30D land cover and GWL_FCS30D surface water. The study area covers the eight states of Northeast India.
+      Explore bird records and learn about the landscapes and wetlands around them.<br><br>
+      <strong>Our sources</strong><br>Bird observations come from GBIF. Landscape information comes from GLC_FCS30D land cover and GWL_FCS30D surface water. The study area covers the eight states of Northeast India.<br><br>
+      <strong>Map library</strong><br>Interactive maps powered by Leaflet.
     </div>
   </aside>
 </main>
@@ -329,6 +335,7 @@ const SPECIES_STATE_BOUNDS={"Arunachal Pradesh":{west:91.3,east:97.5,south:26.4,
 const DEFAULT_ZOOM = 6;
 
 const map = L.map("map", {preferCanvas:true, zoomControl:true, maxBoundsViscosity:0.92}).setView(DEFAULT_VIEW, DEFAULT_ZOOM);
+map.attributionControl.setPrefix(false);
 const street=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{attribution:"Tiles © Esri",maxZoom:19});street.addTo(map);
 
 const statusEl = document.getElementById("status");
@@ -584,14 +591,13 @@ async function updateHabitatContext(lat,lon,radiusKm=Number(radiusInput.value)){
     const result=await queryNeighbourhood(lat,lon,radiusKm);
     if(run!==habitatQueryRun)return;
     const cells=result.found;
-    let html='<p class="habitat-muted">Habitat context within '+radiusKm+' km · '+cells.length.toLocaleString()+' active 900 m grid cells intersect the selected radius.</p>';
-    html+='<p class="habitat-muted">The summaries use area-weighted cell composition. Edge cells are included when their grid footprint intersects the radius; source pixels are not clipped exactly to the circle.</p>';
-    if(!cells.length)html+='<p class="habitat-muted">No active habitat cells intersect this radius.</p>';
+    let html="";
+    if(!cells.length)html+='<p class="habitat-muted">No habitat information is available for this search area.</p>';
     else{
-      html+=renderHabitatSource("GLC_FCS30D 2022 · Land cover",0,cells);
-      html+=renderHabitatSource("GWL_FCS30D 2022 · Wetlands",1,cells);
+      html+=renderHabitatSource("Land cover",0,cells);
+      html+=renderHabitatSource("Wetlands and surface water",1,cells);
     }
-    html+='<details class="habitat-source"><summary>Spatial lookup details</summary><p>Selected grid cell: row '+result.row+', column '+result.col+'</p><p>Habitat blocks read: '+result.blockCount+' · Projection round-trip error: '+result.roundTripErrorM.toFixed(6)+' m</p><p>Composition checks — GLC: '+result.sourceChecks[0].groups+' cells; GWL: '+result.sourceChecks[1].groups+' cells.</p></details>';
+    html+='<p class="habitat-muted habitat-method">This picture is made by combining satellite-based land-cover and wetland maps from 2022. The percentages show how much of each landscape type falls within your selected circle.</p>';
     habitatSummary.innerHTML=html;
   }catch(error){
     if(run===habitatQueryRun)habitatSummary.textContent="Habitat lookup failed: "+error.message;
@@ -727,10 +733,10 @@ async function loadObservationManifest() {
   return data;
 }
 let observationSpatialManifest = null;
-async function loadObservationSpatialManifest() {
+async function loadObservationSpatialManifest(signal=null) {
   if (observationSpatialManifest) return observationSpatialManifest;
   const response = await fetchObservationResource(
-    OBSERVATION_SPATIAL_MANIFEST_URL, "Spatial-cell manifest"
+    OBSERVATION_SPATIAL_MANIFEST_URL, "Spatial-cell manifest", signal
   );
   const data = await response.json();
   if (!data || !data.cells) throw new Error("Invalid spatial-cell manifest.");
@@ -738,7 +744,7 @@ async function loadObservationSpatialManifest() {
   return data;
 }
 
-async function loadObservationTile(entry) {
+async function loadObservationTile(entry, signal=null) {
   const base = entry.spatialCell ? OBSERVATION_SPATIAL_CELL_BASE : OBSERVATION_TILE_BASE;
   const url = base + entry.file;
   if (observationTileCache.has(url)) return observationTileCache.get(url);
@@ -748,7 +754,7 @@ async function loadObservationTile(entry) {
     // Chromium builds when reading GitHub Pages .gz response streams.
     let response;
     try {
-      response = await fetchObservationResource(url, "Observation tile");
+      response = await fetchObservationResource(url, "Observation tile", signal);
     } catch (error) {
       throw new Error("Tile request stage failed for " + entry.file + ": " + error.message);
     }
@@ -814,20 +820,25 @@ function dateMatches(item, from, to) {
   if (item.date.length===4) return Number(item.date)>=Number(from.slice(0,4)) && Number(item.date)<=Number(to.slice(0,4));
   return item.date>=from && item.date<=to;
 }
+let observationSearchController=null;
+let observationSearchRun=0;
 async function searchNearbyObservations() {
   if (!selectedPoint) {setObservationStatus("Choose a location on the map first.",true);return;}
   const from=document.getElementById("date-from").value;
   const to=document.getElementById("date-to").value;
   if (!from || !to || from>to) {setObservationStatus("Enter a valid date range.",true);return;}
+  const run=++observationSearchRun;
+  observationSearchController=new AbortController();
+  document.getElementById("cancel-observation-search").hidden=false;
   searchObservationsButton.disabled=true;
+  observationStatus.hidden=false;
   observationResults.hidden=false;
   document.getElementById("observation-loading").hidden=false;
   const loadingMessages=[
-    "Finding the observation tiles that overlap your search area…",
-    "Checking the spatial index for relevant 900 m partitions…",
-    "Reading and validating observation records…",
-    "Matching dates and calculating distances from your location…",
-    "Organising observations into species groups…"
+    "Looking for bird sightings around your chosen place…",
+    "Gathering observations from the selected dates…",
+    "Checking which birds were recorded nearby…",
+    "Putting the bird list together…"
   ];
   let loadingMessageIndex=0;
   const loadingMessage=document.getElementById("observation-loading-message");
@@ -859,7 +870,7 @@ async function searchNearbyObservations() {
     // Load the optional spatial index. If unavailable, use original tiles.
     let spatialManifest=null;
     try {
-      spatialManifest=await loadObservationSpatialManifest();
+      spatialManifest=await loadObservationSpatialManifest(observationSearchController.signal);
     } catch(error) {
       console.warn("Spatial index unavailable; falling back to original tiles.",error);
     }
@@ -910,7 +921,8 @@ async function searchNearbyObservations() {
     for (let start=0;start<loadEntries.length;start+=tileConcurrency) {
       const batch=loadEntries.slice(start,start+tileConcurrency);
       setObservationStatus("Loading observation partitions "+(completed+1)+"–"+(completed+batch.length)+" of "+loadEntries.length+"…");
-      const batchRows=await Promise.all(batch.map(entry=>loadObservationTile(entry)));
+      const batchRows=await Promise.all(batch.map(entry=>loadObservationTile(entry,observationSearchController.signal)));
+      if(run!==observationSearchRun)return;
       for (const rows of batchRows) {
         scanned+=rows.length;
         for (const raw of rows) {
@@ -955,12 +967,20 @@ async function searchNearbyObservations() {
     if(found.length>markerLimit) setObservationStatus("Search complete. Showing "+markerLimit+" of "+found.length+" record locations on the map; all records remain in the species results.");
     else setObservationStatus("Search complete · "+found.length.toLocaleString()+" matching records.");
   } catch(error) {
-    setObservationStatus("Observation search failed: "+error.message,true);
-    observationSummary.textContent="The search could not be completed.";
+    if(error.name==="AbortError"||run!==observationSearchRun){
+      setObservationStatus("Search cancelled.");
+    }else{
+      setObservationStatus("Observation search failed: "+error.message,true);
+      observationSummary.textContent="The search could not be completed.";
+    }
   } finally {
     clearInterval(loadingTicker);
-    document.getElementById("observation-loading").hidden=true;
-    searchObservationsButton.disabled=false;
+    if(run===observationSearchRun){
+      document.getElementById("observation-loading").hidden=true;
+      document.getElementById("cancel-observation-search").hidden=true;
+      searchObservationsButton.disabled=false;
+      observationSearchController=null;
+    }
   }
 }
 function sortSpeciesGroups(groups, mode) {
@@ -1032,6 +1052,16 @@ function showSpeciesOccurrences(group) {
   if(group.records.length) map.fitBounds(L.latLngBounds(group.records.map(item=>[item.lat,item.lon])).pad(0.15),{maxZoom:12});
 }
 searchObservationsButton.addEventListener("click",searchNearbyObservations);
+document.getElementById("cancel-observation-search").addEventListener("click",()=>{
+  if(!observationSearchController)return;
+  observationSearchRun++;
+  observationSearchController.abort();
+  observationSearchController=null;
+  document.getElementById("observation-loading").hidden=true;
+  document.getElementById("cancel-observation-search").hidden=true;
+  searchObservationsButton.disabled=false;
+  setObservationStatus("Search cancelled.");
+});
 
 
 const speciesSearchInput=document.getElementById("species-search-input");
@@ -1213,7 +1243,16 @@ prepareSpeciesExplorer().catch(error=>setSpeciesExplorerStatus("Species list cou
 
 
 
+function syncRadiusPicker(){
+  document.getElementById("radius-value").textContent=radiusInput.value+" km";
+  document.querySelectorAll("#radius-picker [data-radius]").forEach(button=>{
+    const active=Number(button.dataset.radius)===Number(radiusInput.value);
+    button.classList.toggle("active",active);
+    button.setAttribute("aria-pressed",String(active));
+  });
+}
 function updateRadius() {
+  syncRadiusPicker();
   if (!selectedPoint || !radiusCircle) return;
   radiusCircle.setRadius(Number(radiusInput.value) * 1000);
 }
@@ -1234,6 +1273,8 @@ function chooseLocation(lat, lon, zoom) {
   document.querySelectorAll(".tab-pane").forEach(pane=>pane.classList.toggle("active",pane.dataset.pane==="landscape"));
   document.querySelectorAll(".explorer-tab[data-view]").forEach(tab=>{tab.classList.toggle("active",tab.dataset.view==="landscape");tab.setAttribute("aria-selected",String(tab.dataset.view==="landscape"));});
   document.getElementById("radius").disabled = false;
+  document.getElementById("radius-picker").hidden = false;
+  syncRadiusPicker();
   latInput.value = lat.toFixed(6);
   lonInput.value = lon.toFixed(6);
 
@@ -1267,6 +1308,7 @@ function clearLocation() {
   document.querySelectorAll(".explorer-tab[data-view]").forEach(tab=>{tab.classList.remove("active");tab.setAttribute("aria-selected","false");});
   document.querySelectorAll(".tab-pane").forEach(pane=>pane.classList.toggle("active",pane.dataset.pane==="location"));
   document.getElementById("radius").disabled = true;
+  document.getElementById("radius-picker").hidden = true;
   searchObservationsButton.disabled = true;
   observationResults.hidden = true;
   observationMarkerLayer.clearLayers();
@@ -1282,6 +1324,11 @@ document.getElementById("apply-coordinates").addEventListener("click", () => {
   chooseLocation(Number(latInput.value), Number(lonInput.value), true);
 });
 document.getElementById("clear-location").addEventListener("click", clearLocation);
+document.querySelectorAll("#radius-picker [data-radius]").forEach(button=>button.addEventListener("click",()=>{
+  if(!selectedPoint)return;
+  radiusInput.value=button.dataset.radius;
+  radiusInput.dispatchEvent(new Event("change",{bubbles:true}));
+}));
 radiusInput.addEventListener("change",()=>{
   updateRadius();
   if(selectedPoint){
