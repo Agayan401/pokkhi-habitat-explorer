@@ -192,7 +192,7 @@ body{background:#edf2ed}
 .habitat-legend li b{font-variant-numeric:tabular-nums;color:#315744}
 .legend-swatch{width:9px;height:9px;border-radius:2px}
 @media(max-width:420px){.habitat-chart-wrap{grid-template-columns:1fr}.habitat-pie{width:160px}.habitat-legend{max-height:230px}}
-</style>
+.date-precision{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:10px 0}.date-precision-option{padding:8px 5px;border:1px solid #dce7df;border-radius:8px;background:#f7faf7;color:#496252;font-size:10px;font-weight:700;cursor:pointer}.date-precision-option.active{background:#1f5942;color:#fff;border-color:#1f5942}.calendar-card{padding:10px;border:1px solid #dbe5dd;border-radius:11px;background:#fff;min-width:0}.calendar-controls{display:grid;grid-template-columns:.8fr 1.2fr;gap:5px;margin:8px 0}.calendar-controls input,.calendar-controls select{min-width:0;width:100%;padding:8px 5px;border:1px solid #ccd8d0;border-radius:7px;font-size:11px}.calendar-weekdays,.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}.calendar-weekdays{margin:9px 0 5px;color:#829087;font-size:9px;font-weight:700}.calendar-days button{border:0;border-radius:7px;background:transparent;color:#314d3d;padding:7px 0;font-size:10px;cursor:pointer}.calendar-days button:hover{background:#e7f1e9}.calendar-days button.selected{background:#1f5942;color:white;font-weight:800}.calendar-days button:disabled{opacity:.22;cursor:default}.calendar-days .empty{min-height:28px}.calendar-card>label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#718076}.note h2,.note h3{color:#245b46;margin:18px 0 8px}.note p{text-align:justify;line-height:1.65}.note li{margin:7px 0;line-height:1.55}.note a{color:#245b46;font-weight:650}</style>
 </head>
 <body>
 <header class="top">
@@ -251,9 +251,10 @@ body{background:#edf2ed}
       <div class="field">
         <details class="date-entry"><summary>Enter dates</summary><div class="date-range-picker">
           <p class="date-range-help">Choose a year to begin. Month and day are optional, so you can search by year, month or exact date.</p>
+          <div class="date-precision" role="group" aria-label="Date precision"><button type="button" class="date-precision-option active" data-precision="year">Year only</button><button type="button" class="date-precision-option" data-precision="month">Year + month</button><button type="button" class="date-precision-option" data-precision="day">Full date</button></div>
           <div class="date-grid date-range-card">
-            <div><label>From</label><div class="date-selects"><input id="date-from-year" type="number" inputmode="numeric" step="1" placeholder="Year" aria-label="From year"><select id="date-from-month" aria-label="From month"><option value="">Any month</option></select><select id="date-from-day" aria-label="From day"><option value="">Any day</option></select></div></div>
-            <div><label>To</label><div class="date-selects"><input id="date-to-year" type="number" inputmode="numeric" step="1" placeholder="Year" aria-label="To year"><select id="date-to-month" aria-label="To month"><option value="">Any month</option></select><select id="date-to-day" aria-label="To day"><option value="">Any day</option></select></div></div>
+            <div class="calendar-card"><label>From</label><div class="calendar-controls"><input id="date-from-year" type="number" inputmode="numeric" step="1" placeholder="Year" aria-label="From year"><select id="date-from-month" aria-label="From month"><option value="">Select month</option></select></div><div class="calendar-weekdays"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div id="date-from-calendar" class="calendar-days"></div><select id="date-from-day" aria-label="From day" hidden><option value="">Any day</option></select></div>
+            <div class="calendar-card"><label>To</label><div class="calendar-controls"><input id="date-to-year" type="number" inputmode="numeric" step="1" placeholder="Year" aria-label="To year"><select id="date-to-month" aria-label="To month"><option value="">Select month</option></select></div><div class="calendar-weekdays"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div id="date-to-calendar" class="calendar-days"></div><select id="date-to-day" aria-label="From day" hidden><option value="">Any day</option></select></div>
           </div>
         </div></details>
         <div class="date-presets" data-date-presets="location-records">
@@ -343,11 +344,23 @@ body{background:#edf2ed}
     </section>
 
     <div class="note tab-pane" data-pane="about">
-      <strong>What this explorer will provide</strong><br>
-      Explore bird records and learn about the landscapes and wetlands around them.<br><br>
-      <strong>Our sources</strong><br>Bird observations come from GBIF. Landscape information comes from GLC_FCS30D land cover and GWL_FCS30D surface water. The study area covers the eight states of Northeast India.<br><br>
-      <strong>Map library</strong><br>Interactive maps powered by Leaflet.<br><br>
-      <strong>State boundaries</strong><br>geoBoundaries (DataMeet India community and Election Commission of India), India ADM1, 2011; CC BY 2.5 India. <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener">geoBoundaries</a>.
+      <h2>About Pokkhi Habitat Explorer</h2>
+      <p><strong>Pokkhi Habitat Explorer</strong> brings together bird-occurrence information, satellite-derived land cover and wetland information, and administrative boundaries to help explore the ecological settings in which birds have been recorded across Northeast India.</p>
+      <h3>How the explorer is assembled</h3>
+      <p><strong>Bird observations.</strong> Occurrence records are sourced from the Global Biodiversity Information Facility (GBIF). The source download was filtered to retain records under CC0 1.0 or CC BY 4.0, with coordinates required and records flagged for geospatial issues excluded. Records were prepared for this explorer, linked to the Pokkhi taxonomic catalogue where possible, and organised into spatial tiles so searches can retrieve records for a selected place, radius and date range. These are recorded observations, not a complete inventory or proof of species absence.</p>
+      <p><strong>Land cover.</strong> Landscape composition is derived from GLC_FCS30D. Land-cover classes are intersected with the selected search area and summarized by their represented area.</p>
+      <p><strong>Wetlands and surface water.</strong> Wetland and surface-water context is derived from GWL_FCS30D and summarized separately, providing a complementary view of the landscape.</p>
+      <p><strong>Spatial framework.</strong> The study area covers the eight states of Northeast India. Administrative boundaries are based on geoBoundaries, India ADM1 (2011), with boundary information also attributed to the DataMeet India community and the Election Commission of India. The map interface uses Leaflet; coordinate transformations use Proj4js, and compressed data are decoded with pako.</p>
+      <h3>Interpreting the results</h3>
+      <p>Habitat percentages describe mapped composition within the selected circle and are calculated from the classified area available in the underlying grids. Coverage indicates how much of the search area has valid mapped information. Habitat descriptions are ecological context, not definitive habitat requirements or automatic filters for identifying birds. Observation density reflects available records and sampling effort, not necessarily true abundance.</p>
+      <h3>Data sources and credits</h3>
+      <ul>
+        <li><strong>Bird occurrence data:</strong> GBIF.org (27 November 2026), GBIF Occurrence Download. Download DOI: <em>insert the DOI from the original download confirmation before publication.</em> Download filtered to CC0 1.0 and CC BY 4.0; coordinates required; geospatial issues excluded. Please consult the download citation and contributing dataset publishers for source-level attribution.</li>
+        <li><strong>Land cover:</strong> GLC_FCS30D global land-cover dataset.</li>
+        <li><strong>Wetlands and surface water:</strong> GWL_FCS30D dataset.</li>
+        <li><strong>Administrative boundaries:</strong> geoBoundaries, India ADM1 (2011), CC BY 2.5 India; DataMeet India community and Election Commission of India. <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener">geoBoundaries</a>.</li>
+        <li><strong>Map and software libraries:</strong> Leaflet, Proj4js and pako.</li>
+      </ul>
     </div>
   </aside>
 </main>
