@@ -346,7 +346,8 @@ body{background:#edf2ed}
       <strong>What this explorer will provide</strong><br>
       Explore bird records and learn about the landscapes and wetlands around them.<br><br>
       <strong>Our sources</strong><br>Bird observations come from GBIF. Landscape information comes from GLC_FCS30D land cover and GWL_FCS30D surface water. The study area covers the eight states of Northeast India.<br><br>
-      <strong>Map library</strong><br>Interactive maps powered by Leaflet.
+      <strong>Map library</strong><br>Interactive maps powered by Leaflet.<br><br>
+      <strong>State boundaries</strong><br>geoBoundaries (DataMeet India community and Election Commission of India), India ADM1, 2011; CC BY 2.5 India. <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener">geoBoundaries</a>.
     </div>
   </aside>
 </main>
@@ -1313,6 +1314,8 @@ function setSpeciesExplorerScope(mode){
   if(speciesExplorerLocationMarker){map.removeLayer(speciesExplorerLocationMarker);speciesExplorerLocationMarker=null;}
   if(speciesExplorerRadiusCircle){map.removeLayer(speciesExplorerRadiusCircle);speciesExplorerRadiusCircle=null;}
   if(selectedSpeciesStateLayer){selectedSpeciesStateLayer.setStyle({color:"#64796c",weight:1.1,opacity:.8,fillColor:"#aebdb1",fillOpacity:.035});selectedSpeciesStateLayer=null;}
+  speciesExplorerMarkers.clearLayers();
+  speciesExplorerResults.hidden=true;
   if(mode==="state"){
     speciesExplorerPoint=null;
     if(marker){map.removeLayer(marker);marker=null;}
@@ -1471,6 +1474,7 @@ async function loadBoundary() {
     const stateResponse=await fetch("data/boundary/northeast_india_states.geojson",{cache:"no-cache"});
     if(!stateResponse.ok)throw new Error("State boundaries could not be loaded.");
     const stateGeoJSON=await stateResponse.json();
+    if(stateGeoJSON.type!=="FeatureCollection"||stateGeoJSON.features.length!==8)throw new Error("Expected all eight Northeast state boundaries.");
     stateBoundaryLayer=L.geoJSON(stateGeoJSON,{
       style:{color:"#64796c",weight:1.1,opacity:.8,fillColor:"#aebdb1",fillOpacity:.035},
       onEachFeature:(feature,layer)=>layer.bindTooltip(feature.properties?.shapeName||"",{sticky:true})
