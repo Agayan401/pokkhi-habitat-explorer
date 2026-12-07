@@ -328,7 +328,7 @@ body{background:#edf2ed}
         <h3 style="font-size:13px;margin:14px 0 5px">State-wise records</h3>
         <ul id="species-state-counts" class="state-counts"></ul>
         <h3 style="font-size:13px;margin:14px 0 5px">Occurrence records</h3>
-        <p class="intro">All matching records are listed for state searches. Location searches highlight up to 1,000 places with the most observations.</p>
+        <p class="intro" id="species-records-help">All matching records are listed for state searches. Location searches highlight up to 1,000 places with the most observations.</p>
         <ol id="species-explorer-records" class="species-explorer-records"></ol>
       </div>
     </section>
@@ -1533,7 +1533,7 @@ map.on("click", event => {
     speciesExplorerLocationPicking=true;
     if(speciesExplorerLocationMarker)map.removeLayer(speciesExplorerLocationMarker);
     if(speciesExplorerRadiusCircle)map.removeLayer(speciesExplorerRadiusCircle);
-    speciesExplorerLocationMarker=L.marker([speciesExplorerPoint.lat,speciesExplorerPoint.lon]).addTo(map).bindPopup("<strong>Species search location</strong>").openPopup();
+    speciesExplorerLocationMarker=L.marker([speciesExplorerPoint.lat,speciesExplorerPoint.lon]).addTo(map);
     speciesExplorerRadiusCircle=L.circle([speciesExplorerPoint.lat,speciesExplorerPoint.lon],{radius:Number(radiusInput.value)*1000,color:"#245d46",weight:2,fillColor:"#65a985",fillOpacity:.13}).addTo(map);
     document.getElementById("radius-field").hidden=false;
     document.getElementById("radius-picker").hidden=false;
