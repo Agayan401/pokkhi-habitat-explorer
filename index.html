@@ -249,6 +249,14 @@ body{background:#edf2ed}
     <div id="welcome-home-message"><h2 class="welcome-title">Welcome to Pokkhi EcoExplorer</h2>
     <p class="welcome-copy">Explore where birds have been recorded across Northeast India, and discover the habitats and wetlands around a selected place. Start with a location to explore its landscape and bird records, or choose a species to trace its recorded distribution.</p></div>
 
+    <div class="prelocation-species-card" id="prelocation-species-card">
+      <div class="prelocation-species-copy"><span class="prelocation-species-icon">⌕</span><div><strong>Explore a species</strong><p>Search the bird catalogue and explore its recorded distribution.</p></div></div>
+      <div class="home-species-search-wrap">
+        <input id="home-species-search-input" type="search" placeholder="Search English, scientific or Assamese name…" autocomplete="off" aria-label="Search for a bird species">
+        <div id="home-species-search-suggestions" class="species-search-suggestions" hidden></div>
+      </div>
+    </div>
+
     <section class="home-location-card" id="home-location-card">
       <div class="tab-pane active" data-pane="location">
       <div class="location-message"><span class="location-message-icon">⌖</span><div><strong>Or choose a place on the map</strong><p>Click anywhere inside the Northeast India boundary to explore the landscape and bird records in the surrounding area.</p></div></div>
@@ -264,13 +272,7 @@ body{background:#edf2ed}
 
       </div>
     </section>
-    <div class="prelocation-species-card" id="prelocation-species-card">
-      <div class="prelocation-species-copy"><span class="prelocation-species-icon">⌕</span><div><strong>Explore a species</strong><p>Search the bird catalogue and explore its recorded distribution.</p></div></div>
-      <div class="home-species-search-wrap">
-        <input id="home-species-search-input" type="search" placeholder="Search English, scientific or Assamese name…" autocomplete="off" aria-label="Search for a bird species">
-        <div id="home-species-search-suggestions" class="species-search-suggestions" hidden></div>
-      </div>
-    </div>    <div class="field" id="radius-field" hidden>
+    <div class="field" id="radius-field" hidden>
       <label for="radius">Search radius</label>
       <div class="radius-picker" id="radius-picker" aria-label="Choose search radius" hidden>
         <div class="radius-picker-head"><label for="radius">Search radius</label><strong id="radius-value">5 km</strong></div>
@@ -1879,15 +1881,18 @@ async function loadBoundary() {
           if(status)status.textContent="Preparing habitat map…";
           // Let Leaflet finish its first layout pass before requesting raster
           // tiles. Reattaching after the animated zoom avoids a stale tile grid.
-          map.setZoom(Math.min(14,fittedZoom+0.5),{animate:true,duration:0.45});
+          const targetZoom=Math.min(14,fittedZoom+0.5);
           const attachHabitatTiles=()=>{
             if(activeBaseMap!=="habitat")return;
-            if(map.hasLayer(habitatMapLayer))map.removeLayer(habitatMapLayer);
-            habitatMapLayer.addTo(map);
+            if(!map.hasLayer(habitatMapLayer))habitatMapLayer.addTo(map);
             habitatMapLayer.redraw();
           };
-          map.once("zoomend",attachHabitatTiles);
-          setTimeout(attachHabitatTiles,700);
+          if(Math.abs(map.getZoom()-targetZoom)<0.001){
+            attachHabitatTiles();
+          }else{
+            map.once("zoomend",attachHabitatTiles);
+            map.setZoom(targetZoom,{animate:true,duration:0.45});
+          }
         }
       }));
     }
