@@ -316,9 +316,10 @@ body{background:#edf2ed}
       <div class="field">
         <details class="date-entry"><summary>Enter dates</summary><div class="date-range-picker">
           <p class="date-range-help">Choose a year to begin. Month and day are optional, so you can search by year, month or exact date.</p>
+          <div class="date-precision" role="group" aria-label="Date precision"><button type="button" class="date-precision-option active" data-precision="year">Year only</button><button type="button" class="date-precision-option" data-precision="month">Year + month</button><button type="button" class="date-precision-option" data-precision="day">Full date</button></div>
           <div class="date-grid date-range-card">
-            <div><label>From</label><div class="date-selects"><input id="species-date-from-year" type="number" inputmode="numeric" step="1" placeholder="Year" aria-label="From year"><select id="species-date-from-month" aria-label="From month"><option value="">Any month</option></select><select id="species-date-from-day" aria-label="From day"><option value="">Any day</option></select></div></div>
-            <div><label>To</label><div class="date-selects"><input id="species-date-to-year" type="number" inputmode="numeric" step="1" placeholder="Year" aria-label="To year"><select id="species-date-to-month" aria-label="To month"><option value="">Any month</option></select><select id="species-date-to-day" aria-label="To day"><option value="">Any day</option></select></div></div>
+            <div class="calendar-card"><label>From</label><div class="calendar-controls"><input id="species-date-from-year" type="number" inputmode="numeric" step="1" placeholder="Year" aria-label="From year"><select id="species-date-from-month" aria-label="From month"><option value="">Select month</option></select></div><div class="calendar-weekdays"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div id="species-date-from-calendar" class="calendar-days"></div><select id="species-date-from-day" aria-label="From day" hidden><option value="">Any day</option></select></div>
+            <div class="calendar-card"><label>To</label><div class="calendar-controls"><input id="species-date-to-year" type="number" inputmode="numeric" step="1" placeholder="Year" aria-label="To year"><select id="species-date-to-month" aria-label="To month"><option value="">Select month</option></select></div><div class="calendar-weekdays"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div id="species-date-to-calendar" class="calendar-days"></div><select id="species-date-to-day" aria-label="To day" hidden><option value="">Any day</option></select></div>
           </div>
         </div></details>
         <div class="date-presets" data-date-presets="species">
@@ -755,7 +756,7 @@ function applyObservationDateBounds(manifest){
 const DATE_MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 let datePrecision="year";
 function renderCalendar(prefix,side){
-  if(prefix!=="date")return;
+  
   const year=document.getElementById(prefix+"-"+side+"-year"),month=document.getElementById(prefix+"-"+side+"-month"),day=document.getElementById(prefix+"-"+side+"-day"),grid=document.getElementById(prefix+"-"+side+"-calendar");
   grid.innerHTML="";
   const y=Number(year.value),m=Number(month.value);
@@ -773,14 +774,14 @@ function renderCalendar(prefix,side){
 function applyDatePrecision(mode){
   datePrecision=mode;
   document.querySelectorAll(".date-precision-option").forEach(button=>button.classList.toggle("active",button.dataset.precision===mode));
-  for(const side of ["from","to"]){
-    const month=document.getElementById("date-"+side+"-month"),day=document.getElementById("date-"+side+"-day");
+  for(const prefix of ["date","species-date"])for(const side of ["from","to"]){
+    const month=document.getElementById(prefix+"-"+side+"-month"),day=document.getElementById(prefix+"-"+side+"-day");
     month.disabled=mode==="year";day.disabled=mode!=="day";
     if(mode==="year"){month.value="";day.value="";}
     else if(mode==="month")day.value="";
-    renderCalendar("date",side);
+    renderCalendar(prefix,side);
   }
-  updateObservationSearchButtonState();
+  updateObservationSearchButtonState();updateSpeciesExplorerButtonState();
 }
 function setupDateEndpoint(prefix,side,defaultYear){
   const year=document.getElementById(prefix+"-"+side+"-year");
@@ -796,12 +797,12 @@ function setupDateEndpoint(prefix,side,defaultYear){
       if(old&&Number(old)<=count)day.value=old;
     }
     renderCalendar(prefix,side);
-    if(prefix==="date")updateObservationSearchButtonState();
+    if(prefix==="date")updateObservationSearchButtonState();else updateSpeciesExplorerButtonState();
   }
   year.addEventListener("change",refreshDays);month.addEventListener("change",refreshDays);
   year.addEventListener("input",()=>{if(year.value.length>4)year.value=year.value.slice(0,4);});
   year.addEventListener("change",()=>{if(year.value)year.value=String(Math.max(observationDateBounds.minYear,Math.min(observationDateBounds.maxYear,Number(year.value))));refreshDays();});
-  if(prefix==="date"){month.addEventListener("change",()=>{if(datePrecision==="year")applyDatePrecision("month");});renderCalendar(prefix,side);}
+  month.addEventListener("change",()=>{if(datePrecision==="year")applyDatePrecision("month");});renderCalendar(prefix,side);
 }
 function endpointDate(prefix,side,isEnd){
   const year=document.getElementById(prefix+"-"+side+"-year").value;
