@@ -277,8 +277,8 @@ body{background:#edf2ed}
       <h2>Species Explorer</h2>
       <p class="intro">See where this bird has been recorded across Northeast India.</p>
       <div class="field">
-        <label for="species-search-input">Select a species (common or scientific name)</label>
-        <input id="species-search-input" placeholder="Type at least 2 letters…" autocomplete="off">
+        <label for="species-search-input">Search species by English, scientific or Assamese name</label>
+        <input id="species-search-input" placeholder="Type an English or Assamese name…" autocomplete="off">
         <div id="species-search-suggestions" class="species-search-suggestions" hidden></div>
       </div>
       <div class="species-scope-chooser">
@@ -1207,20 +1207,121 @@ async function loadRegionalNames(){
   regionalNameMap=new Map(data.species.filter(item=>item.canonicalScientificName).map(item=>[item.canonicalScientificName,item]));
   return regionalNameMap;
 }
+function normalizeSpeciesQuery(text){return String(text||"").toLocaleLowerCase().trim();}
+function romanizeAssamese(text){
+  if(!text)return "";
+  const consonants={"ক":"k","খ":"kh","গ":"g","ঘ":"gh","ঙ":"ng","চ":"ch","ছ":"chh","জ":"j","ঝ":"jh","ঞ":"n","ট":"t","ঠ":"th","ড":"d","ঢ":"dh","ণ":"n","ত":"t","থ":"th","দ":"d","ধ":"dh","ন":"n","প":"p","ফ":"ph","ব":"b","ভ":"bh","ম":"m","য":"j","য়":"y","ৰ":"r","ল":"l","শ":"sh","ষ":"sh","স":"s","হ":"h"};
+  const vowels={"অ":"a","আ":"a","ই":"i","ঈ":"i","উ":"u","ঊ":"u","এ":"e","ঐ":"oi","ও":"o","ঔ":"ou"};
+  const vowelSigns={"া":"a","ি":"i","ী":"i","ু":"u","ূ":"u","ে":"e","ৈ":"oi","ো":"o","ৌ":"ou"};
+  let result="";
+  for(let i=0;i<text.length;i++){
+    const ch=text[i];
+    if(vowels[ch]){result+=vowels[ch];continue;}
+    if(consonants[ch]){
+      let roman=consonants[ch],next=text[i+1];
+      if(vowelSigns[next]){roman+=vowelSigns[next];i++;}
+      else if(next==="্"){i++;}
+      else roman+="a";
+      result+=roman;continue;
+    }
+    if(ch==="ং"){result+="ng";continue;}
+    if(ch==="ঁ"){result+="n";continue;}
+    if(ch==="ঃ"){result+="h";continue;}
+    result+=ch;
+  }
+  return normalizeSpeciesQuery(result);
+}
+function normalizeSpeciesRoman(text){
+  if(!text)return "";
+  return String(text).toLocaleLowerCase().replace(/aa/g,"a").replace(/ee/g,"i").replace(/ii/g,"i").replace(/oo/g,"u").replace(/o/g,"a").replace(/e/g,"i").replace(/kh/g,"k").replace(/gh/g,"g").replace(/chh/g,"ch").replace(/jh/g,"j").replace(/th/g,"t").replace(/dh/g,"d").replace(/bh/g,"b").replace(/ph/g,"f").replace(/sh/g,"h").replace(/x/g,"h").replace(/s/g,"h").replace(/(.)\1+/g,"$1");
+}
+function speciesSearchTokens(text){
+  return normalizeSpeciesRoman(normalizeSpeciesQuery(text)).replace(/[\/,()\-]/g," ").replace(/\s+/g," ").trim().split(" ").filter(Boolean);
+}
+function splitSpeciesCompound(word){
+  const parts=[],endings=["fisher","bill","bird","pecker","throat","breasted","tailed","headed","backed","winged","bellied","crowned","naped","eared","eyed","footed"];
+  endings.forEach(ending=>{if(word.length>ending.length&&word.endsWith(ending)){const prefix=word.slice(0,-ending.length);if(prefix.length>1)parts.push(prefix);parts.push(ending);}});
+  return parts;
+}
+function buildSpeciesSearchIndex(bird){
+  const index={english:{full:[],words:[],compounds:[]},scientific:{full:[],words:[],compounds:[]},assamese:{full:[],words:[]},roman:{full:[],words:[]}};
+  const addEnglish=(value,target=index.english)=>{
+    const name=normalizeSpeciesQuery(value);if(!name)return;
+    target.full.push(normalizeSpeciesRoman(name));
+    speciesSearchTokens(name).forEach(word=>{target.words.push(word);splitSpeciesCompound(word).forEach(part=>target.compounds.push(part));});
+  };
+  [bird.common_name,bird.regionalNames?.name,bird.regionalNames?.displayName,bird.regionalNames?.approvedTargetName].forEach(name=>addEnglish(name));
+  addEnglish(bird.scientific_name,index.scientific);
+  const assamese=bird.regionalNames?.assameseName||"";
+  if(assamese){index.assamese.full.push(normalizeSpeciesQuery(assamese));speciesSearchTokens(assamese).forEach(word=>index.assamese.words.push(word));}
+  const romanValues=[bird.regionalNames?.assameseTransliteration,romanizeAssamese(assamese)].filter(Boolean);
+  romanValues.forEach(value=>{
+    const roman=normalizeSpeciesRoman(value);index.roman.full.push(roman);
+    speciesSearchTokens(value).forEach(word=>index.roman.words.push(normalizeSpeciesRoman(word)));
+  });
+  return index;
+}
+function scoreSpeciesSearch(bird,rawQuery){
+  if(!rawQuery)return 1;
+  const direct=normalizeSpeciesQuery(rawQuery),query=normalizeSpeciesRoman(direct),queryWords=speciesSearchTokens(rawQuery);
+  const idx=bird.searchIndex;let score=0;
+  [idx.english,idx.scientific].forEach(group=>group.full.forEach(name=>{
+    if(name===query)score=Math.max(score,100);
+    else if(name.startsWith(query))score=Math.max(score,90);
+    else if(name.includes(query))score=Math.max(score,50);
+  }));
+  [idx.english,idx.scientific].forEach(group=>{
+    group.words.forEach(word=>queryWords.forEach(q=>{if(word===q)score+=40;else if(word.startsWith(q))score+=30;else if(word.includes(q))score+=15;}));
+    group.compounds.forEach(word=>queryWords.forEach(q=>{if(word===q)score+=35;else if(word.startsWith(q))score+=25;else if(word.includes(q))score+=10;}));
+  });
+  idx.assamese.full.forEach(name=>{if(name.includes(direct))score=Math.max(score,60);});
+  idx.assamese.words.forEach(word=>{if(word.includes(direct))score=Math.max(score,60);});
+  idx.roman.full.forEach(name=>{if(name===query)score=Math.max(score,95);else if(name.startsWith(query))score=Math.max(score,88);else if(name.includes(query))score=Math.max(score,60);});
+  idx.roman.words.forEach(word=>queryWords.forEach(q=>{if(word===q)score=Math.max(score,85);else if(word.startsWith(q))score=Math.max(score,75);else if(word.includes(q))score=Math.max(score,45);}));
+  return score;
+}
+function findMatchingSpecies(entries,query){
+  if(!normalizeSpeciesQuery(query))return entries;
+  return entries.map(bird=>({bird,score:scoreSpeciesSearch(bird,query)})).filter(x=>x.score>0)
+    .sort((a,b)=>b.score-a.score||(a.bird.common_name||"").localeCompare(b.bird.common_name||"","en",{sensitivity:"base"}))
+    .map(x=>x.bird);
+}
 async function prepareSpeciesExplorer(){
   const [speciesMap,regionalNames]=await Promise.all([loadTaxonSpeciesMap(),loadRegionalNames()]);
   const entries=Object.entries(speciesMap).map(([taxon,info])=>({taxon,...info,regionalNames:regionalNames.get(info.scientific_name)||null}));
+  entries.forEach(item=>{item.searchIndex=buildSpeciesSearchIndex(item);});
   entries.sort((a,b)=>(a.common_name||a.scientific_name).localeCompare(b.common_name||b.scientific_name));
-  function choose(item){speciesExplorerSelection=item;speciesSearchInput.value=(item.common_name||item.scientific_name)+" — "+item.scientific_name;speciesSearchOptions.hidden=true;const regional=item.regionalNames;const display=document.getElementById("species-regional-display");display.hidden=!regional;display.innerHTML=regional?'<strong>'+escapeHtml(regional.assameseName)+'</strong><span>Assamese · '+escapeHtml(regional.assameseTransliteration)+'</span>':"";setSpeciesExplorerStatus("Selected: "+(item.common_name||item.scientific_name)+" ("+item.scientific_name+")."+(regional?" Regional name available.":""));updateSpeciesExplorerButtonState();}
-  speciesSearchInput.addEventListener("input",()=>{
-    speciesExplorerSelection=null;updateSpeciesExplorerButtonState();const q=speciesSearchInput.value.trim().toLocaleLowerCase();speciesSearchOptions.innerHTML="";
-    if(q.length<2){speciesSearchOptions.hidden=true;return;}
-    const matches=entries.filter(x=>(x.common_name||"").toLocaleLowerCase().includes(q)||(x.scientific_name||"").toLocaleLowerCase().includes(q)).slice(0,10);
-    if(!matches.length){speciesSearchOptions.hidden=true;return;}
+  function choose(item){
+    speciesExplorerSelection=item;
+    speciesSearchInput.value=(item.common_name||item.scientific_name)+" — "+item.scientific_name;
+    speciesSearchOptions.hidden=true;
+    const regional=item.regionalNames,display=document.getElementById("species-regional-display");
+    display.hidden=!regional;
+    display.innerHTML=regional?'<strong>'+escapeHtml(regional.assameseName)+'</strong><span>Assamese · '+escapeHtml(regional.assameseTransliteration)+'</span>':"";
+    setSpeciesExplorerStatus("Selected: "+(item.common_name||item.scientific_name)+" ("+item.scientific_name+")."+(regional?" Regional name available.":""));
+    updateSpeciesExplorerButtonState();
+  }
+  function renderSuggestions(query){
+    speciesExplorerSelection=null;updateSpeciesExplorerButtonState();speciesSearchOptions.innerHTML="";
+    if(query.trim().length<2){speciesSearchOptions.hidden=true;return [];}
+    const matches=findMatchingSpecies(entries,query).slice(0,5);
+    if(!matches.length){speciesSearchOptions.hidden=true;return [];}
     speciesSearchOptions.innerHTML=matches.map(x=>'<button type="button" class="species-suggestion"><strong>'+escapeHtml(x.common_name||x.scientific_name)+'</strong>'+(x.regionalNames?'<span class="regional-name">'+escapeHtml(x.regionalNames.assameseName)+' · '+escapeHtml(x.regionalNames.assameseTransliteration)+'</span>':'')+'<span>'+escapeHtml(x.scientific_name)+'</span></button>').join("");
-    speciesSearchOptions.hidden=false;speciesSearchOptions.querySelectorAll("button").forEach((b,i)=>b.addEventListener("click",()=>choose(matches[i])));
+    speciesSearchOptions.hidden=false;
+    speciesSearchOptions.querySelectorAll("button").forEach((button,i)=>button.addEventListener("click",()=>choose(matches[i])));
+    return matches;
+  }
+  speciesSearchInput.addEventListener("input",()=>renderSuggestions(speciesSearchInput.value));
+  speciesSearchInput.addEventListener("keydown",event=>{
+    if(event.key==="Enter"&&!speciesSearchOptions.hidden){
+      const first=speciesSearchOptions.querySelector("button");
+      if(first){event.preventDefault();first.click();}
+    }
+    if(event.key==="Escape")speciesSearchOptions.hidden=true;
   });
-  document.addEventListener("click",e=>{if(!speciesSearchInput.contains(e.target)&&!speciesSearchOptions.contains(e.target))speciesSearchOptions.hidden=true;});
+  document.addEventListener("click",event=>{
+    if(!speciesSearchInput.contains(event.target)&&!speciesSearchOptions.contains(event.target))speciesSearchOptions.hidden=true;
+  });
 }
 let speciesCacheDbPromise=null;
 function openSpeciesCacheDb(){
