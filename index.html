@@ -147,6 +147,13 @@ body{background:#edf2ed}
 @media(max-width:680px){html,body{height:auto;min-height:100%;overflow:auto}.top{height:68px;padding:10px 15px}.brand h1{font-size:18px}.brand p{font-size:11px}.app{display:flex;flex-direction:column;height:auto;min-height:calc(100dvh - 68px)}.map-wrap{height:44dvh;min-height:300px;flex:0 0 44dvh}.panel{height:auto;max-height:none;overflow:visible;border-left:0;border-top:1px solid #dbe5dd;padding:17px 15px 25px;box-shadow:0 -6px 20px #183c300c}.explorer-tabs{position:sticky;top:0;z-index:5;background:#fff;padding:8px 0 12px;margin-bottom:16px}.map-hint{font-size:10px;max-width:calc(100% - 28px)}}
 @media(max-width:420px){.version{display:none}.panel{padding:14px 12px 22px}.explorer-tab{padding:9px 11px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* Initial state: location is the only available destination */
+.explorer-tab:disabled{opacity:.42;cursor:not-allowed;background:#f5f7f5;color:#89968d}
+.location-current{cursor:default;user-select:none}
+#status[hidden]{display:none!important}
+.leaflet-control-attribution img{display:none!important}
+.leaflet-control-attribution{font-size:10px!important}
+@media(min-width:681px){.panel{width:100%}}
 </style>
 </head>
 <body>
@@ -166,7 +173,7 @@ body{background:#edf2ed}
     <h2>Choose a location</h2>
     <p class="intro">Select a point on the map or enter coordinates. The official Northeast India boundary is used to validate the selected location.</p>
 
-    <nav class="explorer-tabs" aria-label="Explore the map"><button type="button" class="explorer-tab active" data-view="location" aria-selected="true">Location</button><button type="button" class="explorer-tab" data-view="landscape" aria-selected="false">Landscape</button><button type="button" class="explorer-tab" data-view="birds" aria-selected="false">Bird records</button><button type="button" class="explorer-tab" data-view="species" aria-selected="false">Species</button><button type="button" class="explorer-tab" data-view="about" aria-selected="false">About</button></nav><div class="tab-pane active" data-pane="location">
+    <div class="explorer-tabs" aria-label="Explore the map"><span class="explorer-tab active location-current" aria-current="page">Location</span><button type="button" class="explorer-tab" data-view="landscape" aria-selected="false" disabled>Landscape</button><button type="button" class="explorer-tab" data-view="birds" aria-selected="false" disabled>Bird records</button><button type="button" class="explorer-tab" data-view="species" aria-selected="false" disabled>Species</button><button type="button" class="explorer-tab" data-view="about" aria-selected="false" disabled>About</button></div><div class="tab-pane active" data-pane="location">
     <div class="field">
       <div class="location-prompt"><span class="prompt-icon">⌖</span><div><strong>Choose a place on the map</strong><span>Click anywhere inside the Northeast India boundary to explore its landscape and nearby bird records.</span></div></div>
       <details class="coordinate-details"><summary>Enter coordinates manually <span>Optional</span></summary>
@@ -194,7 +201,7 @@ body{background:#edf2ed}
       </div>
     </div>
 
-    <div id="status" role="status" aria-live="polite">Loading the official Northeast India boundary…</div>
+    <div id="status" role="status" aria-live="polite" hidden></div>
 
     </div><section id="habitat-results" class="tab-pane" data-pane="landscape" aria-live="polite" hidden>
       <h2>Landscape around this place</h2><p class="intro">A picture of the land and wetlands within your selected search area.</p>
@@ -305,7 +312,7 @@ proj4.defs(HABITAT_CRS, HABITAT_PROJ);
 const DEFAULT_VIEW = [26.2, 92.7];
 const DEFAULT_ZOOM = 6;
 
-const map = L.map("map", {preferCanvas:true, zoomControl:true}).setView(DEFAULT_VIEW, DEFAULT_ZOOM);
+const map = L.map("map", {preferCanvas:true, zoomControl:true, maxBoundsViscosity:0.92}).setView(DEFAULT_VIEW, DEFAULT_ZOOM);
 const street = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
   attribution:"Tiles © Esri", maxZoom:19
 });
@@ -1276,18 +1283,18 @@ async function loadBoundary() {
     const bounds = boundaryLayer.getBounds();
     if (bounds.isValid()) {
       map.fitBounds(bounds, {padding:[24,24]});
-      map.setMaxBounds(bounds.pad(0.16));
-      map.setMaxBoundsViscosity(0.92);
-      map.setMinZoom(Math.max(5, map.getBoundsZoom(bounds) - 1));
+      map.setMaxBounds(bounds.pad(0.04));
       map.setMaxZoom(14);
+      map.setMinZoom(map.getZoom());
+      map.options.maxBoundsViscosity = 0.92;
     }
-    setStatus("Official Northeast India boundary loaded. Select a point inside the outline to begin.", "ok");
+    statusEl.hidden = true;
   } catch (error) {
-    setStatus("Could not load the study-area boundary: " + error.message, "error");
+    setStatus("The study-area boundary could not be loaded. Please refresh the page and try again.", "error");
   }
 }
 
-document.querySelectorAll(".explorer-tab").forEach(button=>{button.addEventListener("click",()=>{const view=button.dataset.view;document.querySelectorAll(".explorer-tab").forEach(tab=>{const active=tab===button;tab.classList.toggle("active",active);tab.setAttribute("aria-selected",String(active));});document.querySelectorAll(".tab-pane").forEach(pane=>pane.classList.toggle("active",pane.dataset.pane===view));setTimeout(()=>{map.invalidateSize({pan:false});if(boundaryLayer){const bounds=boundaryLayer.getBounds();if(bounds.isValid()&&map.getZoom()<5)map.fitBounds(bounds,{padding:[24,24]});}},100);});});
+document.querySelectorAll(".explorer-tab[data-view]").forEach(button=>{button.addEventListener("click",()=>{if(!selectedPoint)return;const view=button.dataset.view;document.querySelectorAll(".explorer-tab[data-view]").forEach(tab=>{const active=tab===button;tab.classList.toggle("active",active);tab.setAttribute("aria-selected",String(active));});document.querySelector(".location-current")?.classList.remove("active");document.querySelectorAll(".tab-pane").forEach(pane=>pane.classList.toggle("active",pane.dataset.pane===view));setTimeout(()=>map.invalidateSize({pan:false}),100);});});
 Promise.all([loadBoundary(), loadHabitatManifest().catch(error => {
   setStatus("Boundary is available, but habitat data could not be indexed: " + error.message, "error");
 })]);
