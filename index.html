@@ -1874,7 +1874,7 @@ document.getElementById("open-species-explorer").addEventListener("click",()=>{
 });
 Promise.all([loadBoundary(), loadHabitatManifest().catch(error => {
   setStatus("Boundary is available, but habitat data could not be indexed: " + error.message, "error");
-})]);
+})]).then(()=>{if(activeBaseMap==="habitat")refreshHabitatMapOverlay();});
 </script>
 </body>
 </html>
