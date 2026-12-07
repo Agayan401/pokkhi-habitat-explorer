@@ -896,7 +896,6 @@ async function searchLocationObservations() {
   observationSummary.textContent="";
   speciesResults.innerHTML="";
   document.getElementById("observation-loading").hidden=false;
-  document.getElementById("species-live-title").textContent="Exploring bird records";
   const observationProgress=document.getElementById("observation-progress");
   const observationProgressBar=observationProgress.querySelector("span");
   observationProgress.hidden=false;
@@ -920,7 +919,7 @@ async function searchLocationObservations() {
   observationMarkerLayer.clearLayers();
   currentObservations=[];
   try {
-    setObservationStatus("Reading the observation tile index…");
+    setObservationStatus("Preparing your bird records search…");
     const [manifest,speciesMap]=await Promise.all([loadObservationManifest(),loadTaxonSpeciesMap()]);
     const radius=Number(radiusInput.value);
     const latPad=radius/110.574;
@@ -976,7 +975,7 @@ async function searchLocationObservations() {
     }
     if (!candidates.length) {
       observationSummary.textContent="No observation tiles intersect this location, radius and period.";
-      setObservationStatus("Search complete · no candidate observation tiles.");
+      setObservationStatus("Search complete. No records were found for this location and date range.");
       return;
     }
     let scanned=0;
@@ -1028,7 +1027,7 @@ async function searchLocationObservations() {
       completed++;
       const progressPct=completed/Math.max(1,loadEntries.length)*100;
       observationProgressBar.style.width=progressPct.toFixed(1)+"%";
-      setObservationStatus("Searching "+completed+" of "+loadEntries.length+" partitions · "+found.length.toLocaleString()+" records found · "+markersShown.toLocaleString()+" distinct map locations.");
+      setObservationStatus("Checking map sections: "+completed+" of "+loadEntries.length+" completed. Found "+found.length.toLocaleString()+" bird records so far.");
     };
     const worker=async()=>{
       while(nextEntry<loadEntries.length&&!failed&&run===observationSearchRun){
