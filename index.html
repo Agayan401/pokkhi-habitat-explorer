@@ -417,8 +417,7 @@ function habitatClassColor(code){return habitatMapPalette[code]||"#9b9b83";}
 async function refreshHabitatMapOverlay(){
  const status=document.getElementById("habitat-overlay-status");
  if(activeBaseMap!=="habitat"){habitatOverlayRun++;habitatMapLayer.clearLayers();if(map.hasLayer(habitatMapLayer))map.removeLayer(habitatMapLayer);return;}
- if(map.getZoom()<6){habitatMapLayer.clearLayers();if(map.hasLayer(habitatMapLayer))map.removeLayer(habitatMapLayer);status.textContent="Zoom in slightly to load habitat detail.";return;}
- const run=++habitatOverlayRun;status.textContent="Loading habitat cells…";
+ const run=++habitatOverlayRun;status.textContent="Loading habitat map…";
  try{
   if(!habitatManifest)await loadHabitatManifest();
   const b=map.getBounds(),nw=transformCoordinates("EPSG:4326",HABITAT_CRS,[b.getWest(),b.getNorth()]),se=transformCoordinates("EPSG:4326",HABITAT_CRS,[b.getEast(),b.getSouth()]);
@@ -426,27 +425,37 @@ async function refreshHabitatMapOverlay(){
   const minCol=Math.max(0,Math.floor((Math.min(nw[0],se[0])-left)/size)),maxCol=Math.min(1030,Math.floor((Math.max(nw[0],se[0])-left)/size));
   const minRow=Math.max(0,Math.floor((top-Math.max(nw[1],se[1]))/size)),maxRow=Math.min(932,Math.floor((top-Math.min(nw[1],se[1]))/size));
   const keys=[];for(let br=Math.floor(minRow/32);br<=Math.floor(maxRow/32);br++)for(let bc=Math.floor(minCol/32);bc<=Math.floor(maxCol/32);bc++){const key=br+"_"+bc;if(habitatManifest.blocks[key])keys.push(key);}
-  if(keys.length>96){status.textContent="Zoom in slightly to load habitat detail for this view.";return;}
+  if(keys.length>180){status.textContent="Move or zoom in slightly to load this habitat area.";return;}
   const blocks=await Promise.all(keys.map(key=>{const [r,c]=key.split("_").map(Number);return loadHabitatBlock(r,c);}));
   if(run!==habitatOverlayRun)return;
-  const features=[];
+  // Generalise the 900 m source grid at regional scales so habitat remains visible
+  // without drawing tens of thousands of tiny polygons.
+  const factor=map.getZoom()<=6?4:map.getZoom()===7?2:1;
+  const groups=new Map();
   for(const block of blocks.filter(Boolean)){
    const compMap=new Map();
    for(const comp of block.composition){const k=comp[0]+"_"+comp[1];if(!compMap.has(k))compMap.set(k,[]);if(comp[2]===0)compMap.get(k).push(comp);}
    for(const cell of block.cells){
-   const row=cell[0],col=cell[1];if(row<minRow||row>maxRow||col<minCol||col>maxCol||!(cell[3]>0))continue;
-   const comps=compMap.get(row+"_"+col)||[];
-   if(!comps.length)continue;
-   let dominant=comps[0];for(const c of comps)if(c[4]>dominant[4])dominant=c;
-   const x0=left+col*size,y1=top-row*size,x1=x0+size,y0=y1-size;
-   const corners=[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]].map(pt=>transformCoordinates(HABITAT_CRS,"EPSG:4326",pt).reverse());
-   features.push(L.polygon(corners,{color:habitatClassColor(dominant[3]),weight:.35,opacity:.65,fillColor:habitatClassColor(dominant[3]),fillOpacity:.88,interactive:false}));
+    const row=cell[0],col=cell[1];if(row<minRow||row>maxRow||col<minCol||col>maxCol||!(cell[3]>0))continue;
+    const comps=compMap.get(row+"_"+col)||[];if(!comps.length)continue;
+    let dominant=comps[0];for(const c of comps)if(c[4]>dominant[4])dominant=c;
+    const gr=Math.floor(row/factor),gc=Math.floor(col/factor),key=gr+"_"+gc;
+    if(!groups.has(key))groups.set(key,{row:gr,col:gc,classes:new Map()});
+    const tally=groups.get(key).classes;tally.set(dominant[3],(tally.get(dominant[3])||0)+1);
    }
   }
   if(run!==habitatOverlayRun)return;
+  const renderer=L.canvas({padding:.5}),features=[];
+  for(const group of groups.values()){
+   let classCode=null,count=-1;for(const [code,n] of group.classes)if(n>count){classCode=code;count=n;}
+   const x0=left+group.col*factor*size,y1=top-group.row*factor*size,x1=x0+factor*size,y0=y1-factor*size;
+   const corners=[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]].map(pt=>transformCoordinates(HABITAT_CRS,"EPSG:4326",pt).reverse());
+   const color=habitatClassColor(classCode);
+   features.push(L.polygon(corners,{renderer,color,weight:.25,opacity:.8,fillColor:color,fillOpacity:.94,interactive:false,smoothFactor:0}));
+  }
   habitatMapLayer.clearLayers();features.forEach(layer=>habitatMapLayer.addLayer(layer));habitatMapLayer.addTo(map);
-  status.textContent=features.length.toLocaleString()+" habitat cells · dominant land-cover class";
- }catch(error){if(run===habitatOverlayRun)status.textContent="Habitat overlay unavailable: "+error.message;}
+  status.textContent=features.length.toLocaleString()+" habitat areas · "+(factor===1?"900 m detail":factor===2?"1.8 km regional view":"3.6 km regional view");
+ }catch(error){if(run===habitatOverlayRun)status.textContent="Habitat map unavailable: "+error.message;}
 }
 
 function setStatus(message, kind) {
