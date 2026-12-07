@@ -8,17 +8,19 @@
 <title>Pokkhi | Northeast India Bird & Habitat Explorer</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#1d2b24;background:#f3f6f3;font-synthesis:none}
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#1d2b24;background:#edf3ee;font-synthesis:none;--forest:#173c32;--leaf:#397b5b;--mint:#e8f3eb;--ink:#1d2b24;--muted:#68786f;--line:#dce7df}
 *{box-sizing:border-box}
-body{margin:0}
-.top{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 22px;background:#173c32;color:#fff}
-.brand h1{font-size:21px;margin:0 0 4px;letter-spacing:.1px}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 12% 0%,#f8fbf8 0,#edf3ee 48%,#e9f0ea 100%)}
+button,input,select{transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.top{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 26px;background:linear-gradient(115deg,#12372e,#205541 68%,#2d684e);color:#fff;box-shadow:0 4px 22px #163c3026;position:relative;z-index:600}
+.brand h1{font-size:22px;margin:0 0 5px;letter-spacing:-.35px}
 .brand p{margin:0;color:#d4e5dc;font-size:13px}
-.version{font-size:11px;color:#d4e5dc;border:1px solid #668477;border-radius:20px;padding:5px 9px;white-space:nowrap}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:calc(100vh - 70px);min-height:580px}
-.map-wrap{position:relative;min-height:420px}
+.version{font-size:11px;color:#e2f0e7;border:1px solid #789887;border-radius:20px;padding:6px 10px;white-space:nowrap;background:#ffffff0d}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:calc(100vh - 78px);min-height:580px;gap:0}
+.map-wrap{position:relative;min-height:420px;overflow:hidden}
 #map{width:100%;height:100%;background:#e5ebe6}
-.panel{background:#fff;border-left:1px solid #d8e1da;padding:18px;overflow:auto}
+.panel{background:rgba(255,255,255,.96);border-left:1px solid var(--line);padding:20px;overflow:auto;box-shadow:-8px 0 28px #1c48300a;scrollbar-width:thin;scrollbar-color:#c4d6c9 transparent}
 .panel h2{font-size:16px;margin:0 0 6px}
 .intro{font-size:12px;color:#68786f;line-height:1.5;margin:0 0 18px}
 .field{margin:0 0 14px}
@@ -28,8 +30,10 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
 .coord-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .radius-line{display:flex;align-items:center;gap:10px}
 .radius-line select{flex:1}
-.btn{border:0;border-radius:7px;padding:10px 12px;background:#285b47;color:white;font-weight:700;cursor:pointer}
-.btn.secondary{background:#edf3ee;color:#315744}
+.btn{border:0;border-radius:10px;padding:11px 14px;background:linear-gradient(135deg,#285b47,#397b5b);color:white;font-weight:750;cursor:pointer;box-shadow:0 4px 12px #285b4724}
+.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 7px 16px #285b4730}
+.btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+.btn.secondary{background:#edf3ee;color:#315744;box-shadow:inset 0 0 0 1px #dce7df}
 .btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a5cbb4;outline-offset:2px}
 .actions{display:flex;gap:8px;margin-top:10px}
 .actions button{flex:1}
@@ -39,13 +43,23 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
 .note{border-top:1px solid #e4eae6;padding-top:14px;margin-top:18px;font-size:11px;color:#68786f;line-height:1.55}
 .note strong{color:#405349}
 #habitat-results{border-top:1px solid #e4eae6;padding-top:15px;margin-top:16px}
-.habitat-source{margin:12px 0 16px}
-.habitat-source h3{font-size:13px;margin:0 0 7px;color:#315744}
-.habitat-source p{font-size:11px;color:#68786f;margin:4px 0}
-.habitat-list{list-style:none;margin:7px 0;padding:0}
-.habitat-list li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #edf1ee;font-size:11px}
-.habitat-list b{font-variant-numeric:tabular-nums}
-.habitat-muted{font-size:11px;color:#68786f}
+.habitat-source{margin:13px 0 16px;padding:14px;border:1px solid #e0eae2;border-radius:14px;background:linear-gradient(145deg,#fbfdfb,#f4f8f4);box-shadow:0 5px 18px #214d3510}
+.habitat-source h3{font-size:13px;margin:0 0 8px;color:#245b46;letter-spacing:.1px}
+.habitat-source p{font-size:11px;color:#68786f;margin:5px 0;line-height:1.5}
+.habitat-list{list-style:none;margin:10px 0 0;padding:0}
+.habitat-list li{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #e8efe9;font-size:11px}
+.habitat-list li:last-child{border-bottom:0}
+.habitat-list b{font-variant-numeric:tabular-nums;text-align:right;color:#315744}
+.habitat-bar{height:5px;background:#e5eee7;border-radius:8px;overflow:hidden;margin-top:4px}
+.habitat-bar span{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#74a989,#2e7552)}
+.habitat-muted{font-size:11px;color:#68786f;line-height:1.5}
+.habitat-hero{padding:14px;border-radius:14px;background:linear-gradient(135deg,#e5f2e8,#f5faf5);border:1px solid #d7e9db;margin:10px 0 12px}
+.habitat-hero strong{display:block;font-size:17px;color:#245b46;margin-bottom:3px}
+.habitat-hero span{font-size:11px;color:#63776a}
+.habitat-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.habitat-kpi{background:#f3f7f3;border:1px solid #e5eee6;border-radius:10px;padding:9px}
+.habitat-kpi b{display:block;font-size:15px;color:#245b46}
+.habitat-kpi span{font-size:10px;color:#718076}
 .map-hint{position:absolute;z-index:500;left:12px;bottom:18px;background:rgba(255,255,255,.94);border:1px solid #d9e2dc;border-radius:7px;padding:8px 10px;font-size:11px;color:#405349;box-shadow:0 1px 5px #00000014}
 .leaflet-container{font:inherit}
 @media(max-width:850px){
@@ -80,6 +94,17 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
 .species-explorer-records{max-height:260px;overflow:auto;padding-left:18px;font-size:11px;line-height:1.5}
 .species-explorer-progress{height:6px;background:#e8eee9;border-radius:8px;overflow:hidden;margin:8px 0}
 .species-explorer-progress span{display:block;height:100%;width:0;background:#397b5b;transition:width .15s}
+.date-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.date-preset{border:1px solid #dce7df;border-radius:20px;background:#f7faf7;color:#456454;padding:6px 9px;font-size:10px;font-weight:700;cursor:pointer}
+.date-preset:hover{background:#e7f2e9;border-color:#a9c9b1}
+.loading-card{display:flex;gap:12px;align-items:center;padding:13px;margin:12px 0;border:1px solid #dce9df;border-radius:13px;background:linear-gradient(110deg,#f4faf5,#eaf5ed);animation:fadeLift .35s ease both}
+.loading-orbit{width:30px;height:30px;flex:0 0 30px;border:3px solid #c8dfce;border-top-color:#347650;border-radius:50%;animation:spin .9s linear infinite}
+.loading-copy strong{display:block;font-size:12px;color:#245b46;margin-bottom:3px}
+.loading-copy span{display:block;font-size:11px;color:#68786f;line-height:1.45}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeLift{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:850px){.app{grid-template-columns:1fr;grid-template-rows:54vh auto;height:auto}.panel{box-shadow:none}.top{padding:15px 17px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -93,7 +118,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
 <main class="app">
   <section class="map-wrap" aria-label="Northeast India interactive map">
     <div id="map"></div>
-    <div class="map-hint">Click inside the boundary to choose an observation location</div>
+    <div class="map-hint">✦ Select a point inside the study boundary to explore its landscape</div>
   </section>
   <aside class="panel">
     <h2>Choose a location</h2>
@@ -145,8 +170,17 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
           <div><label for="date-from">From</label><input id="date-from" type="date" value="2000-01-01"></div>
           <div><label for="date-to">To</label><input id="date-to" type="date" value="2026-12-31"></div>
         </div>
+        <div class="date-presets" data-date-presets="nearby">
+          <button class="date-preset" type="button" data-years="1">Last year</button>
+          <button class="date-preset" type="button" data-years="5">Last 5 years</button>
+          <button class="date-preset" type="button" data-years="all">All available</button>
+        </div>
       </div>
-      <button class="btn" id="search-observations" type="button" disabled>Search observations</button>
+      <button class="btn" id="search-observations" type="button" disabled>Explore observations</button>
+      <div id="observation-loading" class="loading-card" hidden>
+        <div class="loading-orbit" aria-hidden="true"></div>
+        <div class="loading-copy"><strong>Exploring the landscape</strong><span id="observation-loading-message">Finding relevant observation tiles…</span></div>
+      </div>
       <div id="observation-status" class="result-summary" role="status" aria-live="polite">Choose a location to enable observation search.</div>
     </section>
     <section id="observation-results" hidden aria-live="polite">
@@ -184,6 +218,11 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
         <div class="date-grid">
           <div><label for="species-date-from">From</label><input id="species-date-from" type="date" value="1900-01-01"></div>
           <div><label for="species-date-to">To</label><input id="species-date-to" type="date" value="2026-12-31"></div>
+        </div>
+        <div class="date-presets" data-date-presets="species">
+          <button class="date-preset" type="button" data-years="1">Last year</button>
+          <button class="date-preset" type="button" data-years="5">Last 5 years</button>
+          <button class="date-preset" type="button" data-years="all">All available</button>
         </div>
       </div>
       <button class="btn" id="species-explorer-search" type="button">Explore species</button>
@@ -348,65 +387,69 @@ async function loadHabitatBlock(blockRow, blockCol) {
   }
 }
 
-async function queryNeighbourhood(lat, lon) {
+async function queryNeighbourhood(lat, lon, radiusKm) {
   if (!habitatManifest) await loadHabitatManifest();
   const [x, y] = transformCoordinates("EPSG:4326", HABITAT_CRS, [lon, lat]);
-  const col = Math.floor((x + 444600) / 900);
-  const row = Math.floor((444600 - y) / 900);
-  if (row < 0 || row >= 933 || col < 0 || col >= 1031) {
-    throw new Error("The selected point falls outside the habitat grid extent.");
+  const radiusM = radiusKm * 1000;
+  const left = -444600, top = 444600, cellSize = 900;
+  const minCol = Math.max(0, Math.floor((x-radiusM-left)/cellSize));
+  const maxCol = Math.min(1030, Math.floor((x+radiusM-left)/cellSize));
+  const minRow = Math.max(0, Math.floor((top-(y+radiusM))/cellSize));
+  const maxRow = Math.min(932, Math.floor((top-(y-radiusM))/cellSize));
+  if (minRow > maxRow || minCol > maxCol) {
+    throw new Error("The selected radius falls outside the habitat grid extent.");
   }
 
-  const positions = [];
-  for (let dr = -1; dr <= 1; dr++) {
-    for (let dc = -1; dc <= 1; dc++) {
-      const r = row + dr, c = col + dc;
-      if (r >= 0 && r < 933 && c >= 0 && c < 1031) positions.push([r, c]);
+  const blockKeys = new Set();
+  for (let br=Math.floor(minRow/32); br<=Math.floor(maxRow/32); br++) {
+    for (let bc=Math.floor(minCol/32); bc<=Math.floor(maxCol/32); bc++) {
+      const key=br+"_"+bc;
+      if (habitatManifest.blocks[key]) blockKeys.add(key);
     }
   }
-  const blockKeys = [...new Set(positions.map(([r,c]) => Math.floor(r/32) + "_" + Math.floor(c/32)))];
-  const blocks = await Promise.all(blockKeys.map(key => {
-    const [br,bc] = key.split("_").map(Number);
+  const blocks = await Promise.all([...blockKeys].map(key => {
+    const [br,bc]=key.split("_").map(Number);
     return loadHabitatBlock(br,bc);
   }));
-  const cellMap = new Map();
-  const compositionMap = new Map();
+  const cellMap = new Map(), compositionMap = new Map();
   for (const block of blocks.filter(Boolean)) {
-    for (const a of block.cells) cellMap.set(a[0] + "_" + a[1], a);
+    for (const a of block.cells) cellMap.set(a[0]+"_"+a[1],a);
     for (const a of block.composition) {
-      const k = a[0] + "_" + a[1];
-      if (!compositionMap.has(k)) compositionMap.set(k, []);
-      compositionMap.get(k).push(a);
+      const key=a[0]+"_"+a[1];
+      if (!compositionMap.has(key)) compositionMap.set(key,[]);
+      compositionMap.get(key).push(a);
     }
   }
 
-  const found = [];
-  for (const [r,c] of positions) {
-    const key = r + "_" + c;
-    const cell = cellMap.get(key);
-    if (cell) found.push({row:r,col:c,cell,composition:compositionMap.get(key)||[]});
+  const found=[];
+  for (const [key,cell] of cellMap) {
+    const [r,c]=key.split("_").map(Number);
+    if (r<minRow||r>maxRow||c<minCol||c>maxCol) continue;
+    const cellLeft=left+c*cellSize, cellRight=cellLeft+cellSize;
+    const cellTop=top-r*cellSize, cellBottom=cellTop-cellSize;
+    const nearestX=Math.max(cellLeft,Math.min(x,cellRight));
+    const nearestY=Math.max(cellBottom,Math.min(y,cellTop));
+    if (Math.hypot(nearestX-x,nearestY-y)>radiusM) continue;
+    found.push({row:r,col:c,cell,composition:compositionMap.get(key)||[]});
   }
-  const centreX = -444600 + (col + 0.5) * 900;
-  const centreY = 444600 - (row + 0.5) * 900;
-  const centreLonLat = transformCoordinates(HABITAT_CRS, "EPSG:4326", [centreX, centreY]);
-  const roundTrip = transformCoordinates("EPSG:4326", HABITAT_CRS, centreLonLat);
-  const roundTripErrorM = Math.hypot(roundTrip[0] - centreX, roundTrip[1] - centreY);
-  const blockRow = Math.floor(row / 32), blockCol = Math.floor(col / 32);
-  const blockKey = blockRow + "_" + blockCol;
-  const sourceChecks = [0,1].map(sourceIndex => {
-    const groups = new Map();
-    for (const item of found) {
-      const entries = item.composition.filter(a => a[2] === sourceIndex);
-      if (!entries.length) continue;
-      const sum = entries.reduce((v,a)=>v+a[5],0);
-      groups.set(item.row + "_" + item.col, sum);
-    }
-    const values = [...groups.values()];
-    return {sourceIndex, groups:values.length, badGroups:values.filter(v=>Math.abs(v-100)>0.15).length};
+  const centreCol=Math.floor((x-left)/cellSize);
+  const centreRow=Math.floor((top-y)/cellSize);
+  const selected=found.find(v=>v.row===centreRow&&v.col===centreCol);
+  const centreX=left+(centreCol+0.5)*cellSize;
+  const centreY=top-(centreRow+0.5)*cellSize;
+  const centreLonLat=transformCoordinates(HABITAT_CRS,"EPSG:4326",[centreX,centreY]);
+  const roundTrip=transformCoordinates("EPSG:4326",HABITAT_CRS,centreLonLat);
+  const roundTripErrorM=Math.hypot(roundTrip[0]-centreX,roundTrip[1]-centreY);
+  const sourceChecks=[0,1].map(sourceIndex=>{
+    const values=found.map(item=>{
+      const entries=item.composition.filter(a=>a[2]===sourceIndex);
+      return entries.reduce((v,a)=>v+a[5],0);
+    }).filter(v=>v>0);
+    return {sourceIndex,groups:values.length,badGroups:values.filter(v=>Math.abs(v-100)>0.15).length};
   });
-  return {row,col,x,y,found,centreLonLat,roundTripErrorM,blockKey,blockIndexed:Boolean(habitatManifest.blocks[blockKey]),sourceChecks};
+  return {row:centreRow,col:centreCol,x,y,found,selected,centreLonLat,roundTripErrorM,
+    blockCount:blockKeys.size,sourceChecks,radiusKm};
 }
-
 const HABITAT_CLASS_LABELS = {
   0: {
     0: "NoData"
@@ -461,60 +504,51 @@ Object.assign(HABITAT_CLASS_LABELS[0], {
 });
 
 function renderHabitatSource(label, sourceIndex, cells) {
-  const validIndex = sourceIndex === 0 ? 3 : 7;
-  const nodataIndex = sourceIndex === 0 ? 4 : 8;
-  const totals = new Map();
-  let validArea = 0, nodataArea = 0, boundaryArea = 0;
-  for (const item of cells) {
-    const a = item.cell;
-    boundaryArea += a[2];
-    validArea += a[validIndex];
-    nodataArea += a[nodataIndex];
-    for (const comp of item.composition) {
-      if (comp[2] !== sourceIndex) continue;
-      totals.set(comp[3], (totals.get(comp[3]) || 0) + comp[4]);
+  const validIndex=sourceIndex===0?3:7, nodataIndex=sourceIndex===0?4:8;
+  const totals=new Map();
+  let validArea=0,nodataArea=0,boundaryArea=0;
+  for(const item of cells){
+    const a=item.cell;
+    boundaryArea+=a[2];validArea+=a[validIndex];nodataArea+=a[nodataIndex];
+    for(const comp of item.composition){
+      if(comp[2]!==sourceIndex)continue;
+      totals.set(comp[3],(totals.get(comp[3])||0)+comp[4]);
     }
   }
-  const entries = [...totals.entries()].sort((a,b)=>b[1]-a[1]);
-  const labels = HABITAT_CLASS_LABELS[sourceIndex] || {};
-  const list = entries.length ? '<ul class="habitat-list">' + entries.map(([code,area]) => {
-    const description = labels[code] || ("Unmapped source class " + code);
-    return '<li><span>' + escapeHtml(description) + '</span><b>' +
-      (validArea ? (area/validArea*100).toFixed(1) : "—") + '%</b></li>';
-  }).join("") + '</ul>' : '<p>No valid class-composition records in this neighbourhood.</p>';
-  return '<div class="habitat-source"><h3>' + escapeHtml(label) + '</h3>' +
-    '<p>Valid coverage: ' + (boundaryArea ? (validArea/boundaryArea*100).toFixed(1) : "—") +
-    '% · NoData: ' + (boundaryArea ? (nodataArea/boundaryArea*100).toFixed(1) : "—") + '%</p>' +
-    '<p>Valid area: ' + (validArea/1e6).toFixed(2) + ' km² across ' + cells.length + ' active cells</p>' +
-    list + '</div>';
+  const entries=[...totals.entries()].sort((a,b)=>b[1]-a[1]);
+  const labels=HABITAT_CLASS_LABELS[sourceIndex]||{};
+  const top=entries[0];
+  const list=entries.length?'<ul class="habitat-list">'+entries.map(([code,area])=>{
+    const pct=validArea?area/validArea*100:0;
+    const description=labels[code]||("Unmapped source class "+code);
+    return '<li><div><span>'+escapeHtml(description)+'</span><div class="habitat-bar"><span style="width:'+Math.max(0,Math.min(100,pct)).toFixed(2)+'%"></span></div></div><b>'+(validArea?pct.toFixed(1):"—")+'%</b></li>';
+  }).join("")+'</ul>':'<p>No valid class-composition records in this radius.</p>';
+  return '<div class="habitat-source"><h3>'+escapeHtml(label)+'</h3>'+
+    (top?'<div class="habitat-hero"><strong>'+escapeHtml(labels[top[0]]||("Unmapped source class "+top[0]))+'</strong><span>Most represented class · '+(validArea?(top[1]/validArea*100).toFixed(1):"—")+'% of valid classified area</span></div>':'')+
+    '<div class="habitat-kpis"><div class="habitat-kpi"><b>'+(boundaryArea?(validArea/boundaryArea*100).toFixed(1):"—")+'%</b><span>Valid coverage</span></div><div class="habitat-kpi"><b>'+(boundaryArea?(nodataArea/boundaryArea*100).toFixed(1):"—")+'%</b><span>NoData coverage</span></div></div>'+
+    '<p>Valid area: '+(validArea/1e6).toFixed(2)+' km² · '+cells.length.toLocaleString()+' intersecting grid cells</p>'+list+'</div>';
 }
 
-async function updateHabitatContext(lat, lon) {
-  habitatResults.hidden = false;
-  habitatSummary.textContent = "Loading neighbouring habitat cells…";
-  try {
-    const result = await queryNeighbourhood(lat, lon);
-    const selected = result.found.find(v=>v.row===result.row && v.col===result.col);
-    const cells = result.found;
-    let html = '<p class="habitat-muted">Grid cell: row ' + result.row + ', column ' + result.col +
-      ' · Neighbourhood: ' + cells.length + ' active cells of up to 9</p>';
-    html += '<details class="habitat-source"><summary>Lookup diagnostics</summary>' +
-      '<p>Projected coordinate: ' + result.x.toFixed(1) + ' m E, ' + result.y.toFixed(1) + ' m N</p>' +
-      '<p>Selected grid index: row ' + result.row + ', column ' + result.col +
-      ' · Block ' + result.blockKey + ' (' + (result.blockIndexed ? "indexed" : "not indexed") + ')</p>' +
-      '<p>Cell-centre inverse/forward round-trip error: ' + result.roundTripErrorM.toFixed(6) + ' m</p>' +
-      '<p>Composition groups checked: GLC ' + result.sourceChecks[0].groups + ' (percentage-sum failures: ' +
-      result.sourceChecks[0].badGroups + '); GWL ' + result.sourceChecks[1].groups +
-      ' (percentage-sum failures: ' + result.sourceChecks[1].badGroups + ')</p></details>';
-    if (!selected) html += '<p class="habitat-muted">No active habitat cell exists at the selected grid position. Neighbouring active cells are shown where available.</p>';
-    if (!cells.length) html += '<p class="habitat-muted">No habitat cells found in this neighbourhood.</p>';
-    else {
-      html += renderHabitatSource("GLC_FCS30D_2022",0,cells);
-      html += renderHabitatSource("GWL_FCS30D_2022",1,cells);
+let habitatQueryRun=0;
+async function updateHabitatContext(lat,lon,radiusKm=Number(radiusInput.value)){
+  const run=++habitatQueryRun;
+  habitatResults.hidden=false;
+  habitatSummary.innerHTML='<div class="loading-card"><div class="loading-orbit"></div><div class="loading-copy"><strong>Reading the landscape</strong><span>Finding habitat grid cells within '+radiusKm+' km…</span></div></div>';
+  try{
+    const result=await queryNeighbourhood(lat,lon,radiusKm);
+    if(run!==habitatQueryRun)return;
+    const cells=result.found;
+    let html='<p class="habitat-muted">Habitat context within '+radiusKm+' km · '+cells.length.toLocaleString()+' active 900 m grid cells intersect the selected radius.</p>';
+    html+='<p class="habitat-muted">The summaries use area-weighted cell composition. Edge cells are included when their grid footprint intersects the radius; source pixels are not clipped exactly to the circle.</p>';
+    if(!cells.length)html+='<p class="habitat-muted">No active habitat cells intersect this radius.</p>';
+    else{
+      html+=renderHabitatSource("GLC_FCS30D 2022 · Land cover",0,cells);
+      html+=renderHabitatSource("GWL_FCS30D 2022 · Wetlands",1,cells);
     }
-    habitatSummary.innerHTML = html;
-  } catch (error) {
-    habitatSummary.textContent = "Habitat lookup failed: " + error.message;
+    html+='<details class="habitat-source"><summary>Spatial lookup details</summary><p>Selected grid cell: row '+result.row+', column '+result.col+'</p><p>Habitat blocks read: '+result.blockCount+' · Projection round-trip error: '+result.roundTripErrorM.toFixed(6)+' m</p><p>Composition checks — GLC: '+result.sourceChecks[0].groups+' cells; GWL: '+result.sourceChecks[1].groups+' cells.</p></details>';
+    habitatSummary.innerHTML=html;
+  }catch(error){
+    if(run===habitatQueryRun)habitatSummary.textContent="Habitat lookup failed: "+error.message;
   }
 }
 
@@ -597,12 +631,53 @@ function normaliseObservation(record, speciesMap) {
     record
   };
 }
+let observationDateBounds={minYear:1848,maxYear:2026};
+function applyObservationDateBounds(manifest){
+  const entries=Object.values(manifest.tiles||{});
+  if(!entries.length)return;
+  const minYear=Math.min(...entries.map(t=>Number(t.min_year)).filter(Number.isFinite));
+  const maxYear=Math.max(...entries.map(t=>Number(t.max_year)).filter(Number.isFinite));
+  if(!Number.isFinite(minYear)||!Number.isFinite(maxYear))return;
+  observationDateBounds={minYear,maxYear};
+  const minDate=minYear+"-01-01",maxDate=maxYear+"-12-31";
+  for(const [fromId,toId] of [["date-from","date-to"],["species-date-from","species-date-to"]]){
+    const from=document.getElementById(fromId),to=document.getElementById(toId);
+    from.min=minDate;from.max=maxDate;to.min=minDate;to.max=maxDate;
+    if(!from.value||from.value<minDate)from.value=minDate;
+    if(from.value>maxDate)from.value=maxDate;
+    if(!to.value||to.value>maxDate)to.value=maxDate;
+    if(to.value<minDate)to.value=minDate;
+    if(from.value>to.value)from.value=to.value;
+  }
+}
+function setupDatePresets(){
+  document.querySelectorAll("[data-date-presets]").forEach(group=>{
+    group.querySelectorAll("button[data-years]").forEach(button=>button.addEventListener("click",()=>{
+      const species=group.dataset.datePresets==="species";
+      const from=document.getElementById(species?"species-date-from":"date-from");
+      const to=document.getElementById(species?"species-date-to":"date-to");
+      const endYear=observationDateBounds.maxYear;
+      const years=button.dataset.years;
+      const startYear=years==="all"?observationDateBounds.minYear:Math.max(observationDateBounds.minYear,endYear-Number(years)+1);
+      from.value=startYear+"-01-01";to.value=endYear+"-12-31";
+      from.dispatchEvent(new Event("change",{bubbles:true}));
+      to.dispatchEvent(new Event("change",{bubbles:true}));
+    }));
+  });
+  for(const [fromId,toId] of [["date-from","date-to"],["species-date-from","species-date-to"]]){
+    const from=document.getElementById(fromId),to=document.getElementById(toId);
+    from.addEventListener("change",()=>{if(from.value>to.value)to.value=from.value;});
+    to.addEventListener("change",()=>{if(to.value<from.value)from.value=to.value;});
+  }
+}
+setupDatePresets();
 async function loadObservationManifest() {
   if (observationManifest) return observationManifest;
   const response = await fetchObservationResource(OBSERVATION_MANIFEST_URL, "Observation manifest");
   const data = await response.json();
   if (!data.tiles || !data.observation_count) throw new Error("Unexpected observation manifest structure.");
   observationManifest = data;
+  applyObservationDateBounds(data);
   return data;
 }
 let observationSpatialManifest = null;
@@ -700,6 +775,21 @@ async function searchNearbyObservations() {
   if (!from || !to || from>to) {setObservationStatus("Enter a valid date range.",true);return;}
   searchObservationsButton.disabled=true;
   observationResults.hidden=false;
+  document.getElementById("observation-loading").hidden=false;
+  const loadingMessages=[
+    "Finding the observation tiles that overlap your search area…",
+    "Checking the spatial index for relevant 900 m partitions…",
+    "Reading and validating observation records…",
+    "Matching dates and calculating distances from your location…",
+    "Organising observations into species groups…"
+  ];
+  let loadingMessageIndex=0;
+  const loadingMessage=document.getElementById("observation-loading-message");
+  loadingMessage.textContent=loadingMessages[0];
+  const loadingTicker=setInterval(()=>{
+    loadingMessageIndex=(loadingMessageIndex+1)%loadingMessages.length;
+    loadingMessage.textContent=loadingMessages[loadingMessageIndex];
+  },2800);
   speciesResults.innerHTML="";
   speciesDetail.hidden=true;
   observationMarkerLayer.clearLayers();
@@ -821,7 +911,11 @@ async function searchNearbyObservations() {
   } catch(error) {
     setObservationStatus("Observation search failed: "+error.message,true);
     observationSummary.textContent="The search could not be completed.";
-  } finally {searchObservationsButton.disabled=false;}
+  } finally {
+    clearInterval(loadingTicker);
+    document.getElementById("observation-loading").hidden=true;
+    searchObservationsButton.disabled=false;
+  }
 }
 function sortSpeciesGroups(groups, mode) {
   const common = (g) => (g.common || g.name || "").toLocaleLowerCase();
@@ -1183,7 +1277,7 @@ function chooseLocation(lat, lon, zoom) {
   if (zoom) map.fitBounds(radiusCircle.getBounds(), {maxZoom:12, padding:[25,25]});
   setStatus("Location selected: " + lat.toFixed(5) + ", " + lon.toFixed(5) +
     " · " + radiusInput.value + " km radius. Loading habitat context…", "ok");
-  updateHabitatContext(lat, lon);
+  updateHabitatContext(lat,lon,Number(radiusInput.value));
   searchObservationsButton.disabled = false;
 }
 
@@ -1208,9 +1302,13 @@ document.getElementById("apply-coordinates").addEventListener("click", () => {
   chooseLocation(Number(latInput.value), Number(lonInput.value), true);
 });
 document.getElementById("clear-location").addEventListener("click", clearLocation);
-radiusInput.addEventListener("change", () => {
+radiusInput.addEventListener("change",()=>{
   updateRadius();
-  if (selectedPoint) setStatus("Search radius updated to " + radiusInput.value + " km.", "ok");
+  if(selectedPoint){
+    setStatus("Search radius updated to "+radiusInput.value+" km. Refreshing habitat context…","ok");
+    updateHabitatContext(selectedPoint.lat,selectedPoint.lon,Number(radiusInput.value));
+    if(!observationResults.hidden)setObservationStatus("Radius changed. Run the observation search again to refresh records.");
+  }
 });
 
 async function loadBoundary() {
