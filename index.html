@@ -797,6 +797,7 @@ function setupDatePresets(){
       }
       document.getElementById(prefix+"-from-year").value=String(startYear);
       document.getElementById(prefix+"-to-year").value=String(endYear);
+      for(const side of ["from","to"])renderCalendar(prefix,side);
       if(prefix==="species-date")updateSpeciesExplorerButtonState();else updateObservationSearchButtonState();
     }));
   });
