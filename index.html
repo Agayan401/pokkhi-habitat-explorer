@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#173c32">
-<meta name="description" content="Explore GBIF bird observations and GLC/GWL habitat context across Northeast India.">
+<meta name="description" content="Explore bird observations and landscape context across Northeast India.">
 <title>Pokkhi | Northeast India Bird & Habitat Explorer</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -86,7 +86,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
 
 #observation-controls{border-top:1px solid #e4eae6;padding-top:15px;margin-top:18px}
 .date-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.date-range-card{padding:0;border:0;background:transparent}.date-range-card>div{padding:12px;border:1px solid #dbe5dd;border-radius:12px;background:#fff;box-shadow:0 3px 12px #183c3008}.date-range-card label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#718076}.date-range-card input{border:0;border-radius:7px;background:#f4f7f4;padding:10px 8px;font-size:12px;color:#244b39}.date-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}.date-preset{border-radius:10px;background:#f3f7f3;border:1px solid #e0e9e2;padding:10px 6px;font-size:10px;line-height:1.3;text-align:center}.date-preset:hover{background:#e5f1e7;border-color:#a9c9b1}.date-preset.active{background:#dceee1;border-color:#4f8b68;color:#174d37;box-shadow:inset 0 0 0 1px #4f8b68}
-#observation-results{border-top:1px solid #e4eae6;padding-top:15px;margin-top:18px}
+#observation-results{display:none!important;border-top:1px solid #e4eae6;padding-top:15px;margin-top:18px}
 .result-summary{font-size:12px;color:#405349;line-height:1.5;margin:8px 0}
 .species-list{list-style:none;padding:0;margin:8px 0;max-height:330px;overflow:auto}
 .species-list li{border-bottom:1px solid #edf1ee;padding:9px 0}
@@ -183,7 +183,7 @@ body{background:#edf2ed}
 .leaflet-control-attribution{background:rgba(255,255,255,.82)!important}
 @media(max-width:680px){.prelocation-species-card{align-items:stretch;flex-direction:column}.prelocation-species-card .btn{width:100%}}
  .species-regional-display{margin:8px 0 10px;padding:9px 11px;border-left:3px solid #4d8a64;border-radius:7px;background:#f1f7f2;color:#315744;font-size:12px;line-height:1.55}.species-regional-display strong{display:block;font-size:15px;font-weight:700}.species-regional-display span{display:block;color:#68786f;font-size:11px;margin-top:2px}.species-suggestion .regional-name{color:#315744;font-size:13px}.species-search-suggestions{position:relative;z-index:1200;margin-top:5px;border:1px solid #d8e5dc;border-radius:12px;background:#fff;box-shadow:0 12px 28px #193b2a20;max-height:280px;overflow:auto}.species-suggestion{display:flex;width:100%;flex-direction:column;gap:2px;text-align:left;padding:10px 13px;border:0;border-bottom:1px solid #edf1ed;background:#fff;color:#234b3b;cursor:pointer}.species-suggestion:hover{background:#edf6ef}.species-suggestion span{font-size:12px;color:#738078}.species-search-actions{display:flex;gap:9px}.species-search-actions .btn{flex:1}
-</style>
+.home-button{flex:0 0 auto;min-width:84px;border:1px solid #a9c4b5;background:#ffffff14;color:#fff;border-radius:9px;padding:9px 15px;font-weight:750;cursor:pointer}.home-button:hover{background:#ffffff25}.top .home-button{margin-left:auto}.panel p{text-align:justify;text-justify:inter-word}.date-presets{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;margin-top:10px}.date-preset{display:flex;align-items:center;justify-content:center;width:100%;min-height:38px;text-align:center;white-space:normal}.date-selects input[type=number]{min-width:0;width:100%;padding:10px 7px;border:1px solid #ccd8d0;border-radius:7px;background:#f4f7f4;color:#244b39;font-size:12px}@media(max-width:420px){.home-button{min-width:70px;padding:8px 11px}}</style>
 </head>
 <body>
 <header class="top">
@@ -192,6 +192,7 @@ body{background:#edf2ed}
     <div><h1>Pokkhi | Northeast India Explorer</h1>
     <p>Bird observations · Landscape and wetland context · Eight states</p></div>
   </div>
+  <button type="button" class="btn home-button" id="return-home">Home</button>
 </header>
 <main class="app">
   <section class="map-wrap" aria-label="Northeast India interactive map">
@@ -236,14 +237,14 @@ body{background:#edf2ed}
 
 
     <section class="tab-pane" data-pane="birds"><section id="observation-controls">
-      <h2>GBIF bird observations</h2>
+      <h2>Bird observations</h2>
       <p class="intro">Explore bird observations within your selected radius and date range.</p>
       <div class="field">
         <details class="date-entry"><summary>Enter dates</summary><div class="date-range-picker">
           <p class="date-range-help">Choose a year to begin. Month and day are optional, so you can search by year, month or exact date.</p>
           <div class="date-grid date-range-card">
-            <div><label>From</label><div class="date-selects"><select id="date-from-year" aria-label="From year"></select><select id="date-from-month" aria-label="From month"><option value="">Any month</option></select><select id="date-from-day" aria-label="From day"><option value="">Any day</option></select></div></div>
-            <div><label>To</label><div class="date-selects"><select id="date-to-year" aria-label="To year"></select><select id="date-to-month" aria-label="To month"><option value="">Any month</option></select><select id="date-to-day" aria-label="To day"><option value="">Any day</option></select></div></div>
+            <div><label>From</label><div class="date-selects"><input id="date-from-year" type="number" inputmode="numeric" step="1" placeholder="Year" aria-label="From year"><select id="date-from-month" aria-label="From month"><option value="">Any month</option></select><select id="date-from-day" aria-label="From day"><option value="">Any day</option></select></div></div>
+            <div><label>To</label><div class="date-selects"><input id="date-to-year" type="number" inputmode="numeric" step="1" placeholder="Year" aria-label="To year"><select id="date-to-month" aria-label="To month"><option value="">Any month</option></select><select id="date-to-day" aria-label="To day"><option value="">Any day</option></select></div></div>
           </div>
         </div></details>
         <div class="date-presets" data-date-presets="location-records">
@@ -306,8 +307,8 @@ body{background:#edf2ed}
         <details class="date-entry"><summary>Enter dates</summary><div class="date-range-picker">
           <p class="date-range-help">Choose a year to begin. Month and day are optional, so you can search by year, month or exact date.</p>
           <div class="date-grid date-range-card">
-            <div><label>From</label><div class="date-selects"><select id="species-date-from-year" aria-label="From year"></select><select id="species-date-from-month" aria-label="From month"><option value="">Any month</option></select><select id="species-date-from-day" aria-label="From day"><option value="">Any day</option></select></div></div>
-            <div><label>To</label><div class="date-selects"><select id="species-date-to-year" aria-label="To year"></select><select id="species-date-to-month" aria-label="To month"><option value="">Any month</option></select><select id="species-date-to-day" aria-label="To day"><option value="">Any day</option></select></div></div>
+            <div><label>From</label><div class="date-selects"><input id="species-date-from-year" type="number" inputmode="numeric" step="1" placeholder="Year" aria-label="From year"><select id="species-date-from-month" aria-label="From month"><option value="">Any month</option></select><select id="species-date-from-day" aria-label="From day"><option value="">Any day</option></select></div></div>
+            <div><label>To</label><div class="date-selects"><input id="species-date-to-year" type="number" inputmode="numeric" step="1" placeholder="Year" aria-label="To year"><select id="species-date-to-month" aria-label="To month"><option value="">Any month</option></select><select id="species-date-to-day" aria-label="To day"><option value="">Any day</option></select></div></div>
           </div>
         </div></details>
         <div class="date-presets" data-date-presets="species">
@@ -321,7 +322,7 @@ body{background:#edf2ed}
       <div id="species-explorer-progress" class="species-explorer-progress" hidden><span></span></div>
       <div id="species-explorer-results" hidden>
         <div class="species-explorer-stats">
-          <div class="species-explorer-stat"><b id="species-record-count">0</b><span>GBIF records</span></div>
+          <div class="species-explorer-stat"><b id="species-record-count">0</b><span>observations</span></div>
           <div class="species-explorer-stat"><b id="species-state-count">0</b><span>States with records</span></div>
         </div>
         <h3 style="font-size:13px;margin:14px 0 5px">State-wise records</h3>
@@ -601,7 +602,7 @@ function renderHabitatSource(label, sourceIndex, cells) {
   }).join("")+'</ul>':'<p>No valid class-composition records in this radius.</p>';
   return '<div class="habitat-source"><h3>'+escapeHtml(label)+'</h3>'+
     (top?'<div class="habitat-hero"><strong>'+escapeHtml(labels[top[0]]||("Unmapped source class "+top[0]))+'</strong><span>Most represented class · '+(validArea?(top[1]/validArea*100).toFixed(1):"—")+'% of valid classified area</span></div>':'')+
-    '<div class="habitat-kpis"><div class="habitat-kpi"><b>'+(boundaryArea?(validArea/boundaryArea*100).toFixed(1):"—")+'%</b><span>Valid coverage</span></div><div class="habitat-kpi"><b>'+(boundaryArea?(nodataArea/boundaryArea*100).toFixed(1):"—")+'%</b><span>NoData coverage</span></div></div>'+
+    '<div class="habitat-kpis"><div class="habitat-kpi"><b>'+(boundaryArea?(validArea/boundaryArea*100).toFixed(1):"—")+'%</b><span>Valid coverage</span></div></div>'+
     '<p>Valid area: '+(validArea/1e6).toFixed(2)+' km² · '+cells.length.toLocaleString()+' intersecting grid cells</p>'+list+'</div>';
 }
 
@@ -720,11 +721,9 @@ function applyObservationDateBounds(manifest){
     for(const side of ["from","to"]){
       const year=document.getElementById(prefix+"-"+side+"-year");
       if(!year)continue;
+      year.min=String(minYear);year.max=String(maxYear);
       const current=Number(year.value);
-      year.innerHTML="";
-      const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Year";placeholder.disabled=true;placeholder.selected=!current;year.appendChild(placeholder);
-      for(let y=minYear;y<=maxYear;y++){const option=document.createElement("option");option.value=String(y);option.textContent=String(y);year.appendChild(option);}
-      year.value=current?String(Math.min(maxYear,Math.max(minYear,current))):"";
+      if(current)year.value=String(Math.min(maxYear,Math.max(minYear,current)));
     }
   }
 }
@@ -733,18 +732,17 @@ function setupDateEndpoint(prefix,side,defaultYear){
   const year=document.getElementById(prefix+"-"+side+"-year");
   const month=document.getElementById(prefix+"-"+side+"-month");
   const day=document.getElementById(prefix+"-"+side+"-day");
-  const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Year";placeholder.disabled=true;placeholder.selected=true;year.appendChild(placeholder);
-  for(let y=observationDateBounds.minYear;y<=observationDateBounds.maxYear;y++){const option=document.createElement("option");option.value=String(y);option.textContent=String(y);year.appendChild(option);}
-  year.value="";
-  DATE_MONTHS.forEach((name,index)=>{const option=document.createElement("option");option.value=String(index+1).padStart(2,"0");option.textContent=name;month.appendChild(option);});
+  year.min=String(observationDateBounds.minYear);year.max=String(observationDateBounds.maxYear);
+  year.placeholder="Year";
   function refreshDays(){
     const old=day.value;day.innerHTML='<option value="">Any day</option>';
-    if(!month.value)return;
+    if(!month.value||!year.value)return;
     const count=new Date(Number(year.value),Number(month.value),0).getDate();
     for(let d=1;d<=count;d++){const option=document.createElement("option");option.value=String(d).padStart(2,"0");option.textContent=String(d);day.appendChild(option);}
     if(old&&Number(old)<=count)day.value=old;
   }
   year.addEventListener("change",refreshDays);month.addEventListener("change",refreshDays);
+  year.addEventListener("input",()=>{if(year.value.length>4)year.value=year.value.slice(0,4);refreshDays();});
 }
 function endpointDate(prefix,side,isEnd){
   const year=document.getElementById(prefix+"-"+side+"-year").value;
@@ -1006,7 +1004,7 @@ async function searchLocationObservations() {
         const item=normaliseObservation(raw,speciesMap);
         const match={...item,...rawMatch,distanceKm:haversineKm(selectedPoint.lat,selectedPoint.lon,rawMatch.lat,rawMatch.lon)};
         found.push(match);
-        // Several GBIF records can share identical coordinates. Draw one
+        // Several observation records can share identical coordinates. Draw one
         // density marker per coordinate and expose the record count on click.
         const coordinateKey=rawMatch.lat.toFixed(5)+","+rawMatch.lon.toFixed(5);
         const existing=markerByCoordinate.get(coordinateKey);
@@ -1106,7 +1104,7 @@ function renderSpeciesGroups() {
     speciesResults.innerHTML=sorted.map(g=>'<li><button type="button" class="species-pick" data-species-index="' +
       currentSpeciesGroups.indexOf(g) + '">' + escapeHtml(g.common || g.name) + '</button>' +
       '<div class="species-scientific">' + escapeHtml(g.name) + '</div>' +
-      '<div class="species-meta">' + g.count.toLocaleString() + ' GBIF record(s)</div></li>').join("");
+      '<div class="species-meta">' + g.count.toLocaleString() + ' observation(s)</div></li>').join("");
   } else {
     const sorted=sortSpeciesGroups(currentSpeciesGroups,mode);
     speciesResults.innerHTML=sorted.map(g=>'<li><button type="button" class="species-pick" data-species-index="' +
@@ -1144,7 +1142,7 @@ function showSpeciesOccurrences(group) {
   document.getElementById("species-detail-heading").textContent=(group.common || group.name)+" ("+group.name+") — "+group.count+" GBIF record(s)";
   occurrenceList.innerHTML=group.records.map(item=>"<li>"+escapeHtml(item.date||"Date unavailable")+" · "+item.distanceKm.toFixed(2)+" km"+
     (item.state?" · "+escapeHtml(item.state):"")+(item.basisOfRecord?" · "+escapeHtml(item.basisOfRecord):"")+
-    (item.id?" · GBIF ID "+escapeHtml(item.id):"")+"</li>").join("");
+    (item.id?" · Record ID "+escapeHtml(item.id):"")+"</li>").join("");
   observationMarkerLayer.clearLayers();
   group.records.forEach(item=>L.circleMarker([item.lat,item.lon],{radius:5,color:"#fff",weight:1,fillColor:"#b45b28",fillOpacity:.9})
     .bindPopup("<strong>"+escapeHtml(group.name)+"</strong><br>"+escapeHtml(item.date||"Date unavailable")+"<br>"+item.distanceKm.toFixed(2)+" km")
@@ -1475,7 +1473,7 @@ async function exploreSelectedSpecies(){
     document.getElementById("species-state-counts").innerHTML=sortedStates.length?sortedStates.map(([name,count])=>"<li><span>"+escapeHtml(name)+"</span><b>"+count.toLocaleString()+"</b></li>").join(""):"<li>No records were found for this species and search area.</li>";
     const markerSummary=addSpeciesPreviewMarkers(found,scope),recordsList=document.getElementById("species-explorer-records");
     if(scope.mode==="state"){
-      recordsList.innerHTML=found.length?found.map(item=>"<li>"+escapeHtml(item.date||"Date unavailable")+" · "+escapeHtml(item.state||"State not recorded")+" · "+item.lat.toFixed(5)+", "+item.lon.toFixed(5)+(item.id?" · GBIF ID "+escapeHtml(item.id):"")+"</li>").join(""):"<li>No matching GBIF records. This does not establish species absence.</li>";
+      recordsList.innerHTML=found.length?found.map(item=>"<li>"+escapeHtml(item.date||"Date unavailable")+" · "+escapeHtml(item.state||"State not recorded")+" · "+item.lat.toFixed(5)+", "+item.lon.toFixed(5)+(item.id?" · GBIF ID "+escapeHtml(item.id):"")+"</li>").join(""):"<li>No matching records. This does not establish species absence.</li>";
       document.getElementById("species-records-help").textContent="All "+found.length.toLocaleString()+" matching records are listed and mapped for the selected state.";
     }else{
       const places=new Map();for(const item of found){const key=item.lat.toFixed(5)+","+item.lon.toFixed(5);if(!places.has(key))places.set(key,{lat:item.lat,lon:item.lon,count:0,state:item.state||"State not recorded",dates:[]});const p=places.get(key);p.count++;if(item.date)p.dates.push(item.date);}
@@ -1719,6 +1717,40 @@ async function loadBoundary() {
 }
 
 document.querySelectorAll(".explorer-tab[data-view]").forEach(button=>{button.addEventListener("click",()=>{const hasSpeciesContext=!!speciesExplorerPoint||(speciesExplorerScopeMode==="state"&&!!document.getElementById("species-state-filter").value);if(!selectedPoint&&!hasSpeciesContext)return;const view=button.dataset.view;document.querySelectorAll(".explorer-tab[data-view]").forEach(tab=>{const active=tab===button;tab.classList.toggle("active",active);tab.setAttribute("aria-selected",String(active));});document.querySelectorAll(".tab-pane").forEach(pane=>pane.classList.toggle("active",pane.dataset.pane===view));setTimeout(()=>map.invalidateSize({pan:false}),100);});});
+document.getElementById("return-home").addEventListener("click",()=>{
+  observationSearchRun++;
+  observationSearchController?.abort();
+  observationSearchController=null;
+  speciesExplorerRun++;
+  speciesExplorerAbort?.abort();
+  speciesExplorerAbort=null;
+  document.getElementById("observation-loading").hidden=true;
+  document.getElementById("observation-progress").hidden=true;
+  document.getElementById("cancel-observation-search").hidden=true;
+  document.getElementById("species-explorer-cancel").hidden=true;
+  speciesExplorerMarkers.clearLayers();
+  speciesExplorerResults.hidden=true;
+  speciesExplorerProgress.hidden=true;
+  if(speciesExplorerLocationMarker){map.removeLayer(speciesExplorerLocationMarker);speciesExplorerLocationMarker=null;}
+  if(speciesExplorerRadiusCircle){map.removeLayer(speciesExplorerRadiusCircle);speciesExplorerRadiusCircle=null;}
+  if(selectedSpeciesStateLayer){selectedSpeciesStateLayer.setStyle({color:"#64796c",weight:1.1,opacity:.8,fillColor:"#aebdb1",fillOpacity:.035});selectedSpeciesStateLayer=null;}
+  speciesExplorerPoint=null;speciesExplorerSelection=null;
+  document.getElementById("species-search-input").value="";
+  document.getElementById("species-search-suggestions").hidden=true;
+  document.getElementById("species-regional-display").hidden=true;
+  document.getElementById("species-state-filter").value="";
+  setSpeciesExplorerScope("location");
+  clearLocation();
+  document.getElementById("explorer-navigation").hidden=true;
+  document.getElementById("prelocation-species-card").hidden=false;
+  document.querySelectorAll(".tab-pane").forEach(pane=>pane.classList.toggle("active",pane.dataset.pane==="location"));
+  document.querySelectorAll(".explorer-tab[data-view]").forEach(tab=>{tab.classList.remove("active");tab.setAttribute("aria-selected","false");});
+  document.getElementById("species-explorer-status").textContent="Choose a species to begin.";
+  document.getElementById("species-location-status").textContent="No location selected yet.";
+  map.closePopup();
+  map.setView(DEFAULT_VIEW,DEFAULT_ZOOM);
+  setTimeout(()=>map.invalidateSize({pan:false}),100);
+});
 document.getElementById("open-species-explorer").addEventListener("click",()=>{
   document.getElementById("prelocation-species-card").hidden=true;
   document.querySelectorAll(".tab-pane").forEach(pane=>pane.classList.toggle("active",pane.dataset.pane==="species"));
