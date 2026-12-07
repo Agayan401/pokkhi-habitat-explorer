@@ -175,7 +175,8 @@ body{background:#edf2ed}
 /* Location-first layout */
 #explorer-navigation[hidden],.prelocation-species-card[hidden]{display:none!important}
 .welcome-title{font-size:22px!important;line-height:1.2;letter-spacing:-.5px!important;margin-bottom:8px!important}.welcome-copy{font-size:13px;color:#68786f;line-height:1.55;margin:0 0 20px}.prelocation-species-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px;margin:0 0 15px;border:1px solid #d9e4ee;border-radius:13px;background:linear-gradient(120deg,#f1f5fa,#fbfcfe);box-shadow:0 5px 18px #214d3508}.prelocation-species-icon{background:#e2eaf4!important;color:#345778!important}
-.home-explore-guide{margin-top:24px;padding:17px 16px;border:1px solid #e0e9e2;border-radius:13px;background:linear-gradient(145deg,#f8fbf8,#fff)}.home-explore-guide h3{margin:0 0 13px;color:#245b46;font-size:14px;letter-spacing:.1px}.home-guide-item{display:flex;align-items:flex-start;gap:11px;padding:10px 0;border-top:1px solid #edf2ee}.home-guide-icon{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:9px;background:#e8f1e9;color:#2b684e;font-size:16px}.home-guide-item strong{display:block;color:#315744;font-size:12px;margin:1px 0 3px}.home-guide-item p{margin:0;color:#718077;font-size:11px;line-height:1.45}
+.home-location-card{margin:0 0 12px;padding:14px;border:1px solid #dce8df;border-radius:13px;background:linear-gradient(135deg,#f1f7f2,#fbfdfb)}.home-location-card .location-message{margin:0 0 10px}.home-location-card .field{margin:0}.home-location-card .coordinate-details{border:1px solid #dce7df;background:#fff;border-radius:9px;padding:9px 11px}.home-location-card .coordinate-details summary{font-size:12px}.home-location-card .coord-grid{margin-top:10px}.home-location-card .actions{margin-top:9px}
+.home-explore-guide{margin-top:18px;padding:17px 16px;border:1px solid #e0e9e2;border-radius:13px;background:linear-gradient(145deg,#f8fbf8,#fff)}.home-explore-guide h3{margin:0 0 13px;color:#245b46;font-size:14px;letter-spacing:.1px}.home-guide-item{display:flex;align-items:flex-start;gap:11px;padding:10px 0;border-top:1px solid #edf2ee}.home-guide-icon{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:9px;background:#e8f1e9;color:#2b684e;font-size:16px}.home-guide-item strong{display:block;color:#315744;font-size:12px;margin:1px 0 3px}.home-guide-item p{margin:0;color:#718077;font-size:11px;line-height:1.45}
 .prelocation-species-copy{display:flex;align-items:flex-start;gap:12px;min-width:0}
 .prelocation-species-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:12px;background:#dcefe1;color:#245b46;font-size:20px}
 .prelocation-species-copy strong{display:block;color:#245b46;font-size:14px;margin:1px 0 4px}
@@ -247,26 +248,29 @@ body{background:#edf2ed}
     <div id="welcome-home-message"><h2 class="welcome-title">Welcome to Pokkhi EcoExplorer</h2>
     <p class="welcome-copy">Explore where birds have been recorded across Northeast India, and discover the habitats and wetlands around a selected place. Start with a location to explore its landscape and bird records, or choose a species to trace its recorded distribution.</p></div>
 
+    <section class="home-location-card" id="home-location-card">
+      <div class="tab-pane active" data-pane="location">
+      <div class="location-message"><span class="location-message-icon">⌖</span><div><strong>Or choose a place on the map</strong><p>Click anywhere inside the Northeast India boundary to explore the landscape and bird records in the surrounding area.</p></div></div>
+      <div class="field">
+        <details class="coordinate-details"><summary>Enter coordinates manually <span>Optional</span></summary>
+          <div class="coord-grid">
+            <div><label for="latitude">Latitude</label><input id="latitude" type="number" step="any" min="-90" max="90" placeholder="e.g. 26.14" inputmode="decimal"></div>
+            <div><label for="longitude">Longitude</label><input id="longitude" type="number" step="any" min="-180" max="180" placeholder="e.g. 91.74" inputmode="decimal"></div>
+          </div>
+          <div class="actions"><button class="btn" id="apply-coordinates" type="button">Go to location</button><button class="btn secondary" id="clear-location" type="button">Clear</button></div>
+        </details>
+      </div>
+
+      </div>
+    </section>
+    <div class="prelocation-species-card" id="prelocation-species-card"><div class="prelocation-species-copy"><span class="prelocation-species-icon">⌕</span><div><strong>Explore a species</strong><p>Search for a bird and explore where it has been recorded across the region.</p></div></div><button type="button" class="btn secondary" id="open-species-explorer">Find a species</button></div>
+
     <section class="home-explore-guide" id="home-explore-guide" aria-label="Explore Pokkhi EcoExplorer">
       <h3>Explore the region</h3>
       <div class="home-guide-item"><span class="home-guide-icon">◈</span><div><strong>Landscape and wetlands</strong><p>Understand the land cover and wetland surroundings of a selected place.</p></div></div>
       <div class="home-guide-item"><span class="home-guide-icon">⌖</span><div><strong>Bird observations</strong><p>Explore recorded bird observations and follow links to their sources.</p></div></div>
       <div class="home-guide-item"><span class="home-guide-icon">✧</span><div><strong>Species distributions</strong><p>Trace where bird species have been recorded across Northeast India.</p></div></div>
     </section>
-    <div class="prelocation-species-card" id="prelocation-species-card"><div class="prelocation-species-copy"><span class="prelocation-species-icon">⌕</span><div><strong>Start with a species</strong><p>Search for a bird and explore where it has been recorded across the region.</p></div></div><button type="button" class="btn secondary" id="open-species-explorer">Find a species</button></div>
-    <div class="tab-pane active" data-pane="location">
-    <div class="location-message"><span class="location-message-icon">⌖</span><div><strong>Or choose a place on the map</strong><p>Click anywhere inside the Northeast India boundary to explore the landscape and bird records in the surrounding area.</p></div></div>
-    <div class="field">
-      <details class="coordinate-details"><summary>Enter coordinates manually <span>Optional</span></summary>
-        <div class="coord-grid">
-          <div><label for="latitude">Latitude</label><input id="latitude" type="number" step="any" min="-90" max="90" placeholder="e.g. 26.14" inputmode="decimal"></div>
-          <div><label for="longitude">Longitude</label><input id="longitude" type="number" step="any" min="-180" max="180" placeholder="e.g. 91.74" inputmode="decimal"></div>
-        </div>
-        <div class="actions"><button class="btn" id="apply-coordinates" type="button">Go to location</button><button class="btn secondary" id="clear-location" type="button">Clear</button></div>
-      </details>
-    </div>
-
-    </div>
     <div class="field" id="radius-field" hidden>
       <label for="radius">Search radius</label>
       <div class="radius-picker" id="radius-picker" aria-label="Choose search radius" hidden>
@@ -1838,20 +1842,20 @@ async function loadBoundary() {
       const allowedBounds=bounds.pad(0.12);
       map.setMaxBounds(allowedBounds);
       map.options.maxBoundsViscosity=1;
-      map.setZoom(Math.min(14,fittedZoom+0.5),{animate:false});
       map.panInsideBounds(allowedBounds,{animate:false});
       // The map sits in a responsive split pane; recalculate its size after
       // the initial boundary fit so raster tiles align with vector boundaries.
       requestAnimationFrame(()=>requestAnimationFrame(()=>{
         map.invalidateSize({pan:false,debounceMoveend:false});
+        // A small animated zoom step after sizing makes Leaflet request the
+        // correct initial habitat tiles at the final viewport dimensions.
+        map.setZoom(Math.min(14,fittedZoom+0.5),{animate:true,duration:0.45});
         if(activeBaseMap==="habitat"){
-          // Reattach after the map has its final layout dimensions. This forces
-          // Leaflet to calculate the initial XYZ tile range at the fitted view.
           if(map.hasLayer(habitatMapLayer))map.removeLayer(habitatMapLayer);
           habitatMapLayer.addTo(map);
-          requestAnimationFrame(()=>habitatMapLayer.redraw());
           const status=document.getElementById("habitat-overlay-status");
           if(status)status.textContent="Loading habitat map tiles…";
+          map.once("zoomend",()=>habitatMapLayer.redraw());
         }
       }));
     }
