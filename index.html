@@ -156,6 +156,17 @@ body{background:#edf2ed}
 @media(min-width:681px){.panel{width:100%}}
 #radius:disabled{opacity:.5;cursor:not-allowed}
 .explorer-tabs .explorer-tab:disabled{pointer-events:none}
+/* Location-first layout */
+#explorer-navigation[hidden],.prelocation-species-card[hidden]{display:none!important}
+.prelocation-species-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px;margin:0 0 18px;border:1px solid #d8e8dc;border-radius:15px;background:linear-gradient(120deg,#eef7ef,#fbfdfb);box-shadow:0 5px 18px #214d350c}
+.prelocation-species-copy{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.prelocation-species-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:12px;background:#dcefe1;color:#245b46;font-size:20px}
+.prelocation-species-copy strong{display:block;color:#245b46;font-size:14px;margin:1px 0 4px}
+.prelocation-species-copy p{margin:0;color:#65766b;font-size:12px;line-height:1.5}
+#open-species-explorer{white-space:nowrap;flex:0 0 auto}
+.leaflet-control-attribution img,.leaflet-control-attribution::before{display:none!important;background-image:none!important}
+.leaflet-control-attribution{background:rgba(255,255,255,.82)!important}
+@media(max-width:680px){.prelocation-species-card{align-items:stretch;flex-direction:column}.prelocation-species-card .btn{width:100%}}
 </style>
 </head>
 <body>
@@ -175,7 +186,8 @@ body{background:#edf2ed}
     <h2>Choose a location</h2>
     <p class="intro">Select a point on the map or enter coordinates. The official Northeast India boundary is used to validate the selected location.</p>
 
-    <div class="explorer-tabs" aria-label="Explore the map"><span class="explorer-tab active location-current" aria-current="page">Location</span><button type="button" class="explorer-tab" data-view="landscape" aria-selected="false" disabled>Landscape</button><button type="button" class="explorer-tab" data-view="birds" aria-selected="false" disabled>Bird records</button><button type="button" class="explorer-tab" data-view="species" aria-selected="false" disabled>Species</button><button type="button" class="explorer-tab" data-view="about" aria-selected="false" disabled>About</button></div><div class="tab-pane active" data-pane="location">
+    <div class="prelocation-species-card" id="prelocation-species-card"><div class="prelocation-species-copy"><span class="prelocation-species-icon">✦</span><div><strong>Looking for a particular bird?</strong><p>Explore records of a species across Northeast India without choosing a location first.</p></div></div><button type="button" class="btn secondary" id="open-species-explorer">Explore a species</button></div>
+    <div class="tab-pane active" data-pane="location">
     <div class="field">
       <div class="location-prompt"><span class="prompt-icon">⌖</span><div><strong>Choose a place on the map</strong><span>Click anywhere inside the Northeast India boundary to explore its landscape and nearby bird records.</span></div></div>
       <details class="coordinate-details"><summary>Enter coordinates manually <span>Optional</span></summary>
@@ -205,7 +217,7 @@ body{background:#edf2ed}
 
     <div id="status" role="status" aria-live="polite" hidden></div>
 
-    </div><section id="habitat-results" class="tab-pane" data-pane="landscape" aria-live="polite" hidden>
+    </div><nav class="explorer-tabs" id="explorer-navigation" aria-label="Explore this location" hidden><button type="button" class="explorer-tab" data-view="landscape" aria-selected="false">Landscape</button><button type="button" class="explorer-tab" data-view="birds" aria-selected="false">Bird records</button><button type="button" class="explorer-tab" data-view="species" aria-selected="false">Species</button><button type="button" class="explorer-tab" data-view="about" aria-selected="false">About</button></nav><section id="habitat-results" class="tab-pane" data-pane="landscape" aria-live="polite" hidden>
       <h2>Landscape around this place</h2><p class="intro">A picture of the land and wetlands within your selected search area.</p>
       <div id="habitat-summary"></div>
     </section>
@@ -1219,7 +1231,10 @@ function chooseLocation(lat, lon, zoom) {
   }
 
   selectedPoint = {lat, lon};
-  document.querySelectorAll(".explorer-tab[data-view]").forEach(tab=>tab.disabled=false);
+  document.getElementById("explorer-navigation").hidden = false;
+  document.getElementById("prelocation-species-card").hidden = true;
+  document.querySelectorAll(".tab-pane").forEach(pane=>pane.classList.toggle("active",pane.dataset.pane==="landscape"));
+  document.querySelectorAll(".explorer-tab[data-view]").forEach(tab=>{tab.classList.toggle("active",tab.dataset.view==="landscape");tab.setAttribute("aria-selected",String(tab.dataset.view==="landscape"));});
   document.getElementById("radius").disabled = false;
   latInput.value = lat.toFixed(6);
   lonInput.value = lon.toFixed(6);
@@ -1249,8 +1264,9 @@ function clearLocation() {
   marker = null;
   radiusCircle = null;
   selectedPoint = null;
-  document.querySelectorAll(".explorer-tab[data-view]").forEach(tab=>{tab.disabled=true;tab.classList.remove("active");tab.setAttribute("aria-selected","false");});
-  document.querySelector(".location-current")?.classList.add("active");
+  document.getElementById("explorer-navigation").hidden = true;
+  document.getElementById("prelocation-species-card").hidden = false;
+  document.querySelectorAll(".explorer-tab[data-view]").forEach(tab=>{tab.classList.remove("active");tab.setAttribute("aria-selected","false");});
   document.querySelectorAll(".tab-pane").forEach(pane=>pane.classList.toggle("active",pane.dataset.pane==="location"));
   document.getElementById("radius").disabled = true;
   searchObservationsButton.disabled = true;
@@ -1290,8 +1306,9 @@ async function loadBoundary() {
     }).addTo(map);
     const bounds = boundaryLayer.getBounds();
     if (bounds.isValid()) {
-      map.fitBounds(bounds, {padding:[24,24]});
-      map.setMaxBounds(bounds.pad(0.04));
+      map.fitBounds(bounds, {padding:[8,8]});
+      map.setZoom(Math.min(map.getZoom()+1,7));
+      map.setMaxBounds(bounds.pad(0.025));
       map.setMaxZoom(14);
       map.setMinZoom(map.getZoom());
       map.options.maxBoundsViscosity = 0.92;
@@ -1302,7 +1319,12 @@ async function loadBoundary() {
   }
 }
 
-document.querySelectorAll(".explorer-tab[data-view]").forEach(button=>{button.addEventListener("click",()=>{if(!selectedPoint)return;const view=button.dataset.view;document.querySelectorAll(".explorer-tab[data-view]").forEach(tab=>{const active=tab===button;tab.classList.toggle("active",active);tab.setAttribute("aria-selected",String(active));});document.querySelector(".location-current")?.classList.remove("active");document.querySelectorAll(".tab-pane").forEach(pane=>pane.classList.toggle("active",pane.dataset.pane===view));setTimeout(()=>map.invalidateSize({pan:false}),100);});});
+document.querySelectorAll(".explorer-tab[data-view]").forEach(button=>{button.addEventListener("click",()=>{if(!selectedPoint)return;const view=button.dataset.view;document.querySelectorAll(".explorer-tab[data-view]").forEach(tab=>{const active=tab===button;tab.classList.toggle("active",active);tab.setAttribute("aria-selected",String(active));});document.querySelectorAll(".tab-pane").forEach(pane=>pane.classList.toggle("active",pane.dataset.pane===view));setTimeout(()=>map.invalidateSize({pan:false}),100);});});
+document.getElementById("open-species-explorer").addEventListener("click",()=>{
+  document.getElementById("prelocation-species-card").hidden=true;
+  document.querySelectorAll(".tab-pane").forEach(pane=>pane.classList.toggle("active",pane.dataset.pane==="species"));
+  document.getElementById("species-explorer").scrollIntoView({behavior:"smooth",block:"start"});
+});
 Promise.all([loadBoundary(), loadHabitatManifest().catch(error => {
   setStatus("Boundary is available, but habitat data could not be indexed: " + error.message, "error");
 })]);
