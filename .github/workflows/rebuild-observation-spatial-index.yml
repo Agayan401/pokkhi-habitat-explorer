@@ -7,7 +7,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: rebuild-observation-spatial-index
+  group: rebuild-observation-spatial-index-retry
   cancel-in-progress: false
 
 jobs:
