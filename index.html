@@ -85,7 +85,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
 @media(max-width:420px){.version{display:none}.panel{padding:15px}}
 
 #observation-controls{border-top:1px solid #e4eae6;padding-top:15px;margin-top:18px}
-.date-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.date-range-card{padding:0;border:0;background:transparent}.date-range-card>div{padding:12px;border:1px solid #dbe5dd;border-radius:12px;background:#fff;box-shadow:0 3px 12px #183c3008}.date-range-card label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#718076}.date-range-card input{border:0;border-radius:7px;background:#f4f7f4;padding:10px 8px;font-size:12px;color:#244b39}.date-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}.date-preset{border-radius:10px;background:#f3f7f3;border:1px solid #e0e9e2;padding:10px 6px;font-size:10px;line-height:1.3;text-align:center}.date-preset:hover{background:#e5f1e7;border-color:#a9c9b1}
+.date-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.date-range-card{padding:0;border:0;background:transparent}.date-range-card>div{padding:12px;border:1px solid #dbe5dd;border-radius:12px;background:#fff;box-shadow:0 3px 12px #183c3008}.date-range-card label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#718076}.date-range-card input{border:0;border-radius:7px;background:#f4f7f4;padding:10px 8px;font-size:12px;color:#244b39}.date-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}.date-preset{border-radius:10px;background:#f3f7f3;border:1px solid #e0e9e2;padding:10px 6px;font-size:10px;line-height:1.3;text-align:center}.date-preset:hover{background:#e5f1e7;border-color:#a9c9b1}.date-preset.active{background:#dceee1;border-color:#4f8b68;color:#174d37;box-shadow:inset 0 0 0 1px #4f8b68}
 #observation-results{border-top:1px solid #e4eae6;padding-top:15px;margin-top:18px}
 .result-summary{font-size:12px;color:#405349;line-height:1.5;margin:8px 0}
 .species-list{list-style:none;padding:0;margin:8px 0;max-height:330px;overflow:auto}
@@ -112,7 +112,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
 .species-explorer-progress span{display:block;height:100%;width:0;background:#397b5b;transition:width .15s}
 .date-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .date-preset{border:1px solid #dce7df;border-radius:20px;background:#f7faf7;color:#456454;padding:6px 9px;font-size:10px;font-weight:700;cursor:pointer}
-.date-preset:hover{background:#e7f2e9;border-color:#a9c9b1}.date-range-card{padding:0;border:0;background:transparent}.date-range-card>div{padding:12px;border:1px solid #dbe5dd;border-radius:12px;background:#fff}.date-range-card input{border:0;border-radius:7px;background:#f4f7f4;padding:10px 8px}.date-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}.date-preset{border-radius:10px;padding:10px 6px;font-size:10px;text-align:center}
+.date-preset:hover{background:#e7f2e9;border-color:#a9c9b1}.date-preset.active{background:#dceee1;border-color:#4f8b68;color:#174d37;box-shadow:inset 0 0 0 1px #4f8b68}.date-range-card{padding:0;border:0;background:transparent}.date-range-card>div{padding:12px;border:1px solid #dbe5dd;border-radius:12px;background:#fff}.date-range-card input{border:0;border-radius:7px;background:#f4f7f4;padding:10px 8px}.date-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}.date-preset{border-radius:10px;padding:10px 6px;font-size:10px;text-align:center}
 .loading-card{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:13px;margin:12px 0;border:1px solid #dce9df;border-radius:13px;background:linear-gradient(110deg,#f4faf5,#eaf5ed);animation:fadeLift .35s ease both}
 .loading-orbit{display:none}
 .loading-copy{flex:1 1 100%}.loading-copy strong{display:block;font-size:12px;color:#245b46;margin-bottom:3px}
@@ -247,9 +247,8 @@ body{background:#edf2ed}
           </div>
         </div></details>
         <div class="date-presets" data-date-presets="location-records">
-          <button class="date-preset" type="button" data-years="5">Recent 5 years in archive</button>
-          <button class="date-preset" type="button" data-years="10">Recent 10 years</button>
-          <button class="date-preset" type="button" data-years="all">Full archive</button>
+          <button class="date-preset" type="button" data-years="3">Recent 3 years</button>
+          <button class="date-preset" type="button" data-years="5">Recent 5 years</button>
         </div>
       </div>
       <div class="species-search-actions"><button class="btn" id="search-observations" type="button" disabled>Search bird records</button><button class="btn secondary" id="cancel-observation-search" type="button" hidden>Cancel search</button></div>
@@ -312,9 +311,8 @@ body{background:#edf2ed}
           </div>
         </div></details>
         <div class="date-presets" data-date-presets="species">
-          <button class="date-preset" type="button" data-years="5">Recent 5 years in archive</button>
-          <button class="date-preset" type="button" data-years="10">Recent 10 years</button>
-          <button class="date-preset" type="button" data-years="all">Full archive</button>
+          <button class="date-preset" type="button" data-years="3">Recent 3 years</button>
+          <button class="date-preset" type="button" data-years="5">Recent 5 years</button>
         </div>
       </div>
       <div class="species-search-actions"><button class="btn" id="species-explorer-search" type="button" disabled>Find this bird</button><button class="btn secondary" id="species-explorer-cancel" type="button" hidden>Cancel search</button></div>
@@ -772,8 +770,9 @@ function setupDatePresets(){
   document.querySelectorAll("[data-date-presets]").forEach(group=>{
     group.querySelectorAll("button[data-years]").forEach(button=>button.addEventListener("click",()=>{
       const prefix=group.dataset.datePresets==="species"?"species-date":"date";
+      group.querySelectorAll(".date-preset").forEach(option=>option.classList.toggle("active",option===button));
       const endYear=observationDateBounds.maxYear, years=button.dataset.years;
-      const startYear=years==="all"?observationDateBounds.minYear:Math.max(observationDateBounds.minYear,endYear-Number(years)+1);
+      const startYear=Math.max(observationDateBounds.minYear,endYear-Number(years)+1);
       for(const side of ["from","to"]){
         document.getElementById(prefix+"-"+side+"-month").value="";
         document.getElementById(prefix+"-"+side+"-day").value="";
@@ -887,6 +886,7 @@ async function searchLocationObservations() {
   if (!selectedPoint) {setObservationStatus("Choose a location on the map first.",true);return;}
   const {from,to}=getDateRange("date");
   if (!from || !to || from>to) {setObservationStatus("Enter a valid date range.",true);return;}
+  document.querySelectorAll('[data-date-presets="location-records"] .date-preset').forEach(button=>button.classList.remove("active"));
   const run=++observationSearchRun;
   observationSearchController=new AbortController();
   document.getElementById("cancel-observation-search").hidden=false;
@@ -1281,6 +1281,7 @@ async function exploreSelectedSpecies(){
     scope={mode:"location",point:speciesExplorerPoint,radius:Number(radiusInput.value)};
   }
   if(!from||!to||from>to){setSpeciesExplorerStatus("Enter a valid observation date range.",true);return;}
+  document.querySelectorAll('[data-date-presets="species"] .date-preset').forEach(button=>button.classList.remove("active"));
   const run=++speciesExplorerRun;
   speciesExplorerAbort=new AbortController();
   speciesExplorerButton.disabled=true;
@@ -1368,7 +1369,7 @@ async function exploreSelectedSpecies(){
       const places=new Map();for(const item of found){const key=item.lat.toFixed(5)+","+item.lon.toFixed(5);if(!places.has(key))places.set(key,{lat:item.lat,lon:item.lon,count:0,state:item.state||"State not recorded",dates:[]});const p=places.get(key);p.count++;if(item.date)p.dates.push(item.date);}
       const top=[...places.values()].sort((a,b)=>b.count-a.count||a.lat-b.lat||a.lon-b.lon);
       recordsList.innerHTML=top.slice(0,1000).map(p=>"<li><strong>"+p.count.toLocaleString()+" observations</strong> · "+escapeHtml(p.state)+" · "+p.lat.toFixed(5)+", "+p.lon.toFixed(5)+(p.dates.length?" · "+escapeHtml(p.dates.sort()[0])+" to "+escapeHtml(p.dates.sort().at(-1)):"")+"</li>").join("")||"<li>No matching GBIF records. This does not establish species absence.</li>";
-      document.getElementById("species-records-help").textContent="Showing up to 1,000 locations ranked by observation count. All "+found.length.toLocaleString()+" matching records are included in the total.";
+      document.getElementById("species-records-help").textContent=top.length>1000?"Showing the 1,000 locations with the most observations. "+top.length.toLocaleString()+" locations matched in total.":"All "+top.length.toLocaleString()+" matching locations are shown.";
     }
     speciesExplorerResults.hidden=false;
     setSpeciesExplorerStatus("Search complete. Found "+found.length.toLocaleString()+" records across "+counts.size.toLocaleString()+" state(s), at "+markerSummary.totalLocations.toLocaleString()+" recorded locations. "+(scope.mode==="location"?"The 1,000 most frequently recorded locations are shown.":"All recorded locations are shown."));
