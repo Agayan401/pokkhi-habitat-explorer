@@ -521,6 +521,8 @@ async function updateHabitatContext(lat, lon) {
 
 const OBSERVATION_MANIFEST_URL = "data/observations_25km_v1/manifest.json";
 const OBSERVATION_TILE_BASE = "data/observations_25km_v1/tiles/";
+const OBSERVATION_SPATIAL_MANIFEST_URL = "data/observations_25km_v1/spatial_cells_v1/manifest.json";
+const OBSERVATION_SPATIAL_CELL_BASE = "data/observations_25km_v1/spatial_cells_v1/";
 const TAXON_SPECIES_MAP_URL = "data/pokkhi_taxon_species_map_v2.json";
 let observationManifest = null;
 const observationTileCache = new Map();
@@ -603,8 +605,21 @@ async function loadObservationManifest() {
   observationManifest = data;
   return data;
 }
+let observationSpatialManifest = null;
+async function loadObservationSpatialManifest() {
+  if (observationSpatialManifest) return observationSpatialManifest;
+  const response = await fetchObservationResource(
+    OBSERVATION_SPATIAL_MANIFEST_URL, "Spatial-cell manifest"
+  );
+  const data = await response.json();
+  if (!data || !data.cells) throw new Error("Invalid spatial-cell manifest.");
+  observationSpatialManifest = data;
+  return data;
+}
+
 async function loadObservationTile(entry) {
-  const url = OBSERVATION_TILE_BASE + entry.file;
+  const base = entry.spatialCell ? OBSERVATION_SPATIAL_CELL_BASE : OBSERVATION_TILE_BASE;
+  const url = base + entry.file;
   if (observationTileCache.has(url)) return observationTileCache.get(url);
   const promise = (async()=>{
     // Fetch the exact compressed bytes once, then decompress in JavaScript.
@@ -698,10 +713,52 @@ async function searchNearbyObservations() {
     const west=selectedPoint.lon-lonPad,east=selectedPoint.lon+lonPad;
     const south=selectedPoint.lat-latPad,north=selectedPoint.lat+latPad;
     const minYear=Number(from.slice(0,4)),maxYear=Number(to.slice(0,4));
-    const candidates=Object.values(manifest.tiles).filter(t=>
-      t.max_year>=minYear && t.min_year<=maxYear &&
-      t.east>=west && t.west<=east && t.north>=south && t.south<=north
-    );
+    const candidates=Object.entries(manifest.tiles)
+      .filter(([key,t]) =>
+        t.max_year>=minYear && t.min_year<=maxYear &&
+        t.east>=west && t.west<=east && t.north>=south && t.south<=north
+      )
+      .map(([sourceTile,t]) => ({...t,sourceTile}));
+
+    // Load the optional spatial index. If unavailable, use original tiles.
+    let spatialManifest=null;
+    try {
+      spatialManifest=await loadObservationSpatialManifest();
+    } catch(error) {
+      console.warn("Spatial index unavailable; falling back to original tiles.",error);
+    }
+
+    const cellsBySource=new Map();
+    if(spatialManifest) {
+      for(const cell of Object.values(spatialManifest.cells)) {
+        if(!cellsBySource.has(cell.source_tile)) cellsBySource.set(cell.source_tile,[]);
+        cellsBySource.get(cell.source_tile).push(cell);
+      }
+    }
+
+    const loadEntries=[];
+    for(const tile of candidates) {
+      const cells=cellsBySource.get(tile.sourceTile);
+      if(!cells || !cells.length) {
+        loadEntries.push({...tile,spatialCell:false});
+        continue;
+      }
+
+      const matchingCells=cells.filter(cell =>
+        cell.max_year>=minYear && cell.min_year<=maxYear &&
+        cell.east>=west && cell.west<=east &&
+        cell.north>=south && cell.south<=north
+      );
+
+      if(!matchingCells.length) {
+        // Conservative fallback if no cells intersect the search bounds.
+        loadEntries.push({...tile,spatialCell:false});
+      } else {
+        for(const cell of matchingCells) {
+          loadEntries.push({...cell,spatialCell:true});
+        }
+      }
+    }
     if (!candidates.length) {
       observationSummary.textContent="No observation tiles intersect this location, radius and period.";
       setObservationStatus("Search complete · no candidate observation tiles.");
@@ -709,17 +766,26 @@ async function searchNearbyObservations() {
     }
     let scanned=0;
     const found=[];
-    for (let i=0;i<candidates.length;i++) {
-      setObservationStatus("Loading candidate tile "+(i+1)+" of "+candidates.length+"…");
-      const rows=await loadObservationTile(candidates[i]);
-      scanned+=rows.length;
-      for (const raw of rows) {
-        const item=normaliseObservation(raw,speciesMap);
-        if (!Number.isFinite(item.lat)||!Number.isFinite(item.lon)||item.lat < -90||item.lat>90||item.lon < -180||item.lon>180) continue;
-        if (!dateMatches(item,from,to)) continue;
-        const distance=haversineKm(selectedPoint.lat,selectedPoint.lon,item.lat,item.lon);
-        if (distance<=radius) found.push({...item,distanceKm:distance});
+    // Load a small batch concurrently so first searches are not serialized
+    // behind each tile's network request. Keep concurrency bounded to limit
+    // memory use during gzip decompression and NDJSON parsing.
+    const tileConcurrency=4;
+    let completed=0;
+    for (let start=0;start<loadEntries.length;start+=tileConcurrency) {
+      const batch=loadEntries.slice(start,start+tileConcurrency);
+      setObservationStatus("Loading observation partitions "+(completed+1)+"–"+(completed+batch.length)+" of "+loadEntries.length+"…");
+      const batchRows=await Promise.all(batch.map(entry=>loadObservationTile(entry)));
+      for (const rows of batchRows) {
+        scanned+=rows.length;
+        for (const raw of rows) {
+          const item=normaliseObservation(raw,speciesMap);
+          if (!Number.isFinite(item.lat)||!Number.isFinite(item.lon)||item.lat < -90||item.lat>90||item.lon < -180||item.lon>180) continue;
+          if (!dateMatches(item,from,to)) continue;
+          const distance=haversineKm(selectedPoint.lat,selectedPoint.lon,item.lat,item.lon);
+          if (distance<=radius) found.push({...item,distanceKm:distance});
+        }
       }
+      completed+=batch.length;
     }
     found.sort((a,b)=>(a.date||"").localeCompare(b.date||"") || a.scientificName.localeCompare(b.scientificName));
     currentObservations=found;
@@ -734,7 +800,7 @@ async function searchNearbyObservations() {
     const groups=[...grouped.values()];
     currentSpeciesGroups=groups;
     const unmappedTaxa=new Set(found.filter(item=>!speciesMap[item.taxon]).map(item=>item.taxon || "(missing taxon ID)"));
-    observationSummary.textContent=found.length.toLocaleString()+" records · "+groups.length.toLocaleString()+" species · "+candidates.length+" tiles checked ("+scanned.toLocaleString()+" records scanned)."+(unmappedTaxa.size ? " Warning: "+unmappedTaxa.size+" taxon ID(s) have no species mapping." : " All matched taxon IDs mapped to species.");
+    observationSummary.textContent=found.length.toLocaleString()+" records · "+groups.length.toLocaleString()+" species · "+candidates.length+" source tiles; "+loadEntries.length+" partitions checked ("+scanned.toLocaleString()+" records scanned)."+(unmappedTaxa.size ? " Warning: "+unmappedTaxa.size+" taxon ID(s) have no species mapping." : " All matched taxon IDs mapped to species.");
     if (!groups.length) {
       speciesResults.innerHTML="<li>No records matched the exact radius and date filters.</li>";
     } else {
