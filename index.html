@@ -425,15 +425,15 @@ async function refreshHabitatMapOverlay(){
    const g=meta.geographic_bounds;return g&&g.east>=west&&g.west<=east&&g.north>=south&&g.south<=north;
   });
   if(!entries.length){status.textContent="No habitat data in this map extent.";return;}
-  const factor=map.getZoom()<=6?12:map.getZoom()===7?4:1;
+  const factor=map.getZoom()<=6?6:map.getZoom()===7?3:1;
   const blocks=[];
-  for(let i=0;i<entries.length;i+=10){
+  for(let i=0;i<entries.length;i+=24){
    if(run!==habitatOverlayRun)return;
-   const batch=await Promise.all(entries.slice(i,i+10).map(async ([key,meta])=>{
+   const batch=await Promise.all(entries.slice(i,i+24).map(async ([key,meta])=>{
     const [r,c]=key.split("_").map(Number);return await loadHabitatBlock(r,c);
    }));
    blocks.push(...batch.filter(Boolean));
-   status.textContent="Loading habitat data… "+Math.min(i+10,entries.length)+" / "+entries.length+" blocks";
+   status.textContent="Loading habitat data… "+Math.min(i+24,entries.length)+" / "+entries.length+" blocks";
   }
   if(run!==habitatOverlayRun)return;
   const groups=new Map();
@@ -460,7 +460,7 @@ async function refreshHabitatMapOverlay(){
   }
   if(run!==habitatOverlayRun)return;
   habitatMapLayer.clearLayers();features.forEach(layer=>habitatMapLayer.addLayer(layer));habitatMapLayer.addTo(map);
-  status.textContent=features.length.toLocaleString()+" habitat areas · "+(factor===1?"900 m detail":factor===4?"3.6 km regional view":"10.8 km regional view");
+  status.textContent=features.length.toLocaleString()+" habitat areas · "+(factor===1?"900 m detail":factor===3?"2.7 km regional view":"5.4 km regional view");
  }catch(error){if(run===habitatOverlayRun)status.textContent="Habitat map unavailable: "+error.message;}
 }
 
