@@ -231,6 +231,27 @@ body{background:#edf2ed}
   .explorer-tab{padding:9px 10px;font-size:10px}
   .radius-options{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Mobile map controls: keep the map visible; reveal the full legend on demand */
+@media(max-width:680px){
+  .map-layer-controls{
+    top:auto;right:10px;bottom:10px;left:auto;
+    width:auto;min-width:0;max-width:min(210px,calc(100% - 64px));
+    max-height:42%;padding:8px 10px;gap:6px;
+    border-radius:11px;background:rgba(255,255,255,.96);
+    box-shadow:0 2px 12px #163c2b2b;
+  }
+  .map-layer-heading{display:none}
+  .map-layer-controls label{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:2px 4px;font-size:10px;white-space:nowrap;
+  }
+  .map-layer-controls small,.map-layer-divider{display:none}
+  .habitat-legend{margin-top:2px;padding-top:5px}
+  .habitat-legend summary{font-size:10px}
+  .habitat-legend-list{max-height:120px;gap:5px 7px;padding:6px 1px 3px}
+  .habitat-legend-list span{font-size:9px}
+}
 </style>
 </head>
 <body>
@@ -463,6 +484,17 @@ function updateHabitatLegendVisibility(){
  if(habitatLegend)habitatLegend.hidden=activeBaseMap!=="habitat";
 }
 updateHabitatLegendVisibility();
+
+const mobileMapLegendQuery=window.matchMedia("(max-width: 680px)");
+function syncMobileMapLegend(){
+  if(!habitatLegend)return;
+  if(mobileMapLegendQuery.matches)habitatLegend.removeAttribute("open");
+  else habitatLegend.setAttribute("open","");
+}
+syncMobileMapLegend();
+if(mobileMapLegendQuery.addEventListener)mobileMapLegendQuery.addEventListener("change",syncMobileMapLegend);
+else mobileMapLegendQuery.addListener(syncMobileMapLegend);
+
 document.querySelectorAll('input[name="base-map"]').forEach(input=>input.addEventListener("change",()=>{
  if(!input.checked)return;
  activeBaseMap=input.value;
@@ -867,8 +899,9 @@ const DATE_MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","
 function renderCalendar(prefix,side){
   const year=document.getElementById(prefix+"-"+side+"-year"),month=document.getElementById(prefix+"-"+side+"-month"),day=document.getElementById(prefix+"-"+side+"-day"),grid=document.getElementById(prefix+"-"+side+"-calendar"),hint=document.getElementById(prefix+"-"+side+"-hint");
   grid.innerHTML="";const y=Number(year.value),m=Number(month.value);
+  const weekdays=document.getElementById(prefix+"-"+side+"-weekdays");
+  weekdays.hidden=!m;
   if(!y){hint.textContent="Choose a year; select a month or day only if needed.";return;}
-  const weekdays=document.getElementById(prefix+"-"+side+"-weekdays");weekdays.hidden=!m;
   if(!m){hint.textContent="Year selected · choose a month or a specific date to narrow the range.";return;}
   hint.textContent=day.value?"Exact date selected":"Month selected · click a day to narrow to an exact date.";
   const first=new Date(y,m-1,1).getDay(),count=new Date(y,m,0).getDate();
