@@ -14,7 +14,7 @@ html{scroll-behavior:smooth}
 body{margin:0;background:radial-gradient(ellipse at 12% 0%,#f8fbf8 0,#edf3ee 48%,#e9f0ea 100%)}
 button,input,select{transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
 .top{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 26px;background:linear-gradient(115deg,#12372e,#205541 68%,#2d684e);color:#fff;box-shadow:0 4px 22px #163c3026;position:relative;z-index:600}
-.brand h1{font-size:22px;margin:0 0 5px;letter-spacing:-.35px}
+.brand-with-logo{display:flex;align-items:center;gap:13px}.brand-logo{width:48px;height:48px;object-fit:contain;flex:0 0 48px;border-radius:9px}.brand h1{font-size:22px;margin:0 0 5px;letter-spacing:-.35px}
 .brand p{margin:0;color:#d4e5dc;font-size:13px}
 .version{font-size:11px;color:#e2f0e7;border:1px solid #789887;border-radius:20px;padding:6px 10px;white-space:nowrap;background:#ffffff0d}
 .app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:calc(100vh - 78px);min-height:580px;gap:0}
@@ -36,7 +36,7 @@ input,select{width:100%;padding:10px;border:1px solid #ccd8d0;border-radius:7px;
 .date-entry summary{cursor:pointer;font-size:12px;font-weight:750;color:#285b47;list-style:none;display:flex;align-items:center;justify-content:space-between}
 .date-entry summary::-webkit-details-marker{display:none}.date-entry summary:after{content:"＋";font-size:16px;color:#397b5b}
 .date-entry[open] summary{margin-bottom:10px}.date-entry[open] summary:after{content:"−"}
-.date-precision{margin:7px 0 10px}.date-grid[hidden]{display:none!important}
+.date-range-picker{padding-top:2px}.date-range-help{font-size:11px;line-height:1.45;color:#718076;margin:0 0 10px}.date-selects{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}.date-selects select{min-width:0;padding:9px 5px;font-size:11px}.date-range-card{display:grid;grid-template-columns:1fr 1fr;gap:8px}.date-range-card>div{padding:10px;border:1px solid #dbe5dd;border-radius:10px;background:#fff}.date-range-card label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#718076}
 .species-scope-chooser{margin:15px 0}.scope-heading{font-size:12px;font-weight:750;color:#405349;margin:0 0 8px}
 .species-scope-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .species-scope-option{padding:11px 8px;border:1px solid #dce7df;border-radius:10px;background:#f7faf7;color:#496252;font-size:12px;font-weight:750;cursor:pointer}
@@ -186,11 +186,11 @@ body{background:#edf2ed}
 </head>
 <body>
 <header class="top">
-  <div class="brand">
-    <h1>Pokkhi | Northeast India Explorer</h1>
-    <p>Bird observations · Landscape and wetland context · Eight states</p>
+  <div class="brand brand-with-logo">
+    <img class="brand-logo" src="logo.webp" alt="Pokkhi logo">
+    <div><h1>Pokkhi | Northeast India Explorer</h1>
+    <p>Bird observations · Landscape and wetland context · Eight states</p></div>
   </div>
-  <span class="version">Data foundation v1</span>
 </header>
 <main class="app">
   <section class="map-wrap" aria-label="Northeast India interactive map">
@@ -237,20 +237,12 @@ body{background:#edf2ed}
       <h2>GBIF bird observations</h2>
       <p class="intro">Discover birds recorded near your chosen place, within your selected dates.</p>
       <div class="field">
-        <details class="date-entry"><summary>Enter dates</summary>
-        <label>Observation date range</label>
-        <select id="date-precision" class="date-precision"><option value="year">Years only</option><option value="month">Years and months</option><option value="date" selected>Full dates</option></select>
-        <div class="date-grid date-range-card" data-date-mode="date">
-          <div><label for="date-from">From</label><input id="date-from" type="date" value="2000-01-01"></div>
-          <div><label for="date-to">To</label><input id="date-to" type="date" value="2026-12-31"></div>
-        </div>
-        <div class="date-grid date-range-card" data-date-mode="month" hidden>
-          <div><label>From month</label><input id="date-from-month" type="month" value="2000-01"></div>
-          <div><label>To month</label><input id="date-to-month" type="month" value="2026-12"></div>
-        </div>
-        <div class="date-grid date-range-card" data-date-mode="year" hidden>
-          <div><label>From year</label><input id="date-from-year" type="number" min="1848" max="2026" value="2000"></div>
-          <div><label>To year</label><input id="date-to-year" type="number" min="1848" max="2026" value="2026"></div>
+        <details class="date-entry"><summary>Enter dates</summary><div class="date-range-picker">
+          <p class="date-range-help">Choose a year to begin. Month and day are optional, so you can search by year, month or exact date.</p>
+          <div class="date-grid date-range-card">
+            <div><label>From</label><div class="date-selects"><select id="date-from-year" aria-label="From year"></select><select id="date-from-month" aria-label="From month"><option value="">Any month</option></select><select id="date-from-day" aria-label="From day"><option value="">Any day</option></select></div></div>
+            <div><label>To</label><div class="date-selects"><select id="date-to-year" aria-label="To year"></select><select id="date-to-month" aria-label="To month"><option value="">Any month</option></select><select id="date-to-day" aria-label="To day"><option value="">Any day</option></select></div></div>
+          </div>
         </div></details>
         <div class="date-presets" data-date-presets="nearby">
           <button class="date-preset" type="button" data-years="5">Recent 5 years in archive</button>
@@ -296,8 +288,7 @@ body{background:#edf2ed}
         </div>
       </div>
       <div id="species-location-scope" class="species-scope-pane">
-        <div class="location-message"><span class="location-message-icon">⌖</span><div><strong>Select a place on the map</strong><p>Choose “Pick a place”, then click anywhere inside the outlined Northeast India region. The radius slider sets the search area.</p></div></div>
-        <button type="button" class="btn secondary" id="species-pick-location">Pick a place on the map</button>
+        <div class="location-message"><span class="location-message-icon">⌖</span><div><strong>Choose a place on the map</strong><p>Click anywhere inside the outlined Northeast India region. The radius slider sets the search area.</p></div></div>
         <p id="species-location-status" class="result-summary">No location selected yet.</p>
       </div>
       <div id="species-state-scope" class="species-scope-pane" hidden>
@@ -311,20 +302,12 @@ body{background:#edf2ed}
         <p class="result-summary">The selected state will be highlighted on the map. No location pin is used in this mode.</p>
       </div>
       <div class="field">
-        <details class="date-entry"><summary>Enter dates</summary>
-        <label>Observation date range</label>
-        <select id="species-date-precision" class="date-precision"><option value="year">Years only</option><option value="month">Years and months</option><option value="date" selected>Full dates</option></select>
-        <div class="date-grid date-range-card" data-date-mode="date">
-          <div><label for="species-date-from">From</label><input id="species-date-from" type="date" value="1900-01-01"></div>
-          <div><label for="species-date-to">To</label><input id="species-date-to" type="date" value="2026-12-31"></div>
-        </div>
-        <div class="date-grid date-range-card" data-date-mode="month" hidden>
-          <div><label>From month</label><input id="species-date-from-month" type="month" value="1900-01"></div>
-          <div><label>To month</label><input id="species-date-to-month" type="month" value="2026-12"></div>
-        </div>
-        <div class="date-grid date-range-card" data-date-mode="year" hidden>
-          <div><label>From year</label><input id="species-date-from-year" type="number" min="1848" max="2026" value="1900"></div>
-          <div><label>To year</label><input id="species-date-to-year" type="number" min="1848" max="2026" value="2026"></div>
+        <details class="date-entry"><summary>Enter dates</summary><div class="date-range-picker">
+          <p class="date-range-help">Choose a year to begin. Month and day are optional, so you can search by year, month or exact date.</p>
+          <div class="date-grid date-range-card">
+            <div><label>From</label><div class="date-selects"><select id="species-date-from-year" aria-label="From year"></select><select id="species-date-from-month" aria-label="From month"><option value="">Any month</option></select><select id="species-date-from-day" aria-label="From day"><option value="">Any day</option></select></div></div>
+            <div><label>To</label><div class="date-selects"><select id="species-date-to-year" aria-label="To year"></select><select id="species-date-to-month" aria-label="To month"><option value="">Any month</option></select><select id="species-date-to-day" aria-label="To day"><option value="">Any day</option></select></div></div>
+          </div>
         </div></details>
         <div class="date-presets" data-date-presets="species">
           <button class="date-preset" type="button" data-years="5">Recent 5 years in archive</button>
@@ -746,47 +729,53 @@ function applyObservationDateBounds(manifest){
     if(from.value>to.value)from.value=to.value;
   }
 }
-function getDateRange(prefix){
-  const mode=document.getElementById(prefix+"-precision").value;
-  if(mode==="year"){
-    const a=document.getElementById(prefix+"-from-year").value,b=document.getElementById(prefix+"-to-year").value;
-    return {from:a?String(a)+"-01-01":"",to:b?String(b)+"-12-31":""};
+const DATE_MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function setupDateEndpoint(prefix,side,defaultYear){
+  const year=document.getElementById(prefix+"-"+side+"-year");
+  const month=document.getElementById(prefix+"-"+side+"-month");
+  const day=document.getElementById(prefix+"-"+side+"-day");
+  for(let y=1848;y<=2026;y++){const option=document.createElement("option");option.value=String(y);option.textContent=String(y);year.appendChild(option);}
+  year.value=String(defaultYear);
+  DATE_MONTHS.forEach((name,index)=>{const option=document.createElement("option");option.value=String(index+1).padStart(2,"0");option.textContent=name;month.appendChild(option);});
+  function refreshDays(){
+    const old=day.value;day.innerHTML='<option value="">Any day</option>';
+    if(!month.value)return;
+    const count=new Date(Number(year.value),Number(month.value),0).getDate();
+    for(let d=1;d<=count;d++){const option=document.createElement("option");option.value=String(d).padStart(2,"0");option.textContent=String(d);day.appendChild(option);}
+    if(old&&Number(old)<=count)day.value=old;
   }
-  if(mode==="month"){
-    const a=document.getElementById(prefix+"-from-month").value,b=document.getElementById(prefix+"-to-month").value;
-    return {from:a?a+"-01":"",to:b?b+"-31":""};
-  }
-  return {from:document.getElementById(prefix+"-from").value,to:document.getElementById(prefix+"-to").value};
+  year.addEventListener("change",refreshDays);month.addEventListener("change",refreshDays);
 }
-document.querySelectorAll(".date-precision").forEach(select=>select.addEventListener("change",()=>{
-  const prefix=select.id.replace("-precision","");
-  document.querySelectorAll("[data-date-mode]").forEach(group=>{
-    const within=group.closest(".field")?.querySelector("#"+prefix+"-precision");
-    if(within)group.hidden=group.dataset.dateMode!==select.value;
-  });
-}));
+function endpointDate(prefix,side,isEnd){
+  const year=document.getElementById(prefix+"-"+side+"-year").value;
+  const month=document.getElementById(prefix+"-"+side+"-month").value;
+  const day=document.getElementById(prefix+"-"+side+"-day").value;
+  if(!year)return "";
+  const mm=month||(isEnd?"12":"01");
+  const dd=day||(isEnd?String(new Date(Number(year),Number(mm),0).getDate()).padStart(2,"0"):"01");
+  return year+"-"+mm+"-"+dd;
+}
+function getDateRange(prefix){
+  return {from:endpointDate(prefix,"from",false),to:endpointDate(prefix,"to",true)};
+}
 function setupDatePresets(){
+  for(const prefix of ["date","species-date"]){
+    setupDateEndpoint(prefix,"from",prefix==="date"?2000:1900);
+    setupDateEndpoint(prefix,"to",2026);
+  }
   document.querySelectorAll("[data-date-presets]").forEach(group=>{
     group.querySelectorAll("button[data-years]").forEach(button=>button.addEventListener("click",()=>{
-      const species=group.dataset.datePresets==="species";
-      const prefix=species?"species-date":"date";
-      document.getElementById(prefix+"-precision").value="date";
-      document.querySelectorAll("[data-date-mode]").forEach(group=>{if(group.closest(".field")?.querySelector("#"+prefix+"-precision"))group.hidden=group.dataset.dateMode!=="date";});
-      const from=document.getElementById(prefix+"-from");
-      const to=document.getElementById(prefix+"-to");
-      const endYear=observationDateBounds.maxYear;
-      const years=button.dataset.years;
+      const prefix=group.dataset.datePresets==="species"?"species-date":"date";
+      const endYear=observationDateBounds.maxYear, years=button.dataset.years;
       const startYear=years==="all"?observationDateBounds.minYear:Math.max(observationDateBounds.minYear,endYear-Number(years)+1);
-      from.value=startYear+"-01-01";to.value=endYear+"-12-31";
-      from.dispatchEvent(new Event("change",{bubbles:true}));
-      to.dispatchEvent(new Event("change",{bubbles:true}));
+      for(const side of ["from","to"]){
+        document.getElementById(prefix+"-"+side+"-month").value="";
+        document.getElementById(prefix+"-"+side+"-day").value="";
+      }
+      document.getElementById(prefix+"-from-year").value=String(startYear);
+      document.getElementById(prefix+"-to-year").value=String(endYear);
     }));
   });
-  for(const [fromId,toId] of [["date-from","date-to"],["species-date-from","species-date-to"]]){
-    const from=document.getElementById(fromId),to=document.getElementById(toId);
-    from.addEventListener("change",()=>{if(from.value>to.value)to.value=from.value;});
-    to.addEventListener("change",()=>{if(to.value<from.value)from.value=to.value;});
-  }
 }
 setupDatePresets();
 async function loadObservationManifest() {
@@ -1318,7 +1307,7 @@ function updateRadius() {
 
 function setSpeciesExplorerScope(mode){
   speciesExplorerScopeMode=mode;
-  speciesExplorerLocationPicking=false;
+  speciesExplorerLocationPicking=mode==="location";
   document.querySelectorAll(".species-scope-option").forEach(button=>button.classList.toggle("active",button.dataset.scope===mode));
   document.getElementById("species-location-scope").hidden=mode!=="location";
   document.getElementById("species-state-scope").hidden=mode!=="state";
@@ -1328,6 +1317,7 @@ function setSpeciesExplorerScope(mode){
   speciesExplorerMarkers.clearLayers();
   speciesExplorerResults.hidden=true;
   if(mode==="state"){
+    speciesExplorerLocationPicking=false;
     speciesExplorerPoint=null;
     if(marker){map.removeLayer(marker);marker=null;}
     if(radiusCircle){map.removeLayer(radiusCircle);radiusCircle=null;}
@@ -1360,13 +1350,11 @@ function highlightSpeciesState(stateName){
   if(selectedSpeciesStateLayer)map.fitBounds(selectedSpeciesStateLayer.getBounds(),{padding:[35,35],maxZoom:8});
 }
 document.querySelectorAll(".species-scope-option").forEach(button=>button.addEventListener("click",()=>setSpeciesExplorerScope(button.dataset.scope)));
-document.getElementById("species-pick-location").addEventListener("click",()=>{
-  setSpeciesExplorerScope("location");
-  speciesExplorerLocationPicking=true;
-  document.getElementById("species-location-status").textContent="Now click a place on the map to set your search location.";
-  document.getElementById("species-pick-location").textContent="Click the map to choose";
+document.getElementById("species-state-filter").addEventListener("change",event=>{
+  speciesExplorerResults.hidden=true;
+  speciesExplorerMarkers.clearLayers();
+  if(event.target.value)highlightSpeciesState(event.target.value);
 });
-document.getElementById("species-state-filter").addEventListener("change",event=>highlightSpeciesState(event.target.value));
 function chooseLocation(lat, lon, zoom) {
   if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
     setStatus("Enter valid latitude and longitude values.", "error");
@@ -1432,13 +1420,15 @@ function clearLocation() {
 }
 
 map.on("click", event => {
-  if(speciesExplorerScopeMode==="location" && speciesExplorerLocationPicking){
+  const speciesPaneActive=document.querySelector('.tab-pane[data-pane="species"].active')!==null;
+  if(speciesPaneActive && speciesExplorerScopeMode==="state")return;
+  if(speciesPaneActive && speciesExplorerScopeMode==="location"){
     if(!isInsideBoundary(event.latlng.lng,event.latlng.lat)){
       document.getElementById("species-location-status").textContent="Choose a point inside the Northeast India boundary.";
       return;
     }
     speciesExplorerPoint={lat:event.latlng.lat,lon:event.latlng.lng};
-    speciesExplorerLocationPicking=false;
+    speciesExplorerLocationPicking=true;
     if(speciesExplorerLocationMarker)map.removeLayer(speciesExplorerLocationMarker);
     if(speciesExplorerRadiusCircle)map.removeLayer(speciesExplorerRadiusCircle);
     speciesExplorerLocationMarker=L.marker([speciesExplorerPoint.lat,speciesExplorerPoint.lon]).addTo(map).bindPopup("<strong>Species search location</strong>").openPopup();
@@ -1447,12 +1437,11 @@ map.on("click", event => {
     document.getElementById("radius-picker").hidden=false;
     radiusInput.disabled=false;
     document.getElementById("species-location-status").textContent="Location selected · "+speciesExplorerPoint.lat.toFixed(5)+", "+speciesExplorerPoint.lon.toFixed(5)+" · "+radiusInput.value+" km radius";
-    document.getElementById("species-pick-location").textContent="Choose a different place";
     setSpeciesExplorerStatus("Location selected. Choose a bird and date range, then search.");
     map.fitBounds(speciesExplorerRadiusCircle.getBounds(),{maxZoom:12,padding:[25,25]});
     return;
   }
-  if(!document.getElementById("prelocation-species-card").hidden || !document.getElementById("explorer-navigation").hidden)
+  if(!speciesPaneActive && (!document.getElementById("prelocation-species-card").hidden || !document.getElementById("explorer-navigation").hidden))
     chooseLocation(event.latlng.lat,event.latlng.lng,false);
 });
 document.getElementById("apply-coordinates").addEventListener("click", () => {
@@ -1487,6 +1476,7 @@ async function loadBoundary() {
     const stateGeoJSON=await stateResponse.json();
     if(stateGeoJSON.type!=="FeatureCollection"||stateGeoJSON.features.length!==8)throw new Error("Expected all eight Northeast state boundaries.");
     stateBoundaryLayer=L.geoJSON(stateGeoJSON,{
+      interactive:false,
       style:{color:"#64796c",weight:1.1,opacity:.8,fillColor:"#aebdb1",fillOpacity:.035},
       onEachFeature:(feature,layer)=>layer.bindTooltip(feature.properties?.shapeName||"",{sticky:true})
     }).addTo(map);
