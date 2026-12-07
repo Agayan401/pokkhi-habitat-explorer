@@ -192,7 +192,7 @@ body{background:#edf2ed}
 .habitat-legend li b{font-variant-numeric:tabular-nums;color:#315744}
 .legend-swatch{width:9px;height:9px;border-radius:2px}
 @media(max-width:420px){.habitat-chart-wrap{grid-template-columns:1fr}.habitat-pie{width:160px}.habitat-legend{max-height:230px}}
-.date-precision{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:10px 0}.date-precision-option{padding:8px 5px;border:1px solid #dce7df;border-radius:8px;background:#f7faf7;color:#496252;font-size:10px;font-weight:700;cursor:pointer}.date-precision-option.active{background:#1f5942;color:#fff;border-color:#1f5942}.calendar-card{padding:10px;border:1px solid #dbe5dd;border-radius:11px;background:#fff;min-width:0}.calendar-controls{display:grid;grid-template-columns:.8fr 1.2fr;gap:5px;margin:8px 0}.calendar-controls input,.calendar-controls select{min-width:0;width:100%;padding:8px 5px;border:1px solid #ccd8d0;border-radius:7px;font-size:11px}.calendar-weekdays,.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}.calendar-weekdays{margin:9px 0 5px;color:#829087;font-size:9px;font-weight:700}.calendar-days button{border:0;border-radius:7px;background:transparent;color:#314d3d;padding:7px 0;font-size:10px;cursor:pointer}.calendar-days button:hover{background:#e7f1e9}.calendar-days button.selected{background:#1f5942;color:white;font-weight:800}.calendar-days button:disabled{opacity:.22;cursor:default}.calendar-days .empty{min-height:28px}.calendar-card>label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#718076}.note h2,.note h3{color:#245b46;margin:18px 0 8px}.note p{text-align:justify;line-height:1.65}.note li{margin:7px 0;line-height:1.55}.note a{color:#245b46;font-weight:650}.date-precision{display:none!important}.calendar-controls select{min-width:0;width:100%;padding:8px 5px;border:1px solid #ccd8d0;border-radius:7px;font-size:11px}.calendar-hint{margin:7px 0 0;font-size:9px;line-height:1.35;color:#718076}.calendar-days button{cursor:pointer}</style>
+.date-precision{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:10px 0}.date-precision-option{padding:8px 5px;border:1px solid #dce7df;border-radius:8px;background:#f7faf7;color:#496252;font-size:10px;font-weight:700;cursor:pointer}.date-precision-option.active{background:#1f5942;color:#fff;border-color:#1f5942}.calendar-card{padding:10px;border:1px solid #dbe5dd;border-radius:11px;background:#fff;min-width:0}.calendar-controls{display:grid;grid-template-columns:.8fr 1.2fr;gap:5px;margin:8px 0}.calendar-controls input,.calendar-controls select{min-width:0;width:100%;padding:8px 5px;border:1px solid #ccd8d0;border-radius:7px;font-size:11px}.calendar-weekdays,.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}.calendar-weekdays{margin:9px 0 5px;color:#829087;font-size:9px;font-weight:700}.calendar-days button{border:0;border-radius:7px;background:transparent;color:#314d3d;padding:7px 0;font-size:10px;cursor:pointer}.calendar-days button:hover{background:#e7f1e9}.calendar-days button.selected{background:#1f5942;color:white;font-weight:800}.calendar-days button:disabled{opacity:.22;cursor:default}.calendar-days .empty{min-height:28px}.calendar-card>label{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#718076}.note h2,.note h3{color:#245b46;margin:18px 0 8px}.note p{text-align:justify;line-height:1.65}.note li{margin:7px 0;line-height:1.55}.note a{color:#245b46;font-weight:650}.date-precision{display:none!important}.calendar-controls select{min-width:0;width:100%;padding:8px 5px;border:1px solid #ccd8d0;border-radius:7px;font-size:11px}.calendar-hint{margin:7px 0 0;font-size:9px;line-height:1.35;color:#718076}.calendar-days button{cursor:pointer}.map-layer-controls{position:absolute;z-index:800;top:14px;right:14px;background:#fff;border:1px solid #d6e1d9;border-radius:10px;padding:9px 11px;box-shadow:0 2px 12px #163c2b22;font-size:11px;color:#294b3a;display:grid;gap:7px}.map-layer-controls label{display:flex;align-items:center;gap:6px;cursor:pointer}.map-layer-controls input{accent-color:#246044}.map-layer-divider{height:1px;background:#e5ece7}.map-layer-controls small{max-width:180px;color:#748278;line-height:1.35}</style>
 </head>
 <body>
 <header class="top">
@@ -205,7 +205,13 @@ body{background:#edf2ed}
 </header>
 <main class="app">
   <section class="map-wrap" aria-label="Northeast India interactive map">
-    <div id="map"></div>
+    <div id="map"></div><div id="map-layer-controls" class="map-layer-controls" aria-label="Map layers">
+  <label><input type="radio" name="base-map" value="street" checked> Street</label>
+  <label><input type="radio" name="base-map" value="satellite"> Satellite</label>
+  <div class="map-layer-divider"></div>
+  <label><input type="checkbox" id="habitat-overlay-toggle"> Pokkhi habitat colours</label>
+  <small id="habitat-overlay-status">Habitat overlay is available when zoomed in.</small>
+</div>
     <div id="map-location-label" class="map-location-label" hidden><span>Selected coordinates</span><strong id="map-location-coordinates"></strong></div>
     <div class="map-hint">✦ Explore a place on the map, or begin with a bird species</div>
   </section>
@@ -375,7 +381,10 @@ const DEFAULT_ZOOM = 6;
 
 const map = L.map("map", {preferCanvas:true, zoomControl:true, maxBoundsViscosity:0.92}).setView(DEFAULT_VIEW, DEFAULT_ZOOM);
 map.attributionControl.setPrefix(false);
-const street=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{attribution:"Tiles © Esri",maxZoom:19});street.addTo(map);
+const street=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{attribution:"Tiles © Esri",maxZoom:19});
+const satellite=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{attribution:"Imagery © Esri",maxZoom:19});
+street.addTo(map);
+document.querySelectorAll('input[name="base-map"]').forEach(input=>input.addEventListener("change",()=>{if(!input.checked)return;if(input.value==="satellite"){if(map.hasLayer(street))map.removeLayer(street);satellite.addTo(map);}else{if(map.hasLayer(satellite))map.removeLayer(satellite);street.addTo(map);}}));
 
 const statusEl = document.getElementById("status");
 const latInput = document.getElementById("latitude");
@@ -1740,12 +1749,13 @@ async function loadBoundary() {
     }).addTo(map);
     const bounds = boundaryLayer.getBounds();
     if (bounds.isValid()) {
-      map.fitBounds(bounds, {padding:[8,8]});
-      map.setZoom(Math.min(map.getZoom()+1,7));
-      map.setMaxBounds(bounds.pad(0.025));
+      map.fitBounds(bounds, {padding:[34,34],maxZoom:7});
+      const fittedZoom=map.getZoom();
+      map.setMinZoom(fittedZoom);
       map.setMaxZoom(14);
-      map.setMinZoom(map.getZoom());
-      map.options.maxBoundsViscosity = 0.92;
+      map.setMaxBounds(bounds.pad(0.045));
+      map.options.maxBoundsViscosity=1;
+      map.panInsideBounds(bounds.pad(0.045),{animate:false});
     }
     statusEl.hidden = true;
   } catch (error) {
