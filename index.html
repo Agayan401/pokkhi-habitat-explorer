@@ -1265,6 +1265,52 @@ function updateRadius() {
   radiusCircle.setRadius(Number(radiusInput.value) * 1000);
 }
 
+function setSpeciesExplorerScope(mode){
+  speciesExplorerScopeMode=mode;
+  speciesExplorerLocationPicking=false;
+  document.querySelectorAll(".species-scope-option").forEach(button=>button.classList.toggle("active",button.dataset.scope===mode));
+  document.getElementById("species-location-scope").hidden=mode!=="location";
+  document.getElementById("species-state-scope").hidden=mode!=="state";
+  if(speciesExplorerLocationMarker){map.removeLayer(speciesExplorerLocationMarker);speciesExplorerLocationMarker=null;}
+  if(speciesExplorerRadiusCircle){map.removeLayer(speciesExplorerRadiusCircle);speciesExplorerRadiusCircle=null;}
+  if(selectedSpeciesStateLayer){selectedSpeciesStateLayer.setStyle({color:"#64796c",weight:1.1,opacity:.8,fillColor:"#aebdb1",fillOpacity:.035});selectedSpeciesStateLayer=null;}
+  if(mode==="state"){
+    speciesExplorerPoint=null;
+    document.getElementById("radius-field").hidden=true;
+    radiusInput.disabled=true;
+    const chosen=document.getElementById("species-state-filter").value;
+    if(chosen)highlightSpeciesState(chosen);
+  }else{
+    document.getElementById("species-location-status").textContent=speciesExplorerPoint?"Location selected · "+speciesExplorerPoint.lat.toFixed(5)+", "+speciesExplorerPoint.lon.toFixed(5):"No location selected yet.";
+    document.getElementById("radius-field").hidden=!speciesExplorerPoint;
+    document.getElementById("radius-picker").hidden=!speciesExplorerPoint;
+    radiusInput.disabled=!speciesExplorerPoint;
+    if(speciesExplorerPoint){
+      speciesExplorerLocationMarker=L.marker([speciesExplorerPoint.lat,speciesExplorerPoint.lon]).addTo(map);
+      speciesExplorerRadiusCircle=L.circle([speciesExplorerPoint.lat,speciesExplorerPoint.lon],{radius:Number(radiusInput.value)*1000,color:"#245d46",weight:2,fillColor:"#65a985",fillOpacity:.13}).addTo(map);
+    }
+  }
+}
+function highlightSpeciesState(stateName){
+  if(!stateBoundaryLayer)return;
+  if(selectedSpeciesStateLayer)selectedSpeciesStateLayer.setStyle({color:"#64796c",weight:1.1,opacity:.8,fillColor:"#aebdb1",fillOpacity:.035});
+  selectedSpeciesStateLayer=null;
+  const target=foldStateName(stateName);
+  stateBoundaryLayer.eachLayer(layer=>{
+    const isSelected=foldStateName(layer.feature?.properties?.shapeName)===target;
+    layer.setStyle(isSelected?{color:"#174c37",weight:3,opacity:1,fillColor:"#62a879",fillOpacity:.48}:{color:"#9aa99e",weight:.8,opacity:.42,fillColor:"#cbd5ce",fillOpacity:.025});
+    if(isSelected)selectedSpeciesStateLayer=layer;
+  });
+  if(selectedSpeciesStateLayer)map.fitBounds(selectedSpeciesStateLayer.getBounds(),{padding:[35,35],maxZoom:8});
+}
+document.querySelectorAll(".species-scope-option").forEach(button=>button.addEventListener("click",()=>setSpeciesExplorerScope(button.dataset.scope)));
+document.getElementById("species-pick-location").addEventListener("click",()=>{
+  setSpeciesExplorerScope("location");
+  speciesExplorerLocationPicking=true;
+  document.getElementById("species-location-status").textContent="Now click a place on the map to set your search location.";
+  document.getElementById("species-pick-location").textContent="Click the map to choose";
+});
+document.getElementById("species-state-filter").addEventListener("change",event=>highlightSpeciesState(event.target.value));
 function chooseLocation(lat, lon, zoom) {
   if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
     setStatus("Enter valid latitude and longitude values.", "error");
@@ -1329,7 +1375,25 @@ function clearLocation() {
   statusEl.hidden = true;
 }
 
-map.on("click", event => chooseLocation(event.latlng.lat, event.latlng.lng, false));
+map.on("click", event => {
+  if(speciesExplorerScopeMode==="location" && speciesExplorerLocationPicking){
+    speciesExplorerPoint={lat:event.latlng.lat,lon:event.latlng.lng};
+    speciesExplorerLocationPicking=false;
+    if(speciesExplorerLocationMarker)map.removeLayer(speciesExplorerLocationMarker);
+    if(speciesExplorerRadiusCircle)map.removeLayer(speciesExplorerRadiusCircle);
+    speciesExplorerLocationMarker=L.marker([speciesExplorerPoint.lat,speciesExplorerPoint.lon]).addTo(map).bindPopup("<strong>Species search location</strong>").openPopup();
+    speciesExplorerRadiusCircle=L.circle([speciesExplorerPoint.lat,speciesExplorerPoint.lon],{radius:Number(radiusInput.value)*1000,color:"#245d46",weight:2,fillColor:"#65a985",fillOpacity:.13}).addTo(map);
+    document.getElementById("radius-field").hidden=false;
+    document.getElementById("radius-picker").hidden=false;
+    radiusInput.disabled=false;
+    document.getElementById("species-location-status").textContent="Location selected · "+speciesExplorerPoint.lat.toFixed(5)+", "+speciesExplorerPoint.lon.toFixed(5)+" · "+radiusInput.value+" km radius";
+    document.getElementById("species-pick-location").textContent="Choose a different place";
+    setSpeciesExplorerStatus("Location selected. Choose a bird and date range, then search.");
+    map.fitBounds(speciesExplorerRadiusCircle.getBounds(),{maxZoom:12,padding:[25,25]});
+    return;
+  }
+  if(!document.getElementById("explorer-navigation").hidden)chooseLocation(event.latlng.lat,event.latlng.lng,false);
+});
 document.getElementById("apply-coordinates").addEventListener("click", () => {
   chooseLocation(Number(latInput.value), Number(lonInput.value), true);
 });
@@ -1337,8 +1401,10 @@ document.getElementById("clear-location").addEventListener("click", clearLocatio
 radiusInput.addEventListener("input",()=>{
   syncRadiusPicker();
   if(radiusCircle) radiusCircle.setRadius(Number(radiusInput.value)*1000);
-  if(speciesExplorerPoint && speciesExplorerScopeMode==="location" && speciesExplorerRadiusCircle)
+  if(speciesExplorerPoint && speciesExplorerScopeMode==="location" && speciesExplorerRadiusCircle){
     speciesExplorerRadiusCircle.setRadius(Number(radiusInput.value)*1000);
+    document.getElementById("species-location-status").textContent="Location selected · "+speciesExplorerPoint.lat.toFixed(5)+", "+speciesExplorerPoint.lon.toFixed(5)+" · "+radiusInput.value+" km radius";
+  }
 });
 
 radiusInput.addEventListener("change",()=>{
@@ -1355,6 +1421,13 @@ async function loadBoundary() {
     const response = await fetch(BOUNDARY_URL, {cache:"no-cache"});
     if (!response.ok) throw new Error("Boundary request failed (" + response.status + ").");
     boundaryGeoJSON = await response.json();
+    const stateResponse=await fetch("data/boundary/northeast_india_states.geojson",{cache:"no-cache"});
+    if(!stateResponse.ok)throw new Error("State boundaries could not be loaded.");
+    const stateGeoJSON=await stateResponse.json();
+    stateBoundaryLayer=L.geoJSON(stateGeoJSON,{
+      style:{color:"#64796c",weight:1.1,opacity:.8,fillColor:"#aebdb1",fillOpacity:.035},
+      onEachFeature:(feature,layer)=>layer.bindTooltip(feature.properties?.shapeName||"",{sticky:true})
+    }).addTo(map);
     if (boundaryGeoJSON.type !== "FeatureCollection" || !Array.isArray(boundaryGeoJSON.features) || !boundaryGeoJSON.features.length) {
       throw new Error("The boundary file is not a valid FeatureCollection.");
     }
