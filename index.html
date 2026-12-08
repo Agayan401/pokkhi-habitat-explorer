@@ -1938,7 +1938,7 @@ async function exploreSelectedSpecies(){
           setSpeciesExplorerStatus("Checking map sections: "+completed+" of "+entries.length+" completed. "+found.length.toLocaleString()+" matching records found so far.");
         }
       };
-      await Promise.all(Array.from({length:8},worker));
+      await Promise.all(Array.from({length:scope.mode==="state"?12:8},worker));
       if(run!==speciesExplorerRun)return;
       if(failed)throw failed;
       allSpeciesRecords=found;
@@ -1956,7 +1956,7 @@ async function exploreSelectedSpecies(){
     document.getElementById("species-state-counts").innerHTML=sortedStates.length?sortedStates.map(([name,count])=>"<li><span>"+escapeHtml(name)+"</span><b>"+count.toLocaleString()+"</b></li>").join(""):"<li>No records were found for this species and search area.</li>";
     const markerSummary=addSpeciesPreviewMarkers(found,scope),recordsList=document.getElementById("species-explorer-records");
     if(scope.mode==="state"){
-      recordsList.innerHTML=found.length?found.map(item=>"<li>"+escapeHtml(item.date||"Date unavailable")+" · "+escapeHtml(item.state||"State not recorded")+" · "+item.lat.toFixed(5)+", "+item.lon.toFixed(5)+(item.id?" · Record ID "+escapeHtml(item.id):"")+"</li>").join(""):"<li>No matching records. This does not establish species absence.</li>";
+      recordsList.innerHTML=found.length?found.map(item=>"<li>"+escapeHtml(item.date||"Date unavailable")+" · "+escapeHtml(item.state||"State not recorded")+" · "+item.lat.toFixed(5)+", "+item.lon.toFixed(5)+(item.id?" · "+recordSourceLink(item.id):" · Source record unavailable")+"</li>").join(""):"<li>No matching records. This does not establish species absence.</li>";
       document.getElementById("species-records-help").textContent="All "+found.length.toLocaleString()+" matching records are listed and mapped for the selected state.";
     }else{
       const places=new Map();for(const item of found){const key=item.lat.toFixed(5)+","+item.lon.toFixed(5);if(!places.has(key))places.set(key,{lat:item.lat,lon:item.lon,count:0,state:item.state||"State not recorded",dates:[]});const p=places.get(key);p.count++;if(item.date)p.dates.push(item.date);}
