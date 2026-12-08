@@ -2051,9 +2051,31 @@ function highlightSpeciesState(stateName){
 }
 document.querySelectorAll(".species-scope-option").forEach(button=>button.addEventListener("click",()=>setSpeciesExplorerScope(button.dataset.scope)));
 document.getElementById("species-state-filter").addEventListener("change",event=>{
+  // A state selection starts a fresh scope: discard any previous location-search
+  // results and stop an in-flight location scan so it cannot repopulate stale data.
+  speciesExplorerRun++;
+  speciesExplorerAbort?.abort();
+  speciesExplorerAbort=null;
+  speciesExplorerButton.disabled=false;
+  document.getElementById("species-explorer-cancel").hidden=true;
+  speciesExplorerProgress.hidden=true;
+  speciesExplorerProgressBar.style.width="0%";
   speciesExplorerResults.hidden=true;
   speciesExplorerMarkers.clearLayers();
-  if(event.target.value)highlightSpeciesState(event.target.value);
+  document.getElementById("species-record-count").textContent="0";
+  document.getElementById("species-state-count").textContent="0";
+  document.getElementById("species-state-counts").replaceChildren();
+  document.getElementById("species-explorer-records").replaceChildren();
+  document.getElementById("species-records-help").textContent="Choose a state and run a new search to view matching records.";
+  if(speciesExplorerLocationMarker){map.removeLayer(speciesExplorerLocationMarker);speciesExplorerLocationMarker=null;}
+  if(speciesExplorerRadiusCircle){map.removeLayer(speciesExplorerRadiusCircle);speciesExplorerRadiusCircle=null;}
+  speciesExplorerPoint=null;
+  if(event.target.value){
+    setSpeciesExplorerStatus("State selected: "+event.target.value+". Run a new search to load records for this state.");
+    highlightSpeciesState(event.target.value);
+  }else{
+    setSpeciesExplorerStatus("Choose a state to begin a new search.");
+  }
   updateSpeciesExplorerButtonState();
 });
 function chooseLocation(lat, lon, zoom) {
