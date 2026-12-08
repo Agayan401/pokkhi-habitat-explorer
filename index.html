@@ -605,7 +605,8 @@ document.querySelectorAll('input[name="base-map"]').forEach(input=>input.addEven
   else if(activeBaseMap==="satellite")satellite.addTo(map);
  }
 }));
-map.on("moveend zoomend",()=>{if(activeBaseMap==="habitat")refreshHabitatMapOverlay();});
+let mapInitialising=true;
+map.on("moveend zoomend",()=>{if(!mapInitialising&&activeBaseMap==="habitat")refreshHabitatMapOverlay();});
 
 /* Keep Leaflet's tile grid synchronized with mobile viewport/layout changes. */
 const mapElement=document.getElementById("map");
@@ -2069,23 +2070,17 @@ async function loadBoundary() {
       map.setMaxBounds(allowedBounds);
       map.options.maxBoundsViscosity=1;
       map.panInsideBounds(allowedBounds,{animate:false});
-      // The map sits in a responsive split pane; recalculate its size after
-      // the initial boundary fit so raster tiles align with vector boundaries.
-      requestAnimationFrame(()=>requestAnimationFrame(()=>{
-        map.invalidateSize({pan:false,debounceMoveend:false});
-        if(activeBaseMap==="habitat"){
-          const status=document.getElementById("habitat-overlay-status");
-          if(status)status.textContent="Preparing habitat map…";
-          // Attach at the fitted zoom only after the responsive map has a
-          // measured size. Do not force an artificial zoom to trigger tiles.
-          if(activeBaseMap==="habitat"){
-            if(!map.hasLayer(habitatMapLayer))habitatMapLayer.addTo(map);
-            habitatMapLayer.redraw();
-            requestAnimationFrame(()=>habitatMapLayer.redraw());
-            setTimeout(()=>{map.invalidateSize({pan:false});habitatMapLayer.redraw();},250);
-          }
-        }
-      }));
+    }
+    // Wait until the boundary fit and responsive layout have both settled.
+    // Suppress moveend/zoomend refreshes during this phase so the raster layer
+    // cannot attach against the temporary pre-fit map view.
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    map.invalidateSize({pan:false,debounceMoveend:false});
+    mapInitialising=false;
+    if(activeBaseMap==="habitat"&&!map.hasLayer(habitatMapLayer)){
+      const habitatStatus=document.getElementById("habitat-overlay-status");
+      if(habitatStatus)habitatStatus.textContent="Loading habitat map tiles…";
+      habitatMapLayer.addTo(map);
     }
     statusEl.hidden = true;
   } catch (error) {
