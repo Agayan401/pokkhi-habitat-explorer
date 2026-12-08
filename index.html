@@ -579,7 +579,7 @@ const DEFAULT_VIEW = [26.2, 92.7];
 const SPECIES_STATE_BOUNDS={"Arunachal Pradesh":{west:91.3,east:97.5,south:26.4,north:29.7},"Assam":{west:89.5,east:96.2,south:24,north:28.5},"Manipur":{west:92.7,east:94.8,south:23.8,north:25.8},"Meghalaya":{west:89.5,east:92.8,south:25,north:26.3},"Mizoram":{west:91.5,east:93.5,south:21.8,north:24.6},"Nagaland":{west:93.3,east:95.3,south:25.2,north:27.1},"Sikkim":{west:87.9,east:89,south:27,north:28.2},"Tripura":{west:91,east:92.5,south:22.9,north:24.6}};
 const DEFAULT_ZOOM = 6;
 
-const map = L.map("map", {preferCanvas:true, zoomControl:true, zoomSnap:0.25, zoomDelta:0.25, maxBoundsViscosity:1}).setView(DEFAULT_VIEW, DEFAULT_ZOOM);
+const map = L.map("map", {preferCanvas:true, zoomControl:true, zoomSnap:0.5, zoomDelta:0.5, maxBoundsViscosity:1}).setView(DEFAULT_VIEW, DEFAULT_ZOOM);
 map.attributionControl.setPrefix(false);
 const street=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{attribution:"Tiles © Esri",maxZoom:19});
 const satellite=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{attribution:"Imagery © Esri",maxZoom:19});
@@ -633,7 +633,7 @@ if(mobileMapLegendQuery.addEventListener)mobileMapLegendQuery.addEventListener("
  else{mapWrap.classList.remove("mobile-controls-collapsed");mapControlsToggle.setAttribute("aria-expanded","true");}
 });
 map.on("zoomend",()=>{if(!mapInitialising&&mobileMapLegendQuery.matches)setMobileMapControlsCollapsed(false);});
-map.on("moveend zoomend",()=>{if(!mapInitialising&&activeBaseMap==="habitat")refreshHabitatMapOverlay();});
+// Leaflet manages tile updates during pan and zoom; do not remove/re-add or redraw the overlay.
 
 /* Keep Leaflet's tile grid synchronized with mobile viewport/layout changes. */
 const mapElement=document.getElementById("map");
@@ -642,13 +642,13 @@ function refreshMapAfterLayout(){
   if(mapResizeRefresh)clearTimeout(mapResizeRefresh);
   requestAnimationFrame(()=>{
     map.invalidateSize({pan:false,debounceMoveend:false});
-    if(activeBaseMap==="habitat"&&map.hasLayer(habitatMapLayer))habitatMapLayer.redraw();
+
   });
   mapResizeRefresh=setTimeout(()=>{
     map.invalidateSize({pan:false,debounceMoveend:false});
     if(activeBaseMap==="habitat"){
       if(!map.hasLayer(habitatMapLayer))habitatMapLayer.addTo(map);
-      habitatMapLayer.redraw();
+
     }
   },220);
 }
@@ -676,9 +676,9 @@ let habitatManifest = null;
 const habitatBlockCache = new Map();
 const habitatResults = document.getElementById("habitat-results");
 const habitatSummary = document.getElementById("habitat-summary");
-const habitatMapLayer=L.tileLayer("data/habitat_tiles/{z}/{x}/{y}.png?v=20261208b",{
+const habitatMapLayer=L.tileLayer("data/habitat_tiles/{z}/{x}/{y}.png?v=20261208c",{
  minZoom:0,maxZoom:10,minNativeZoom:3,maxNativeZoom:10,
- opacity:1,updateWhenIdle:true,keepBuffer:3,
+ opacity:1,updateWhenIdle:false,updateWhenZooming:true,keepBuffer:4,
  attribution:"Habitat map: Pokkhi EcoExplorer"
 });
 let habitatOverlayRun=0;
