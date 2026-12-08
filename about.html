@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#245d46">
+<title>About Pokkhi EcoExplorer</title>
+<style>
+:root{color-scheme:light;--green:#245d46;--ink:#20352b;--muted:#68786f;--line:#dce8df}
+*{box-sizing:border-box}body{margin:0;background:#f5f8f5;color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:17px max(22px,calc((100% - 850px)/2));display:flex;align-items:center;gap:16px}
+header a{color:var(--green);text-decoration:none;font-weight:700}header span{color:#809087;font-size:13px}
+main{max-width:850px;margin:32px auto;padding:0 22px 48px}
+article{background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(22px,5vw,42px);box-shadow:0 8px 28px #183c3008}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2;margin:0 0 14px;color:#193f31}
+h3{font-size:18px;color:var(--green);margin:28px 0 8px}
+p{margin:0 0 13px;color:#52645a}ul{padding-left:22px;color:#52645a}li{margin:8px 0}a{color:#24654b}
+@media(max-width:600px){main{margin:18px auto}header{padding:14px 18px}}
+</style>
+</head>
+<body>
+<header><a href="./index.html">← Pokkhi EcoExplorer</a><span>About</span></header>
+<main><article>
+      <h2>About Pokkhi EcoExplorer</h2>
+      <p>This explorer brings together bird-occurrence information, satellite-derived land cover and wetland information to help explore the ecological settings in which birds have been recorded across Northeast India.</p>
+      <h3>How the explorer is assembled</h3>
+      <p><strong>Bird observations.</strong> Occurrence records are sourced from the Global Biodiversity Information Facility (GBIF). The source download was filtered to retain records under CC0 1.0 or CC BY 4.0, with coordinates required and records flagged for geospatial issues excluded. Records were prepared for this explorer, linked to the Pokkhi taxonomic catalogue where possible, and organised into spatial tiles so searches can retrieve records for a selected place, radius and date range. These are recorded observations, not a complete inventory or proof of species absence.</p>
+      <p><strong>Land cover.</strong> Landscape composition is derived from GLC_FCS30D. Land-cover classes are intersected with the selected search area and summarized by their represented area.</p>
+      <p><strong>Wetlands and surface water.</strong> Wetland and surface-water context is derived from GWL_FCS30D and summarized separately, providing a complementary view of the landscape.</p>
+      <p><strong>Spatial framework.</strong> The study area covers the eight states of Northeast India. Administrative boundaries are based on geoBoundaries, India ADM1 (2011), with boundary information also attributed to the DataMeet India community and the Election Commission of India. The map interface uses Leaflet; coordinate transformations use Proj4js, and compressed data are decoded with pako.</p>
+      <h3>Interpreting the results</h3>
+      <p>Habitat percentages describe mapped composition within the selected circle and are calculated from the classified area available in the underlying grids. Coverage indicates how much of the search area has valid mapped information. Habitat descriptions are ecological context, not definitive habitat requirements or automatic filters for identifying birds. Observation density reflects available records and sampling effort, not necessarily true abundance.</p>
+      <h3>Data sources and credits</h3>
+      <ul>
+        <li><strong>Bird occurrence data:</strong> <a href="https://doi.org/10.15468/dl.2ex8cz" target="_blank" rel="noopener">GBIF.org (27 November 2026) GBIF Occurrence Download https://doi.org/10.15468/dl.2ex8cz</a>. The download contains 2,995,282 records from 35 published datasets. The download filters specified Aves, India, coordinates present, no geospatial issues, CC0 1.0 or CC BY 4.0 licences, and the listed Northeast Indian state/province names. See the download record for contributing dataset citations.</li>
+        <li><strong>Land cover:</strong> GLC_FCS30D global land-cover dataset.</li>
+        <li><strong>Wetlands and surface water:</strong> GWL_FCS30D dataset.</li>
+        <li><strong>Administrative boundaries:</strong> geoBoundaries, India ADM1 (2011), CC BY 2.5 India; DataMeet India community and Election Commission of India. <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener">geoBoundaries</a>.</li>
+        <li><strong>Map and software libraries:</strong> Leaflet, Proj4js and pako.</li>
+      </ul>
+</article></main>
+</body>
+</html>
