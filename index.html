@@ -1315,7 +1315,6 @@ async function searchLocationObservations() {
     loadingMessage.textContent=loadingMessages[loadingMessageIndex];
   },2800);
   speciesResults.innerHTML="";
-  speciesDetail.hidden=true;
   observationMarkerLayer.clearLayers();
   currentObservations=[];
   try {
@@ -1557,6 +1556,17 @@ document.getElementById("view-species-map").addEventListener("click",()=>{
 document.getElementById("clear-species-map").addEventListener("click",()=>{
   activeObservationSpecies=null;
   observationMarkerLayer.clearLayers();
+  const byCoordinate=new Map();
+  currentObservations.forEach(item=>{
+    const key=item.lat.toFixed(5)+","+item.lon.toFixed(5);
+    if(!byCoordinate.has(key))byCoordinate.set(key,{lat:item.lat,lon:item.lon,count:0,example:item});
+    byCoordinate.get(key).count++;
+  });
+  [...byCoordinate.values()].slice(0,60).forEach(point=>{
+    L.circleMarker([point.lat,point.lon],{renderer:observationCanvasRenderer,radius:Math.min(10,4+Math.log2(point.count)),color:"#fff",weight:1,fillColor:"#245b46",fillOpacity:.82})
+      .bindPopup("<strong>"+point.count.toLocaleString()+" observations at this location</strong><br>"+escapeHtml(point.example.scientificName)+"<br>"+escapeHtml(point.example.date||"Date unavailable"))
+      .addTo(observationMarkerLayer);
+  });
   renderSpeciesGroups();
 });
 
