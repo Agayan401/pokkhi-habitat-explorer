@@ -10,6 +10,7 @@
 <style>
 :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#1d2b24;background:#edf3ee;font-synthesis:none;--forest:#173c32;--leaf:#397b5b;--mint:#e8f3eb;--ink:#1d2b24;--muted:#68786f;--line:#dce7df}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth}
 body{margin:0;background:radial-gradient(ellipse at 12% 0%,#f8fbf8 0,#edf3ee 48%,#e9f0ea 100%)}
 button,input,select{transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
@@ -1315,6 +1316,8 @@ async function searchLocationObservations() {
     loadingMessage.textContent=loadingMessages[loadingMessageIndex];
   },2800);
   speciesResults.innerHTML="";
+  activeObservationSpecies=null;
+  updateSpeciesMapHint();
   observationMarkerLayer.clearLayers();
   currentObservations=[];
   try {
