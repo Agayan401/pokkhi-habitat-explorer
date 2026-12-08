@@ -405,6 +405,9 @@ body{background:#edf2ed}
 @media(min-width:681px){#view-species-map{display:none!important}}
 @media(max-width:680px){#view-species-map:not([hidden]){display:inline-flex!important;align-items:center;justify-content:center}}
 
+/* Dataset freshness notes */
+.data-freshness{margin:-10px 0 16px!important;padding:8px 10px;border-left:3px solid #78a88a;border-radius:0 8px 8px 0;background:#f3f7f3;color:#5d7064;font-size:11px!important;line-height:1.45}
+.habitat-method strong{color:#456653}
 </style>
 </head>
 <body>
@@ -515,6 +518,7 @@ body{background:#edf2ed}
     <section class="tab-pane" data-pane="birds"><section id="observation-controls">
       <h2>Bird observations</h2>
       <p class="intro">Explore bird observations within your selected radius and date range.</p>
+      <p class="data-freshness" id="observation-data-freshness">Observation data available up to: loading dataset dates…</p>
       <div class="field">
         <details class="date-entry"><summary>Enter dates</summary><div class="date-range-picker">
           <p class="date-range-help">Choose a year to begin. Month and day are optional, so you can search by year, month or exact date.</p>
@@ -1029,7 +1033,7 @@ async function updateHabitatContext(lat,lon,radiusKm=Number(radiusInput.value)){
       html+=renderHabitatSource("Land cover",0,cells);
       html+=renderHabitatSource("Wetlands and surface water",1,cells);
     }
-    html+='<p class="habitat-muted habitat-method">This picture is made by combining satellite-based land-cover and wetland maps from 2022. The percentages show how much of each landscape type falls within your selected circle.</p>';
+    html+='<p class="habitat-muted habitat-method"><strong>Habitat data available up to: 2022.</strong> This picture combines satellite-based land-cover and wetland maps from 2022. Percentages show how much of each landscape type falls within your selected circle.</p>';
     habitatSummary.innerHTML=html;
   }catch(error){
     if(run===habitatQueryRun)habitatSummary.textContent="Habitat lookup failed: "+error.message;
@@ -1124,6 +1128,8 @@ function applyObservationDateBounds(manifest){
   const maxYear=Math.max(...entries.map(t=>Number(t.max_year)).filter(Number.isFinite));
   if(!Number.isFinite(minYear)||!Number.isFinite(maxYear))return;
   observationDateBounds={minYear,maxYear};
+  const freshness=document.getElementById("observation-data-freshness");
+  if(freshness)freshness.textContent="Observation data available up to: "+maxYear+" (latest year represented; records span "+minYear+"–"+maxYear+").";
   for(const prefix of ["date","species-date"]){
     for(const side of ["from","to"]){
       const year=document.getElementById(prefix+"-"+side+"-year");
@@ -1317,7 +1323,7 @@ async function searchLocationObservations() {
   let loadingMessageIndex=0;
   const loadingMessage=document.getElementById("observation-loading-message");
   loadingMessage.textContent=loadingMessages[0];
-  const loadingTicker=setInterval(()=>{
+  observationLoadingTicker=setInterval(()=>{
     loadingMessageIndex=(loadingMessageIndex+1)%loadingMessages.length;
     loadingMessage.textContent=loadingMessages[loadingMessageIndex];
   },2800);
@@ -1480,7 +1486,7 @@ async function searchLocationObservations() {
       observationSummary.textContent="The search could not be completed.";
     }
   } finally {
-    clearInterval(loadingTicker);
+    clearInterval(observationLoadingTicker);observationLoadingTicker=null;
     if(run===observationSearchRun){
       document.getElementById("observation-loading").hidden=true;
       document.getElementById("observation-progress").hidden=true;
@@ -2260,12 +2266,31 @@ radiusInput.addEventListener("input",()=>{
   }
 });
 
+let observationLoadingTicker=null;
+function invalidateLocationObservationResults(reason){
+  observationSearchRun++;
+  if(observationSearchController){observationSearchController.abort();observationSearchController=null;}
+  if(observationLoadingTicker){clearInterval(observationLoadingTicker);observationLoadingTicker=null;}
+  observationMarkerLayer.clearLayers();
+  currentObservations=[];
+  currentSpeciesGroups=[];
+  activeObservationSpecies=null;
+  observationSummary.textContent="";
+  speciesResults.innerHTML="";
+  observationResults.hidden=true;
+  document.getElementById("observation-loading").hidden=true;
+  document.getElementById("observation-progress").hidden=true;
+  document.getElementById("cancel-observation-search").hidden=true;
+  setObservationStatus(reason);
+  updateSpeciesMapHint();
+  updateObservationSearchButtonState();
+}
 radiusInput.addEventListener("change",()=>{
   updateRadius();
   if(selectedPoint){
+    invalidateLocationObservationResults("Search radius changed to "+radiusInput.value+" km. Run “Search bird records” again to load results for the new area.");
     setStatus("Search radius updated to "+radiusInput.value+" km. Refreshing habitat context…","ok");
     updateHabitatContext(selectedPoint.lat,selectedPoint.lon,Number(radiusInput.value));
-    if(!observationResults.hidden)setObservationStatus("Radius changed. Run the observation search again to refresh records.");
   }
 });
 
