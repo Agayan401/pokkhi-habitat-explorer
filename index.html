@@ -175,6 +175,7 @@ body{background:#edf2ed}
 .explorer-tabs .explorer-tab:disabled{pointer-events:none}
 /* Location-first layout */
 #explorer-navigation[hidden],.prelocation-species-card[hidden]{display:none!important}
+.about-link{display:inline-block;margin-top:2px;color:#24654b;font-size:13px;font-weight:700;text-decoration:none;border-bottom:1px solid #9ab9a5;padding-bottom:2px}.about-link:hover{color:#193f31;border-color:#193f31}
 .welcome-title{font-size:22px!important;line-height:1.2;letter-spacing:-.5px!important;margin-bottom:8px!important}.welcome-copy{font-size:13px;color:#68786f;line-height:1.55;margin:0 0 20px}.prelocation-species-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px;margin:0 0 15px;border:1px solid #d9e4ee;border-radius:13px;background:linear-gradient(120deg,#f1f5fa,#fbfcfe);box-shadow:0 5px 18px #214d3508}.prelocation-species-icon{background:#e2eaf4!important;color:#345778!important}
 .home-location-card{margin:0 0 12px;padding:14px;border:1px solid #dce8df;border-radius:13px;background:linear-gradient(135deg,#f1f7f2,#fbfdfb)}.home-location-card .location-message{margin:0 0 10px}.home-location-card .field{margin:0}.home-location-card .coordinate-details{border:1px solid #dce7df;background:#fff;border-radius:9px;padding:9px 11px}.home-location-card .coordinate-details summary{font-size:12px}.home-location-card .coord-grid{margin-top:10px}.home-location-card .actions{margin-top:9px}
 .home-explore-guide{margin-top:18px;padding:17px 16px;border:1px solid #e0e9e2;border-radius:13px;background:linear-gradient(145deg,#f8fbf8,#fff)}.home-explore-guide h3{margin:0 0 13px;color:#245b46;font-size:14px;letter-spacing:.1px}.home-guide-item{display:flex;align-items:flex-start;gap:11px;padding:10px 0;border-top:1px solid #edf2ee}.home-guide-icon{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:9px;background:#e8f1e9;color:#2b684e;font-size:16px}.home-guide-item strong{display:block;color:#315744;font-size:12px;margin:1px 0 3px}.home-guide-item p{margin:0;color:#718077;font-size:11px;line-height:1.45}
@@ -465,7 +466,7 @@ body{background:#edf2ed}
   </section>
   <aside class="panel">
     <div id="welcome-home-message"><h2 class="welcome-title">Welcome to Pokkhi EcoExplorer</h2>
-    <p class="welcome-copy">Explore where birds have been recorded across Northeast India, and discover the habitats and wetlands around a selected place. Start with a location to explore its landscape and bird records, or choose a species to trace its recorded distribution.</p></div>
+    <p class="welcome-copy">Explore where birds have been recorded across Northeast India, and discover the habitats and wetlands around a selected place. Start with a location to explore its landscape and bird records, or choose a species to trace its recorded distribution.</p><a class="about-link" href="./about.html">About Pokkhi EcoExplorer</a></div>
 
     <div class="prelocation-species-card" id="prelocation-species-card">
       <div class="prelocation-species-copy"><span class="prelocation-species-icon">⌕</span><div><strong>Explore a species</strong><p>Search the bird catalogue and explore its recorded distribution.</p></div></div>
@@ -509,7 +510,7 @@ body{background:#edf2ed}
 
     <div id="status" role="status" aria-live="polite" hidden></div>
 
-    <nav class="explorer-tabs" id="explorer-navigation" aria-label="Explore Pokkhi"><button type="button" class="explorer-tab" data-view="landscape" aria-selected="false">Landscape</button><button type="button" class="explorer-tab" data-view="birds" aria-selected="false">Bird records</button><button type="button" class="explorer-tab" data-view="species" aria-selected="false">Species</button><button type="button" class="explorer-tab" data-view="about" aria-selected="false">About</button></nav><section id="habitat-results" class="tab-pane" data-pane="landscape" aria-live="polite" hidden>
+    <nav class="explorer-tabs" id="explorer-navigation" aria-label="Explore this selection" hidden><button type="button" class="explorer-tab" data-view="landscape" aria-selected="false">Landscape</button><button type="button" class="explorer-tab" data-view="birds" aria-selected="false">Bird records</button><button type="button" class="explorer-tab" data-view="species" aria-selected="false">Species</button></nav><section id="habitat-results" class="tab-pane" data-pane="landscape" aria-live="polite" hidden>
       <h2>Landscape around this place</h2>
       <div id="habitat-summary"></div>
     </section>
@@ -609,25 +610,7 @@ body{background:#edf2ed}
       </div>
     </section>
 
-    <div class="note tab-pane" data-pane="about">
-      <h2>About Pokkhi EcoExplorer</h2>
-      <p>This explorer brings together bird-occurrence information, satellite-derived land cover and wetland information to help explore the ecological settings in which birds have been recorded across Northeast India.</p>
-      <h3>How the explorer is assembled</h3>
-      <p><strong>Bird observations.</strong> Occurrence records are sourced from the Global Biodiversity Information Facility (GBIF). The source download was filtered to retain records under CC0 1.0 or CC BY 4.0, with coordinates required and records flagged for geospatial issues excluded. Records were prepared for this explorer, linked to the Pokkhi taxonomic catalogue where possible, and organised into spatial tiles so searches can retrieve records for a selected place, radius and date range. These are recorded observations, not a complete inventory or proof of species absence.</p>
-      <p><strong>Land cover.</strong> Landscape composition is derived from GLC_FCS30D. Land-cover classes are intersected with the selected search area and summarized by their represented area.</p>
-      <p><strong>Wetlands and surface water.</strong> Wetland and surface-water context is derived from GWL_FCS30D and summarized separately, providing a complementary view of the landscape.</p>
-      <p><strong>Spatial framework.</strong> The study area covers the eight states of Northeast India. Administrative boundaries are based on geoBoundaries, India ADM1 (2011), with boundary information also attributed to the DataMeet India community and the Election Commission of India. The map interface uses Leaflet; coordinate transformations use Proj4js, and compressed data are decoded with pako.</p>
-      <h3>Interpreting the results</h3>
-      <p>Habitat percentages describe mapped composition within the selected circle and are calculated from the classified area available in the underlying grids. Coverage indicates how much of the search area has valid mapped information. Habitat descriptions are ecological context, not definitive habitat requirements or automatic filters for identifying birds. Observation density reflects available records and sampling effort, not necessarily true abundance.</p>
-      <h3>Data sources and credits</h3>
-      <ul>
-        <li><strong>Bird occurrence data:</strong> <a href="https://doi.org/10.15468/dl.2ex8cz" target="_blank" rel="noopener">GBIF.org (27 November 2026) GBIF Occurrence Download https://doi.org/10.15468/dl.2ex8cz</a>. The download contains 2,995,282 records from 35 published datasets. The download filters specified Aves, India, coordinates present, no geospatial issues, CC0 1.0 or CC BY 4.0 licences, and the listed Northeast Indian state/province names. See the download record for contributing dataset citations.</li>
-        <li><strong>Land cover:</strong> GLC_FCS30D global land-cover dataset.</li>
-        <li><strong>Wetlands and surface water:</strong> GWL_FCS30D dataset.</li>
-        <li><strong>Administrative boundaries:</strong> geoBoundaries, India ADM1 (2011), CC BY 2.5 India; DataMeet India community and Election Commission of India. <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener">geoBoundaries</a>.</li>
-        <li><strong>Map and software libraries:</strong> Leaflet, Proj4js and pako.</li>
-      </ul>
-    </div>
+
   </aside>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -2393,7 +2376,7 @@ async function loadBoundary() {
 document.querySelectorAll(".explorer-tab[data-view]").forEach(button=>{button.addEventListener("click",()=>{
  const view=button.dataset.view;
  const hasSpeciesState=speciesExplorerScopeMode==="state"&&!!document.getElementById("species-state-filter").value;
- if(view!=="about"&&!selectedPoint&&!speciesExplorerPoint&&!hasSpeciesState)return;
+ if(!selectedPoint&&!speciesExplorerPoint&&!hasSpeciesState)return;
  if(view==="species"&&speciesExplorerScopeMode==="location"&&!speciesExplorerPoint&&selectedPoint){
   setSpeciesExplorerScope("location");
  }
@@ -2435,7 +2418,7 @@ document.getElementById("return-home").addEventListener("click",()=>{
   if(speciesExplorerLocationMarker){map.removeLayer(speciesExplorerLocationMarker);speciesExplorerLocationMarker=null;}
   if(speciesExplorerRadiusCircle){map.removeLayer(speciesExplorerRadiusCircle);speciesExplorerRadiusCircle=null;}
   speciesExplorerPoint=null;
-  document.getElementById("explorer-navigation").hidden=false;
+  document.getElementById("explorer-navigation").hidden=true;
   document.getElementById("prelocation-species-card").hidden=false;
   document.querySelectorAll(".tab-pane").forEach(pane=>pane.classList.toggle("active",pane.dataset.pane==="location"));
   document.querySelectorAll(".explorer-tab[data-view]").forEach(tab=>{tab.classList.remove("active");tab.setAttribute("aria-selected","false");});
