@@ -373,6 +373,12 @@ body{background:#edf2ed}
 .map-place-results .map-place-result span{display:block;margin-top:3px;color:#718076!important;font-size:10px;line-height:1.35;font-weight:400}
 .map-place-search-status{padding:8px 10px;color:#68786f;font-size:11px;line-height:1.4}
 
+/* Mobile-only hide control inside the expanded map style and legend panel. */
+.map-controls-hide{display:none}
+@media(max-width:680px){
+ .map-controls-hide{display:inline-flex;align-self:flex-end;align-items:center;justify-content:center;padding:5px 10px;border:1px solid #d6e1d9;border-radius:7px;background:#f4f8f5;color:#245b46;font:700 10px/1.2 inherit;cursor:pointer}
+ .map-controls-hide:hover,.map-controls-hide:focus-visible{background:#e7f0e9;outline:2px solid #9ab9a4;outline-offset:1px}
+}
 </style>
 </head>
 <body>
@@ -387,6 +393,7 @@ body{background:#edf2ed}
 <main class="app">
   <section class="map-wrap" aria-label="Northeast India interactive map">
     <div id="map"></div><button id="map-controls-toggle" class="map-controls-toggle" type="button" aria-expanded="false">Map &amp; legend</button><div id="map-layer-controls" class="map-layer-controls" aria-label="Map style">
+  <button type="button" id="map-controls-hide" class="map-controls-hide" aria-label="Hide map controls">Hide</button>
   <div class="map-layer-heading">MAP STYLE</div>
   <label><input type="radio" name="base-map" value="habitat" checked> Habitat</label>
   <label><input type="radio" name="base-map" value="satellite"> Satellite</label>
@@ -657,6 +664,9 @@ function setMobileMapControlsCollapsed(collapsed){
 }
 if(mobileMapLegendQuery.matches)setMobileMapControlsCollapsed(true);
 mapControlsToggle.addEventListener("click",()=>setMobileMapControlsCollapsed(mapWrap.classList.contains("mobile-controls-collapsed")?false:true));
+const mapControlsHide=document.getElementById("map-controls-hide");
+mapControlsHide.addEventListener("click",()=>setMobileMapControlsCollapsed(true));
+
 if(mobileMapLegendQuery.addEventListener)mobileMapLegendQuery.addEventListener("change",event=>{
  if(event.matches)setMobileMapControlsCollapsed(true);
  else{mapWrap.classList.remove("mobile-controls-collapsed");mapControlsToggle.setAttribute("aria-expanded","true");}
