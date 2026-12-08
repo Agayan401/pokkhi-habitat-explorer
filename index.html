@@ -1573,9 +1573,8 @@ function showAllObservationLocations(){
     point.count++;
     if(!point.example)point.example=item;
   });
-  // Restore the full general map view using the same 600-location cap as the
-  // original search renderer; never truncate the list to an arbitrary 60.
-  [...byCoordinate.values()].slice(0,600).forEach(point=>{
+  // Restore every distinct coordinate from the complete observation result.
+  [...byCoordinate.values()].forEach(point=>{
     L.circleMarker([point.lat,point.lon],{renderer:observationCanvasRenderer,radius:Math.min(10,4+Math.log2(point.count)),color:"#fff",weight:1,fillColor:"#245b46",fillOpacity:.82})
       .bindPopup("<strong>"+point.count.toLocaleString()+" observations at this location</strong><br>"+escapeHtml(point.example.scientificName)+"<br>"+escapeHtml(point.example.date||"Date unavailable"))
       .addTo(observationMarkerLayer);
