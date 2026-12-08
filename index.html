@@ -380,6 +380,24 @@ body{background:#edf2ed}
  #map-layer-controls{position:absolute}
  .map-controls-hide:hover,.map-controls-hide:focus-visible{background:#e7f0e9;outline:2px solid #9ab9a4;outline-offset:1px}
 }
+
+/* Species list: inline occurrence disclosure and clear map-filter guidance. */
+.species-map-hint{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;padding:10px 12px;border:1px solid #d9e7dc;border-left:3px solid #4d8a64;border-radius:8px;background:#f3f8f4;color:#50665a;font-size:11px;line-height:1.45}
+.species-map-actions{display:flex;flex:0 0 auto;gap:6px;flex-wrap:wrap}
+.species-map-actions button{border:1px solid #cbdccf;border-radius:7px;padding:6px 8px;background:#fff;color:#245b46;font-size:10px;font-weight:750;cursor:pointer}
+.species-list li.species-active{background:#f1f7f2;border-radius:8px;padding:9px 8px;border-left:3px solid #b93b3b}
+.species-list .species-pick.species-selected{color:#a52f2f}
+.species-occurrences{margin-top:6px}
+.species-occurrences summary{display:inline-block;color:#496a55;font-size:11px;font-weight:750;cursor:pointer;padding:3px 0}
+.species-occurrences[open] summary{margin-bottom:5px}
+.species-occurrences-list{max-height:210px;overflow:auto;padding-left:18px;font-size:10px;line-height:1.5;color:#58695f}
+@media(max-width:680px){
+ .species-map-hint{align-items:flex-start;flex-direction:column;font-size:12px;padding:12px}
+ .species-map-actions{width:100%}
+ .species-map-actions button{min-height:36px;font-size:11px}
+ .species-list li{padding:11px 8px}
+ .species-occurrences summary{font-size:12px;padding:6px 0}
+}
 </style>
 </head>
 <body>
@@ -471,7 +489,6 @@ body{background:#edf2ed}
       </div>
     </section>
     <div class="field" id="radius-field" hidden>
-      <label for="radius">Search radius</label>
       <div class="radius-picker" id="radius-picker" aria-label="Choose search radius" hidden>
         <div class="radius-picker-head"><label for="radius">Search radius</label><strong id="radius-value">5 km</strong></div>
         <input id="radius" class="radius-slider" type="range" min="1" max="100" step="1" value="5" disabled>
@@ -514,12 +531,14 @@ body{background:#edf2ed}
       <div class="field"><label for="species-sort">Sort observed species</label><select id="species-sort"><option value="most">Most observed</option><option value="least">Least observed</option><option value="alpha">Alphabetical (A–Z)</option><option value="family">Family-wise</option></select></div>
       <div class="field" id="family-select-wrap" hidden><label for="family-select">Select a family</label><select id="family-select"><option value="">Choose a family…</option></select></div>
       <p class="intro">These are recorded observations, not estimates of the number of individual birds.</p>
-      <ul id="species-results" class="species-list"></ul>
-      <div id="species-detail" hidden>
-        <h2>Species occurrences</h2>
-        <p id="species-detail-heading" class="result-summary"></p>
-        <ol id="occurrence-list" class="occurrence-list"></ol>
+      <div class="species-map-hint" id="species-map-hint">
+        <span>Tap a species name to highlight its observation locations on the map.</span>
+        <div class="species-map-actions">
+          <button type="button" id="view-species-map" hidden>View map</button>
+          <button type="button" id="clear-species-map" hidden>Clear map filter</button>
+        </div>
       </div>
+      <ul id="species-results" class="species-list"></ul>
     </section>
 
 
@@ -1027,8 +1046,7 @@ const searchObservationsButton = document.getElementById("search-observations");
 const observationResults = document.getElementById("observation-results");
 const observationSummary = document.getElementById("observation-summary");
 const speciesResults = document.getElementById("species-results");
-const speciesDetail = document.getElementById("species-detail");
-const occurrenceList = document.getElementById("occurrence-list");
+let activeObservationSpecies=null;
 
 function setObservationStatus(message, error=false) {
   observationStatus.textContent = message;
@@ -1476,28 +1494,45 @@ function renderSpeciesGroups() {
   const familyWrap=document.getElementById("family-select-wrap");
   const familySelect=document.getElementById("family-select");
   familyWrap.hidden=mode!=="family";
-  if (mode==="family") {
+  let sorted;
+  if(mode==="family"){
     const selectedFamily=familySelect.value;
-    if (!selectedFamily) {
+    if(!selectedFamily){
       speciesResults.innerHTML='<li class="habitat-muted">Choose a family above to view its observed species.</li>';
       return;
     }
-    const selectedGroups=currentSpeciesGroups.filter(g=>(g.family || "Family not assigned")===selectedFamily);
-    const sorted=sortSpeciesGroups(selectedGroups,"alpha");
-    speciesResults.innerHTML=sorted.map(g=>'<li><button type="button" class="species-pick" data-species-index="' +
-      currentSpeciesGroups.indexOf(g) + '">' + escapeHtml(g.common || g.name) + '</button>' +
-      '<div class="species-scientific">' + escapeHtml(g.name) + '</div>' +
-      '<div class="species-meta">' + g.count.toLocaleString() + ' observation(s)</div></li>').join("");
-  } else {
-    const sorted=sortSpeciesGroups(currentSpeciesGroups,mode);
-    speciesResults.innerHTML=sorted.map(g=>'<li><button type="button" class="species-pick" data-species-index="' +
-      currentSpeciesGroups.indexOf(g) + '">' + escapeHtml(g.common || g.name) + '</button>' +
-      '<div class="species-scientific">' + escapeHtml(g.name) + '</div>' +
-      '<div class="species-meta">' + g.count.toLocaleString() + ' observations</div></li>').join("");
-  }
+    sorted=sortSpeciesGroups(currentSpeciesGroups.filter(g=>(g.family||"Family not assigned")===selectedFamily),"alpha");
+  }else sorted=sortSpeciesGroups(currentSpeciesGroups,mode);
+  speciesResults.innerHTML=sorted.map(g=>{
+    const index=currentSpeciesGroups.indexOf(g);
+    const isActive=activeObservationSpecies===g.taxon;
+    const occurrenceRows=g.records.map(item=>"<li>"+escapeHtml(item.date||"Date unavailable")+" · "+item.distanceKm.toFixed(2)+" km"+
+      (item.state?" · "+escapeHtml(item.state):"")+(item.basisOfRecord?" · "+escapeHtml(item.basisOfRecord):"")+
+      (item.id?" · "+recordSourceLink(item.id):"")+"</li>").join("");
+    return '<li class="'+(isActive?'species-active':'')+'">'+
+      '<button type="button" class="species-pick '+(isActive?'species-selected':'')+'" data-species-index="'+index+'">'+escapeHtml(g.common||g.name)+'</button>'+
+      '<div class="species-scientific">'+escapeHtml(g.name)+'</div>'+
+      '<div class="species-meta">'+g.count.toLocaleString()+' observation(s) · '+(g.records.length.toLocaleString())+' records</div>'+
+      '<details class="species-occurrences"><summary>Species occurrences ('+g.records.length.toLocaleString()+')</summary><ol class="species-occurrences-list">'+occurrenceRows+'</ol></details>'+
+      '</li>';
+  }).join("");
   speciesResults.querySelectorAll("button.species-pick").forEach(button=>button.addEventListener("click",()=>{
     showSpeciesOccurrences(currentSpeciesGroups[Number(button.dataset.speciesIndex)]);
   }));
+  updateSpeciesMapHint();
+}
+function updateSpeciesMapHint(){
+  const viewButton=document.getElementById("view-species-map");
+  const clearButton=document.getElementById("clear-species-map");
+  const hint=document.querySelector("#species-map-hint span");
+  if(activeObservationSpecies){
+    const group=currentSpeciesGroups.find(g=>g.taxon===activeObservationSpecies);
+    hint.textContent=group?"Showing "+group.records.length.toLocaleString()+" observation locations for "+(group.common||group.name)+".":"A species filter is active on the map.";
+    viewButton.hidden=false;clearButton.hidden=false;
+  }else{
+    hint.textContent="Tap a species name to highlight its observation locations on the map.";
+    viewButton.hidden=true;clearButton.hidden=true;
+  }
 }
 function populateFamilySelect() {
   const select=document.getElementById("family-select");
@@ -1516,21 +1551,26 @@ document.getElementById("species-sort").addEventListener("change",()=>{
   renderSpeciesGroups();
 });
 document.getElementById("family-select").addEventListener("change",renderSpeciesGroups);
+document.getElementById("view-species-map").addEventListener("click",()=>{
+  document.querySelector(".map-wrap").scrollIntoView({behavior:"smooth",block:"start"});
+});
+document.getElementById("clear-species-map").addEventListener("click",()=>{
+  activeObservationSpecies=null;
+  observationMarkerLayer.clearLayers();
+  renderSpeciesGroups();
+});
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
 function recordSourceLink(id){return id?'<a href="https://www.gbif.org/occurrence/'+encodeURIComponent(id)+'" target="_blank" rel="noopener">View source record</a>':"";}
 function showSpeciesOccurrences(group) {
-  speciesDetail.hidden=false;
-  document.getElementById("species-detail-heading").textContent=(group.common || group.name)+" ("+group.name+") — "+group.count+" observations";
-  occurrenceList.innerHTML=group.records.map(item=>"<li>"+escapeHtml(item.date||"Date unavailable")+" · "+item.distanceKm.toFixed(2)+" km"+
-    (item.state?" · "+escapeHtml(item.state):"")+(item.basisOfRecord?" · "+escapeHtml(item.basisOfRecord):"")+
-    (item.id?" · "+recordSourceLink(item.id):"")+"</li>").join("");
+  activeObservationSpecies=group.taxon;
   observationMarkerLayer.clearLayers();
-  group.records.forEach(item=>L.circleMarker([item.lat,item.lon],{radius:5,color:"#fff",weight:1,fillColor:"#b45b28",fillOpacity:.9})
-    .bindPopup("<strong>"+escapeHtml(group.name)+"</strong><br>"+escapeHtml(item.date||"Date unavailable")+"<br>"+item.distanceKm.toFixed(2)+" km"+(item.id?"<br>"+recordSourceLink(item.id):""))
+  group.records.forEach(item=>L.circleMarker([item.lat,item.lon],{radius:6,color:"#fff",weight:1.5,fillColor:"#d83b3b",fillOpacity:.95})
+    .bindPopup("<strong>"+escapeHtml(group.common||group.name)+"</strong><br>"+escapeHtml(item.date||"Date unavailable")+"<br>"+item.distanceKm.toFixed(2)+" km"+(item.id?"<br>"+recordSourceLink(item.id):""))
     .addTo(observationMarkerLayer));
+  renderSpeciesGroups();
   if(group.records.length) map.fitBounds(L.latLngBounds(group.records.map(item=>[item.lat,item.lon])).pad(0.15),{maxZoom:12});
 }
 searchObservationsButton.addEventListener("click",searchLocationObservations);
