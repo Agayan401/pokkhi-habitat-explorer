@@ -353,25 +353,20 @@ body{background:#edf2ed}
   .map-controls-toggle{display:block;position:absolute;z-index:850;top:82px;left:10px;right:auto;padding:9px 12px;border:1px solid #d6e1d9;border-radius:10px;background:rgba(255,255,255,.96);color:#245b46;font-family:inherit;font-size:11px;font-weight:700;line-height:1.2;box-shadow:0 2px 10px #163c2b22}
 }
 
-/* Place-name search on the map */
-.map-place-search{position:absolute;z-index:700;top:14px;left:14px;width:min(340px,calc(100% - 360px));min-width:230px}
-.map-place-search-form{display:flex;gap:6px;padding:6px;border:1px solid #d9e4dc;border-radius:12px;background:#ffffffed;box-shadow:0 2px 12px #173c3222}
-.map-place-search input{min-width:0;flex:1;border:0!important;outline:none!important;background:transparent;padding:8px 9px;font-size:12px}
+/* Place-name search sits in the location panel, above manual coordinates. */
+.map-place-search{position:relative;width:100%;margin:0 0 12px;z-index:20}
+.map-place-search-form{display:flex;gap:6px;padding:5px;border:1px solid #d9e4dc;border-radius:10px;background:#fff;box-shadow:0 2px 9px #173c320c}
+.map-place-search input{min-width:0;flex:1;border:0!important;outline:none!important;background:transparent;padding:9px 8px;font-size:12px}
 .map-place-search button{flex:0 0 auto;border:0;border-radius:8px;background:#285b47;color:#fff;padding:8px 12px;font-size:11px;font-weight:750;cursor:pointer}
 .map-place-search button:disabled{opacity:.55;cursor:wait}
-.map-place-results{margin-top:6px;padding:5px;border:1px solid #d9e4dc;border-radius:11px;background:#fff;box-shadow:0 4px 16px #173c3226;max-height:220px;overflow:auto}
+.map-place-search-attribution{margin:4px 2px 0;color:#89958d;font-size:9px}
+.map-place-results{position:relative;z-index:30;margin-top:6px;padding:5px;border:1px solid #d9e4dc;border-radius:10px;background:#fff;box-shadow:0 4px 16px #173c3226;max-height:220px;overflow:auto}
 .map-place-results[hidden]{display:none!important}
 .map-place-result{display:block;width:100%;padding:9px 10px;border:0;border-radius:7px;background:#fff;text-align:left;color:#294b39;cursor:pointer}
 .map-place-result:hover,.map-place-result:focus-visible{background:#eff6f0;outline:none}
 .map-place-result strong{display:block;font-size:12px;line-height:1.35}
 .map-place-result span{display:block;margin-top:3px;color:#718076;font-size:10px;line-height:1.35}
 .map-place-search-status{padding:8px 10px;color:#68786f;font-size:11px;line-height:1.4}
-@media(max-width:680px){
- .map-place-search{top:10px;left:10px;width:min(330px,calc(100% - 20px));min-width:0}
- .map-place-search-form{padding:5px;gap:4px}
- .map-place-search input{font-size:12px;padding:7px}
- .map-place-search button{padding:8px 10px}
-}
 
 </style>
 </head>
@@ -386,13 +381,7 @@ body{background:#edf2ed}
 </header>
 <main class="app">
   <section class="map-wrap" aria-label="Northeast India interactive map">
-    <div id="map"></div><div class="map-place-search" role="search" aria-label="Search places">
-      <form class="map-place-search-form" id="map-place-search-form">
-        <input id="map-place-search-input" type="search" placeholder="Search a town, village or place…" autocomplete="off" aria-label="Search a place in Northeast India">
-        <button id="map-place-search-button" type="submit">Search</button>
-      </form>
-      <div id="map-place-results" class="map-place-results" role="listbox" aria-label="Place search results" hidden></div>
-    </div><button id="map-controls-toggle" class="map-controls-toggle" type="button" aria-expanded="false">Map &amp; legend</button><div id="map-layer-controls" class="map-layer-controls" aria-label="Map style">
+    <div id="map"></div><button id="map-controls-toggle" class="map-controls-toggle" type="button" aria-expanded="false">Map &amp; legend</button><div id="map-layer-controls" class="map-layer-controls" aria-label="Map style">
   <div class="map-layer-heading">MAP STYLE</div>
   <label><input type="radio" name="base-map" value="habitat" checked> Habitat</label>
   <label><input type="radio" name="base-map" value="satellite"> Satellite</label>
@@ -447,7 +436,15 @@ body{background:#edf2ed}
 
     <section class="home-location-card" id="home-location-card">
       <div class="tab-pane active" data-pane="location">
-      <div class="location-message"><span class="location-message-icon">⌖</span><div><strong>Or choose a place on the map</strong><p>Click anywhere inside the Northeast India boundary to explore the landscape and bird records in the surrounding area.</p></div></div>
+      <div class="location-message"><span class="location-message-icon">⌖</span><div><strong>Or choose a place on the map</strong><p>Search for a town, village, wetland or landmark, or click directly on the map.</p></div></div>
+      <div class="map-place-search" role="search" aria-label="Search places">
+        <form class="map-place-search-form" id="map-place-search-form">
+          <input id="map-place-search-input" type="search" placeholder="Search a town, village or place…" autocomplete="off" aria-label="Search a place in Northeast India">
+          <button id="map-place-search-button" type="submit">Search</button>
+        </form>
+        <div class="map-place-search-attribution">Place names © OpenStreetMap contributors</div>
+        <div id="map-place-results" class="map-place-results" role="listbox" aria-label="Place search suggestions" hidden></div>
+      </div>
       <div class="field">
         <details class="coordinate-details"><summary>Enter coordinates manually <span>Optional</span></summary>
           <div class="coord-grid">
@@ -704,7 +701,7 @@ const habitatBlockCache = new Map();
 const habitatResults = document.getElementById("habitat-results");
 const habitatSummary = document.getElementById("habitat-summary");
 const habitatMapLayer=L.tileLayer("data/habitat_tiles/{z}/{x}/{y}.png?v=20261208c",{
- minZoom:0,maxZoom:10,minNativeZoom:3,maxNativeZoom:10,
+ minZoom:0,maxZoom:15,minNativeZoom:3,maxNativeZoom:10,
  opacity:1,updateWhenIdle:false,updateWhenZooming:true,keepBuffer:4,
  attribution:"Habitat map: Pokkhi EcoExplorer"
 });
@@ -2058,12 +2055,14 @@ document.getElementById("apply-coordinates").addEventListener("click", () => {
 document.getElementById("clear-location").addEventListener("click", clearLocation);
 
 
-/* Search place names with Nominatim, restricted to the Northeast India study area. */
+/* Type-ahead place search using Photon (OpenStreetMap data), limited to the study area. */
 const placeSearchForm=document.getElementById("map-place-search-form");
 const placeSearchInput=document.getElementById("map-place-search-input");
 const placeSearchButton=document.getElementById("map-place-search-button");
 const placeSearchResults=document.getElementById("map-place-results");
 let placeSearchRun=0;
+let placeSearchTimer=null;
+let placeSearchBusy=false;
 function showPlaceSearchMessage(message){
   placeSearchResults.replaceChildren();
   const item=document.createElement("div");
@@ -2073,43 +2072,54 @@ function showPlaceSearchMessage(message){
   placeSearchResults.hidden=false;
 }
 function closePlaceSearchResults(){placeSearchResults.hidden=true;placeSearchResults.replaceChildren();}
-placeSearchForm.addEventListener("submit",async event=>{
-  event.preventDefault();
-  const query=placeSearchInput.value.trim();
-  if(!query){showPlaceSearchMessage("Enter a place name to search.");return;}
+function choosePlaceResult(feature){
+  const [lon,lat]=feature.geometry.coordinates.map(Number);
+  if(!Number.isFinite(lat)||!Number.isFinite(lon)||!isInsideBoundary(lon,lat)){
+    showPlaceSearchMessage("That result is outside the Northeast India study area.");
+    return;
+  }
+  const p=feature.properties||{};
+  const placeName=p.name||p.locality||p.city||"Selected place";
+  closePlaceSearchResults();
+  placeSearchInput.value=placeName;
+  chooseLocation(lat,lon,true);
+  map.setView([lat,lon],Math.max(map.getZoom(),12),{animate:true,duration:.5});
+}
+async function searchPlaces(query,showLoading=true){
   const run=++placeSearchRun;
+  if(placeSearchBusy){/* A newer query supersedes the previous result. */}
+  if(showLoading)showPlaceSearchMessage("Finding places…");
+  placeSearchBusy=true;
   placeSearchButton.disabled=true;
-  placeSearchButton.textContent="Searching…";
-  showPlaceSearchMessage("Searching places within Northeast India…");
   try{
-    const params=new URLSearchParams({format:"jsonv2",q:query,countrycodes:"in",viewbox:"87,30,99,21",bounded:"1",limit:"8",addressdetails:"1"});
-    const response=await fetch("https://nominatim.openstreetmap.org/search?"+params.toString(),{headers:{Accept:"application/json"}});
+    const params=new URLSearchParams({q:query,limit:"10",lang:"en",lat:"26.2",lon:"92.7",bbox:"87,21,99,30"});
+    const response=await fetch("https://photon.komoot.io/api/?"+params.toString(),{headers:{Accept:"application/json"}});
     if(!response.ok)throw new Error("Place search is temporarily unavailable.");
-    const results=await response.json();
+    const data=await response.json();
     if(run!==placeSearchRun)return;
-    const matches=results.filter(item=>isInsideBoundary(Number(item.lon),Number(item.lat)));
+    const matches=(data.features||[]).filter(feature=>{
+      const coords=feature.geometry?.coordinates||[];
+      return coords.length>=2&&isInsideBoundary(Number(coords[0]),Number(coords[1]));
+    });
     placeSearchResults.replaceChildren();
     if(!matches.length){
-      showPlaceSearchMessage("No matching place found inside the Northeast India study area. Try a nearby town or a more specific name.");
+      showPlaceSearchMessage("No matching place found inside Northeast India. Try a nearby town or a more specific name.");
       return;
     }
-    matches.forEach(item=>{
+    matches.forEach(feature=>{
+      const p=feature.properties||{};
+      const name=p.name||p.locality||p.city||"Unnamed place";
+      const detail=[p.district,p.state,p.country].filter(Boolean).join(", ")||p.type||"Northeast India";
       const button=document.createElement("button");
       button.type="button";
       button.className="map-place-result";
       button.setAttribute("role","option");
-      const name=document.createElement("strong");
-      name.textContent=item.name||item.display_name.split(",")[0];
-      const detail=document.createElement("span");
-      detail.textContent=item.display_name;
-      button.append(name,detail);
-      button.addEventListener("click",()=>{
-        const lat=Number(item.lat),lon=Number(item.lon);
-        closePlaceSearchResults();
-        chooseLocation(lat,lon,true);
-        map.setView([lat,lon],Math.max(map.getZoom(),9),{animate:true,duration:.5});
-        placeSearchInput.value=item.name||item.display_name.split(",")[0];
-      });
+      const title=document.createElement("strong");
+      title.textContent=name;
+      const subtitle=document.createElement("span");
+      subtitle.textContent=detail;
+      button.append(title,subtitle);
+      button.addEventListener("click",()=>choosePlaceResult(feature));
       placeSearchResults.appendChild(button);
     });
     placeSearchResults.hidden=false;
@@ -2117,10 +2127,24 @@ placeSearchForm.addEventListener("submit",async event=>{
     if(run===placeSearchRun)showPlaceSearchMessage(error.message||"Could not search places. Check your internet connection and try again.");
   }finally{
     if(run===placeSearchRun){
+      placeSearchBusy=false;
       placeSearchButton.disabled=false;
-      placeSearchButton.textContent="Search";
     }
   }
+}
+placeSearchInput.addEventListener("input",()=>{
+  clearTimeout(placeSearchTimer);
+  const query=placeSearchInput.value.trim();
+  ++placeSearchRun;
+  if(query.length<3){closePlaceSearchResults();placeSearchButton.disabled=false;return;}
+  placeSearchTimer=setTimeout(()=>searchPlaces(query),350);
+});
+placeSearchForm.addEventListener("submit",event=>{
+  event.preventDefault();
+  clearTimeout(placeSearchTimer);
+  const query=placeSearchInput.value.trim();
+  if(query.length<2){showPlaceSearchMessage("Type at least two characters to search.");return;}
+  searchPlaces(query);
 });
 placeSearchInput.addEventListener("keydown",event=>{if(event.key==="Escape")closePlaceSearchResults();});
 document.addEventListener("click",event=>{
@@ -2190,7 +2214,7 @@ async function loadBoundary() {
       // farther out than the fitted study-area view. Never let the map drift
       // into a continent-scale blank view.
       map.setMinZoom(Math.max(3, fittedZoom - 1));
-      map.setMaxZoom(10);
+      map.setMaxZoom(15);
       const allowedBounds=bounds.pad(0.12);
       map.setMaxBounds(allowedBounds);
       map.options.maxBoundsViscosity=1;
