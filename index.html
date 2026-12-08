@@ -399,6 +399,12 @@ body{background:#edf2ed}
  .species-list li{padding:11px 8px}
  .species-occurrences summary{font-size:12px;padding:6px 0}
 }
+
+/* Keep empty status/location shells from appearing as blank cards. */
+#status:empty,#observation-status:empty,#map-location-label:empty{display:none!important}
+@media(min-width:681px){#view-species-map{display:none!important}}
+@media(max-width:680px){#view-species-map:not([hidden]){display:inline-flex!important;align-items:center;justify-content:center}}
+
 </style>
 </head>
 <body>
@@ -536,7 +542,7 @@ body{background:#edf2ed}
         <span>Tap a species name to highlight its observation locations on the map.</span>
         <div class="species-map-actions">
           <button type="button" id="view-species-map" hidden>View map</button>
-          <button type="button" id="clear-species-map" hidden>Clear map filter</button>
+          <button type="button" id="clear-species-map" hidden>Show all</button>
         </div>
       </div>
       <ul id="species-results" class="species-list"></ul>
@@ -1556,22 +1562,27 @@ document.getElementById("family-select").addEventListener("change",renderSpecies
 document.getElementById("view-species-map").addEventListener("click",()=>{
   document.querySelector(".map-wrap").scrollIntoView({behavior:"smooth",block:"start"});
 });
-document.getElementById("clear-species-map").addEventListener("click",()=>{
+function showAllObservationLocations(){
   activeObservationSpecies=null;
   observationMarkerLayer.clearLayers();
   const byCoordinate=new Map();
   currentObservations.forEach(item=>{
     const key=item.lat.toFixed(5)+","+item.lon.toFixed(5);
     if(!byCoordinate.has(key))byCoordinate.set(key,{lat:item.lat,lon:item.lon,count:0,example:item});
-    byCoordinate.get(key).count++;
+    const point=byCoordinate.get(key);
+    point.count++;
+    if(!point.example)point.example=item;
   });
-  [...byCoordinate.values()].slice(0,60).forEach(point=>{
+  // Restore the full general map view using the same 600-location cap as the
+  // original search renderer; never truncate the list to an arbitrary 60.
+  [...byCoordinate.values()].slice(0,600).forEach(point=>{
     L.circleMarker([point.lat,point.lon],{renderer:observationCanvasRenderer,radius:Math.min(10,4+Math.log2(point.count)),color:"#fff",weight:1,fillColor:"#245b46",fillOpacity:.82})
       .bindPopup("<strong>"+point.count.toLocaleString()+" observations at this location</strong><br>"+escapeHtml(point.example.scientificName)+"<br>"+escapeHtml(point.example.date||"Date unavailable"))
       .addTo(observationMarkerLayer);
   });
   renderSpeciesGroups();
-});
+}
+document.getElementById("clear-species-map").addEventListener("click",showAllObservationLocations);
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
