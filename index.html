@@ -2058,7 +2058,7 @@ async function loadBoundary() {
     if(stateBoundaryLayer)stateBoundaryLayer.bringToFront();
     const bounds = boundaryLayer.getBounds();
     if (bounds.isValid()) {
-      map.fitBounds(bounds, {padding:[58,58],maxZoom:7});
+      map.fitBounds(bounds, {padding:[36,36],maxZoom:7,animate:false});
       const fittedZoom=map.getZoom();
       // Preserve a useful overview boundary while allowing one zoom step
       // farther out than the fitted study-area view. Never let the map drift
