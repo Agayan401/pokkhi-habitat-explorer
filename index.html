@@ -648,8 +648,8 @@ let habitatManifest = null;
 const habitatBlockCache = new Map();
 const habitatResults = document.getElementById("habitat-results");
 const habitatSummary = document.getElementById("habitat-summary");
-const habitatMapLayer=L.tileLayer("data/habitat_tiles/{z}/{x}/{y}.png?v=20261208a",{
- minZoom:0,maxZoom:10,minNativeZoom:4,maxNativeZoom:10,
+const habitatMapLayer=L.tileLayer("data/habitat_tiles/{z}/{x}/{y}.png?v=20261208b",{
+ minZoom:0,maxZoom:10,minNativeZoom:3,maxNativeZoom:10,
  opacity:1,updateWhenIdle:true,keepBuffer:3,
  attribution:"Habitat map: Pokkhi EcoExplorer"
 });
@@ -2060,10 +2060,10 @@ async function loadBoundary() {
     if (bounds.isValid()) {
       map.fitBounds(bounds, {padding:[58,58],maxZoom:7});
       const fittedZoom=map.getZoom();
-      // Do not lock the map to the initial fitBounds zoom. That made the
-      // first overview the zoom-out floor, especially on narrow mobile screens.
-      // Level 3 is intentionally allowed; Leaflet upscales native z4 habitat tiles.
-      map.setMinZoom(3);
+      // Preserve a useful overview boundary while allowing one zoom step
+      // farther out than the fitted study-area view. Never let the map drift
+      // into a continent-scale blank view.
+      map.setMinZoom(Math.max(3, fittedZoom - 1));
       map.setMaxZoom(10);
       const allowedBounds=bounds.pad(0.12);
       map.setMaxBounds(allowedBounds);
