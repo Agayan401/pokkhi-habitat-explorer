@@ -938,12 +938,26 @@ function renderHabitatSource(label, sourceIndex, cells) {
   const entries=[...totals.entries()].sort((a,b)=>b[1]-a[1]);
   const labels=HABITAT_CLASS_LABELS[sourceIndex]||{};
   const top=entries[0];
-  const palette=["#2f7652","#6c9b72","#a7bd75","#d2bd68","#c78e58","#9b765e","#648b9e","#8b79a9","#c17c8b","#7d9b91","#b0a17a","#7f8c8d"];
+  // Keep chart swatches identical to the map's source-class palette.
+  // GWL non-wetland (0) is a valid category but is not drawn as a map overlay.
+  const chartColors = sourceIndex===0 ? {
+    10:"#f2c14e",11:"#f6bd60",12:"#f7a072",20:"#e76f51",
+    51:"#70c1b3",52:"#2a9d8f",61:"#a7c957",62:"#6a994e",
+    71:"#386641",72:"#1b4332",81:"#90be6d",82:"#43aa8b",
+    91:"#8ac90c",92:"#1982c4",120:"#c9a66b",121:"#bc6c25",
+    122:"#dda15e",130:"#e9c46a",140:"#d8e2dc",150:"#b08968",
+    153:"#a7c957",181:"#00b4d8",182:"#48cae4",183:"#90e0ef",
+    190:"#d1495b",200:"#9c6644",201:"#7f5539",202:"#b49170",
+    210:"#277da1",220:"#caf0f8"
+  } : {
+    0:"#d7e2da",180:"#277da1",181:"#00b4d8",182:"#48cae4",183:"#90e0ef",
+    184:"#828282",185:"#f57ab6",186:"#66cdab",187:"#444f89",255:"#d7e2da"
+  };
   let accumulated=0;
-  const slices=entries.map(([code,area],index)=>{
+  const slices=entries.map(([code,area])=>{
     const pct=validArea?area/validArea*100:0;
     const start=accumulated;accumulated+=pct;
-    return {code,area,pct,start,end:accumulated,color:palette[index%palette.length]};
+    return {code,area,pct,start,end:accumulated,color:chartColors[code]||"#8b9690"};
   });
   const list=slices.length?'<div class="habitat-chart-wrap"><div class="habitat-pie" role="img" aria-label="'+escapeHtml(label)+' habitat composition: '+slices.map(x=>escapeHtml(labels[x.code]||("Class "+x.code))+" "+x.pct.toFixed(1)+"%").join(", ")+'" style="background:conic-gradient('+slices.map(x=>x.color+" "+x.start.toFixed(3)+"% "+x.end.toFixed(3)+"%").join(", ")+')"></div><ul class="habitat-legend">'+slices.map(x=>'<li><span class="legend-swatch" style="background:'+x.color+'"></span><span>'+escapeHtml(labels[x.code]||("Unmapped source class "+x.code))+'</span><b>'+x.pct.toFixed(1)+'%</b></li>').join("")+'</ul></div>':'<p>No valid class-composition records in this radius.</p>';
   return '<div class="habitat-source"><h3>'+escapeHtml(label)+' '+(boundaryArea?'<span class="coverage-inline">'+(validArea/boundaryArea*100).toFixed(1)+'% valid coverage</span>':'')+'</h3>'+
