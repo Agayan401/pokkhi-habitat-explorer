@@ -509,7 +509,7 @@ body{background:#edf2ed}
 
     <div id="status" role="status" aria-live="polite" hidden></div>
 
-    <nav class="explorer-tabs" id="explorer-navigation" aria-label="Explore this location" hidden><button type="button" class="explorer-tab" data-view="landscape" aria-selected="false">Landscape</button><button type="button" class="explorer-tab" data-view="birds" aria-selected="false">Bird records</button><button type="button" class="explorer-tab" data-view="species" aria-selected="false">Species</button><button type="button" class="explorer-tab" data-view="about" aria-selected="false">About</button></nav><section id="habitat-results" class="tab-pane" data-pane="landscape" aria-live="polite" hidden>
+    <nav class="explorer-tabs" id="explorer-navigation" aria-label="Explore Pokkhi"><button type="button" class="explorer-tab" data-view="landscape" aria-selected="false">Landscape</button><button type="button" class="explorer-tab" data-view="birds" aria-selected="false">Bird records</button><button type="button" class="explorer-tab" data-view="species" aria-selected="false">Species</button><button type="button" class="explorer-tab" data-view="about" aria-selected="false">About</button></nav><section id="habitat-results" class="tab-pane" data-pane="landscape" aria-live="polite" hidden>
       <h2>Landscape around this place</h2>
       <div id="habitat-summary"></div>
     </section>
@@ -2393,7 +2393,7 @@ async function loadBoundary() {
 document.querySelectorAll(".explorer-tab[data-view]").forEach(button=>{button.addEventListener("click",()=>{
  const view=button.dataset.view;
  const hasSpeciesState=speciesExplorerScopeMode==="state"&&!!document.getElementById("species-state-filter").value;
- if(!selectedPoint&&!speciesExplorerPoint&&!hasSpeciesState)return;
+ if(view!=="about"&&!selectedPoint&&!speciesExplorerPoint&&!hasSpeciesState)return;
  if(view==="species"&&speciesExplorerScopeMode==="location"&&!speciesExplorerPoint&&selectedPoint){
   setSpeciesExplorerScope("location");
  }
@@ -2435,7 +2435,7 @@ document.getElementById("return-home").addEventListener("click",()=>{
   if(speciesExplorerLocationMarker){map.removeLayer(speciesExplorerLocationMarker);speciesExplorerLocationMarker=null;}
   if(speciesExplorerRadiusCircle){map.removeLayer(speciesExplorerRadiusCircle);speciesExplorerRadiusCircle=null;}
   speciesExplorerPoint=null;
-  document.getElementById("explorer-navigation").hidden=true;
+  document.getElementById("explorer-navigation").hidden=false;
   document.getElementById("prelocation-species-card").hidden=false;
   document.querySelectorAll(".tab-pane").forEach(pane=>pane.classList.toggle("active",pane.dataset.pane==="location"));
   document.querySelectorAll(".explorer-tab[data-view]").forEach(tab=>{tab.classList.remove("active");tab.setAttribute("aria-selected","false");});
