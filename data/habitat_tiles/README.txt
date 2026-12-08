@@ -1,1 +1,1 @@
-Pokkhi EcoExplorer habitat map tiles. Generated from the validated 900 m GLC_FCS30D_2022 dominant-class grid. XYZ PNG tiles, zoom levels 3-10. Transparent NoData.
+Pokkhi EcoExplorer habitat map tiles. Built from the validated 900 m GLC_FCS30D_2022 and GWL_FCS30D_2022 composition grid. Dominant GWL wetland classes 180-187 take priority per cell; otherwise GLC supplies land cover. GWL class 0 is valid non-wetland (not NoData) and is not rendered as a habitat class; GWL 255 and GLC 0 are NoData. XYZ PNG tiles, zoom levels 3-10. Transparent NoData.\n
