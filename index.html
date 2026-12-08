@@ -1307,8 +1307,7 @@ async function searchLocationObservations() {
   searchObservationsButton.disabled=true;
   observationStatus.hidden=false;
   observationResults.hidden=false;
-  observationSummary.textContent="";
-  speciesResults.innerHTML="";
+  // Keep the last completed results and map markers visible until this refresh succeeds.
   document.getElementById("observation-loading").hidden=false;
   const observationProgress=document.getElementById("observation-progress");  const observationProgressBar=observationProgress.querySelector("span");
   observationProgress.hidden=false;
@@ -1327,11 +1326,7 @@ async function searchLocationObservations() {
     loadingMessageIndex=(loadingMessageIndex+1)%loadingMessages.length;
     loadingMessage.textContent=loadingMessages[loadingMessageIndex];
   },2800);
-  speciesResults.innerHTML="";
-  activeObservationSpecies=null;
-  updateSpeciesMapHint();
-  observationMarkerLayer.clearLayers();
-  currentObservations=[];
+  const pendingObservationMarkers=L.layerGroup();
   try {
     setObservationStatus("Preparing your bird records search…");
     const [manifest,speciesMap]=await Promise.all([loadObservationManifest(),loadTaxonSpeciesMap()]);
@@ -1388,8 +1383,12 @@ async function searchLocationObservations() {
       }
     }
     if (!candidates.length) {
+      observationMarkerLayer.clearLayers();
       observationSummary.textContent="No observation tiles intersect this location, radius and period.";
+      speciesResults.innerHTML="<li>No records matched the selected radius and date range.</li>";
+      currentObservations=[];currentSpeciesGroups=[];activeObservationSpecies=null;
       setObservationStatus("Search complete. No records were found for this location and date range.");
+      updateSpeciesMapHint();
       return;
     }
     let scanned=0;
@@ -1432,7 +1431,7 @@ async function searchLocationObservations() {
         }else if(markersShown<markerLimit){
           const markerLayer=L.circleMarker([rawMatch.lat,rawMatch.lon],{renderer:observationCanvasRenderer,radius:4,color:"#fff",weight:1,fillColor:"#245b46",fillOpacity:.82});
           markerLayer.bindPopup("<strong>1 observation at this location</strong><br>"+escapeHtml(item.scientificName)+"<br>"+escapeHtml(item.date||"Date unavailable")+"<br>"+match.distanceKm.toFixed(2)+" km from selected point");
-          markerLayer.addTo(observationMarkerLayer);
+          markerLayer.addTo(pendingObservationMarkers);
           markerByCoordinate.set(coordinateKey,{marker:markerLayer,count:1});
           markersShown++;
           mappedObservationCount++;
@@ -1454,7 +1453,11 @@ async function searchLocationObservations() {
     if(run!==observationSearchRun)return;
     if(failed)throw failed;
     found.sort((a,b)=>(a.date||"").localeCompare(b.date||"") || a.scientificName.localeCompare(b.scientificName));
+    // Atomically replace the map layer only after the refreshed radius search completes.
+    observationMarkerLayer.clearLayers();
+    pendingObservationMarkers.eachLayer(layer=>observationMarkerLayer.addLayer(layer));
     currentObservations=found;
+    activeObservationSpecies=null;
     const grouped=new Map();
     for (const item of found) {
       const key=item.taxon || item.scientificName;
@@ -2288,9 +2291,13 @@ function invalidateLocationObservationResults(reason){
 radiusInput.addEventListener("change",()=>{
   updateRadius();
   if(selectedPoint){
-    invalidateLocationObservationResults("Search radius changed to "+radiusInput.value+" km. Run “Search bird records” again to load results for the new area.");
     setStatus("Search radius updated to "+radiusInput.value+" km. Refreshing habitat context…","ok");
     updateHabitatContext(selectedPoint.lat,selectedPoint.lon,Number(radiusInput.value));
+    if(!observationResults.hidden){
+      // Automatically re-query the full selected area; previous results stay visible
+      // until the refreshed result set and its map markers are ready.
+      searchLocationObservations();
+    }
   }
 });
 
