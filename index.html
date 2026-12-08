@@ -937,7 +937,13 @@ function renderHabitatSource(label, sourceIndex, cells) {
   }
   const entries=[...totals.entries()].sort((a,b)=>b[1]-a[1]);
   const labels=HABITAT_CLASS_LABELS[sourceIndex]||{};
-  const top=entries[0];
+  const wetlandCodes=new Set([180,181,182,183,184,185,186,187]);
+  // For the GWL headline, report the leading wetland type whenever any
+  // wetland is present. Only report Non-wetland when no wetland classes
+  // occur in the selected circle.
+  const wetlandEntries=sourceIndex===1?entries.filter(([code])=>wetlandCodes.has(Number(code))):[];
+  const headlineEntry=sourceIndex===1?(wetlandEntries[0]||entries.find(([code])=>Number(code)===0)||entries[0]):entries[0];
+  const headlineText=sourceIndex===1?(wetlandEntries.length?"Most represented wetland class":"No wetland classes detected · Non-wetland"):"Most represented class";
   // Keep chart swatches identical to the map's source-class palette.
   // GWL non-wetland (0) is a valid category but is not drawn as a map overlay.
   const chartColors = sourceIndex===0 ? {
@@ -961,7 +967,7 @@ function renderHabitatSource(label, sourceIndex, cells) {
   });
   const list=slices.length?'<div class="habitat-chart-wrap"><div class="habitat-pie" role="img" aria-label="'+escapeHtml(label)+' habitat composition: '+slices.map(x=>escapeHtml(labels[x.code]||("Class "+x.code))+" "+x.pct.toFixed(1)+"%").join(", ")+'" style="background:conic-gradient('+slices.map(x=>x.color+" "+x.start.toFixed(3)+"% "+x.end.toFixed(3)+"%").join(", ")+')"></div><ul class="habitat-legend">'+slices.map(x=>'<li><span class="legend-swatch" style="background:'+x.color+'"></span><span>'+escapeHtml(labels[x.code]||("Unmapped source class "+x.code))+'</span><b>'+x.pct.toFixed(1)+'%</b></li>').join("")+'</ul></div>':'<p>No valid class-composition records in this radius.</p>';
   return '<div class="habitat-source"><h3>'+escapeHtml(label)+' '+(boundaryArea?'<span class="coverage-inline">'+(validArea/boundaryArea*100).toFixed(1)+'% valid coverage</span>':'')+'</h3>'+
-    (top?'<div class="habitat-hero"><strong>'+escapeHtml(labels[top[0]]||("Unmapped source class "+top[0]))+'</strong><span>Most represented class · '+(validArea?(top[1]/validArea*100).toFixed(1):"—")+'% of valid classified area</span></div>':'')+
+    (headlineEntry?'<div class="habitat-hero"><strong>'+escapeHtml(labels[headlineEntry[0]]||("Unmapped source class "+headlineEntry[0]))+'</strong><span>'+headlineText+' · '+(validArea?(headlineEntry[1]/validArea*100).toFixed(1):"—")+'% of valid classified area</span></div>':'')+
 
     '<p>Valid area: '+(validArea/1e6).toFixed(2)+' km² · '+cells.length.toLocaleString()+' intersecting grid cells</p>'+list+'</div>';
 }
