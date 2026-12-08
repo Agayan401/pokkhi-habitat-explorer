@@ -376,7 +376,8 @@ body{background:#edf2ed}
 /* Mobile-only hide control inside the expanded map style and legend panel. */
 .map-controls-hide{display:none}
 @media(max-width:680px){
- .map-controls-hide{display:inline-flex;align-self:flex-end;align-items:center;justify-content:center;padding:5px 10px;border:1px solid #d6e1d9;border-radius:7px;background:#f4f8f5;color:#245b46;font:700 10px/1.2 inherit;cursor:pointer}
+ .map-controls-hide{display:inline-flex;align-self:flex-end;align-items:center;justify-content:center;margin-left:auto;position:absolute;top:10px;right:12px;z-index:2;padding:6px 12px;border:1px solid #d6e1d9;border-radius:7px;background:#f4f8f5;color:#245b46;font:700 10px/1.2 inherit;cursor:pointer}
+ #map-layer-controls{position:absolute}
  .map-controls-hide:hover,.map-controls-hide:focus-visible{background:#e7f0e9;outline:2px solid #9ab9a4;outline-offset:1px}
 }
 </style>
