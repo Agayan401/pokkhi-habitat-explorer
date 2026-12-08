@@ -8,8 +8,9 @@
 <style>
 :root{color-scheme:light;--green:#245d46;--ink:#20352b;--muted:#68786f;--line:#dce8df}
 *{box-sizing:border-box}body{margin:0;background:#f5f8f5;color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}
-header{background:#fff;border-bottom:1px solid var(--line);padding:17px max(22px,calc((100% - 850px)/2));display:flex;align-items:center;gap:16px}
-header a{color:var(--green);text-decoration:none;font-weight:700}header span{color:#809087;font-size:13px}
+header{background:#fff;border-bottom:1px solid var(--line);padding:15px max(22px,calc((100% - 850px)/2));display:flex;align-items:center;gap:14px}
+header a{display:inline-flex;align-items:center;gap:9px;padding:10px 15px;border:1px solid #d7e5da;border-radius:999px;background:#f7faf7;color:var(--green);font-size:13px;font-weight:750;text-decoration:none;box-shadow:0 2px 7px #183c3008;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+header a:hover{background:#eaf3ec;border-color:#a9c5af;transform:translateX(-2px)}header a:focus-visible{outline:3px solid #9abda4;outline-offset:3px}header span{color:#809087;font-size:13px;letter-spacing:.2px}
 main{max-width:850px;margin:32px auto;padding:0 22px 48px}
 article{background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(22px,5vw,42px);box-shadow:0 8px 28px #183c3008}
 h1{font-size:clamp(26px,5vw,36px);line-height:1.2;margin:0 0 14px;color:#193f31}
