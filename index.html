@@ -2060,7 +2060,10 @@ async function loadBoundary() {
     if (bounds.isValid()) {
       map.fitBounds(bounds, {padding:[58,58],maxZoom:7});
       const fittedZoom=map.getZoom();
-      map.setMinZoom(fittedZoom);
+      // Do not lock the map to the initial fitBounds zoom. That made the
+      // first overview the zoom-out floor, especially on narrow mobile screens.
+      // Level 3 is intentionally allowed; Leaflet upscales native z4 habitat tiles.
+      map.setMinZoom(3);
       map.setMaxZoom(10);
       const allowedBounds=bounds.pad(0.12);
       map.setMaxBounds(allowedBounds);
