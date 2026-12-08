@@ -10,7 +10,7 @@
 *{box-sizing:border-box}body{margin:0;background:#f5f8f5;color:var(--ink);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}
 header{background:#fff;border-bottom:1px solid var(--line);padding:15px max(22px,calc((100% - 850px)/2));display:flex;align-items:center;gap:14px}
 header a{display:inline-flex;align-items:center;gap:9px;padding:10px 15px;border:1px solid #d7e5da;border-radius:999px;background:#f7faf7;color:var(--green);font-size:13px;font-weight:750;text-decoration:none;box-shadow:0 2px 7px #183c3008;transition:background .18s ease,border-color .18s ease,transform .18s ease}
-header a:hover{background:#eaf3ec;border-color:#a9c5af;transform:translateX(-2px)}header a:focus-visible{outline:3px solid #9abda4;outline-offset:3px}header span{color:#809087;font-size:13px;letter-spacing:.2px}
+header a:hover{background:#eaf3ec;border-color:#a9c5af;transform:translateX(-2px)}header a:focus-visible{outline:3px solid #9abda4;outline-offset:3px}.back-icon{width:17px;height:17px;display:inline-block;position:relative;flex:0 0 17px}.back-icon::before{content:"";position:absolute;left:1px;top:8px;width:14px;height:1.8px;border-radius:2px;background:currentColor}.back-icon::after{content:"";position:absolute;left:2px;top:4px;width:8px;height:8px;border-left:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:rotate(45deg);border-radius:1px}.back-label{color:var(--green);font-size:13px;font-weight:750;letter-spacing:0}.page-label{color:#809087;font-size:13px;letter-spacing:.2px}
 main{max-width:850px;margin:32px auto;padding:0 22px 48px}
 article{background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(22px,5vw,42px);box-shadow:0 8px 28px #183c3008}
 h1{font-size:clamp(26px,5vw,36px);line-height:1.2;margin:0 0 14px;color:#193f31}
@@ -20,7 +20,7 @@ p{margin:0 0 13px;color:#52645a}ul{padding-left:22px;color:#52645a}li{margin:8px
 </style>
 </head>
 <body>
-<header><a href="./index.html">← Pokkhi EcoExplorer</a><span>About</span></header>
+<header><a href="./index.html"><span class="back-icon" aria-hidden="true"></span><span class="back-label">Back to Pokkhi EcoExplorer</span></a><span class="page-label">About</span></header>
 <main><article>
       <h2>About Pokkhi EcoExplorer</h2>
       <p>This explorer brings together bird-occurrence information, satellite-derived land cover and wetland information to help explore the ecological settings in which birds have been recorded across Northeast India.</p>
