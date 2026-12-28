@@ -24,7 +24,7 @@ Pokkhi aims to retain the flexibility to operate, distribute and commercialise t
 - Download citation date: 27 November 2026.
 - Download filters reported for this project: CC0 1.0 and CC BY 4.0; coordinate requirement enabled; geospatial issues excluded; Northeast India geographic scope.
 - Download request reported: 2,995,282 records from 35 published datasets.
-- Website package: 2,713,708 observations in 433 spatial tiles, after project processing and geographic clipping.
+- Website package includes 2,995,282 source observations in the archive. The map includes 2,992,296 records across 433 source tiles, including 16,012 records assigned to two historical groups.
 - Licence position: the download was filtered to CC0 and CC BY 4.0 records, both of which permit commercial use. CC BY records require appropriate attribution and licence information.
 - Required citation: GBIF.org (27 November 2026). GBIF Occurrence Download https://doi.org/10.15468/dl.2ex8cz
 - Important: retain the original GBIF download DOI and record-level provenance. Do not imply that all GBIF records generally are commercially reusable; this statement applies to this filtered download.
@@ -63,11 +63,11 @@ The dataset authors request that users planning scientific analysis papers conta
 
 - Dataset: AviList v2026 extended checklist (20 October 2026).
 - Official checklist: https://www.avilist.org/checklist/v2026/
-- Project use: scientific names and family assignments for the 958-species Pokkhi catalogue; English common names in the website mapping are taken from the Pokkhi catalogue.
-- Licence recorded in the project's source notes: CC BY 4.0.
+- Project use: Pokkhi retained 958 original IDs after checking names and families, and added 31 species under separate Avibase-based IDs. Two historical groups are kept outside the species totals.
+- AviList Core Team. 2026. AviList, The Global Avian Checklist, v2026. https://doi.org/10.2173/avilist.v2026. CC BY 4.0 as specified on the checklist page. Names, ranges and proposal IDs were extracted for this adapted regional catalogue.
 - Commercial-use position: permitted under CC BY 4.0, subject to attribution.
 - Provenance item to retain: the exact downloaded workbook and its source URL/version.
-- Attribution details should be confirmed against the downloaded workbook's licence/readme before public release.
+- The official workbook citation and checklist licence were checked. Occurrence assignments, aliases and exceptions are Pokkhi adaptations.
 
 ## Administrative boundary data
 

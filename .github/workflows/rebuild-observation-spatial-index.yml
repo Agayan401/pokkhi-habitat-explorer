@@ -29,11 +29,15 @@ jobs:
       - name: Build and validate complete spatial index
         run: python scripts/build_observation_spatial_index.py
 
+      - name: Build species index and coverage report
+        run: python scripts/audit_species.py --build
+
       - name: Commit generated index
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/observations_25km_v1/spatial_cells_v1
+          git add data/observations_25km_v1/species data/observations_25km_v1/species-coverage.csv data/observations_25km_v1/manifest.json
           if git diff --cached --quiet; then
             echo "Spatial index is already up to date."
           else

@@ -1,0 +1,70 @@
+Dataset: LACM Vertebrate Collection 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: EOD – eBird Observation Dataset 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Macaulay Library Audio and Video Collection 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: iNaturalist Research-grade Observations 
+Rights as supplied: http://creativecommons.org/licenses/by-nc/4.0/legalcode
+Dataset: MVZ Bird Collection (Arctos) 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: Birda - Global Observation Dataset 
+Rights as supplied: http://creativecommons.org/licenses/by-nc/4.0/legalcode
+Dataset: NMNH Extant Specimen Records (USNM, US) 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: Natural History Museum (London) Collection Specimens 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: NMNH Material Samples (USNM) 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: Hornbill Watch - Occurrence Dataset (India) 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Provincial Museum of Alberta, Edmonton, AB, Canada. Birds (Aves) 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Second DiversityIndia Meet (2023) held at Dibang Valley, Arunachal Pradesh, India 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: Research Specimens (Aves) at Thiruvananthapuram Natural History Museum (TNHM) 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Vertebrate Zoology Division - Ornithology, Yale Peabody Museum 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: Birds of Loharghat Forest Range, Assam 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: UWBM Ornithology Collection 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: Australian National Wildlife Collection provider for OZCAM 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: NHMD Ornithology Collection 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Stuart Baker bird collection 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Birds of Silsako Beel, Guwahati 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Sample Study on Avifaunal Diversity of North Sikkim during October 2018. 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: The birds collection (ZO) of the Muséum national d'Histoire Naturelle (MNHN - Paris) 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: MLZ Bird Collection (Arctos) 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: Observation  of Avian species in some places of West Kameng and Tawang Districts in Arunachal Pradesh 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: MVZ Egg and Nest Collection (Arctos) 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: Literature based species occurrence data of birds of North-East India 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: SBMNH Vertebrate Zoology 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: Museums Victoria provider for OZCAM 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: One day Observation  of Water birds  in Dipor Bill only Ramsar site in Assam. 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: Western Australian Museum provider for OZCAM 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Sample Study on Avifaunal Diversity of East Sikkim during May 2023. 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: Royal Ontario Museum - Ornithology 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Frugivore occurrence at fruiting trees in Pakke Tiger Reserve, Arunachal Pradesh, India (2015-2018) 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Borror Lab of Bioacoustics (BLB), Ohio State University 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: Bird Collection (MHNG-AVES) of Muséum d'histoire naturelle de Genève 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode

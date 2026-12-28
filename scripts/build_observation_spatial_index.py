@@ -122,6 +122,8 @@ def build(root: Path, output_override: Path | None = None) -> dict[str, Any]:
                     yr = record_year(row)
                     if yr is not None:
                         cell_years[key].append(yr)
+                        if "end_year" in row:
+                            cell_years[key].append(int(row["end_year"]))
                     located += 1
 
             expected_tile = int(tile_info["count"])
@@ -197,7 +199,7 @@ def build(root: Path, output_override: Path | None = None) -> dict[str, Any]:
         )
         (staging / "validation_report.json").write_text(
             json.dumps({
-                "source_dataset": str(source_manifest_path.as_posix()),
+                "source_dataset": source_manifest_path.relative_to(root).as_posix(),
                 "source_tile_count": len(source_tiles),
                 "indexed_tile_count": indexed_tiles,
                 "cell_count": len(cells_meta),

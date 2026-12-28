@@ -22,6 +22,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Verify observation coverage and both search indexes
+        run: python3 scripts/audit_species.py
+      - name: Test species filters
+        run: node scripts/test_species.cjs
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 

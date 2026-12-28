@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Observation archive | Pokkhi EcoExplorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7f1;color:#173e32;font:16px/1.55 system-ui}main{max-width:1120px;margin:auto;padding:32px 5%}a{color:#11634c}h1{font:500 clamp(34px,5vw,53px) Georgia;margin:28px 0 8px}p{max-width:76ch}form{display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding:20px;background:#e1ebdf;border-radius:15px;margin:24px 0}label{flex:1 1 180px;font-size:14px;font-weight:600}input,select,button{display:block;width:100%;font:inherit;background:white;padding:11px;border:1px solid #9bad9e;border-radius:8px;color:inherit}button{cursor:pointer;color:white;background:#185440;width:auto;font-size:14px}button:disabled{opacity:.45}nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}article{padding:17px 0;border-top:1px solid #ccd8cd;overflow-wrap:anywhere}small{display:block;color:#476257;font-size:14px}strong{font-size:18px}#info{flex:1;min-width:150px}footer{padding:24px 0}
+</style>
+<main>
+<a href="index.html">← Pokkhi EcoExplorer</a>
+<h1>Observation archive</h1>
+<p>Search all 2,995,282 records in the <a href="https://doi.org/10.15468/dl.2ex8cz">GBIF download of 27 November 2026</a>. <span id="coverage-note"></span> Records with uncertain identifications, missing dates or locations outside the boundary remain available here.</p>
+<p><a href="data/observations_25km_v1/unmapped.csv" download>Review unmapped observations (CSV)</a> · <a href="data/catalogue-audit.csv" download>Species catalogue (CSV)</a></p>
+<form id="filters">
+<label>Bird name or GBIF ID<input id="query" placeholder="e.g. Scarlet Minivet"></label>
+<label>Coverage<select id="coverage"><option value="">All observations</option><option value="0">Mapped</option><option value="1">Taxonomy review</option><option value="2">Date unavailable</option><option value="3">Outside boundary</option></select></label>
+<label>State as supplied<input id="region" placeholder="e.g. Assam"></label>
+<label>Year<input id="year" inputmode="numeric" pattern="[0-9]{4}" placeholder="Any year"></label>
+<button>Search</button>
+</form>
+<nav><span id="info" role="status">Loading archive…</span><button id="back" disabled>Previous</button><button id="forward" disabled>Next</button></nav>
+<section id="results"></section>
+<footer>The year filter includes overlapping survey intervals. Pokkhi uses <a href="https://doi.org/10.2173/avilist.v2026">AviList v2026</a>. Source names can differ from the Pokkhi catalogue. Records under review do not confirm a catalogue species. Each GBIF link includes the original dataset and attribution. <a href="data/gbif-citations.txt">Dataset citations</a> · <a href="data/rights.txt">Rights</a></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id), base='data/archive/', size=40;
+let meta, run=0, page=0, pages=[], candidates=[], cursor=0, buffer=[], busy=false, matches, id, region, year;
+const fold=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+async function get(file){
+ const response=await fetch(base+file+'?release=4');
+ if(response.status!==200)throw Error('Archive request failed');
+ if(file.endsWith('.gz'))return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json();
+ return response.json();
+}
+function yearMatches(row){
+ if(!year)return true;
+ const [first,last=first]=(row[2]||row[8]).split('/');
+ return first.slice(0,4)<=year&&last.slice(0,4)>=year;
+}
+function render(){
+ const area=el('results');
+ area.replaceChildren();
+ for(const [status,row] of pages[page]){
+  const [key,i,date,state,lat,lon,basis,license,y]=row;
+  const [pub,rank,common,species,sci,taxon,pName,pSci]=meta.names[i];
+  const card=document.createElement('article');
+  function add(tag,text){const n=document.createElement(tag);n.textContent=text;card.append(n);return n}
+  add('strong',pName||pub||sci||common.split(';')[0]||'Unidentified bird');
+  if(common)add('small','Publisher label: '+common.split(';')[0]);
+  add('div',[date||y||'Date unavailable',state||'State unavailable',lat+', '+lon,meta.statuses[status]].join(' · '));
+  add('small','Publisher: '+(pub||'Unspecified')+' · GBIF: '+(species||sci||'Unspecified')+(taxon?' · Pokkhi: '+pName+' ('+pSci+')':''));
+  add('small',basis+' · '+license);
+  add('a','GBIF '+key+' ↗').href='https://www.gbif.org/occurrence/'+key;
+  area.append(card);
+ }
+ const more=buffer.length||cursor<candidates.length;
+ el('info').textContent=pages[page].length?'Page '+(page+1)+' · '+pages[page].length+' observations':'No matching observations';
+ el('back').disabled=!page;
+ el('forward').disabled=page+1===pages.length&&!more;
+}
+async function next(){
+ if(busy)return;
+ if(page+1<pages.length){page++;render();return}
+ const token=run;
+ busy=true;
+ el('back').disabled=el('forward').disabled=true;
+ try{
+  while(buffer.length<=size&&cursor<candidates.length){
+   const chunk=candidates[cursor];
+   el('info').textContent='Checking file '+(cursor+1)+' of '+candidates.length+'…';
+   const rows=await get(chunk.file);
+   if(token!==run)return;
+   if(rows.length!==chunk.count)throw Error('Incomplete file');
+   for(const row of rows){
+    if((!id||row[0]===id)&&matches.has(row[1])&&fold(row[3]).includes(region)&&yearMatches(row))buffer.push([chunk.status,row]);
+   }
+   cursor++;
+  }
+  if(buffer.length||!pages.length){page=pages.length;pages.push(buffer.splice(0,size))}
+  render();
+ }catch(e){if(token===run)el('info').textContent='Search incomplete. Retry with Search.'}
+ finally{if(token===run)busy=false}
+}
+function search(){
+ if(!meta)return;
+ run++;busy=false;page=cursor=0;pages=[];buffer=[];el('results').replaceChildren();
+ const q=el('query').value.trim(),status=el('coverage').value;
+ id=/^\d+$/.test(q)?Number(q):null;
+ region=fold(el('region').value);year=el('year').value;
+ matches=new Set();
+ meta.names.forEach((fields,i)=>{if(id!==null||!q||fields.some(v=>fold(v).includes(fold(q))))matches.add(i)});
+ candidates=meta.chunks.filter(c=>(!status||c.status===Number(status))&&(id===null||id>=c.first&&id<=c.last)&&c.names.some(i=>matches.has(i)));
+ next();
+}
+el('filters').onsubmit=e=>{e.preventDefault();search()};
+el('back').onclick=()=>{page--;render()};
+el('forward').onclick=next;
+get('index.json').then(data=>{meta=data;
+ el('coverage-note').textContent='The map includes '+meta.counts[0].toLocaleString('en-US')+' dated observations.';
+ meta.counts.forEach((n,i)=>{el('coverage').options[i+1].text+=' ('+n.toLocaleString('en-US')+')'});
+ search()}).catch(()=>el('info').textContent='Archive unavailable. Reload to retry.');
+</script>
+</html>
