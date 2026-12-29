@@ -1,15 +1,42 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'">
 <title>Pokkhi EcoExplorer · Birds of Northeast India</title>
-<style>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><style>
 *{box-sizing:border-box}body{margin:0;background:#f4f4ec;color:#133c34;font:16px/1.5 system-ui,sans-serif}main,header{max-width:1180px;margin:auto;padding:0 4%}header,.row{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}header{padding-block:19px;border-bottom:1px solid #cad6cc}strong{font: bold 25px Georgia}small,.sub{color:#46655e;font-size:14px}header b,.tag{font-size:11px;letter-spacing:1.7px;text-transform:uppercase}h1,h2{font:normal clamp(29px,4vw,47px)/1.1 Georgia;margin:10px 0}h2{font-size:26px}a{color:#16604e}button,input,select{font:inherit;color:inherit;padding:11px 14px;border:1px solid #cad6cc;border-radius:9px;background:white;max-width:100%}button,summary,select{cursor:pointer}button:hover,button[aria-pressed=true]{background:#d6ebdc}input{flex:1;min-width:140px}header svg{width:46px;vertical-align:middle;margin-right:8px}section,details{margin:16px 0;background:white;border:1px solid #d8dfd8;border-radius:17px;padding:clamp(15px,2vw,27px)}.intro{padding-top:25px}.intro p{margin:5px 0 18px}.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;align-items:center}#map{background:#eef4ee;border-radius:13px;padding:15px;margin:13px 0}#map svg{width:100%;display:block;max-height:375px}path.region{stroke:white;stroke-width:2}path.region:hover,path.active{stroke:#dc8021;stroke-width:6}#states div{display:grid;grid-template-columns:minmax(126px,43%) 1fr 65px;align-items:center;gap:7px;margin:10px 0;font-size:14px}#states span:last-child{text-align:right;font-variant-numeric:tabular-nums}i.bar{display:block;background:#22755e;border-radius:2px;height:10px}.num{font:normal 40px Georgia;color:#17634d}.chart{display:flex;gap:5px;margin:26px 0 10px;align-items:end}.chart div{flex:1;min-width:0;text-align:center;font-size:12px}.chart i{display:block;background:#22755e;border-radius:4px 4px 0 0;margin:5px auto;width:80%;max-width:95px}.chart b{font-weight:500;font-variant-numeric:tabular-nums}#list{max-height:300px;overflow:auto;display:grid;margin-top:9px;gap:4px}#list button{text-align:left;display:flex;justify-content:space-between;gap:10px}#list em{display:block;font-size:13px}summary{font-weight:650}#refs{overflow-wrap:anywhere;font-size:14px}#refs li{margin-bottom:10px}footer{padding:12px 0 36px}#notice{padding:18px;background:#f6f1dd;border-radius:8px}#search{display:flex;gap:8px;flex-wrap:wrap}.legend{display:flex;align-items:center;gap:8px;font-size:12px}.legend i{width:90px;background:linear-gradient(90deg,#d6e8d0,#075346);height:9px}#panel{scroll-margin:10px}#icon{color:#076048}#trend{overflow:auto}#bars{min-width:480px}
 @media(max-width:730px){.grid{grid-template-columns:1fr;gap:0}header{gap:6px}header strong{font-size:21px}header b{font-size:10px}.num{font-size:31px}#search select{flex:1}#map svg{max-height:255px}#search input{flex-basis:100%}.chart{gap:2px}#bars{min-width:0}.chart div{font-size:10px}.chart b{display:block;writing-mode:vertical-rl;transform:rotate(180deg);margin:auto}.chart i{width:90%}#states div{font-size:13px;margin:7px 0}}
-#evidence{background:#f4f8f4;padding:16px}#hint{display:block;color:#296155;margin-top:4px;font-weight:500}#evidence h3{font-size:1rem;margin:16px 0 4px}#evidence p{margin:6px 0 12px}#evidence ul{padding-left:21px}#evidence a{color:#176453;text-decoration:underline}#evidence li{margin:5px 0}</style>
-<header><strong><svg id="icon" viewBox="0 0 60 44" aria-hidden="true"><path fill="currentColor" d="M0 8Q21 11 31 18Q37 0 48 9L59 14L49 16Q41 43 18 33L1 42L13 26Z"/><circle cx="43" cy="12" r="2" fill="white"/><path fill="#d4a449" d="M5 3Q26 4 36 25Q18 24 5 3"/></svg>Pokkhi EcoExplorer</strong><b>Public beta · 1.0</b><a href="habitat.html">Habitat map ↗</a><a href="#methods" id="about">Methods &amp; sources</a></header>
-<main><div class="intro"><span class="tag">Northeast India &nbsp; / &nbsp; 1803–2025</span><h1>Explore the birds of eight states</h1><p class="sub">2,979,439 reports · 942 species with records · 2 historical groups</p></div>
-<div id="search"><input type="search" id="q" aria-label="Search English or scientific name" placeholder="Search an English or scientific name"><select id="filter" aria-label="Catalogue filter"><option value="all">All 991 entries</option><option value="detail">State summaries</option><option value="regional">Regional totals only</option><option value="none">No mapped reports</option><option value="docs">Documentary leads</option><option value="group">Historical groups</option></select><button id="browse">Browse birds</button></div>
+#evidence{background:#f4f8f4;padding:16px}#hint{display:block;color:#296155;margin-top:4px;font-weight:500}#evidence h3{font-size:1rem;margin:16px 0 4px}#evidence p{margin:6px 0 12px}#evidence ul{padding-left:21px}#evidence a{color:#176453;text-decoration:underline}#evidence li{margin:5px 0}.habitat-chart-wrap{display:grid;grid-template-columns:minmax(112px,.75fr) minmax(0,1.5fr);align-items:center;gap:14px;margin:12px 0 6px}
+.habitat-pie{width:min(100%,190px);aspect-ratio:1;border-radius:50%;border:1px solid #fff;box-shadow:0 2px 9px #193b2a18;justify-self:center}
+.habitat-legend{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}
+.habitat-legend li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid #edf1ee;font-size:10px;line-height:1.35}
+.habitat-legend li b{font-variant-numeric:tabular-nums;color:#315744}
+.legend-swatch{width:9px;height:9px;border-radius:2px}
+
+main,header{max-width:1400px}header{padding-block:12px}#explore{margin:15px 0}#atlas{height:clamp(390px,54vh,680px);background:#dce9e5;border-radius:16px;isolation:isolate}#atlas .leaflet-tile{image-rendering:auto}#workspaceMap{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,28%);gap:16px}#tools{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}#tools>*{padding:9px;font-size:14px}#near{border-radius:16px;background:white;padding:16px;display:flex;flex-direction:column;min-width:0;max-height:clamp(390px,54vh,680px)}#nearTitle{font-size:21px}#nearNote{font-size:13px;margin:4px 0 10px}#localBirds{overflow:auto;min-height:140px;margin-top:8px}#localBirds button{display:block;width:100%;text-align:left;border:none;border-bottom:1px solid #e0ebe4;border-radius:0;padding:9px;font-size:14px}#localBirds em{display:block;font-size:12px;color:#48695f}#findLocal{flex:none;width:100%}#mapnote{font-weight:650;margin:8px 0;color:#512695}#focusBird{margin:0;font:700 25px/1.2 system-ui}#viewReport{background:#134d40;color:white;padding:9px 14px;border-radius:10px;text-decoration:none}#out{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:16px}#terrain footer{font-size:14px}#atlas .placeLabel{background:transparent;box-shadow:none;border:0;text-shadow:1px 1px 2px white,-1px -1px 2px white;color:#152f26;font-weight:700}#atlas .placeLabel:before{display:none}#atlas .leaflet-control a{color:#24433c}#search{margin-top:8px}
+@media(max-width:770px){#workspaceMap{grid-template-columns:1fr}#atlas{height:43vh;min-height:290px}#near{max-height:360px}#tools{display:grid;grid-template-columns:1fr 1fr 1fr}#tools>*{min-width:0;width:100%;padding:8px 3px;font-size:13px}#tools #region{grid-column:span 2}#focusBird{font-size:20px}#speciesbar{gap:6px}#viewReport{font-size:13px;padding:6px 10px}#search select{min-width:0}#explore{font-size:14px}#atlas .placeLabel{font-size:10px}}
+</style>
+<header><strong><svg id="icon" viewBox="0 0 60 44" aria-hidden="true"><path fill="currentColor" d="M0 8Q21 11 31 18Q37 0 48 9L59 14L49 16Q41 43 18 33L1 42L13 26Z"/><circle cx="43" cy="12" r="2" fill="white"/><path fill="#d4a449" d="M5 3Q26 4 36 25Q18 24 5 3"/></svg>Pokkhi EcoExplorer</strong><b>Public beta · 1.0</b><a href="#terrain" id="habLink">Habitat</a><a href="#methods" id="about">Methods &amp; sources</a></header>
+<main><div id="search"><input type="search" id="q" aria-label="Search English or scientific name" placeholder="Search an English or scientific name"><select id="filter" aria-label="Catalogue filter"><option value="all">All 991 entries</option><option value="detail">State summaries</option><option value="regional">Regional totals only</option><option value="none">No mapped reports</option><option value="docs">Documentary leads</option><option value="group">Historical groups</option></select><button id="browse">Browse birds</button></div>
 <div id="results" hidden><p id="matches" role="status"></p><div id="list"></div></div>
-<section id="panel"><div class="row"><div aria-live="polite"><span class="tag" id="family"></span><h2 id="name"></h2><em id="sci"></em></div><div><div class="num" id="total"></div><small>Regional reports</small></div></div>
+<section id="explore">
+<div class="row" id="speciesbar"><div><span class="tag">Distribution · 25 km grid</span><h2 id="focusBird"></h2><em id="latin"></em></div><a href="#panel" id="viewReport">Regional profile ↓</a></div>
+<div id="tools">
+<select id="place" aria-label="Go to a place"><option value="">Go to town</option><option value="26.63,92.8">Tezpur</option><option value="26.14,91.74">Guwahati</option><option value="27.33,88.61">Gangtok</option><option value="27.08,93.61">Itanagar</option><option value="25.57,91.89">Shillong</option><option value="25.67,94.11">Kohima</option><option value="24.82,93.94">Imphal</option><option value="23.73,92.72">Aizawl</option><option value="23.83,91.28">Agartala</option><option value="27.47,94.91">Dibrugarh</option></select>
+<select id="season" aria-label="Filter map and checklist by season or month"><option value="-1">All months</option><option value="12">Dec – Feb</option><option value="13">Mar – May</option><option value="14">Jun – Aug</option><option value="15">Sep – Nov</option></select>
+<select id="radius" aria-label="Radius"><option value="1">1 km radius</option><option value="5">5 km radius</option><option value="10" selected>10 km radius</option><option value="25">25 km radius</option></select>
+<button id="region">Full region</button><button id="layer" aria-pressed="true">Habitat on</button></div>
+<div id="workspaceMap"><div><div id="atlas" aria-label="Interactive habitat and bird grid map"></div>
+<div id="mapnote" role="status"></div><small>Tap to move the circle. Purple squares meet the selected bird’s reporting threshold. Dashed outlines mark checklist squares. Gaps do not imply absence.</small></div>
+<aside id="near"><strong id="nearTitle">Loading checklist…</strong><p id="nearNote"></p><input id="findLocal" type="search" placeholder="Filter this list" aria-label="Filter local birds"><div id="localBirds"></div></aside></div>
+<details><summary>Go to coordinates</summary><p>Latitude, longitude in decimal degrees. The browser uses these values locally to select grid blocks.</p><input id="coords" aria-label="Latitude and longitude" placeholder="26.63, 92.80"><button id="locate">Go</button><p id="locMsg" role="status"></p></details><details id="terrain"><summary>Habitat inside the circle · 2022</summary><p id="point"></p><div id="out"></div><footer>Estimates weight each 900 m cell by its overlap with the circle, assuming uniform composition within a cell. Percentages use each layer’s valid area. Small features can disappear during nearest-neighbour reprojection. These layers describe habitat in 2022 and cannot establish bird presence or historical habitat.
+<p>Adapted from <a href="https://doi.org/10.5281/zenodo.15063683">GLC_FCS30D</a> by Liangyun Liu, Xiao Zhang and Zhehua Li and <a href="https://doi.org/10.5281/zenodo.10068479">GWL_FCS30D</a> by Liangyun Liu and Xiao Zhang, Aerospace Information Research Institute, Chinese Academy of Sciences. Both <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Portolan Mirrors tiles clipped, projected to Albers and aggregated by Pokkhi.</p></footer>
+</details>
+<details><summary>Reading the map and checklist</summary>
+<p>The checklist combines whole 25 × 25 km squares intersecting the selected circle. A report can lie outside the circle. Only the habitat estimate uses the circle’s overlap with 900 m cells. Colours show dominant land cover with wetlands prioritised. Blank tiles have no coverage.</p>
+<p>The map covers 409 eligible species with at least 1,000 regional reports, subject to conservation exclusions. Each displayed square requires at least 30 reports and ten distinct coordinate pairs rounded to 0.01° for that species and period. Month and three-month filters pool years and exclude dates without a single month. The all-months view includes reports without month detail.</p>
+<p>Regional profiles and CSV downloads always cover all months. The location and time controls affect the grid and checklist only. Historical names can lead to multiple related profiles. Follow the identification notes before comparing them.</p></details>
+</section>
+<section id="panel"><a href="#explore">↑ Back to map</a><div class="intro"><span class="tag">Northeast India &nbsp; / &nbsp; 1803–2025</span><p class="sub">2,979,439 reports · 942 species with records · 2 historical groups</p></div>
+<div class="row"><div aria-live="polite"><span class="tag" id="family"></span><h2 id="name"></h2><em id="sci"></em></div><div><div class="num" id="total"></div><small>Regional reports</small></div></div>
 <p id="notice" hidden></p>
 <details id="evidence"><summary>Historical and documentary evidence <small id="hint"></small></summary><div id="recordTypes"></div><div id="review"></div><p class="sub">Mapped reports come from the two December GBIF downloads. Review notes and additional references are separate from the totals, charts and CSV. Missing evidence cannot establish absence.</p><a href="#sources" id="credits">View data credits</a></details>
 <div id="detail"><div class="grid"><div id="map"><svg id="geo" role="img" aria-label="Reports by state, listed alongside the map"></svg><div class="legend">Fewer <i></i> More reports · grey means zero</div></div>
@@ -113,7 +140,7 @@ function evidenceFor(x){
 }
 
 function show(bird){
- b=bird;
+ b=bird;window.redrawAtlas?.();
  evidenceFor(b);
  for(const k of ['name','sci','family'])$(k).textContent=b[k];
  if(b.rank==='group')$('family').textContent='Historical group';
@@ -135,12 +162,15 @@ function show(bird){
  for(const x of [row,paths[i]]){x.onpointerenter=()=>mark(true);x.onpointerleave=()=>mark(false)}
  });chart();
 }
+const oldNames=new Map();
+for(const [,links] of Object.values(extra))for(const [old,target] of links)oldNames.set(target,[...(oldNames.get(target)||[]),old]);
+function matchesBird(x,q){return [x.name,x.sci,...x.aliases,...(oldNames.get(x.sci)||[])].some(y=>fold(y).includes(q))}
 function search(){
  const q=fold($('q').value),f=$('filter').value;
- const a=d.birds.filter(x=>({all:true,docs:records[x.name][1].includes('reference'),detail:x.states.length,regional:x.count&&!x.states.length,none:!x.count,group:x.rank==='group'})[f]&&[x.name,x.sci,...x.aliases].some(y=>fold(y).includes(q)));
+ const a=d.birds.filter(x=>({all:true,docs:records[x.name][1].includes('reference'),detail:x.states.length,regional:x.count&&!x.states.length,none:!x.count,group:x.rank==='group'})[f]&&matchesBird(x,q)).sort((a,b)=>score(b)-score(a));function score(x){return [x.sci,x.name].some(y=>fold(y)===q)?2:[x.sci,x.name].some(y=>fold(y).startsWith(q))?1:0}
  $('results').hidden=false;$('matches').textContent=a.length+' matches · '+(a.length?'Choose a bird to view its report.':'Try another name or change the filter.');
- $('list').replaceChildren();$('panel').hidden=true;
- for(const x of a){const btn=el('button',''),v=el('span',x.name);v.append(el('em',x.sci));btn.append(v,el('span',fmt(x.count)));btn.onclick=()=>{$('results').hidden=true;$('panel').hidden=false;$('q').value=x.name;show(x);$('panel').scrollIntoView()};$('list').append(btn)}
+ $('list').replaceChildren();$('panel').hidden=false;
+ for(const x of a){const btn=el('button',''),v=el('span',x.name);v.append(el('em',x.sci));btn.append(v,el('span',fmt(x.count)));btn.onclick=()=>{$('results').hidden=true;$('panel').hidden=false;$('q').value=x.name;show(x);$('explore').scrollIntoView()};$('list').append(btn)}
  $('list').scrollTop=0;
 }
 $('q').oninput=search;$('q').onfocus=()=>$('q').select();$('filter').onchange=search;
@@ -155,4 +185,342 @@ $('csv').onclick=()=>{
 };
 for(const s of d.sources){const li=el('li',s.text+' · '+fmt(s.count)+' reports · '),a=el('a',s.license.includes('zero')?'CC0':'CC BY 4.0');a.href=s.license;li.append(a);$('refs').append(li)}
 show(d.birds.find(x=>x.name==='Himalayan Bluetail'));
+</script><script src="vendor/leaflet/leaflet.js"></script><script src="vendor/proj4/proj4.js"></script><script>
+(()=>{
+let habitatManifest,habitatBlockCache=new Map()
+const escapeHtml=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const HABITAT_MANIFEST_URL = "data/habitat_900m_v1/manifest.json";
+const HABITAT_BLOCK_BASE = "data/habitat_900m_v1/"; 
+const HABITAT_PROJ = "+proj=aea +lat_1=22 +lat_2=29 +lat_0=25.5 +lon_0=92.5 +datum=WGS84 +units=m +x_0=0 +y_0=0 +no_defs";
+const HABITAT_CRS = "POKKHI_ALBERS";
+proj4.defs(HABITAT_CRS, HABITAT_PROJ);
+function transformCoordinates(fromCrs, toCrs, coordinates) {
+  if (!Array.isArray(coordinates) || coordinates.length < 2 || !coordinates.slice(0, 2).every(Number.isFinite)) {
+    throw new Error("Input coordinates must be finite numbers.");
+  }
+  const result = proj4(fromCrs, toCrs, coordinates);
+  if (!Array.isArray(result) || result.length < 2 || !result.slice(0, 2).every(Number.isFinite)) {
+    throw new Error("Projection returned non-finite coordinates.");
+  }
+  return result;
+}
+
+async function decompressGzipJson(url) {
+  if (!("DecompressionStream" in window)) {
+    throw new Error("This browser does not support built-in gzip decompression. Please use a recent version of Chrome, Edge, Firefox or Safari.");
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Could not load " + url + " (" + response.status + ").");
+  const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
+  return JSON.parse(await new Response(stream).text());
+}
+
+async function loadHabitatManifest() {
+  const response = await fetch(HABITAT_MANIFEST_URL);
+  if (!response.ok) throw new Error("Habitat manifest request failed (" + response.status + ").");
+  habitatManifest = await response.json();
+  if (habitatManifest.schema !== "pokkhi_habitat_manifest_v1") {
+    throw new Error("Unexpected habitat manifest schema.");
+  }
+}
+
+async function loadHabitatBlock(blockRow, blockCol) {
+  const key = blockRow + "_" + blockCol;
+  if (habitatBlockCache.has(key)) return habitatBlockCache.get(key);
+  const entry = habitatManifest.blocks[key];
+  if (!entry) return null;
+  const promise = decompressGzipJson(HABITAT_BLOCK_BASE + entry.file);
+  habitatBlockCache.set(key, promise);
+  try {
+    const block = await promise;
+    if (block.schema !== "pokkhi_habitat_block_v1") throw new Error("Invalid habitat block schema: " + key);
+    return block;
+  } catch (error) {
+    habitatBlockCache.delete(key);
+    throw error;
+  }
+}
+
+// Integrate the overlap between a projected circle and a grid rectangle.
+// Within each intersected cell the class fractions are assumed uniform.
+function circleCellWeight(x0,y0,x1,y1,radius){
+  if(!(radius>0 && x0<x1 && y0<y1))throw Error("Invalid cell dimensions");
+  const r2=radius*radius;
+  if(Math.max(x0*x0,x1*x1)+Math.max(y0*y0,y1*y1)<=r2)return 1;
+  const integral=u=>0.5*(u*Math.sqrt(Math.max(0,r2-u*u))+r2*Math.asin(Math.min(1,u/radius)));
+  function quadrant(x,y){
+    const a=Math.min(Math.abs(x),radius),b=Math.min(Math.abs(y),radius);
+    const cut=Math.min(a,Math.sqrt(Math.max(0,r2-b*b)));
+    return Math.sign(x)*Math.sign(y)*(cut*b+integral(a)-integral(cut));
+  }
+  const area=quadrant(x1,y1)-quadrant(x0,y1)-quadrant(x1,y0)+quadrant(x0,y0);
+  return Math.min(1,Math.max(0,area/((x1-x0)*(y1-y0))));
+}
+async function queryNeighbourhood(lat, lon, radiusKm) {
+  if (!habitatManifest) await loadHabitatManifest();
+  const [x, y] = transformCoordinates("EPSG:4326", HABITAT_CRS, [lon, lat]);
+  const radiusM = radiusKm * 1000;
+  const left = -444600, top = 444600, cellSize = 900;
+  const minCol = Math.max(0, Math.floor((x-radiusM-left)/cellSize));
+  const maxCol = Math.min(1030, Math.floor((x+radiusM-left)/cellSize));
+  const minRow = Math.max(0, Math.floor((top-(y+radiusM))/cellSize));
+  const maxRow = Math.min(932, Math.floor((top-(y-radiusM))/cellSize));
+  if (minRow > maxRow || minCol > maxCol) {
+    throw new Error("The selected radius falls outside the habitat grid extent.");
+  }
+
+  const blockKeys = new Set();
+  for (let br=Math.floor(minRow/32); br<=Math.floor(maxRow/32); br++) {
+    for (let bc=Math.floor(minCol/32); bc<=Math.floor(maxCol/32); bc++) {
+      const key=br+"_"+bc;
+      if (habitatManifest.blocks[key]) blockKeys.add(key);
+    }
+  }
+  const blocks = await Promise.all([...blockKeys].map(key => {
+    const [br,bc]=key.split("_").map(Number);
+    return loadHabitatBlock(br,bc);
+  }));
+  const cellMap = new Map(), compositionMap = new Map();
+  for (const block of blocks.filter(Boolean)) {
+    for (const a of block.cells) cellMap.set(a[0]+"_"+a[1],a);
+    for (const a of block.composition) {
+      const key=a[0]+"_"+a[1];
+      if (!compositionMap.has(key)) compositionMap.set(key,[]);
+      compositionMap.get(key).push(a);
+    }
+  }
+
+  const found=[];
+  for (const [key,cell] of cellMap) {
+    const [r,c]=key.split("_").map(Number);
+    if (r<minRow||r>maxRow||c<minCol||c>maxCol) continue;
+    const cellLeft=left+c*cellSize, cellRight=cellLeft+cellSize;
+    const cellTop=top-r*cellSize, cellBottom=cellTop-cellSize;
+    const nearestX=Math.max(cellLeft,Math.min(x,cellRight));
+    const nearestY=Math.max(cellBottom,Math.min(y,cellTop));
+    if (Math.hypot(nearestX-x,nearestY-y)>radiusM) continue;
+    const weight=circleCellWeight(cellLeft-x,cellBottom-y,cellRight-x,cellTop-y,radiusM);
+    if(weight<1e-10)continue;
+    found.push({row:r,col:c,cell,weight,composition:compositionMap.get(key)||[]});
+  }
+  const centreCol=Math.floor((x-left)/cellSize);
+  const centreRow=Math.floor((top-y)/cellSize);
+  const selected=found.find(v=>v.row===centreRow&&v.col===centreCol);
+  const centreX=left+(centreCol+0.5)*cellSize;
+  const centreY=top-(centreRow+0.5)*cellSize;
+  const centreLonLat=transformCoordinates(HABITAT_CRS,"EPSG:4326",[centreX,centreY]);
+  const roundTrip=transformCoordinates("EPSG:4326",HABITAT_CRS,centreLonLat);
+  const roundTripErrorM=Math.hypot(roundTrip[0]-centreX,roundTrip[1]-centreY);
+  const sourceChecks=[0,1].map(sourceIndex=>{
+    const values=found.map(item=>{
+      const entries=item.composition.filter(a=>a[2]===sourceIndex);
+      return entries.reduce((v,a)=>v+a[5],0);
+    }).filter(v=>v>0);
+    return {sourceIndex,groups:values.length,badGroups:values.filter(v=>Math.abs(v-100)>0.15).length};
+  });
+  return {row:centreRow,col:centreCol,x,y,found,selected,centreLonLat,roundTripErrorM,
+    blockCount:blockKeys.size,sourceChecks,radiusKm};
+}
+const HABITAT_CLASS_LABELS = {
+  0: {
+    0: "NoData"
+  },
+  1: {
+    0: "Non-wetland",
+    180: "Permanent water",
+    181: "Swamp",
+    182: "Marsh",
+    183: "Flooded flat",
+    184: "Saline (reserved; unmapped)",
+    185: "Mangrove (reserved)",
+    186: "Salt marsh (reserved; unmapped)",
+    187: "Tidal flat (reserved; unmapped)",
+    255: "NoData (source legend also associates this value with ocean)"
+  }
+};
+
+// GLC_FCS30D_2022 source classes and their verified source descriptions.
+// GWL class 0 is valid non-wetland, not NoData.
+Object.assign(HABITAT_CLASS_LABELS[0], {
+  10: "Rainfed cropland",
+  11: "Rainfed cropland subtype",
+  12: "Rainfed cropland subtype",
+  20: "Irrigated cropland",
+  51: "Open evergreen broadleaf forest",
+  52: "Closed evergreen broadleaf forest",
+  61: "Open deciduous broadleaf forest",
+  62: "Closed deciduous broadleaf forest",
+  71: "Open evergreen needle-leaved forest",
+  72: "Closed evergreen needle-leaved forest",
+  81: "Open deciduous needle-leaved forest",
+  82: "Closed deciduous needle-leaved forest",
+  91: "Open mixed forest",
+  92: "Closed mixed forest",
+  120: "Shrubland",
+  121: "Evergreen shrubland",
+  122: "Deciduous shrubland",
+  130: "Grassland",
+  140: "Moss and lichen",
+  150: "Sparse vegetation",
+  153: "Sparse herbaceous vegetation",
+  181: "Swamp",
+  182: "Marsh",
+  183: "Flooded flat",
+  185: "Mangrove (reserved)",
+  190: "Impervious surfaces (Settlements and built-up land)",
+  200: "Bare areas",
+  201: "Consolidated bare areas",
+  210: "Water bodies",
+  220: "Snow and ice"
+});
+
+function renderHabitatSource(label, sourceIndex, cells) {
+  const validIndex=sourceIndex===0?3:7, nodataIndex=sourceIndex===0?4:8;
+  const totals=new Map();
+  let validArea=0,nodataArea=0,boundaryArea=0;
+  for(const item of cells){
+    const a=item.cell;
+    boundaryArea+=item.weight*a[2];validArea+=item.weight*a[validIndex];nodataArea+=item.weight*a[nodataIndex];
+    for(const comp of item.composition){
+      if(comp[2]!==sourceIndex)continue;
+      totals.set(comp[3],(totals.get(comp[3])||0)+item.weight*comp[4]);
+    }
+  }
+  const entries=[...totals.entries()].sort((a,b)=>b[1]-a[1]);
+  const labels=HABITAT_CLASS_LABELS[sourceIndex]||{};
+  const wetlandCodes=new Set([180,181,182,183,184,185,186,187]);
+  // For the GWL headline, report the leading wetland type whenever any
+  // wetland is present. Only report Non-wetland when no wetland classes
+  // occur in the selected circle.
+  const wetlandEntries=sourceIndex===1?entries.filter(([code])=>wetlandCodes.has(Number(code))):[];
+  const headlineEntry=sourceIndex===1?(wetlandEntries[0]||entries.find(([code])=>Number(code)===0)||entries[0]):entries[0];
+  const headlineText=sourceIndex===1?(wetlandEntries.length?"Most represented wetland class":"No wetland classes detected · Non-wetland"):"Most represented class";
+  // Keep chart swatches identical to the map's source-class palette.
+  // GWL non-wetland (0) is a valid category but is not drawn as a map overlay.
+  const chartColors = sourceIndex===0 ? {
+    10:"#f2c14e",11:"#f6bd60",12:"#f7a072",20:"#e76f51",
+    51:"#70c1b3",52:"#2a9d8f",61:"#a7c957",62:"#6a994e",
+    71:"#386641",72:"#1b4332",81:"#90be6d",82:"#43aa8b",
+    91:"#8ac90c",92:"#1982c4",120:"#c9a66b",121:"#bc6c25",
+    122:"#dda15e",130:"#e9c46a",140:"#d8e2dc",150:"#b08968",
+    153:"#a7c957",181:"#00b4d8",182:"#48cae4",183:"#90e0ef",
+    190:"#d1495b",200:"#9c6644",201:"#7f5539",202:"#b49170",
+    210:"#277da1",220:"#caf0f8"
+  } : {
+    0:"#d7e2da",180:"#277da1",181:"#00b4d8",182:"#48cae4",183:"#90e0ef",
+    184:"#828282",185:"#f57ab6",186:"#66cdab",187:"#444f89",255:"#d7e2da"
+  };
+  let accumulated=0;
+  const slices=entries.map(([code,area])=>{
+    const pct=validArea?area/validArea*100:0;
+    const start=accumulated;accumulated+=pct;
+    return {code,area,pct,start,end:accumulated,color:chartColors[code]||"#8b9690"};
+  });
+  const list=slices.length?'<div class="habitat-chart-wrap"><div class="habitat-pie" role="img" aria-label="'+escapeHtml(label)+' habitat composition: '+slices.map(x=>escapeHtml(labels[x.code]||("Class "+x.code))+" "+x.pct.toFixed(1)+"%").join(", ")+'" style="background:conic-gradient('+slices.map(x=>x.color+" "+x.start.toFixed(3)+"% "+x.end.toFixed(3)+"%").join(", ")+')"></div><ul class="habitat-legend">'+slices.map(x=>'<li><span class="legend-swatch" style="background:'+x.color+'"></span><span>'+escapeHtml(labels[x.code]||("Unmapped source class "+x.code))+'</span><b>'+x.pct.toFixed(1)+'%</b></li>').join("")+'</ul></div>':'<p>No valid class-composition records in this radius.</p>';
+  return '<div class="habitat-source"><h3>'+escapeHtml(label)+' '+(boundaryArea?'<span class="coverage-inline">'+(validArea/boundaryArea*100).toFixed(1)+'% valid coverage</span>':'')+'</h3>'+
+    (headlineEntry?'<div class="habitat-hero"><strong>'+escapeHtml(labels[headlineEntry[0]]||("Unmapped source class "+headlineEntry[0]))+'</strong><span>'+headlineText+' · '+(validArea?(headlineEntry[1]/validArea*100).toFixed(1):"—")+'% of valid classified area</span></div>':'')+
+
+    '<p>Estimated valid area: '+(validArea/1e6).toFixed(2)+' km² · '+cells.length.toLocaleString()+' intersecting grid cells</p>'+list+'</div>';
+}
+
+
+const map=L.map('atlas',{zoomSnap:0.25,scrollWheelZoom:false,...{minZoom:5,maxZoom:13,maxBounds:[[17,82],[34,103]]}})
+const tiles=L.tileLayer('data/habitat_tiles/{z}/{x}/{y}.png',{maxNativeZoom:10,noWrap:true})
+let circle,run=0,square
+async function select(pt){
+const id=++run,r=Number(radius.value)
+if(circle)circle.remove()
+circle=L.circle(pt,{interactive:false,radius:r*1000,color:'#142a40',weight:2,fillOpacity:.08}).addTo(map)
+draw();info.textContent=pt.lat.toFixed(4)+'° N · '+pt.lng.toFixed(4)+'° E · '+r+' km'
+out.textContent='Reading grid…'
+try{
+const result=await queryNeighbourhood(pt.lat,pt.lng,r)
+if(id!==run)return
+out.innerHTML=result.found.length?['Land cover','Wetlands'].map((n,i)=>renderHabitatSource(n,i,result.found)).join(''):'No coverage here.'
+}catch(e){if(id===run)out.textContent='Grid unavailable. '+e.message}
+}
+const periods={"-16_10":[0,8200,8192,14336,47116,0,47116,8200,8192,8192,14336,8192,6144,8192,0,8200,8200,8216,6144,0,8192,47104,0,8200,8192,8192,0,0,8216,12288,8192,12316,0,8200,0,0,0,0,0,0,8192,47132,14344,8192,0,8200,8192,0,47108,8216,14364,0,8192,0,8192,0],"12_8":[12296,12288,8192,8216,12304,0,12288,12288,12288,45082,8192,4096,8192,0,0,47135,8192,0,8192,0,12293,0,0,12288,4096,12296,8192,0,12296,12288,4096,0,64543,12314,0,12296,8192,0,12288,12288,8192,0,8192,8192,0,12288,12288,0,8192,12296,0,12296,45064,0,8192,0,8192,8192,12288,0,8192,12288,12288,4096,0,45086,8192,45080,12288,0,0,8192,12296,12288,0,0,0,0,0,8192,0,0,61470,0,0,45080,0,0,8200,8192,0,8192,64542,8192,45080,8192,4096,8192,12288,0,12290,45056,0,4096,64542,8216,0,12288,8192,12288,0,8200,0,4096,0,12288,0,0,0,0,8192,8192,12312,45084,0,0,8192],"9_8":[0,0,0,61440,4096,28672,0,0,12288,0,65055,0,61440,0,36864,61456,0,12288,45056,36864,61440,0,45056,45056,0,36864,45056,12288,0,0,45056,8192,0,32768,61440,0,0,64512,0,0,0,4096,0,36864,65029,0,37888,8192,61440,0],"-3_2":[36864,62990,45056,65214,48654,36867,0,65535,47622,0,65471,36864,61974,0,0,49152,65279,8192,4096,46594,57348,48642,65279,36864,8192,28686,64543,0,62468,36864,65535,65535,62526,61470,48642,65535,0,63006,61446,4098,8192,45056,8208,12288,0,41984,45058,0,4096,48135,0,40451,0,65039,65535,65535,24632,65535,65311,61462,45058,61446,65039,0,64543,0,0,36864,8192,65055,45058,12288,0,8192,0,4096,0,8192,0,65535,12288,0,0,61460,0,0,0,40960,65087,65535,12288,40960,32768,47630,8192,37378,14336,46094,0,0,65535,0,8192,48646,0,40451,48927,32768,45062,8192,65471,0,36866,45070],"-4_-1":[0,0,8192,0,0,0,8192,4096,0,8192,12296,0,30720,12288,0,0,0,0,0,0,0,0,63488,0,0,45056,8200,0,0,0,0,4096,0,0,45056,0,63496,8192,14336,0,38912,0,0,0,0,8192,0,32768,0,4096,0],"-3_0":[0,61980,0,8192,12288,12302,61464,0,8192,62206,8192,61468,61446,0,37378,0,0,61470,0,8192,61470,0,24632,0,0,0,65535,8200,62206,0,0,0,0,65279,45060,0,12288,61440,61982,65086,12290,36864,62012,65279,0,36864,39426,0,0,62982,61982,0,0,8192,0,8192,61444,64255,0,8204,8192,65151,0,0,8192,0,0,8204,57916,8192,0,36864,8192,0,0,45570,8192,63102,45568,0,8192,45056,8192,8192,0,65535,0,0,8192,4096,0,61500,0,32768,61982,8192,4096,61452,8192,0,63230,8192,0,37378,61952,57916,12288,38402,8192,0,0,0,8192,0,48646,61470],"-8_3":[0,0,0,12292,0,0,0,0,0,0,0,0,0,0,0,4096,0,0],"-16_8":[62398,46082,45082,8208,4098,45058,64830,12288,0,0,8192,48158,12288,12298,40988,8192,0,48135,45086,47646,62238,40960,45056,8208,45058,12288,4098,65439,45056,45058,8200,48670,0,65470,0,62238,0,4096,0,0,45058,0,63006,45066,45572,45066,4096,0,12296,65343,0,45066,65343,65183,0,45594,65311,45570,45056,40960,4096,4096,4096,65310,12288,65439,0,12288,45066,8216,45086,4098,64030,8216,12288,8192,4096,0,64318,40984,0,61962,8220,45066,48670,12288,0,0,0,12288,0,36866,8200,0,0,8200,45058,12290,0,8192,0,45066,45056,45058,12290,45074,65438,47130,45064,65471,45058,63006,65471,65471,45058,4096,45080,39938,0,4096,48670,61470,46094,12288,4096,4096,45086,8192,12290,40984,4098,8192,36864,45086,8192,58128,8192,4096,0,45586,40960,12300,48926,8192,0,32768,12288,58140,32768,65342,47626,4096,0,0,45066,48654,61982,0,0,45058,45058,8192,62238,0,12312,48131,0,45586,0,0,12288],"-3_9":[0,8208,8192,8208,40984,8216,8192,57368,8208,0,46104,8192,8216,8208,8208,8216,8208,24600,0,40984,8192,8208,8192,8208,8192,8208,8192,8192,8216,8208,8208,0,61464,24600,8208,57368,8216,40976,8192,8192,8208,8192,8192,8208,0,8208,0,8208,8192,8208,40984,8208,8208,8208,8192,8192,8216,0,8216,57368,8200,40960,0,8192,8208,8208,8216,8208,63000,8208,8216,8208,0,8216,40984,8216,24600,8192,8192,0,45080,8208,8192,8208,8216,57368,8208,32768,8208,0,40984,24632,8192,8208,0,8208,49664,0],"-1_8":[8196,8220,12302,12304,0,8192,45084,12316,14366,0,8192,8192,8204,45084,12316,8200,8192,8216,14351,8200,12312,8220,0,47108,0,12316,8196,12300,12316,8204,8192,8192,8192,8216,8200,8200,0,8192,8204,0,8192,8192,8192,8192,8216,0,45086,45060,0,8192,8192,8192,8200,12316,0,47647,45086,8192,8220,8192,8192,8200,8192,0,8192,8192,8192,8220,12316,8192,8192,8192,12292,8216,8200,48135,0,8192,45084,8216,0,12316,8208,8204,8208,12300,0,8204,8220,47134,8192,8192,8220,0,47118,8192,8200,8220,8192,8192,48156,8192,8216,12304,48671,8204,0,8192,8192,8208,12300,8196,8196,12292,8192,12318,0,8196,0,8200,8216,12292,8192,8192,8192,12292,0,8192,0,0,12316,8200,8192,8200,8200,8220,8208,12318,8216,48140,0,8192,47118,8196,12300,8216,0,12288,8192,12300,8192,0,8192],"-2_8":[12318,8192,8216,12288,8192,8192,8200,8204,8220,28700,0,8204,8192,0,8192,45084,0,8216,12300,8200,8192,8216,8192,8216,12300,8192,8192,8192,0,8192,40984,45084,0,8192,24632,8208,0,45084,8216,8208,8200,8200,8192,8208,12288,8192,8200,8208,8192,8192,8192,12318,12292,0,8200,8216,47134,8208,8200,8208,0,8192,8216,8200,8192,40972,8192,8220,12316,12300,45084,0,0,45084,8220,8192,45068,8192,8192,12304,8208,8220,0,0,8192,45084,12288,0,8192,8192,8192,8192,8216,8200,8192,45084,0,61468,8220,0,8192,0,8192,0],"-4_2":[0,14339,65503,8192,65423,65535,65503,0,4096,0,65487,61464,47119,65535,8192,64542,62082,12288,65535,48130,65535,0,14343,0,8192,28672,57852,65535,12288,4096,0,6147,65279,45060,48911,8192,57436,65439,65535,12288,48655,8192,0,4096,61951,62687,48647,61500,48643,47119,65535,6145,4099,48135,14343,65535,65535,14343,64767,28672,48647,65535,45068,6144,45058,14339,65439,14339,6147,14343,62466,48135,14351,48143,12288,0,48131,48143,48143,61468,8192,12288,45060,0,48131,61470,6147,4097,47107,0,39939,48655,0,0,39939,48143,0,0,65039,6147,65279,65535,65535,24632,65535,65535,4097,65039,45071,65535,65535,8192,65503,24576,0,0,0,65535,0,64543,65535,48671,47119,0,48135,4096,40960,0,48135,4097,0,65535,0,6147,14339,14339,47107,47110,48143,8192,65535,45061,4096,48655,6144,8192,12297,14336,62494,0,63503,14345,61468,65535,65535,48143,40972,6147,0,65535,65087,40960,48143,45056,48135,0,65439,40960,4096,6147,65155,64542,64566,6144,48647,4096,4097,4096,0,65535,12290,0,63503,4096,65087,0,48647,47119,8192,6145,4096,6145,0,0,48655,8192,65535,8192,8192,0,8192,63006,8192,0,65535,48143,45056,39939,65087,47119],"2_4":[0,12296,12300,8200,12296,14343,12303,8192,47117,8192,14349,47119,8192,0,0,8192,8204,12300,47119,0,8204,12300,12288,12301,8192,12300,12288,8196,12300,12288,0,48143,4096,4096,12288,8192,12300,8192,0,0,0,48143,8200,0,12292,12294,12288,0,12288,4096,48143,12300,8200,12288,4096,12296,12292,12292,14343,0,47119,47111,4096,14340,8200,6145,12300,0,8192,8200,47119,48143,48143,8200,48143,48143,12300,8192,4096,14348,12300,48143,47119,0,8192,0,0,12292,6144,47119,12288,6144,4096,0,12288,14351,0,12302,12288,0,12292,14351,0,0,8204,8192,48143,48143,12300,12296,12292,0,48143,12301,12293,8192,12301,14348,48143,8192,12300,0,12300,12288,8192,0,4096,47109,12300,8192,48143,8200,12301,8192],"3_4":[45060,12303,63246,0,8192,46607,57660,65055,8192,48143,0,65487,62463,45064,0,65535,8196,45068,45070,32768,48655,65535,45060,46606,45060,0,0,46606,61454,58316,65535,0,0,4096,0,48671,48655,48647,0,8192,12300,58140,65311,8192,65295,16384,48911,12300,45056,48143,46863,46606,65471,48647,12288,65535,4096,47119,48143,45071,65535,62991,0,65231,40964,12292,48655,65535,65039,48655,4096,0,65055,12303,12295,45838,48135,0,48640,48655,0,48135,48671,65119,47135,46095,12296,47623,0,65311,48655,46606,48143,48655,0,48655,40968,48128,48911,0,45068,40451,48655,45838,0,62412,39939,65055,12303,65439,24632,65535,65311,48655,65423,65311,65535,8204,65311,12296,45069,8192,4096,64525,0,65311,65055,65311,0,0,38915,12288,39425,8200,12294,48655,48135,65295,48135,48135,14343,46095,4096,46607,48671,40960,65535,48655,45063,0,46607,46600,12288,48655,48655,8200,12296,8204,65292,47119,45063,0,65439,65535,65343,65055,48135,48655,8192,48143,45064,48143,65439,0,45064,8200,0,63360,48655,65311,4096,4096,48655,39938,0,0,48671,65535,12300,8200,48655,12301,0,12292,46606,48655,12300,40960,8192,12301,12295,0,12292,0,48911,65375,45056,45056,0,0,61960,48655,4096,45064,65535,46095,45064,48655,65311,8204,45568],"4_5":[0,0,48128,8200,47105,48135,48143,0,0,48143,0,46085,48143,0,36864,0,0,32768,14350,48129,0,37889,0,8196,47119,48135,48141,39937,4096,36864,45068,37889,4097,65039,4096,12288,48129,45056,48141,12292,12288,12288,0,47105,48143,0,37888,4096,4097,12288,39937,39937,0,39937,0,14337,0,39937,48133,48128,12288,4096,45061,45057,12288,48133,48133,0,48131,0,6145,37889,45056,39937,12288,12288,45058,8200,48143,48143,48133,12288,48143,48143,48143,0,48141,48143,48143,48135,4096,0,0,4096,39936,6145,48141,39939,39937,6145,36865,4096,48133,48143,14344,48133,47117,39937,48133,0,0,0,48129,0,0,48128,0,48143,48143,45062,12289,12288,48133,48143,0,14341,40960,47109,48133,48655,0,48129,8192,0,45060,38913,4096,12288,4096,48135,48141,4096,48143,0,12288,47107,0],"4_4":[0,0,0,0,0,0,0,8192,0,0,0,0,0,0,36864,0,0,0,0,0,0,0,0,0,0,0,40960,0,0,32768,45056,0,0,32768,4096,45056,32768,0,0,0,0,0],"1_3":[0,0,0,0,8192,0,0,0,0,0,0,0,0,0,0,0],"-6_5":[48158,12288,48143,65119,48128,48159,48671,28732,64575,12302,48142,12318,48671,47134,12319,65407,8204,39939,65055,0,0,65343,63006,65055,48655,14342,65087,28734,57696,65151,8192,14340,12300,48134,8220,8192,46088,65087,48671,8192,45062,12292,48158,0,65087,65087,46092,47134,8208,48655,8200,61503,45056,4096,61471,61503,48655,65087,48671,14343,6144,65407,8200,48647,47111,65343,8192,0,64543,48655,65055,45056,47118,12294,65055,65055,12298,48135,12290,47135,65087,48671,12288,48671,14344,65087,48135,48671,4098,48135,48135,0,0,12288,48655,37888,12318,65055,48647,48134,47134,48158,12288,12294,65087,8192,12290,12290,12292,61471,24632,65407,65055,65055,65055,65087,65151,8192,48159,64543,48670,65054,0,48647,61500,48159,65343,48134,48671,48655,47106,48135,48647,4096,0,46092,14343,48671,48135,48647,12292,14342,48655,14343,8220,48671,12292,8220,65407,65055,48135,48670,0,37888,48670,45062,65087,48159,48671,48159,8220,6147,64542,12288,45087,33792,4096,65055,12288,38912,65407,65343,65087,48671,46620,48143,8192,12294,65055,48670,4096,48159,39936,65040,65087,65055,0,12288,48655,0,4096,4096,0,48135,12294,0,12288,12294,8192,65407,8216,64543,48142,48135,48159,48671,48143,48655,0,8200,45064,48130,48671,47111,12318,4096,48655,45066,65055,48135,8192,65087,48671,48159,65407,0,6147,8192,48134,65087,45056,38912,45087],"7_-2":[0,4096,0,4096,0,0,4096,0,4096,0,4096,0,0,0,0,0,6144,4096,0,0,0,0,0,4096,0,0,0,0,0,0,0],"7_6":[0,4096,4096,4096,4096,0,4096,0,0,0,12288,4096,4096,12288,0,4096,0,0,0,4096,4096,4096,0,0,0,4096,0,0,0,4096,0,4096,4096,0,0,0,0,4096,0,4096,0,4096,12288,0,0,0,4096,45057,0],"6_5":[0,8192,0,4096,4096,0,47106,4096,45056,0,0,28672,45056,36864,12288,61442,0,4096,0,0,0,4096,64519,0,4096,63488,0,0,0,4096,65027,4096,0,0,0,0,12289,4096,4096,4096,0,36864,0,4096,0,0,0,45056,45056,0,48131,47105,4096,4096,0,64515,61443,63488,61440,47105,4096,0,0,45056,0,4096,64514,4096,4096,4096,12288,14336,0,4096,64515,45057,0,4096,45056,0,0,4096,0,65039,0,4096,4096,4096,36864,64519,0,64519,0,12288],"-3_-2":[0,0,0],"2_-13":[4096,0,0,0,8192,0,4096,4096,0,4096,0,0,8192,0,12288,8192,0,12297,4096,8192,4096,0,0,0,0,0,8200,0,0,8192,0,4096,12288,0,0,0,0,0,0,0,0,0,0,0,0,4096],"0_-8":[0,12288,0,0,0,45056,45056,0,45572,4096,40960,45061,45056,45056,0,0,0,0,0,0,32768,4096,0,45056,8192,40960,0,0,45056,0,12288,0,0,45573,0,0,0,8192,45056,0,0,0,12288,0,45056],"1_-12":[0,0,0,0,12289],"-5_1":[0,0,0,0,0,0,32768,0,0,0,0,0,0,0,32768,32768,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,32768,0,0,0,0,0,0,0,0,0,0,45056,0,0,0,0,0,40960,0,0,0,0,0],"-4_3":[4096,46080,61471,61445,47105,0,0,65055,0,4096,48645,0,48129,0,65055,12289,38913,0,47104,65027,0,38913,12288,36864,0,0,12288,65119,0,65055,12294,12288,4096,65119,0,45057,45076,4097,4096,4096,0,0,12288,8192,0,4096,32768,0,36864,12288,65055,45079,8192,65055,48135,4096,4096,48131,65055,47105,0,63489,64527,64543,45057,4096,0,4096,45057,0,4096,4096,65119,4097,0,0,12289,45057,0,0,65055,45057,4096,4096,48129,36864,0,4097,65375,4096,4096,39936,4096,39939,47111,0,65055,4096,47105],"12_11":[8192,8192,8192,0,8192,0,0,8192,0,0,8192,8200,8192,0,0,46108,8204,40968,8192,8192,8200,8192,8204,0,45068,8204,0,0,8192,8192,0,8192,0,45060,8200,0,8192,8192,8192,0,0,0,8192,8196,0,8204,8192,8192,45084,8216,0,0,8192,0,0,0,8192,8196,8192,8196,12292,8200,8192,8192,48156,8192,48156,8192,8192,8192,45084,45060,48140,40968,8192,45068,0,0,8204,12300,8192,46080,8192,0,8192,8204,45084,8192],"-5_5":[0,0,0,0,0,0],"1_6":[48140,4096,48655,12300,46080,48143,47116,8220,14351,12288,8192,48135,12303,8192,12302,12295,48655,8196,14339,4098,48655,0,48671,14343,12296,4096,47111,12295,46095,12295,0,48671,4096,14343,0,48135,47111,46095,4096,45084,48671,45070,8192,8192,12303,46087,0,48671,8204,48159,48143,14343,0,48671,47111,48671,8196,45060,45070,14343,47109,48143,8192,45070,0,48143,12292,48135,12292,12302,12300,48143,0,48143,45070,48671,48134,48140,4096,47109,4096,0,0,48655,39939,46095,48647,12288,0,48142,0,48655,4098,12292,12296,12288,8216,48143,48143,0,48143,48159,0,48159,8200,4098,12292,48159,8196,8196,4096,48647,8192,45071,48671,48143,48143,14350,48135,48135,4096,8192,4096,48135,47111,0,48135,12292,12295,45069,12295,0,48655,12288,46092,48671,48143,48135,12302,37888,46090,48143,48143,48143,12300,8192,48135,46092,0,0,0,48671,48143,48143,48159,12294,8192,0,12300,48135,48655,12292,0,12302,4096,45056,48143,45068,12293,12292,48655,4096,36864,48135,12303,4096,0,48671,8200,0,48135,12302,46095,48143,0,8192,12300,12295,45063,48135,12302,4096,48655,12300,48135,0,48143,4096,0,48143,46087,48671,4098,46095,48143,8192,4098,0],"11_9":[45056,4096,0,24600,65039,48135,48911,0,45060,0,65311,8196,45568,48143,65311,0,0,12288,0,33024,65311,45071,36864,12289,48671,4096,36864,45060,48671,0,48671,48143,65039,8208,48927,0,48133,12292,12300,12292,48135,48655,65375,14342,4096,48655,47107,65375,0,45072,12288,0,4096,48655,65311,48655,12295,65055,14342,48135,12290,48135,12288,48135,0,48135,48671,48671,12316,0,4096,46111,48647,0,47111,45059,12292,36864,48655,0,0,39936,40449,0,4096,48655,39936,46084,0,65055,12288,8216,65311,65375,48671,12292,48671,65311,48671,46110,4096,4096,65311,48655,0,65311,65055,48135,45068,48655,0,0,48911,6147,65311,6144,48135,48135,47111,14336,4096,48135,65311,0,4096,37888,47111,48143,33792,48655,48671,14340,0,48671,0,0,45056,48134,4096,0,14339,65311,65311,48159,0,0,48143,4096,48655,65311,4096,4096,0,48143,12295,45056,4096,65031,4096,48655,38912,6145,38915,36864,48159,65311,45063,48671,48927,47619,48647,12288,48143,12292,0,4096,48911,65311,45056,39936,0,4096,0,0,65311,48135,48671,4096,45580,48142],"15_8":[0,0,4096,4096,4096,4096,0,0,0,4096,4096,4096,4096,4096,0,0,0,4096,4096,4096,4096,4096,0,4096,0,4096,4096],"2_6":[0,0,4097,4096,4096,4096,4096,4096,0,4096,4097,4096,0,0,4096,0,4096,0,4096,0,4096,0,4096,0,4096,4096,0,4096,0,0,4096,4096,0,0,0],"11_7":[0,0,0,8192,8192,0,0,12288,0,12304,0,0,0,0,45068,8192,4096,0,12288,0,0,0,8192,8200,0,0,12296,8192,0,0,8192,0,0,8192,0,0,0,45056,0,0,0,0,0,12288,0,0,8192,8200,0,0,8192,8192,0,8192,0,4096,0,0,8192,0,0,0,12288,12288,0,12296,0,12288,0,8192,12288,8200,0,0,8192,0,12288,0,4096,4096,0,45064,0,0,12288,0,0,0,0,0,0,12288,0,12288,8200,0,8192],"-1_6":[12289,48159,45070,12300,0,0,12292,8200,45087,12303,8204,12318,48159,0,12300,14347,12300,12301,12300,0,8204,8200,8200,12296,48159,14350,0,12292,12288,14367,12298,48159,12319,8200,48159,0,0,12296,12290,8200,12288,12296,12302,12303,0,0,12319,12303,0,0,0,8192,12298,0,12288,0,8200,12296,0,46110,8192,0,45087,46111,0,8192,12303,12319,12295,12288,46110,8192,0,0,12296,0,12299,12300,0,48143,8204,48159,12288,12303,0,12296,12300,8192,12299,8216,12300,12302,0,0,8216,12289,0,8220,12302,8200,0,0,12302,8192,4096,48159,8200,12315,0,0,12292,8200,12315,12292,4096,45087,48143,12300,12318,12292,14351,8192,45068,47135,8192,0,8200,14365,12292,8192,12288,4096,12296,8192,45064,45087,46095,12319,0,12288,8220,12290,12302,8200,8192,12303,8192,12288,12300,45087,8192,0,8204,12319,12300,12288,0,46111,12292,12316,12288,8192,47135,4096,8192,12288,8204,12295,8216,8192,0,48159,12301,45087,8200,8192,46094,8200,45084,12315,14367,12303,4096,12301,40988,0,8200,12301,12288,46111,12297,0,12301,12302,8196,8200,14367,48159,0,14351,0,12295,46108,8204],"0_6":[0,0,0,8192,8192,0,8192,8192,12288,0,0,12288,0,0,8192,0,0,12288,12300,12288,8192,0,8192,8192,0,4096,0,0,0,0,0,12288,0,0,8192,0,8192,12288,12288,12288,0,4096,8192,0,0,0,8192,0,0,0,4096,12302,0,0,12288,4096,0,12288,0,8192,12288,4096,8192,0,0,12292,4096,0,12288,0],"1_4":[0,45060,8192,12288,4096,45061,0,45063,4096,47619,0,0,12294,12288,4096,12290,45056,12289,0,0,0,4096,48655,4096,4096,45574,12288,0,4096,47119,0,0,0,0,4097,4097,4096,14341,12288,0,0,4096,4096,36865,0,0,12288,4096,0,45058,12288,48143,47119,12293,0,12292,47623,45063,45056,12290,46599,45063,4097,4096,0,0,12293,4096,0,0,0,12293,45062,12288,4096,4096,12292,0,0,0,0,4097,48647,45061,0,0,12295,45056,0,0,0,0,4096,0,48655,0,36864,0,0,0,47623,4096,48647,12288],"-3_3":[0,4096,45086,45063,36867,0,0,61983,0,0,46607,0,45062,0,62495,4098,0,36866,12290,62479,36865,12291,12288,0,0,4096,65055,4096,65055,12302,0,36864,64031,0,45583,4098,4096,0,4096,12288,0,0,0,0,4098,4096,0,4096,12294,65055,65055,8192,65055,45059,4096,4096,45059,64031,12290,12288,45062,45575,45059,4096,4096,4098,4096,65055,36864,0,0,0,4096,45071,0,0,65055,45059,0,4099,45063,36865,0,0,4097,0,65311,12288,36864,0,48131,12290,0,65055,0,12288,0],"10_8":[8192,32768,0,32768,32768,0,0,0,32768,0,0,62232,0,33024,0,0,45568,0,0,40960,33280,0,0,0,37376,36864,0,32768,45824,0,32768,32768,36864,0,32768,45056,0,4096,45056,32768,0,32768,32768,0,45824,0,32768,32768,32768,36864,32768],"10_11":[0,0,0,0,0,0,0,0,0,0],"10_13":[0,8208,0,8208,0,0,8208,8192,8208,0,8192,0,0,0,0,0,0,8208,8208,0,0,8208,8208,8208,0,0,8208,0],"-1_-8":[8192,0,8192,0,8192,0,0,0,0,8192,0,0,0,0,0],"-1_-9":[12300,8192,8192,0,0,12300,0,12296,8196,12300,0,12302,0,8192,12296,12300,8192,0,4096,12300,8192,0,8192,0,0,12288,4096,8192,12288,0,0,4096,12300,0,0,12288,0,12288,8196,12300,8200,8204,8192,12296,8192,8192,12296,0,0,12292,0,0,8192,8192,8200,12300,12300,12296,8192],"-3_4":[0,0,0,0,0],"6_4":[0,0,4096,4096,0,0,0,0,0,0,0,0,0,4096,0,4096,0,0],"-9_5":[0,0,0],"-9_3":[0,0,0,0,0],"-2_6":[0,0,8192,0,8192,0,0,8192,0,8192,0,0,8192,0,0,8200,0,8192,0,8192,0,8192,0,0],"13_11":[8200,8192,8192,0,8192,0,8192,8200,8208,40984,0,0,0,8208,8192,0,0,0,0,8208,0,8192,0,0,0,0,8192,0,46104,40984,8192,0,0,0,0,8192,0,8192,32768,0,0,0,0],"14_10":[0,0,0,0,0],"15_9":[48143,48655,6145,39939,12288,4096,12288,48143,4096,12294,48143,6144,38915,0,14343,14337,4096,14340,48135,14343,4096,38912,12295,48655,8192,14343,14336,14343,8192,48143,48128,47111,14343,4097,6144,48135,48135,48135,48133,45058,4096,45056,4096,47111,48130,4096,0,0,0,12292,4096,0,48655,47111,12288,14337,47111,48143,48135,4096,45056,4096,48143,0,48135,4097,14343,4096,48143,6145,6144,4096,47111,4096,47107,12291,4096,8192,0,0,0,4096,8192,14343,14340,12292,0,48135,48135,48133,47111,12288,4096,39938,4096,4096,0,4096,48131,4096,4096,48135,48135,0,47111,14341,47111,4096,48143,4096,45056,0,0,48132,4096,6144,48143,48143,48135,12288,48135,14343,48135,6144,48647,0,14336,14339,0,14337,48135,6144,48135,6146,0,4096,14337,6145,48143,0,48135,48135,48135,48135,4096,48135,48135,0,14336,12292,39939,8192,48143,0,4096,14337,48143,0,0,4096,4096,47107,4096,48647,48135,14341,0,14338,48135,48135,48135,6144,4096,0,6145,4096,48143,48135,12288,48135,48135,6145,12292],"5_1":[0,41984,0,33792,0,0,0,46082,33792,32768,46080,32768,32768,46592,32768,0,32768,0,33792,0,42496,0,38400,33792,33792,32768,33792,0,32768,32768,32768],"9_7":[0],"-5_-8":[12290,61442,28674,65535,65534,0,0,65535,0,4098,65535,65535,16384,4098,40450,65407,65151,0,0,28678,12290,65535,65535,28734,4096,64551,28674,0,28798,0,4096,0,4096,62471,4096,65535,24632,65535,65535,28678,4096,65535,65535,45062,0,63615,65535,65095,45062,65534,4098,4096,0,65535,65150,0,28710,62078,61442,45058,65535,63614,0,65407,24576,0,62306,65535,61566,48647,4096,0,61566,0,0,0,65535,39938,65407],"6_6":[0,36864,8192,32768,4098,57091,0,0,65024,4096,45056,0,4096,0,0,0,45057,32768,4096,47105,0,36864,0,0,0,4096,36864,65035,4096,36864,4096,47105,4096,0,39425,65027,32768,0,4096,4096,6145,4096,6145,38914,39936,4096,4096,0,4096,4096,0,37376,36864,36864,53760,6147,0,4096,0,0,46080,48129,36865,4096,0,46081,36864,65152,45056,65027,45570,4096,4096,36864,0,53249,4096,4096,4096,38913,46080,0,0,48640,0,4096,36864,0,36864,38913,0,4096,48129,65025,12288,0,39939,38912,0,0,48641,0,0,65291,0,46080,36864,0,0,4096,40451,47105,4096,65027,4096,0,4096,32768],"6_8":[0,0,4096,0,0,4096,0,0,0,4096,0,0,0,12290,0,0,0,4096,0,0,4096,4096],"0_-4":[0,0,53251,0,0,0,0,61443,0,4096,0,36866,36866,4096,4096,4096,0,0,0,0,36864,0,53250,0,0,0,53251,0,4096],"6_7":[0,0,24600,4096,4097,16384,62155,45570,16384,28682,0,36864,0,62986,0,0,0,0,0,63487,0,62346,32768,37376,63451,16384,0,0,0,37376,0,0,0,12288,8192,61954,61953,0,32768,0,61954,36864,57856,45058,62979,36864,0,53248,0,62031,0,0,32768,63195,61952,0,0,37376,0,0,45569,63455,0,4096,32768,37376,61962,0,0,62987,8192,32768],"5_-4":[0,0,47107,12290,0,4099,4096,4096,4098,0,12288,4096,4096,4096,12291,4096,4098,0,4099,4096,4096,0,47107,4096,0,4096,4096,0,4096,4096,4096,0,4098,4096,4099,0,4096,4096,38915,4096,4098,12291,4096,4096,4096,4096,4096,0,47115,0,0,0,36866,4096,4099,47115,12290,4096,6147,4098,0,4096,0,4096,4097],"8_8":[0,32768,0,32768,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,32768,0,0,0,32768,0,32768],"1_5":[12288,61953,61822,61959,0,64135,0,0,65215,0,0,65215,62469,49472,65407,45061,48647,0,46607,63263,0,45057,0,0,0,12288,4096,12288,65535,45568,0,65311,61502,4096,61449,45571,65535,0,12288,4096,4096,4096,4096,4096,12288,61440,0,4096,0,4096,0,45575,36867,0,12288,45063,61955,62071,8208,65535,65455,4096,45062,36865,65471,65423,0,62047,63007,65535,45059,4096,0,37377,45057,4096,0,0,45057,65215,0,4096,45572,0,4096,0,4096,8192,36864,65535,63007,0,4096,65503,61952,45060,37379,65535,4096,4096,46599,4096,48647,64031,65535,0,0,63007,0],"13_14":[0,32768,57456,0,0,57456,0,0,0,0,0,57344,0,24624,32768,0,0,0,57360,0,0,24624,32768,0,0,0,57344,0,0,32768,24576,0,0,16384,24624,0,0,57344,0],"-8_-1":[0,0,0,12288,4096,0,8192,0,0,0,8192,0,12288,0,0,0,0,0,0,12288,0,0,0,0,0,0],"3_5":[8192,8192,12288,8200,45056,48135,47113,8192,8192,48653,0,0,12293,46601,8200,8200,0,8192,12296,12297,40960,8192,8204,45069,45056,46095,8192,45067,0,0,8192,46081,0,48655,4096,12288,4099,4097,40968,8192,0,0,12293,48141,12288,8192,12289,4097,8192,12291,0,0,6147,48143,12293,12296,0,8204,45056,8192,12295,0,48143,0,45069,0,4096,45061,8200,4097,8192,12288,12288,8200,46601,48143,46095,0,46087,48655,45059,0,47105,12303,48143,46087,0,0,12289,45061,4097,45071,12289,12291,12293,12288,8192,48143,45065,8200,12293,45065,0,0,48143,0,0,8192,45065,8192,46607,48655,12292,4096,12288,12288,48143,46607,0,0,8192,48135,46095,48653,12288,12301,8192,4096,40960,36865,12288,4096,0,48655,12296,8200,48655,12288,8192,45071,0],"11_8":[47133,47111,0,47104,8200,0,24824,65535,8192,4096,47124,0,0,65535,48671,0,63517,49408,65535,8216,0,48142,47110,12308,8208,0,65535,8216,48671,39938,8216,45056,47647,0,47133,6144,64542,65535,16384,0,8192,65055,46086,65055,8192,47120,47105,4096,65535,4096,65535,8192,61692,45086,0,48647,65535,65535,16384,40972,0,65055,28700,64543,48158,65055,47134,48158,4096,63006,6144,48152,32768,48911,39938,24576,0,6144,48663,45072,48134,45070,64543,65535,4096,24632,65535,65535,63237,63262,65535,0,0,45086,64543,12292,48132,39936,57592,48157,65311,65535,61552,6144,36864,0,46084,12288,36864,48141,57408,8192,0,47134,12292,0,12288,8220,65535,6144,0,32768,41984,65055,40988,8216,24604,48670,39936,4096,0,65055,65535,65535,48156,0,47112,4097,65535,62492,0,45058,0,0,6144,32768,48671,65535,12292,36864,0,38912,48135,39936,8192,65535,24600,8192,14350,8192,65055,46090,8216,0,47118,0,37888,48643,48159,65535,45056,12288,47104,45056,65534,63007,4096,4096,65311,0,65535,46084,38912,65052,8200,6144,0],"8_6":[0,4096,4096,45056,0,4096,4097,0,0,12289,0,0,4096,4096,4096,63491,0,45056,0,4096,45057,4096,0,4096,4096,4096,12289,4096,4096,4096,4096,4096,0,4097,12288,0,45057,12289,4096,0,0,45059,12289,45056,4096,47107,36864,4096,4096,45057,0,4096,14337,45059,4096,0,4096,0,4096,63491,4096,0,4096,4096,12289,47105,0,4096],"10_9":[0,0,0,4096,0,0,0,0,0,0,0,0],"-4_4":[8192,0,4096,0,0,0,0,12289,0,12288,0,0,0,4096,12288,8192,0,0,0,0,12288,0,12289,0,12288],"-6_4":[8192,12288,0,0,0,0,12297,4096,0,0,8192,4096,0,8192,0,0,0,0,12288,0,45065,4096,12288,0],"-9_4":[0,4096,45084,45068,36864,45855,0,45572,12289,61468,0,45581,45069,45084,12318,4096,4096,65311,0,45580,8208,12289,61454,12288,8192,0,0,0,4096,4096,0,61465,12298,8200,62239,45327,45056,0,45085,61967,45056,0,45056,0,0,0,0,61981,0,12296,0,64031,0,45056,0,0,0,65311,36865,36864,12300,12288,45071,8192],"-8_4":[0,12300,0,12301,12288,0,12301,12288,12292,8196,8192,0,45071,12300,8192,0,12303,0,0,0,12292,0,12303,12293,12292,12303,0,12288,0,12301,0,12303,0,12288,45071,0,0,8192,0,12301],"-7_4":[0,0,0,0,0,0,0,0,0,0],"7_5":[0,0,0,40960,0,14340,0,0,8192,4096,0,0,47112,0,0,12288,0,0,4096,4096,0,0,8192,8192,0,0,12288,8192,0,8192,0,8192,0,0,12288,0,8192,0,4096,4096,0,47112,0,8192,0,0,12288,0],"-2_3":[0,36865,8192,4096,4097,36865,0,0,45058,4097,12291,4096,12290,4096,4097,12289,4099,4097,4096,0,4096,4097,47107,4096,4096,0,4098,4096,4096,46083,0,4096,4096,4096,4096,0,4097,4097,4096,0,0,4096,4096,4096,4096,4096,4097,0,4096,4096,45057,36867,4096,4096,4096,36867,4096,40960,12289,45059,36865,4096,4096,4099,4096,4096,4096,4096,14337,4096,4096,4096,0,45059,45057,4097,36867,4096,48135,4096,4096,4096,36865,36865,45063,12289],"1_2":[0,4096,0,0,0,0,0,0],"0_3":[0,0,0,0,4097,45056,0,4096,0,0,0,4096,0,0,0,0,46080,4096,0,46085,0,0,4096,0,0,45056,45056,0,12288,4096,0,0,36864,4096,4096,4096,0,4096,0,0,0,0,45057,0,4096,4096,48133,4096,4096,0,45057,0],"1_-4":[0,12314,12288,4096,8192,64031,45064,0,0,12304,4096,4096,8192,12307,12288,0,0,4096,64095,28699,8192,0,61467,12288,4096,12288,4096,45571,64031,8208,64027,45059,64031,45075,8192,12288,12288,4096,12288,8192,64031,0,0,8192,64031,0,8208,4098,0,0,8192,64031,4096,0,12288,45074,0,12288],"-1_4":[12288,8192,0,36864,0,45576,8192,12296,8192,0,8192,0,32768,8192,0,0,32768,45576,0,0,40960,0,45064,0,40960,0,0,0,0,0,36864,0,0,0,0,8192,45064,40960,0,0,8192,45576,0,0,0,0,40960,32768,0,0,32768,0,32768,32768,8192,0,0,32768,0,45064,8192,0,40960,0,37376,45576,0,0,32768,32768,8192,41480,8192],"-6_-8":[4096,0,62078,65471,24576,0,65535,12290,63294,0,63710,0,37376,45598,45074,0,28688,12288,65535,65502,0,4096,45062,16384,4096,28766,0,0,0,65534,8216,65503,64222,8192,65535,65438,4098,28858,63614,47618,12290,61440,4096,4096,65470,28682,24576,12290,40960,8192,65534,61454,4096,0,20480,0,65535,28682,0,61454,0,8192,62142,0,61470,0],"-11_5":[0,0],"-2_-1":[0,0,0,0,0],"-16_9":[12312,6144,0,4096,0,47129,0,0,12289,0,8192,8192,0,6144,0,12288,8192,0,0,4096,4096,14336,4096,4096,8192,4096,0,4096,0,0,0,12296,12288,12288,0,8192,45067,0,0,47135,14337,8192,45066,0,8192,4096,8200,47118,4096,8192,8192,0,47105,8192,0,0,0,4096,0,8200,12288,12288,4096,0,4096,8192,8192,0,0,0,8192,4096,45056,0,0,8192,47112,0,12288,0,12288,45067,47135,0,8192,4096,6145,0,4097,0,0,8192,8192,0,0,4096,4096,8192,0,4096,8192,0,12299,0,4096,8216,12289,36864,0,8192,47110,4096,0,12288,12288,0,6147,0,4096,4096],"-7_5":[0,0,0,8192,0,12288,12288,12288,8192,0,12292,0,12288,8192,12288,0,8192,0,0,8192,0,12288,0,0,0,4096,0,0,0,8192,12288,8192,0,8192,0,0,8192,4096,0,4096,0,12288,0,12288,0,0,0,0,0,8192,4096,4096,0,0,12288,0,0,0,8192,0,0,0,12292,4096,12288,8192,8192,0,0,8192,12288,4096,12288,4096,0,0,0,8192,0,8196,8192,0,12288,4096],"-9_0":[12288,45056,0,0,62526,0,45058,0,8192,8192,0,61470,8192,46082,0,8192,8192,8192,0,0,45056,0,45056,40960,45070,0,0,0,32768,36864,37888,45056,0,0,0,45066,0,0,0,8192,0,12288,0,45056,0,40960,45056,0,0,0,4096,8192,63006,45056,0,8192,45064,0,8192,0,8192,12288,8192,36864,0,0,0,0,4096,12288,0,8192,0,0,36864],"-17_8":[0,0,58136,48130,47112,0,8216,12288,12304,64542,0,8192,40968,0,8192,0,48158,8192,8208,40984,8192,8216,48143,40976,8192,0,63000,8216,0,8192,8208,8192,40960,45072,47128,40984,45056,8216,46602,0,63512,8200,46096,8192,12288,0,4096,8192,65054,48154,0,45056,0,0,0,8208,65310,46104,65471,65055,65310,65439,46080,46080,8192,0,0,0,62748,40960,65310,12288,28734,40984,14338,62490,8216,8192,8208,12288,0,12312,8192,8208,42008,8216,47134,48154,12296,8208,0,40976,0,40960,40988,8192,8216,45056,12288,12312,8216,12304,45072,48648,8200,8192,8192,65310,8192,46104,41992,0,65342,8192,65050,65438,65471,40984,0,45080,48138,0,0,47128,61470,47128,8192,36864,8192,57368,8216,45080,12288,0,45080,8192,0,57368,8192,4096,8192,47128,48664,12296,32768,8200,32768,58172,57360,65306,46088,0,8192,45080,48136,0,45072,0,0,65306,8216,61468,0,8216,48128,0,8192,32768,8192,12288,8192],"-1_-5":[0,12288,0,4096,4096,0,4096,4096,4096,0,4096,4096,12288,0,0,4096,0,0,0,0,0,0,0,0,4096,4096,4096,4096,4096,0,0,0,0,0,4096,0,0,0,4096,4096,0,0,0,12288,0,0,0,0,0,12288,0],"-15_8":[8200,0,57880,40984,32768,8192,0,32768,8208,24592,0,32768,8208,8208,8192,0,0,40960,0,0,0,32768,0,0,41240,8192,0,0,40984,41216,45064,12288,8200,12288,0,8192,8192,0,40960,8192,0,0,33024,0,0,40960,33280,0,33024,40960,58136,8208,0],"4_7":[0,0,0,0,0,0,0,4096,4096,0,0,0,0,0,36864,0,0,0,0],"-16_7":[48136,65311,36864,0,45056,8192,4096,45056,64799,48158,0,0,12288,0,47104,8192,0,8192,6145,65439,8208,0,48135,0,36864,0,4096,48662,4096,4096,36864,36864,8192,65311,0,8192,48666,0,65439,0,65311,0,0,0,40960,40450,4096,0,0,4096,8192,65471,4096,8192,45056,48911,65311,45056,47104,48386,0,65439,37376,48647,36864,45056,0,0,65311,47622,65311,0,46607,0,48671,4096,65471,8216,0,0,0,12290,8192,8208,65311,0,8220,45056,45056,45058,48671,0,45056,4096,45056,40968,45568,62211,48135,0,36864,45312,36864,48134,8192,65311,65311,8192,47115,36864,37888,45326,0,48135,65471,0,65311,0,48131,14339,8192,0,0,62238,0,0,4096,0,65439,0,0,4096,8192,47107,0,0,48131,8192,62360,0,0,8208,32768,14336,0,45056,0,48653,0,0,65311,62236,49408,48143,48135,0,46080,8192,45056,45824,48647,65311,65438,45312,47105,8192,0,6147,45056,0,0,40960],"-4_9":[4096,4096,0,0,4096,0,0,0,0,0,0,0,0,4096,0,0],"6_0":[46604,46080,46092,12296,8196,8192,40960,8192,48158,40988,32768,8200,48140,8192,14340,45068,41992,46088,42508,0,46108,46088,46080,40968,8200,45064,8192,48158,0,8192,8192,46088,48136,12288,46092,46088,0,45068,48670,48652,12296,48668,48671,48640,46088,8200,8192,41992,45064,48142,0,4096,8200,8192,48142,12316,41992,41984,0,0,8200,46092,41992,8200,0,8192,46092,45064,12288,41992,8220,46080,40968,48648,4096,46088,0,41996,46088,32768,48670,46092,0,8200,41992,48156,47104,0,40960,46088,33792,0,8192,8192,32768,48668,0,8192,8200,0,42508,0,8200,0,46600,0,0,45056,8192,0,42520,0,48140,32768,32768,8192,46092,42508,48136,32768,48136,8192],"-3_-1":[8192,0,0,8192,8196,8192,0,0,8192,12288,61444,8192,0,45056,0,0,8196,8192,45060,0,0,12288,8200,8192,0,0,0,0,0,0,0,0,0,8192,45060,0,8192,32768,0,0,0,0,0,0,8196,8192,0,0,0],"-1_7":[12300,62078,65055,65055,0,45082,48159,0,65151,65087,65087,14348,48158,8192,12316,47134,65055,8220,65055,8220,61500,12300,24600,8192,24632,48143,8192,63516,61976,65087,8220,45070,0,63548,48159,48159,48159,65087,63004,64540,14348,8216,0,0,8200,0,45084,8216,0,8192,8192,45068,63518,48135,8192,57912,0,0,61468,4096,65055,12300,8204,45084,48143,46108,45084,28700,65087,8192,48158,65087,65151,8216,62012,8220,40976,45576,8208,24600,48159,12316,14352,14351,57916,63007,40988,64543,8192,24604,48143,24632,12316,8204,48158,46087,12316,24600,61980,28732,12312,45086,24600,48159,24632,8192,8216,8192,46092,0,8192,12296,8192,41500,45596,8200,12316,14346,8220,8216,24636,12300,0,48671,14349,8192,40988,8192,8192,8192,48671,8220,8204,65080,12304,8192,63004,65087,8192,8200,8192,57880,64542,48143,14343,65087,48159,46110,4096,64543,48159,28700,64543,8216,45084,48652,33280,8220,8204,57372,8192,46108,8216,8216,42012,45084,8216,8200,65054,8208,8220,45060,28700,8216,65087,48158,40988,65087,65087,65087,8192,0,8216,57916,62000,65087,58940,45598,0,14366,48133,12316,47631,12300,8192,8192,12300,8220,65055,8216,0,63036,45068,48158,47134,62046,48159,8200,48159,48159],"9_9":[0,0],"9_13":[0],"0_7":[8220,0,0,8192,12316,8192,0,8200,8220,0,8192,8200,8192,8192,8204,8192,0,0,0,8192,8192,0,8192,8200,0,8200,8220,0,0,0,0,8192,8196,8200,8200,8200,8192,8200,8200,0,8192,8192,0,8204,8200,8192,8192,0,0,8192,8192,12300,12300,0,0,8192,0,8200,8220,8192,8200,8200,8192,8220,0,8192,8192,0,8220,12296,8192,8192,12300,0,8200,8192,8192,0,0,8192,8200],"8_1":[0],"-10_0":[4096,45571,32768,32768,45568,4098,45569,61952,45578,65283,32768,0,0,0,0,63359,37377,33280,0,36864,37376,0,8192,37376,0,45568,0,64010,65311,8192,0,49152,61954,61959,0,0,0,0,36864,32768,33280,37377,37379,37377,45058,0,0,0,64267,0,53760,12288,45056,0,45056,0,0,0,0,0,0,0,62043,36864,37378,0,8192,45060,65407,65343,37376,32768,45568,0,0,64042,39427,4096,32768,0,37632,0,0,61992,45571,0],"-2_2":[0,0,0,0,0,0,0,12290,4096,0,0,0,0,0,0,12288,12290,0],"-15_10":[8192,8192,8192,8192,4096,8192,12288,0,0,0,4096,8216,0,12288,8208,0,8208,8208],"5_-5":[0,8192,4098,12290,0,0,0,4098,0,4098,4098,4098,4096,4098,4096,4096,12290,0,0,4096,0,4098,4096,4096,0,0,4096,0,4098,4099,4098,4096,4098,0,4096,0,0,4096,4096,14339,12288,4096,0,4098,12290,12290,0,4098,4096,0,4096,4098,0,4096],"3_-9":[0,32768,0,0,0,0,0,0,0,32768,0,0,0,0,0,0,0,0,0,0,32768],"9_1":[4098,62522,0,0,0,12304,12298,36864,12290,0,8192,0,45066,8192,45056,8192,0,8192,8192,28698,8200,0,12288,0,46106,28734,62526,45058,8192,12314,62494,0,0,8192,8208,46082,8216,0,4098,12288,24576,45058,0,46106,8192,0,0,0,4096,0,46098,46090,0,8192,8192,40960,62490,0,0,0,8192,12288,8192,8192,0,62478,0,0,45064,45056,0,0],"-2_9":[0,0,0,0,0,0],"7_2":[32768,32768,0,0,32768],"-8_2":[0,0,0,0,0],"7_1":[6144,4096,4096,4096,0],"13_12":[0,12292,8192,62524,48670,0,65054,8192,42000,48156,42012,65087,64540,8192,8192,46092,46108,46092,48158,42012,45084,62492,8192,62492,8216,8192,48158,45084,8192,46104,46108,58940,8192,48156,8220,48158,46108,8196,61500,65084,62524,41996,8192,8192,24600,8192,41984,8204,0,8192,42012,42012,41992,46108,32768,8196,8192,46084,65054,46084,8204,8192,62492,0,46108,8220,64574,65086,0,0,0,41996,46092,65087,8208,8192,32768,41992,42504,40984,24632,0,62524,42012,8204,46108,8192,42012,40984,42008,40988,8216,8192,48142,8216,42012,42012,0,41984,24632,41992,24636,58428,8192,24600,42012,24624,0,46092,8216,8192,41996,40960,8220,0,46108,8192,40968,0,46108,65086,40988,46108,8192,57404,8200,46092,40972,48670,48670,8200,0,8200,0,0,40960,0,42012,8200,32768,41984,40988,40972,62524,62524,8192,0,42012,24600,8196,12294,62492,8196,0,48670,8192,48156,46108,65086,8192,41984,46092,8216,42012,40984,8192,62492,8196,8192,41992,46108,57372,8192,0,8192,41984,46080,8192,24632,46108,48670,63036,65054,65086,46108,65087,46092,8200,40968,57916,58384,65086,57400,40960,41988,8192,46080,8192,0,8220,46108,8192,46100,40972,8192,48158,0,0,8192,48156,8216,45084,64540,8192,48156,8204,48670,48156,8192,65086,65054,8192],"-5_-2":[4096,8192,0,12288,0,0,0],"-9_-1":[0,0,0,0],"-18_7":[8216,8192,8200,8192,8192,0,8192,8192,8192,8192,8200,0,8208,40984,8192,8192,8192,8192,8192,0,8192,8192,8216,40984,8216,8216,8192,0,8192,8192,8192,8192,8192,8192,8200,8192,8192,0,8216,40984,0,8192,8200,40984,8192,8192,40960,8192,8192,40984,8200,8200,0,8192,8200,8192,0,8208,0,0,0,8192,8192,8216,8192,8216,8200,8192,40984,0,8192,8192,0,0,8200,8192],"0_-6":[4096,0,16384,28678,8192,0,0,0,12290,0,8192,24576,0,0,0,12288,24576,28672,0,0,0,0,12290,28674,0,0,0,16384,0,0,28676],"-7_-2":[0,0,0,0],"12_10":[0,8192,8200,0,8192,0,0,0,47132,0,0,8200,0,0,0,8192,0,0,0,8192,8192,8192,8204,8192,8192,8192,0,8192,8192,0,0,8192,8192,40968,8192,8192,12288,8192,8192,0,45068,0,12288,0,8192],"7_0":[0,32768,0,8192,8192,0,8192,0,0,45056,33792,0,0,0,0,8192,8192,0,37890,0,0,0,8192,0,0],"6_-4":[0],"8_0":[0,8192,0,8200,32768,40972,8192,0,0,0,0,8192,0,8192,0,0,8192,0,0,41984,8192,0,0,41984,8192,8192,0,0,0,0,8192,32768,0,46092,8192,8192,0,0,8192,0,0,0,8192,0,0,0,0,33792],"5_0":[40960,0,0,0,12288,4096,0,0,45056,32768,33792,0,12288,0,33792,46592,32768,0,0,0,0,8192,0,0,0,0,0,0,0,0,33792,0,0,0,0,8192,0,0,0,0,0,0,32768,0,32768,32768,0,0,0],"5_-3":[0,4096,0,0,4096,0,0,0,0,0,4096,4096,0,0,0,4096,0,61440,0,0,4096,61440,0,4096,0,0],"-10_5":[0],"0_5":[0,0,0,0,0,12288,0,0,0,0,0,0,0,0,0,4096,0,0,4096,0,0],"-10_1":[0,0],"7_3":[33792,0,33792,32768,32768,0,0,33792,33792,32768,0,33792,0,0,32768,32768,0,33792,33792],"9_14":[0,0,0,0,0,0,0],"2_-2":[0],"-3_-7":[0,0,12288,0,0,0,4098,0,0,61442,12290,0,12290,0,0,0,0,0,0,4096,0,12290,12288,0,0,4098,8192,0],"7_8":[0,0,0,0,0,0,0,0],"-17_7":[58112,0,0,0,40960,0,32768,61724,0,32768,0,0,0,0,32768,4096,61704,33024,0,0,36864,32768,0,41216,8192,0,41728,62208,0,8192,40960,32768,0,64284,0,0,57600,64256,0,38912,41728,62208,32768,32768,0,45824,32768,62208,0,41216,0,62236,8192,0,32768,0,41728,8192,32768,45056,0,0,0,32768,0,33536,4096,0,0,32768,33536,0,40960,62208,0,0,53504,37120,62232,63744,32768,0,0,0,41216,4096,0,41216,0,0,0,58112,32768,0,37120,0,0,32768,58112,49408,45312,0,0,32768,0,32768,32768,55552,33024,8192,0,0],"11_10":[0,0,0],"7_9":[0,0,0,0],"-16_11":[0,12288,0,8192],"-4_1":[0,0,0,0,0,0],"-3_1":[12288,0,0,8192,12288,12318,45070,0,0,28702,4096,8192,8192,0,12302,8192,0,12288,0,0,0,0,12288,12295,0,12288,0,4096,0,12290,0,0,8192,0,12288,8192,8192,0,8192,12298,0,4096,12290,0,0,0,0,0,0,8192,8192,0,8192,4099],"14_9":[0,0,0,0,0,36864,4096,36864,4096,4096,37888,0,4096,0,0,0,4096,0,36864,0,36864,0,0,0,0,0,32768,0,4096,48130,0,0,0,32768,37888,0,37888,4096,4096,4096,37888,4096,0,4096],"1_-10":[0,4096,0,4097,0,45060,0,4096,4097,4096,0,0,12288,12288,8192,0,12292,0,12288,4096,0,0,0,0,4096,12289,0,0,8192,0,0,0,4096,0,12288,4096,0,0,0,0,46081,0,4096,8192,0,0,4096,0,0,0,0,0,0,0,0,12288,4097],"4_1":[8192,0,0,0,0,0,45056,46080,0,0,8192,12288,0,8192,32768],"-15_7":[41496,12296,40968,0,8192,45576,0,12296,8192,8200,8200,8192,8200,12288,32768,0,8200,8200,0,8200,45568,8192,12304,40968,8200,8192,8192,40960,8192,32768,0,0,0,33280,40960,40968,0,8192,8192,8192,8200,45580,8192,45596,45576,0,41496,41480,37376,8192,0,41480,0,41756,0,8192,8200,40968,4096,8200,8200,8192,40968,8192,8216,0,40968,8200,0,0,8192,8192,0,8192,8192,41480,0,0,40984,45080,8192,41480,40960,45580,45852,8200,40968,8192,0,0,40968,41500,0,0,8192,0,8200,8192,32768,8192,0,8200,8192,0,0,45568,8200,8192,45596,32768,40968,41500,32768,47640,8200,8200,8200,45592,40960,0,45576,40968,8208,0,0,0],"5_9":[0,0,0,0,0,0,0,32768,16416,0,0,32768,0,0,0,0,16416,61440,0,45056,0,32768,0,0,0,49152,0,0,0,0,0,0,0,0,0,0,0,0,32768,0,0,16384,16384,0,0,32768,0,0,0,0,0,16416,0,0,0,32768,0,0,0],"8_3":[33792],"9_15":[8196,8196,8196,8196,8192,8196,8196,8196,8196,8192,0,8196,8196,8196,0],"5_4":[0,0,0,45056,36864,0,12288,4096,0,0,12288,0,0,0,4096,47110,12288,0,0,8192,0,0,0,8192,0,0,0,0,0,45056,4096,0,0,12288,12288,4096,8192,12288,0,0,45056,0,0,0,45058,12288,8196,4096,0,45062,0,4096,45056,0,8192,45056,0],"-4_5":[0,0,0],"7_-6":[0,0,0,4096,4096,0],"9_6":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"5_5":[0,0,0,0,36864,32768,0,0,32768,0,0,0,0,0,32768,0,0,0,0,0,36864,0,0,32768],"-5_3":[0,0,0,0,0,0,0,0],"15_11":[4096,0,12288,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4096,4096,4096,12288,0,4096,12288,0,0,0,0,0,0,0,4096],"5_6":[0,0,0,0,4096,0,0,0,0,0,0,0,0,0,0,0,0,0,0,36864,0,0,0],"-3_-6":[0,0,0,0,0,0,0,0,0,0,0,4096,0],"-1_-6":[0,0,0,0,0,0,0,0,4096],"1_-3":[8192,0,12289,4096,12288,0,4096,0,0,12289,0,12288,0,12289,12289,12289,4096,4096,12289,0,0,12289,12289,0,12289,0,4096],"-5_2":[0,36865,12288,36865,40451,4096,4096,48643,0,4096,37379,0,4096,0,12291,38913,37377,37377,36865,40449,0,12289,36864,4096,36864,0,65027,37888,4096,37377,0,4096,38913,65027,4096,0,4096,0,4096,36864,37376,0,36865,4096,4096,32768,37377,0,4096,4096,4096,48643,40449,0,0,36864,46595,36865,0,53761,45059,40449,40449,0,36864,39425,37377,4096,36864,45571,36864,48641,39936,36864,37377,0,33280,48643,48641,4096,4096,36864,0,40449,0,65287,36865,37377,0,40449,36865,0,48641,0,4097,36864],"0_4":[0,0,0,4096,0,0,0,0,0,4096,0,4096,4096,0,0,0,0,4096,4096,0,0,4096,0,0,4096,0,0,0,0,4096,4096,0,4096,4096],"-1_3":[0,0,0,0,0],"-2_-6":[8192,28730,4096,28706,0,61458,0,28694,0,16384,0,0,0,61554,61526,8192,8192,0,0,61474,8192,24592,28674,8192,28706,12290,0,0,28722,0,8192,0,8192,61494,8192,12290,0,61554,0,4096,24576,0,0,28688,4096],"12_12":[0,58428,0,0,8192,0,8192,62524,0,8192,0,8192,8192,8208,0,61500,0,0,8192,46092,0,8208,0,8216,0,8200,8192,40972,8192,0,8192,8192,8192,8196,12316,0,0,8192,8192,42000,4096,12312,8192,0,8192,12304,8192,8192,8200,0,24624,40972,8216,8192,8192,8192,0,46080,0,0,8192,0,0,41988,8192,8196,0,0,46080,0,8200,12300,8200,0,0,0,0,0,12288,65052,0,61468,8192,0,8200,32768,41984,8192,8196,0,40960,8192,24632,45084,8192,0,46080,8192,0,8192,12292,40960,8192,0,8192,46084,8192,0,8192,57364,46084,14340,0,8192,8192],"-3_5":[0,0,0,0,0],"13_10":[0,0,0,0,0,0,0,0,8192,8192,0,0,0,0,0,0],"-10_4":[49152,0,0,0,32768,0,32768,0,32768,32768,49152],"12_9":[8192,8192,0,40960,45056,57344,4096,61982,45056,0,57356,40960,8192,32768,12288,0,40960,8192,12288,45056,8192,0,0,0,8192,0,0,45056,61460,8192,0,0,12288,0,0,61972,32768,8192,0,45056,0],"-1_2":[0,36864,0,0,4096,0,36864,0,0,0,0,0,36865,0,0,36864,32768,36864,0,0,32768,0,0,32768,0,0,0,0,0,0,36864,0,37377,0,0,0,36864],"3_1":[0,0],"-6_3":[0,4096,0,0,8192,0,0,0,0,36864,0,0,0,0,4096,0,0,0,0,0,0,4096,45057,0,0,0],"-15_9":[8192,0,0,0,8192,0,0,8192,8192,0,0,8192,8192,8192,0,8192,0,0,8200,0,8192,0,0,0,0,0,8192,0,0],"-18_8":[8192,0,0,40960,0,0,0,0,0,0,8192,0,0,0,0,40960,40968,0,8192,40960,0,8192,8192,8192,0,0,8192,8192,0,0,0,8192,8192,8192,0,32768,45568,0,0,8192,0,0,0,0,8192,0,8192,8192,0,0,0,0,8192,0,0,0],"5_3":[0,0,0],"-5_-9":[4096,55810,45056,61454,65327,45056,36864,64001,65535,4098,0,47623,65295,4098,4096,0,8192,4096,65487,0,40451,0,0,63498,12290,0,4096,0,4096,4096,45058,65283,38915,65519,37888,38913,65319,0,63491,40449,65295,0,4096,4096,4096,4096,4098,0,48655,8192,4098,0,12294,0,0,4098,0,4096,0,4096,4096,40451,4098,48131,12294,65199,8192,65535,65535,4098,0,65471,36866,0,65215,61966,65535,65423,4096,0,56195,48643,4096,0,4098,4096,65407,0,36864,37888,45058,38915,53249,0,55809,0,4098,0,22531,4098,64514,65535,65455,0,6144,0,61442,0,53248,4096,39937,65535,64518,65035,37378,40449,12288,4096,4096,0,65471,38915,4098,53248,0],"-8_-2":[0,0,0,0,12288,12288,0,0,8192,0,0,0,0,0,8192,0,8192,0,12296,0,0,0,0,0,0,0,0,0,12296,12288,0,0,12290,0,0,0,8192,12288,0,0,8192,4096],"5_7":[0,0,0,8192,0,0,4097,4096,0,0,0,0,0,0,0,0,45057,0,0,0,0,12289,0,0,0],"-4_-7":[0,0,4096,0,0,0,4096,0,0,0,0,4096,0,0,0,0,0,0,0,0,0,4096,0],"11_11":[0,0,0,0,0,0,8192,0,0,0,0,0,12288,0,0,8192,0,0,4096,0,0,0,0,0,12288,0,0,0,0,0,0,0,12288,0,8192,0,0,12288,0,0,4096,0,0,0,0],"-4_-9":[0,12288,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"15_10":[0,4096,8192,12288,12288,0,8192,0,12288,0,12288,0,0,0,0,0,0,0,0,12288,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,12288,0,0,0,45064,8192,0,0,0,4096,8192,0,0,0,0,12292,0,0,0,32768,4096,4096,0,0,0,4096,0],"-3_-8":[0],"-4_-8":[0,8192,0,0,8192,8192,0,12288,0,61452,61444,8192,0,8192,0,28684,0,0,8192,8192,0,0,61440,8196,4096,12288,61444,8192,0,0,40960,8192,0,0,45056,0,40960,0,0,45056,4096,0,12288,4096,0,0,12288,8192,0,28684,0,45056,8192,8192,8192,8192,12288,57344,8192,28676,0,8192,0,0,0,12288,8192,45060,8192,4096,0,0,8192,0,12292,0,8192],"-4_-2":[0,0,12288,12288,0,0,0,45056,32768,12288,0,0,32768,0,0,0,0,0,45056,0,0,36864,32768,4096],"17_12":[0,6144,4096,14337,12312,14351,14336,12288,14343,12312,0,4096,4096,0,0,8192,36864,0,12292,12296,0,0,47119,4097,12312,12288,0,0,8192,0,0,4096,8192,12290,8192,48159,45060,12288,12288,12288,36864,0,0,14336,0,12288,12288,12288,12289,4096,4096,8192,0,0,12288,0,14336,12293,0,32768,0,14337,4096,4096,12288,14337],"-5_-10":[4096,12300,12312,61458,4096,4096,61458,4096,0,0,4096,0,4096,0,0,0,0,12288,4096,4096,28690,28674,4096,4098,0,8192,0,4096,0,0,0,4098,8192,0,61442,8192,8192,0,4098,12306,12290,12288,4096,4098,0,61466,0,12290,0,0,0,0,61498,12290,12290,24576,0,4096,62495,28672,4096,0,8192,0,28688,4096,0],"13_9":[0,0,0,0,12288,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"17_11":[0,8192,0,8192,0,4096,0,4096,0,0,4096,0,8192,0,0,0,0,0,0,0,8196,0,0,4096,0],"-6_-9":[0,32768,32768,0,0,0,0,0,0,0,0,0,0,32768,32768,0,0,36864,0,0,0],"8_5":[0],"-5_-7":[0,0,0,4096,4096,0,4098,0,0,0,0,0,0,4098,0,0,0,0,0,0,0,0,0,0,0,12290,0,0,0,4098,0,0],"-5_4":[8200,12289,12288,0,8192,0,0,45056,0,0,0,45065,45057,0,12289,0,0,4096,0,12289,45056,0,0,12288,0,0,40960,45056,0,0,45057,45057,8192,4096,0,47625,0,45065,0,45057,0],"-2_7":[8216,8216,8200,8220,8192,8192,8192,0,8192,8200,8192,8192,12292,8192,8216,8200,8200,8200,8192,8200,8200,0,8200,8216,0,0,8192,8192,8192,0,0,8192,0,8192,8216,8192,8220,8220,8192,8200,0,8200,8192,8200,8192,8192,0,8192,8216,8192,8192,8216,8204,8200,8200,8208,0,8200,8192,0,8216,8200,8200,0,8192,8192,8200,8192,8192,8200,8200,8200,8200,8220,8192,8200,0,8192,0,8192,8200,8204,0,8192,8216,0,8216,8200,8216,0,8192,0,8200,8200,8192,0,8192,8200,0,8200,0],"-1_-1":[0,0],"0_-9":[0,0,0,0],"10_10":[0,0,0,0,0,0,0,0,0],"-11_2":[4097,0,4097,0,4097,0,4097,4097,0,0,0,4097,0],"4_6":[0,4096,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2_5":[8192,12288,4096,4096,12288,0,12288,0,4096,4096,4096,0,45059,0,12290,8192,0,12288,0,0,0,0,0,12288,12288,4096,0,0,12291,4096,0,8192,4096,4096,0,4096,12290,0,0,45067,0,4096,12289,0,0,0,45059,0,0,4097,0,12289,4096],"3_6":[0,0,0,0,0,0,0,0,0,0,0],"8_9":[0,0,0,16384,0,0,0,0,0,0,0,0,0,0,0,0,0],"-1_-2":[0,0,0,0,0,0,0,0,0,0,0,0],"-1_5":[0,0,0,12289,0,0,0,0,0,0,0,4096,12288,0],"4_-4":[0,0],"-5_-11":[0,0,16384,0,0,0,0,0,0,0,61440,0],"-15_11":[0,0],"3_-8":[0,0,0,0,0,0,0,0,6144],"8_7":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"-7_2":[0,0,0,0,0],"-2_4":[0,8192,0,0,8192,0,8192,0,0,0,12296,0,0,0,0,0,8192,0,8192,0,0,0,0,0,8192,0,8192,0,0,8192,0],"6_2":[0,0,0,0],"2_9":[8192,8192,8192,8192,8192,8200,8192],"0_-3":[0,0,0,0,0,0,0,0,0],"-6_2":[0,0,0,0,0,0,0,0,0],"17_7":[0,0,0,4096,12292,0,0,0,8196,8196,0,0,0,8196,0,0,8196,0,0,0,4096,0,0,0,0,0,0,0,0,8196,0,0,0,0,0,8192,0],"13_15":[0,0,0,0,0,0,0],"-8_5":[0,0,0,0,0],"-2_-7":[0,0,0,0],"-2_-5":[0,16416,0,16416,0,16416,16384,16416,0,0,16416,0,16416,16416,0,0,16384,0],"1_-16":[8196,8196],"5_2":[0,0,0,0],"7_7":[0],"1_1":[0,0,0,0,0,0,8192,0],"6_1":[0]},byName=new Map(d.birds.map(x=>[x.name,x]))
+const radius=$('radius'),out=$('out'),info=$('point'),season=$('season')
+months.forEach((n,i)=>season.add(new Option(n,i)))
+const grid=L.layerGroup().addTo(map),labels=L.layerGroup().addTo(map)
+const cells=Object.entries(periods).map(([key,bits])=>{
+ const [i,j]=key.split('_').map(Number),x=i*25000,y=j*25000
+ return {key,bits,x,y,ring:[[0,0],[1,0],[1,1],[0,1]].map(([a,b])=>proj4(HABITAT_CRS,'EPSG:4326',[x+a*25000,y+b*25000]).reverse())}
+})
+let data,local=[],enabled=true
+function overview(){map.fitBounds([[21.8,87.9],[29.6,97.5]],{padding:[6,6]})}
+function placeLabels(){
+ labels.clearLayers()
+ for(const o of [...$('place').options].slice(1)){
+ if(map.getZoom()<7&&!['Tezpur','Gangtok','Aizawl','Imphal'].includes(o.text))continue
+ L.circleMarker(o.value.split(',').map(Number),{radius:3,weight:1,color:'white',fillColor:'#143e34',fillOpacity:1,interactive:false}).bindTooltip(o.text,{permanent:true,className:'placeLabel',direction:'right',offset:[0,0]}).addTo(labels)
+ }}
+map.on('zoomend',placeLabels)
+function localList(){
+ const list=$('localBirds'),q=fold($('findLocal').value);list.replaceChildren()
+ for(const x of local){
+ if(!matchesBird(x,q))continue
+ const btn=el('button',x.name);btn.append(el('em',x.sci));btn.setAttribute('aria-pressed',String(x===b))
+ btn.onclick=()=>{$('filter').value='all';$('q').value=x.name;$('panel').hidden=false;$('results').hidden=true;show(x);$('explore').scrollIntoView()}
+ list.append(btn)
+ }
+ if(!list.children.length)list.append(el('p',q?'No matching names in this list.':'No qualifying records for this area and period.'))
+}
+function draw(){
+ $('focusBird').textContent=b.name;$('latin').textContent=b.sci
+ if(!data||!circle)return
+ const pt=circle.getLatLng(),[cx,cy]=proj4('EPSG:4326',HABITAT_CRS,[pt.lng,pt.lat]),r=+radius.value*1000
+ const found=new Set(),i=+season.value
+ let squares=0,total=0,possible=0
+ grid.clearLayers()
+ for(const c of cells){
+ const hit=Math.hypot(Math.max(c.x-cx,0,cx-c.x-25000),Math.max(c.y-cy,0,cy-c.y-25000))<=r
+ const names=data[c.key]
+ const ok=j=>i<0||!!(c.bits[j]&(1<<i))
+ const j=names.indexOf(b.name),shown=j>=0&&ok(j)
+ if(j>=0)possible++
+ if(shown)total++
+ if(hit){squares++;names.forEach((n,k)=>{if(ok(k))found.add(n)})}
+ if(hit||shown)L.polygon(c.ring,{interactive:false,weight:hit?3:1.4,color:hit?'#042635':'#522099',dashArray:hit?'6 4':null,fillColor:'#8333de',fillOpacity:shown?.52:0}).addTo(grid)
+ }
+ circle.bringToFront()
+ local=[...found].sort().map(n=>byName.get(n))
+ $('mapnote').textContent=possible?total+' qualifying squares across the region · '+season.selectedOptions[0].text:'No public grid for this bird. See its regional profile.'
+ $('nearTitle').textContent=local.length+' species nearby'
+ $('nearNote').textContent=pt.lat.toFixed(3)+'° N · '+pt.lng.toFixed(3)+'° E · '+squares+' published squares touch the '+radius.value+' km circle. Reports may lie outside it. '+season.selectedOptions[0].text+' · all years.'
+ localList()
+}
+$('findLocal').oninput=localList;season.onchange=draw
+$('region').onclick=overview
+$('layer').onclick=()=>{enabled=!enabled;tiles.setOpacity(enabled?1:0);$('layer').textContent=enabled?'Habitat on':'Habitat off';$('layer').setAttribute('aria-pressed',String(enabled))}
+$('place').onchange=()=>{if(!$('place').value)return;const pt=L.latLng(...$('place').value.split(',').map(Number));map.setView(pt,9);select(pt)}
+map.on('click',e=>{$('place').value='';select(e.latlng)})
+radius.onchange=()=>select(circle.getLatLng())
+window.redrawAtlas=draw
+overview();placeLabels();select(L.latLng(26.63,92.8))
+fetch('local.json').then(r=>r.json()).then(g=>{
+ if(!cells.every(c=>g[c.key]?.length===c.bits.length&&g[c.key].every(x=>byName.has(x))))throw Error('grid')
+ data=g;draw()
+}).catch(()=>{$('nearTitle').textContent='Checklist unavailable. Reload to retry.'})
+for(const path of d.paths){
+ for(const ring of path.split('Z').filter(Boolean)){
+ const pts=ring.slice(1).split('L').map(pair=>{
+ const [u,v]=pair.split(',').map(Number)
+ return proj4(HABITAT_CRS,'EPSG:4326',[-443734.393493+1000*u,444146.333288-1000*v]).reverse()
+ })
+ L.polygon(pts,{interactive:false,fill:false,weight:1,color:'#163932',opacity:.6}).addTo(map).bringToBack()
+ }}
+$('locate').onclick=()=>{
+ const pair=$('coords').value.trim().split(/[, ]+/).map(Number)
+ if(pair.length!==2||!Number.isFinite(pair[0]+pair[1])||pair[0]<21||pair[0]>30||pair[1]<87||pair[1]>98){$('locMsg').textContent='Enter latitude 21–30 and longitude 87–98 in decimal degrees.';return}
+ $('locMsg').textContent='';$('place').value=''
+ const pt=L.latLng(...pair);map.setView(pt,9);select(pt);$('atlas').scrollIntoView({block:'center'})
+}
+fetch('tiles.json').then(r=>r.json()).then(keys=>{
+const valid=new Set(keys),url=tiles.getTileUrl.bind(tiles)
+tiles.getTileUrl=c=>valid.has(url(c))?url(c):L.Util.emptyImageUrl
+tiles.addTo(map)
+}).catch(()=>{$('layer').textContent='Tiles unavailable'})
+$('habLink').onclick=()=>{$('terrain').open=true}
+})()
 </script></html>
