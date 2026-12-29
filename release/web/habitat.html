@@ -1,0 +1,305 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'">
+<title>Habitat map · Pokkhi EcoExplorer</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<style>
+.habitat-chart-wrap{display:grid;grid-template-columns:minmax(112px,.75fr) minmax(0,1.5fr);align-items:center;gap:14px;margin:12px 0 6px}
+.habitat-pie{width:min(100%,190px);aspect-ratio:1;border-radius:50%;border:1px solid #fff;box-shadow:0 2px 9px #193b2a18;justify-self:center}
+.habitat-legend{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}
+.habitat-legend li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid #edf1ee;font-size:10px;line-height:1.35}
+.habitat-legend li b{font-variant-numeric:tabular-nums;color:#315744}
+.legend-swatch{width:9px;height:9px;border-radius:2px}
+
+body{background:#f4f4ec;color:#133c34;font:16px/1.5 system-ui;margin:2% auto;padding:0 4%;max-width:1180px}a{color:#136356}h1{margin:.4em 0}#map{height:47vh;background:#dfe9e5;border-radius:16px}
+select,button{padding:10px;border-radius:10px;border:1px solid #aac2bc;font:inherit}button{background:#145548;color:white}
+#out{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:14px}.habitat-source{background:white;border-radius:16px;padding:16px;min-width:0}.habitat-hero span{display:block}.habitat-legend{padding:0}footer{margin:24px 0;font-size:14px}
+</style>
+<a href="index.html">← Pokkhi EcoExplorer · Birds</a>
+<h1>Habitat of Northeast India</h1>
+<p>Tap the map to explore 2022 land cover and wetlands. Colours show dominant land cover with wetland classes given priority. Blank areas have no mapped class.</p>
+<div id="map"></div>
+<p><label>Radius <select id="radius"><option>1</option><option selected>5</option><option>10</option><option>25</option></select> km</label> <button id="home">Reset to Tezpur</button></p>
+<p id="status" aria-live="polite"></p><section style="padding:16px;background:#fff;border-radius:16px;margin-bottom:16px"><h2 style="margin:0">Birds in the selected grid square</h2>
+<p>Blue outline · Fixed 25 × 25 km square. Changing the habitat radius leaves this list unchanged. All years combined.</p>
+<details><summary id="summary">Loading regional summaries…</summary>
+<p>Only species with at least 1,000 regional records, 30 reports here and 10 distinct coordinate pairs rounded to 0.01° here qualify. Additional conservation exclusions apply. Uneven survey effort and location uncertainty limit comparisons. A missing name does not imply absence.</p>
+<ul id="local" style="columns:220px;max-height:24em;overflow:auto;column-fill:balance"></ul></details></section><div id="out"></div>
+<footer>Estimates weight each 900 m cell by its overlap with the circle, assuming uniform composition within a cell. Percentages use each layer’s valid area. Small features can disappear during nearest-neighbour reprojection. These layers describe habitat in 2022 and cannot establish bird presence or historical habitat.
+<p>Adapted from <a href="https://doi.org/10.5281/zenodo.15063683">GLC_FCS30D</a> by Liangyun Liu, Xiao Zhang and Zhehua Li and <a href="https://doi.org/10.5281/zenodo.10068479">GWL_FCS30D</a> by Liangyun Liu and Xiao Zhang, Aerospace Information Research Institute, Chinese Academy of Sciences. Both <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Portolan Mirrors tiles clipped, projected to Albers and aggregated by Pokkhi.</p></footer>
+<script src="vendor/leaflet/leaflet.js"></script><script src="vendor/proj4/proj4.js"></script><script>
+let habitatManifest,habitatBlockCache=new Map()
+const escapeHtml=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const HABITAT_MANIFEST_URL = "data/habitat_900m_v1/manifest.json";
+const HABITAT_BLOCK_BASE = "data/habitat_900m_v1/"; 
+const HABITAT_PROJ = "+proj=aea +lat_1=22 +lat_2=29 +lat_0=25.5 +lon_0=92.5 +datum=WGS84 +units=m +x_0=0 +y_0=0 +no_defs";
+const HABITAT_CRS = "POKKHI_ALBERS";
+proj4.defs(HABITAT_CRS, HABITAT_PROJ);
+function transformCoordinates(fromCrs, toCrs, coordinates) {
+  if (!Array.isArray(coordinates) || coordinates.length < 2 || !coordinates.slice(0, 2).every(Number.isFinite)) {
+    throw new Error("Input coordinates must be finite numbers.");
+  }
+  const result = proj4(fromCrs, toCrs, coordinates);
+  if (!Array.isArray(result) || result.length < 2 || !result.slice(0, 2).every(Number.isFinite)) {
+    throw new Error("Projection returned non-finite coordinates.");
+  }
+  return result;
+}
+
+async function decompressGzipJson(url) {
+  if (!("DecompressionStream" in window)) {
+    throw new Error("This browser does not support built-in gzip decompression. Please use a recent version of Chrome, Edge, Firefox or Safari.");
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Could not load " + url + " (" + response.status + ").");
+  const stream = response.body.pipeThrough(new DecompressionStream("gzip"));
+  return JSON.parse(await new Response(stream).text());
+}
+
+async function loadHabitatManifest() {
+  const response = await fetch(HABITAT_MANIFEST_URL);
+  if (!response.ok) throw new Error("Habitat manifest request failed (" + response.status + ").");
+  habitatManifest = await response.json();
+  if (habitatManifest.schema !== "pokkhi_habitat_manifest_v1") {
+    throw new Error("Unexpected habitat manifest schema.");
+  }
+}
+
+async function loadHabitatBlock(blockRow, blockCol) {
+  const key = blockRow + "_" + blockCol;
+  if (habitatBlockCache.has(key)) return habitatBlockCache.get(key);
+  const entry = habitatManifest.blocks[key];
+  if (!entry) return null;
+  const promise = decompressGzipJson(HABITAT_BLOCK_BASE + entry.file);
+  habitatBlockCache.set(key, promise);
+  try {
+    const block = await promise;
+    if (block.schema !== "pokkhi_habitat_block_v1") throw new Error("Invalid habitat block schema: " + key);
+    return block;
+  } catch (error) {
+    habitatBlockCache.delete(key);
+    throw error;
+  }
+}
+
+// Integrate the overlap between a projected circle and a grid rectangle.
+// Within each intersected cell the class fractions are assumed uniform.
+function circleCellWeight(x0,y0,x1,y1,radius){
+  if(!(radius>0 && x0<x1 && y0<y1))throw Error("Invalid cell dimensions");
+  const r2=radius*radius;
+  if(Math.max(x0*x0,x1*x1)+Math.max(y0*y0,y1*y1)<=r2)return 1;
+  const integral=u=>0.5*(u*Math.sqrt(Math.max(0,r2-u*u))+r2*Math.asin(Math.min(1,u/radius)));
+  function quadrant(x,y){
+    const a=Math.min(Math.abs(x),radius),b=Math.min(Math.abs(y),radius);
+    const cut=Math.min(a,Math.sqrt(Math.max(0,r2-b*b)));
+    return Math.sign(x)*Math.sign(y)*(cut*b+integral(a)-integral(cut));
+  }
+  const area=quadrant(x1,y1)-quadrant(x0,y1)-quadrant(x1,y0)+quadrant(x0,y0);
+  return Math.min(1,Math.max(0,area/((x1-x0)*(y1-y0))));
+}
+async function queryNeighbourhood(lat, lon, radiusKm) {
+  if (!habitatManifest) await loadHabitatManifest();
+  const [x, y] = transformCoordinates("EPSG:4326", HABITAT_CRS, [lon, lat]);
+  const radiusM = radiusKm * 1000;
+  const left = -444600, top = 444600, cellSize = 900;
+  const minCol = Math.max(0, Math.floor((x-radiusM-left)/cellSize));
+  const maxCol = Math.min(1030, Math.floor((x+radiusM-left)/cellSize));
+  const minRow = Math.max(0, Math.floor((top-(y+radiusM))/cellSize));
+  const maxRow = Math.min(932, Math.floor((top-(y-radiusM))/cellSize));
+  if (minRow > maxRow || minCol > maxCol) {
+    throw new Error("The selected radius falls outside the habitat grid extent.");
+  }
+
+  const blockKeys = new Set();
+  for (let br=Math.floor(minRow/32); br<=Math.floor(maxRow/32); br++) {
+    for (let bc=Math.floor(minCol/32); bc<=Math.floor(maxCol/32); bc++) {
+      const key=br+"_"+bc;
+      if (habitatManifest.blocks[key]) blockKeys.add(key);
+    }
+  }
+  const blocks = await Promise.all([...blockKeys].map(key => {
+    const [br,bc]=key.split("_").map(Number);
+    return loadHabitatBlock(br,bc);
+  }));
+  const cellMap = new Map(), compositionMap = new Map();
+  for (const block of blocks.filter(Boolean)) {
+    for (const a of block.cells) cellMap.set(a[0]+"_"+a[1],a);
+    for (const a of block.composition) {
+      const key=a[0]+"_"+a[1];
+      if (!compositionMap.has(key)) compositionMap.set(key,[]);
+      compositionMap.get(key).push(a);
+    }
+  }
+
+  const found=[];
+  for (const [key,cell] of cellMap) {
+    const [r,c]=key.split("_").map(Number);
+    if (r<minRow||r>maxRow||c<minCol||c>maxCol) continue;
+    const cellLeft=left+c*cellSize, cellRight=cellLeft+cellSize;
+    const cellTop=top-r*cellSize, cellBottom=cellTop-cellSize;
+    const nearestX=Math.max(cellLeft,Math.min(x,cellRight));
+    const nearestY=Math.max(cellBottom,Math.min(y,cellTop));
+    if (Math.hypot(nearestX-x,nearestY-y)>radiusM) continue;
+    const weight=circleCellWeight(cellLeft-x,cellBottom-y,cellRight-x,cellTop-y,radiusM);
+    if(weight<1e-10)continue;
+    found.push({row:r,col:c,cell,weight,composition:compositionMap.get(key)||[]});
+  }
+  const centreCol=Math.floor((x-left)/cellSize);
+  const centreRow=Math.floor((top-y)/cellSize);
+  const selected=found.find(v=>v.row===centreRow&&v.col===centreCol);
+  const centreX=left+(centreCol+0.5)*cellSize;
+  const centreY=top-(centreRow+0.5)*cellSize;
+  const centreLonLat=transformCoordinates(HABITAT_CRS,"EPSG:4326",[centreX,centreY]);
+  const roundTrip=transformCoordinates("EPSG:4326",HABITAT_CRS,centreLonLat);
+  const roundTripErrorM=Math.hypot(roundTrip[0]-centreX,roundTrip[1]-centreY);
+  const sourceChecks=[0,1].map(sourceIndex=>{
+    const values=found.map(item=>{
+      const entries=item.composition.filter(a=>a[2]===sourceIndex);
+      return entries.reduce((v,a)=>v+a[5],0);
+    }).filter(v=>v>0);
+    return {sourceIndex,groups:values.length,badGroups:values.filter(v=>Math.abs(v-100)>0.15).length};
+  });
+  return {row:centreRow,col:centreCol,x,y,found,selected,centreLonLat,roundTripErrorM,
+    blockCount:blockKeys.size,sourceChecks,radiusKm};
+}
+const HABITAT_CLASS_LABELS = {
+  0: {
+    0: "NoData"
+  },
+  1: {
+    0: "Non-wetland",
+    180: "Permanent water",
+    181: "Swamp",
+    182: "Marsh",
+    183: "Flooded flat",
+    184: "Saline (reserved; unmapped)",
+    185: "Mangrove (reserved)",
+    186: "Salt marsh (reserved; unmapped)",
+    187: "Tidal flat (reserved; unmapped)",
+    255: "NoData (source legend also associates this value with ocean)"
+  }
+};
+
+// GLC_FCS30D_2022 source classes and their verified source descriptions.
+// GWL class 0 is valid non-wetland, not NoData.
+Object.assign(HABITAT_CLASS_LABELS[0], {
+  10: "Rainfed cropland",
+  11: "Rainfed cropland subtype",
+  12: "Rainfed cropland subtype",
+  20: "Irrigated cropland",
+  51: "Open evergreen broadleaf forest",
+  52: "Closed evergreen broadleaf forest",
+  61: "Open deciduous broadleaf forest",
+  62: "Closed deciduous broadleaf forest",
+  71: "Open evergreen needle-leaved forest",
+  72: "Closed evergreen needle-leaved forest",
+  81: "Open deciduous needle-leaved forest",
+  82: "Closed deciduous needle-leaved forest",
+  91: "Open mixed forest",
+  92: "Closed mixed forest",
+  120: "Shrubland",
+  121: "Evergreen shrubland",
+  122: "Deciduous shrubland",
+  130: "Grassland",
+  140: "Moss and lichen",
+  150: "Sparse vegetation",
+  153: "Sparse herbaceous vegetation",
+  181: "Swamp",
+  182: "Marsh",
+  183: "Flooded flat",
+  185: "Mangrove (reserved)",
+  190: "Impervious surfaces (Settlements and built-up land)",
+  200: "Bare areas",
+  201: "Consolidated bare areas",
+  210: "Water bodies",
+  220: "Snow and ice"
+});
+
+function renderHabitatSource(label, sourceIndex, cells) {
+  const validIndex=sourceIndex===0?3:7, nodataIndex=sourceIndex===0?4:8;
+  const totals=new Map();
+  let validArea=0,nodataArea=0,boundaryArea=0;
+  for(const item of cells){
+    const a=item.cell;
+    boundaryArea+=item.weight*a[2];validArea+=item.weight*a[validIndex];nodataArea+=item.weight*a[nodataIndex];
+    for(const comp of item.composition){
+      if(comp[2]!==sourceIndex)continue;
+      totals.set(comp[3],(totals.get(comp[3])||0)+item.weight*comp[4]);
+    }
+  }
+  const entries=[...totals.entries()].sort((a,b)=>b[1]-a[1]);
+  const labels=HABITAT_CLASS_LABELS[sourceIndex]||{};
+  const wetlandCodes=new Set([180,181,182,183,184,185,186,187]);
+  // For the GWL headline, report the leading wetland type whenever any
+  // wetland is present. Only report Non-wetland when no wetland classes
+  // occur in the selected circle.
+  const wetlandEntries=sourceIndex===1?entries.filter(([code])=>wetlandCodes.has(Number(code))):[];
+  const headlineEntry=sourceIndex===1?(wetlandEntries[0]||entries.find(([code])=>Number(code)===0)||entries[0]):entries[0];
+  const headlineText=sourceIndex===1?(wetlandEntries.length?"Most represented wetland class":"No wetland classes detected · Non-wetland"):"Most represented class";
+  // Keep chart swatches identical to the map's source-class palette.
+  // GWL non-wetland (0) is a valid category but is not drawn as a map overlay.
+  const chartColors = sourceIndex===0 ? {
+    10:"#f2c14e",11:"#f6bd60",12:"#f7a072",20:"#e76f51",
+    51:"#70c1b3",52:"#2a9d8f",61:"#a7c957",62:"#6a994e",
+    71:"#386641",72:"#1b4332",81:"#90be6d",82:"#43aa8b",
+    91:"#8ac90c",92:"#1982c4",120:"#c9a66b",121:"#bc6c25",
+    122:"#dda15e",130:"#e9c46a",140:"#d8e2dc",150:"#b08968",
+    153:"#a7c957",181:"#00b4d8",182:"#48cae4",183:"#90e0ef",
+    190:"#d1495b",200:"#9c6644",201:"#7f5539",202:"#b49170",
+    210:"#277da1",220:"#caf0f8"
+  } : {
+    0:"#d7e2da",180:"#277da1",181:"#00b4d8",182:"#48cae4",183:"#90e0ef",
+    184:"#828282",185:"#f57ab6",186:"#66cdab",187:"#444f89",255:"#d7e2da"
+  };
+  let accumulated=0;
+  const slices=entries.map(([code,area])=>{
+    const pct=validArea?area/validArea*100:0;
+    const start=accumulated;accumulated+=pct;
+    return {code,area,pct,start,end:accumulated,color:chartColors[code]||"#8b9690"};
+  });
+  const list=slices.length?'<div class="habitat-chart-wrap"><div class="habitat-pie" role="img" aria-label="'+escapeHtml(label)+' habitat composition: '+slices.map(x=>escapeHtml(labels[x.code]||("Class "+x.code))+" "+x.pct.toFixed(1)+"%").join(", ")+'" style="background:conic-gradient('+slices.map(x=>x.color+" "+x.start.toFixed(3)+"% "+x.end.toFixed(3)+"%").join(", ")+')"></div><ul class="habitat-legend">'+slices.map(x=>'<li><span class="legend-swatch" style="background:'+x.color+'"></span><span>'+escapeHtml(labels[x.code]||("Unmapped source class "+x.code))+'</span><b>'+x.pct.toFixed(1)+'%</b></li>').join("")+'</ul></div>':'<p>No valid class-composition records in this radius.</p>';
+  return '<div class="habitat-source"><h3>'+escapeHtml(label)+' '+(boundaryArea?'<span class="coverage-inline">'+(validArea/boundaryArea*100).toFixed(1)+'% valid coverage</span>':'')+'</h3>'+
+    (headlineEntry?'<div class="habitat-hero"><strong>'+escapeHtml(labels[headlineEntry[0]]||("Unmapped source class "+headlineEntry[0]))+'</strong><span>'+headlineText+' · '+(validArea?(headlineEntry[1]/validArea*100).toFixed(1):"—")+'% of valid classified area</span></div>':'')+
+
+    '<p>Estimated valid area: '+(validArea/1e6).toFixed(2)+' km² · '+cells.length.toLocaleString()+' intersecting grid cells</p>'+list+'</div>';
+}
+
+
+const map=L.map('map',{minZoom:5,maxZoom:13,maxBounds:[[17,82],[34,103]]})
+const tiles=L.tileLayer('data/habitat_tiles/{z}/{x}/{y}.png',{maxNativeZoom:10,noWrap:true})
+let circle,run=0,square
+const lists=fetch('local.json').then(r=>r.json()).catch(()=>null)
+function showBirds(pt,id){
+const xy=proj4('EPSG:4326',HABITAT_CRS,[pt.lng,pt.lat]).map(v=>Math.floor(v/25000))
+if(square)square.remove()
+square=L.polygon([[0,0],[1,0],[1,1],[0,1]].map(d=>proj4(HABITAT_CRS,'EPSG:4326',xy.map((v,i)=>(v+d[i])*25000)).reverse()),{color:'#144dc2',weight:2,dashArray:'6 4',fill:false,interactive:false}).addTo(map)
+lists.then(data=>{
+ if(id!==run)return
+ const birds=data?.[xy.join('_')]||[]
+ document.querySelector('#summary').textContent=!data?'Summary unavailable':birds.length?birds.length+' species · View names':'No qualifying records for this square'
+ document.querySelector('#local').replaceChildren(...birds.map(name=>{const li=document.createElement('li');li.textContent=name;return li}))
+})
+}
+const radius=document.querySelector('#radius'),out=document.querySelector('#out'),info=document.querySelector('#status')
+async function select(pt){
+const id=++run,r=Number(radius.value)
+showBirds(pt,id);if(circle)circle.remove()
+circle=L.circle(pt,{interactive:false,radius:r*1000,color:'#142a40',weight:2,fillOpacity:.08}).addTo(map)
+info.textContent=pt.lat.toFixed(4)+'° N · '+pt.lng.toFixed(4)+'° E · '+r+' km'
+out.textContent='Reading grid…'
+try{
+const result=await queryNeighbourhood(pt.lat,pt.lng,r)
+if(id!==run)return
+out.innerHTML=result.found.length?['Land cover','Wetlands'].map((n,i)=>renderHabitatSource(n,i,result.found)).join(''):'No coverage here.'
+}catch(e){if(id===run)out.textContent='Grid unavailable. '+e.message}
+}
+function reset(){map.setView([26.63,92.8],7);select(map.getCenter())}
+map.on('click',e=>select(e.latlng))
+radius.onchange=()=>select(circle.getLatLng())
+document.querySelector('#home').onclick=reset
+reset()
+fetch('tiles.json').then(r=>r.json()).then(keys=>{
+const valid=new Set(keys),url=tiles.getTileUrl.bind(tiles)
+tiles.getTileUrl=c=>valid.has(url(c))?url(c):L.Util.emptyImageUrl
+tiles.addTo(map)
+})
+</script></html>

@@ -22,10 +22,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Verify observation coverage and both search indexes
-        run: python3 scripts/audit_species.py
-      - name: Test species filters
-        run: node scripts/test_species.cjs
+      - name: Assemble verified public files only
+        run: python3 release/assemble.py _site
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
@@ -33,7 +31,7 @@ jobs:
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
           name: github-pages
 
   deploy:
