@@ -1,53 +1,203 @@
-GBIF.org (29 December 2026) Occurrence Downloads https://doi.org/10.15468/dl.js4s8w, https://doi.org/10.15468/dl.npk6tw. Pokkhi filtered and reclassified records.
-National Museum of Natural History, Bulgarian Academy of Sciences (2026). Stuart Baker bird collection. Occurrence dataset https://doi.org/10.15468/jhyqsc accessed via GBIF.org on 2026-12-29.
-Hosner P A, Ramello G, van Witteloostuijn A B, Krabbe N, Fjeldså J, Kristensen J B (2026). NHMD Ornithology Collection. Natural History Museum of Denmark. Occurrence dataset https://doi.org/10.15468/zq2fhw accessed via GBIF.org on 2026-12-29.
-Muséum d'histoire naturelle de Genève (2026). Bird Collection (MHNG-AVES) of Muséum d'histoire naturelle de Genève. Swiss Natural History Collections - SwissNatColl. Occurrence dataset https://doi.org/10.15468/x767j5 accessed via GBIF.org on 2026-12-29.
-Chatterjee L, Samanta T, Basu Roy A, Barve V (2025). Observation  of Avian species in some places of West Kameng and Tawang Districts in Arunachal Pradesh. Version 1.4. Nature Mates-Nature Club. Sampling event dataset https://doi.org/10.15468/jvym2u accessed via GBIF.org on 2026-12-29.
-Chatterjee L, Samanta T, Basu Roy A, Barve V (2025). One day Observation  of Water birds  in Dipor Bill only Ramsar site in Assam.. Nature Mates-Nature Club. Sampling event dataset https://doi.org/10.15468/drbx2p accessed via GBIF.org on 2026-12-29.
-Cicero C (2026). MVZ Bird Collection (Arctos). Version 43.108. Museum of Vertebrate Zoology. Occurrence dataset https://doi.org/10.15468/r1woj3 accessed via GBIF.org on 2026-12-29.
-Grilo C, Neves T, Bates J, le Roux A, Medrano-Vizcaíno P, Quaranta M, Silva I, Soanes K, Wang Y, Abate S, Abra F, Aldaz-Cedeño S, Alencar P, Almeida M, Alves M, Alves P, Ambrozio-Assis A, Ament R, Andrášik R, Araguillin E, Araújo D, Araujo-Quintero A, Arca-Rubio J, Arianejad M, Armas C, Arnold E, Ascensão F, Azhar B, Baek S, Bajpai H, Bakaloudis D, Balbino- Silva A, Balestrieri A, Balestrieri R, Bansal U, Barbraud C, Barg A, Barrientos R, Barth P, Bartonička T, Basdara S, Basile M, Bastianelli M, Batista G, Baxter-Gilbert J, Beduschi J, Behera S, Bélanger-Smith K, Belkacem M, Benedetti Y, Benitez-Badillo G, Betlhoff J, Beulahbah A, Bezerra A, Bíl M, Blamires D, Bogoni J, Bontzorlos V, Borzee A, Boves T, Bovo A, Boyle S, Bretaud J, Bueno C, Bukombe J, Bülbül U, Butti M J, Cabrera-García M, Cacciali P, Camacho C, Campos A, Campos J, Canal D, Canova L, Canul Chuc P, Caravaggi A, Carlson B, Carmona G, Cartes J, Carvalho F, Castelazo-Calva V, Castillo H, Ceron K, Cervantes-Huerta R, Červinka J, Chala D, Charney N D, Chatfield M, Cherem J, Chruszcz B, Çiçek K, Cícha V, Cicort-Lucaciu A, Clevenger A, Colino-Rabanal V, Collinson W, Colombo P, Costa A, Costa G, Costa J, Costa-Silva A, Covaciu-Marcov S, Cove M, Crandall K A, Crane M, Crivellari L, Cunha A, Cunha H, Cunha M, Cupșa D, D'Amico M, Das J, de Barros K, de los Reyes Lara L, Delgado J, Desai S, Desbiez A, Desrochers A, Dias R, Dias T, Duengkae P, Duľa M, Durán-Antonio J, Engleder T, Ernst M, Failla M, Faiz A, Falaschi M, Fantacini F, Ferenți S, Ferreira M, Ferrer M, Filho R, Filius J, Fischer P, Foltête J, Fontes M, Franch M, Freire M, Fyumagwa R, Gallego-García D, Gálvez D, Gama-Campillo L, Garcia N, García-Carrasco J, Garriga N, Gavril V, Geller I, Georgiadis L, Gherghel I, Girardet X, Gohlke S, Gomides S, Gounaris N, González-Calderón A, González-Gallina A, Gordillo-Chávez E, Green-Barber J, Gunson K, Haileselasie T, Hamici F, Hannibal W, Hariohay K M, Hazrati M, Heber S, Heiermann D, Hernandez A, Herrmann M, Heurich M, Hidalgo-Mihart M, Hooft P, Huck S, Huijser M, Husby M, Jaeger J, Jakubas D, Janík T, Jarrín-V P, Jirků M, Joshi N, Joshi R, Juilliard R, Junior M, Junior W, Kaczmarski M, Kang W, Karthick P, Karthick S, Karunarathna S, Karuppusamy S, Kassie A, Keken Z, Kellermann A, Kelly E, Khandakar N, Kindel A, Knitter D, Koç-Gür H, Kolenda K, Konstiotis V, Kontos K, Koroboki I B, Kotsonas E, Kubeček J, Kummoo W, Kušta T, Lagala F, Lahkar B, Langbein J, Lapadula S, Larreátegui-Palma M, Lazaridou D, Lazarus M, Leal C, LeClair G, Lee S, Lehn C, Leite L, Leona Princy J, Leontiou S, Lermen I, Lesbarrères D, Li Q, Litskas V, Litzgus J, Liu Y, Llorente Cabrera G, Loehr V, Lopes E, Lord I, Loukaki-Gountara E, Ludgate R, Luna-Ruíz R, Lyamuya R, Machado F, Machado R, Macías-González M, MacPherson J, Magioli M, Manenti R, Manhas A, Marchesini R, Marko A, Marneweck D, Martínez J, Martínez-Freiría F, Martins L, Masenga E, Mata-Zayas E, Mattia D, Mattisson J, Mayadunnage S, Mayer M, McLennan M, Mdaki M, Melenciuc R, Melo F, Melo F, Meneguz P, Menezes J, Menger T, Mesfin M, Meza-Joya F, Miranda J, Miyamoto A, Moguel-Ordóñez E, Mohammadi A, Montori A, Morelli F, Moreno-Baez M, Moreno-Rueda G, Moriano R, Moura A, Mulualem G, Mundy C, Mwakalebe G, Mysłajek R, Najafi-Majd E, Nasir A, Navarro S, Neda B, Nelli L, Neudert J, Nieuwenhuis M, Nkwabi A, Nowak S, Old J, Oliveira- Santos L, Oliveira D, Oliveira G, Oliveira J, Oliveira S, Orozco-Valor P, Orsi M, Ortega Z, Ottburg F, Özcan A, Özkan H, Paansri P, Pacheco-Figueroa C, Parmelee J, Patterson-Abrolat C, Pease B, Pereira A, Pereira D, Pereira J, Pereira J, Pereira K, Pereira M, Perelló M, Peters W, Piguave-Anchundia O, Pither R, Plante J, Plodowski G, Pop D, Prakash L, Qashqaei A, Quiles P, Rai A, Ramos E, Rascon N, Rassati G, Read K, Redinger J, Revilla E, Ribeiro P, Ribeiro Y, Riley J, Rocha D, Rocha L, Rocha V, Rodrigues R, Rodríguez A, Rodríguez B, Rojas-Soto O, Rolheiser M, Román J, Romportl D, Rosa C, Røskaft E, Ryś M, Sá G, Sachet J, Sacramento E, Saenz J, Sahlean T, Saito E, Salas J, Šálek M, Samson A, Sanjar A, Santacruz M, Santhoshkumar P, Santiago-Plata V, Santos A, Santos X, Sarasola J H, Sarıkurt S, Savini T, Sayers S, Schalk C, Schmidt G, Seburn D, Sedoník J, Seijas A, Sekiama M, Sforza S, Sharma B, Shrestha B, Sidooski R, Sillero N, Silva A, Silva A, Silva D, Silva E, Slomp D, Soofi M, Sosa R, Souza M, Souza W, Spanowicz A, Stanciu C, Stannard H, Sternberg M, Stonecipher G, Strugariu A, Suksavate W, Surasinghe T, Swanepoel L, Swarts H, Tamanha S, Teampanpong J, Teferi M, Teixeira F, Tejera G, Teles L, Tesfahunegny W, Thompson B, Tizzani P, Trakimas G, Umetsu R, Utsa P, Vadodariya V, Valdez-Leal J, Valerio F, van der Grift E, van der Hoek Y, Vasava A, Velázquez N, Velo-Antón G, Vianna V, Vidotto-Magnoni A, Vogiatzakis I, Wale M, Watari Y, Williams S, Winter M, Woo D, Yabu M, Yadav P, Yahya M, Yogui D, Zaharia R, Zakaria S, Zank C, Zanzini A, Zeferino G, Zenere J, Zocche J, Zoel L, Zotos S, Guinard E (2026). Global Roadkill Data: a dataset on terrestrial vertebrate mortality caused by collision with vehicles (Systematic Records). Version 1.10. CIBIO (Research Center in Biodiversity and Genetic Resources) Portugal. Sampling event dataset https://doi.org/10.1038/s41597-024-04207-x accessed via GBIF.org on 2026-12-29.
-Abraham L M, Bhaduri R, Mandal J (2024). Birds of Silsako Beel, Guwahati. Version 1.1. 7WEAVES Research. Occurrence dataset https://doi.org/10.15468/86uau4 accessed via GBIF.org on 2026-12-29.
-Talwar T, Abraham L M (2024). Birds of Loharghat Forest Range, Assam. Version 1.1. 7WEAVES Research. Occurrence dataset https://doi.org/10.15468/wwannc accessed via GBIF.org on 2026-12-29.
-India Biodiversity Portal. India Biodiversity Portal publication grade dataset. Occurrence dataset https://doi.org/10.15468/rs5upd accessed via GBIF.org on 2026-12-29.
-Basu Roy A, Chatterjee L, Samanta T, Basu Roy R, Sengupta N, Barve V (2023). Rapid Documentation Of Avifaunal Diversity of Neora Valley National park, Kalimpong,West Bengal, India. Nature Mates-Nature Club. Sampling event dataset https://doi.org/10.15468/e5yfuh accessed via GBIF.org on 2026-12-29.
-Datta A (2023). Hornbill Watch - Occurrence Dataset (India). Version 1.2. Nature Conservation Foundation. Occurrence dataset https://doi.org/10.15468/u4685j accessed via GBIF.org on 2026-12-29.
-MNHN, Chagnoux S, Callou C (2025). The birds collection (ZO) of the Muséum national d'Histoire Naturelle (MNHN - Paris). Version 42.419. MNHN - Museum national d'Histoire naturelle. Occurrence dataset https://doi.org/10.15468/h0xtwv accessed via GBIF.org on 2026-12-29.
-Biologiezentrum Linz Oberoesterreich (2024). ZOBODAT (Zoological Botanical Database). Occurrence dataset https://doi.org/10.15468/ynjblx accessed via GBIF.org on 2026-12-29.
-Viter S (2023). Some finds of birds, mammals, insects, amphibians and reptiles in February 2018 in Assam, West Bengal, Bihar, Delhi and Uttar Pradesh (India). Version 1.6. Ukrainian Nature Conservation Group (NGO). Occurrence dataset https://doi.org/10.15468/9wshux accessed via GBIF.org on 2026-12-29.
-European Bioinformatics Institute (EMBL-EBI), GBIF Helpdesk (2026). INSDC Sequences. Version 1.196. European Nucleotide Archive (EMBL-EBI). Occurrence dataset https://doi.org/10.15468/sbmztx accessed via GBIF.org on 2026-12-29.
-National Biodiversity Centre. Bhutan Biodiversity Portal data. Occurrence dataset https://doi.org/10.15468/wqcp7j accessed via GBIF.org on 2026-12-29.
-Newcastle University (2020). GalliForm: Galliformes occurrence records from the Indo-Malay and Palaearctic, 1800-2008. Occurrence dataset https://doi.org/10.15468/9825yw accessed via GBIF.org on 2026-12-29.
-Senckenberg. Collection Aves (bird skins) SMF. Occurrence dataset https://doi.org/10.15468/qn6jaa accessed via GBIF.org on 2026-12-29.
-Erickson R, Galbraith J, Hoare B (2026). Auckland Museum Land Vertebrates Collection. Version 1.18. Auckland War Memorial Museum. Occurrence dataset https://doi.org/10.15468/xmpo2s accessed via GBIF.org on 2026-12-29.
-Queensland Museum (2026). Queensland Museum provider for OZCAM. Occurrence dataset https://doi.org/10.15468/lotsye accessed via GBIF.org on 2026-12-29.
-Motz G (2026). Vertebrate Zoology Division - Ornithology, Yale Peabody Museum. Yale University Peabody Museum. Occurrence dataset https://doi.org/10.15468/h25uz7 accessed via GBIF.org on 2026-12-29.
-Nelson D, Johnson N (2018). Borror Lab of Bioacoustics (BLB), Ohio State University. Version 84.36. Museum of Biological Diversity, The Ohio State University. Occurrence dataset https://doi.org/10.15468/wyz5x9 accessed via GBIF.org on 2026-12-29.
-Cicero C (2026). MVZ Egg and Nest Collection (Arctos). Version 37.112. Museum of Vertebrate Zoology. Occurrence dataset https://doi.org/10.15468/a7zswp accessed via GBIF.org on 2026-12-29.
-McCormack J (2026). MLZ Bird Collection (Arctos). Version 33.113. Moore Laboratory of Zoology. Occurrence dataset https://doi.org/10.15468/1w791r accessed via GBIF.org on 2026-12-29.
-Bucci M (2022). UAZ Bird Collection. University of Arizona Museum of Natural History. Occurrence dataset https://doi.org/10.15468/qkitdr accessed via GBIF.org on 2026-12-29.
-Imani J, Audette C, Auer T, Barker S, Barry J, Charnoky M, Crowley C, Curtis J, Davies I, Davis C, Diaz R, Feinberg S, Fink D, Ganger J, Garrett J, Hanks C, Hayes M, Hochachka W, Iliff M, Jordan A, Ligocki S, Long T, Morris W, Morrow S, Oldham L, Padilla Obregon F, Robinson O, Rodewald A, Schloss M, Sims B, Smith A, Smith J, Smith M, Stillman A, Stokowski M, Strimas-Mackey M, Sullivan B, Tedeschi A, Weber D, Wolf H, Wood C (2026). EOD – eBird Observation Dataset. Cornell Lab of Ornithology. Sampling event dataset https://doi.org/10.15468/aomfnb accessed via GBIF.org on 2026-12-29.
-Leibniz Institute for the Analysis of Biodiversity Change (LIB). ZMH Ornithology collection. Occurrence dataset https://doi.org/10.15468/q244c9 accessed via GBIF.org on 2026-12-29.
-Luskin M, Thapa A, Mendes C (2023). Sharing vertebrate occurrence data from camera traps in Asia. Version 1.9. Small Mammals Conservation and Research Foundation. Occurrence dataset https://doi.org/10.15468/r84kt7 accessed via GBIF.org on 2026-12-29.
-Opitz C (2026). SUI Vertebrate Collection. Version 6.2. University of Iowa Museum of Natural History. Occurrence dataset https://doi.org/10.15468/xpsbyo accessed via GBIF.org on 2026-12-29.
-Cawsey M (2026). Australian National Wildlife Collection provider for OZCAM. Commonwealth Scientific and Industrial Research Organisation. Occurrence dataset https://doi.org/10.15468/gscnac accessed via GBIF.org on 2026-12-29.
-Baidya S, Biswas S, Paul A, Datta S, Barman N, Basu Roy A, Barve V (2023). Second DiversityIndia Meet (2023) held at Dibang Valley, Arunachal Pradesh, India. Version 1.2. Nature Mates-Nature Club. Occurrence dataset https://doi.org/10.15468/ghh6y9 accessed via GBIF.org on 2026-12-29.
-Naniwadekar R, Chaplod S (2026). Frugivore occurrence at fruiting trees in Pakke Tiger Reserve, Arunachal Pradesh, India (2015-2018). Nature Conservation Foundation. Occurrence dataset https://doi.org/10.15468/wds2nb accessed via GBIF.org on 2026-12-29.
-Western Australian Museum (2026). Western Australian Museum provider for OZCAM. Occurrence dataset https://doi.org/10.15468/5qt0dm accessed via GBIF.org on 2026-12-29.
-Hubley B, Haddrath O (2025). Royal Ontario Museum - Ornithology. Royal Ontario Museum. Occurrence dataset https://doi.org/10.5886/lhh5ro accessed via GBIF.org on 2026-12-29.
-Vijayalakshmi P V, Praveen J (2024). Research Specimens (Aves) at Thiruvananthapuram Natural History Museum (TNHM). Version 1.1. Thiruvananthapuram Natural History Museum. Occurrence dataset https://doi.org/10.15468/c258ee accessed via GBIF.org on 2026-12-29.
-Smith U (2026). Museums Victoria provider for OZCAM. Museums Victoria. Occurrence dataset https://doi.org/10.15468/lp1ctu accessed via GBIF.org on 2026-12-29.
-The International Barcode of Life Consortium (2026). International Barcode of Life project (iBOL). Occurrence dataset https://doi.org/10.15468/inygc6 accessed via GBIF.org on 2026-12-29.
-Orrell T, Informatics and Data Science Center - Digital Stewardship (2026). NMNH Extant Specimen Records (USNM, US). Version 1.115. National Museum of Natural History, Smithsonian Institution. Occurrence dataset https://doi.org/10.15468/hnhrg3 accessed via GBIF.org on 2026-12-29.
-Orrell T, Informatics and Data Science Center, Digital Stewardship Team (2026). NMNH Material Samples (USNM). Version 1.98. National Museum of Natural History, Smithsonian Institution. Occurrence dataset https://doi.org/10.15468/jb9tdf accessed via GBIF.org on 2026-12-29.
-naturgucker.de. NABU|naturgucker. Occurrence dataset https://doi.org/10.15468/uc1apo accessed via GBIF.org on 2026-12-29.
-Fahy K (2016). SBMNH Vertebrate Zoology. Version 5.1. Santa Barbara Museum of Natural History. Occurrence dataset https://doi.org/10.15468/amfnkq accessed via GBIF.org on 2026-12-29.
-Basu Roy A, Chatterjee L, Basu Roy R, Samanta T, Besra S, Sengupta N, Barve V (2026). Sample Study on Avifaunal Diversity of North Sikkim during October 2018.. Version 1.2. Nature Mates-Nature Club. Sampling event dataset https://doi.org/10.15468/e4x27j accessed via GBIF.org on 2026-12-29.
-Epperly K (2026). UWBM Ornithology Collection. University of Washington Burke Museum. Occurrence dataset https://doi.org/10.15468/a2cmfl accessed via GBIF.org on 2026-12-29.
-Basu Roy A, Chatterjee L, Basu Roy R, Samanta T, Besra S, Sengupta N, Barve V (2026). Sample Study on Avifaunal Diversity of East Sikkim during May 2023.. Version 1.2. Nature Mates-Nature Club. Sampling event dataset https://doi.org/10.15468/gc3z95 accessed via GBIF.org on 2026-12-29.
-Natural History Museum (2026). Natural History Museum (London) Collection Specimens. Occurrence dataset https://doi.org/10.5519/qd.s0z6cc70 accessed via GBIF.org on 2026-12-29.
-Mertz W, Ludt W, Clardy T, Robson S, Camacho N (2026). LACM Vertebrate Collection. Version 18.20. Natural History Museum of Los Angeles County. Occurrence dataset https://doi.org/10.15468/77rmwd accessed via GBIF.org on 2026-12-29.
-Canadian Biodiversity Information Facility. Provincial Museum of Alberta, Edmonton, AB, Canada. Birds (Aves). Occurrence dataset https://doi.org/10.15468/xule8i accessed via GBIF.org on 2026-12-29.
-Senckenberg. Collection Ornithologie - SNSD. Occurrence dataset https://doi.org/10.15468/kqi4na accessed via GBIF.org on 2026-12-29.
-Narwade S (2019). Literature based species occurrence data of birds of North-East India. Version 4.4. Wildlife Institute of India. Occurrence dataset https://doi.org/10.15468/4e7jfl accessed via GBIF.org on 2026-12-29.
-Scholes III, Ph.D. E (2015). Macaulay Library Audio and Video Collection. Cornell Lab of Ornithology. Occurrence dataset https://doi.org/10.15468/ckcdpy accessed via GBIF.org on 2026-12-29.
-Basu Roy A, Chatterjee L, Samanta T, Basu Roy R, Sengupta N, Barve V (2023). Rapid Documentation Of Avifaunal Diversity of Narathali Bil, Alipurduar, West Bengal, India, 2018. Nature Mates-Nature Club. Occurrence dataset https://doi.org/10.15468/e8e9gg accessed via GBIF.org on 2026-12-29.
+GBIF.org (30 December 2026) GBIF Occurrence Download https://doi.org/10.15468/dl.htsx8w
+When using this dataset please use the following citation and pay attention to the rights documented in rights.txt:
+Imani J, Audette C, Auer T, Barker S, Barry J, Charnoky M, Crowley C, Curtis J, Davies I, Davis C, Diaz R, Feinberg S, Fink D, Ganger J, Garrett J, Hanks C, Hayes M, Hochachka W, Iliff M, Jordan A, Ligocki S, Long T, Morris W, Morrow S, Oldham L, Padilla Obregon F, Robinson O, Rodewald A, Schloss M, Sims B, Smith A, Smith J, Smith M, Stillman A, Stokowski M, Strimas-Mackey M, Sullivan B, Tedeschi A, Weber D, Wolf H, Wood C (2026). EOD – eBird Observation Dataset. Cornell Lab of Ornithology. Sampling event dataset https://doi.org/10.15468/aomfnb accessed via GBIF.org on 2026-12-30.
+Bucci M (2022). UAZ Bird Collection. University of Arizona Museum of Natural History. Occurrence dataset https://doi.org/10.15468/qkitdr accessed via GBIF.org on 2026-12-30.
+Pauwels O, Samyn Y, Vandenberghe T (2021). RBINS DaRWIN. Royal Belgian Institute of Natural Sciences. Occurrence dataset https://doi.org/10.15468/qxy4mc accessed via GBIF.org on 2026-12-30.
+National Biodiversity Centre. Bhutan Biodiversity Portal data. Occurrence dataset https://doi.org/10.15468/wqcp7j accessed via GBIF.org on 2026-12-30.
+iNaturalist contributors, iNaturalist (2026). iNaturalist Research-grade Observations. iNaturalist.org. Occurrence dataset https://doi.org/10.15468/ab3s5x accessed via GBIF.org on 2026-12-30.
+Hubley B, Haddrath O (2025). Royal Ontario Museum - Ornithology. Royal Ontario Museum. Occurrence dataset https://doi.org/10.5886/lhh5ro accessed via GBIF.org on 2026-12-30.
+Viter S (2023). Some finds of birds, mammals, insects, amphibians and reptiles in February 2018 in Assam, West Bengal, Bihar, Delhi and Uttar Pradesh (India). Version 1.6. Ukrainian Nature Conservation Group (NGO). Occurrence dataset https://doi.org/10.15468/9wshux accessed via GBIF.org on 2026-12-30.
+Observation.org (2026). Observation.org, Nature data from around the World. Occurrence dataset https://doi.org/10.15468/5nilie accessed via GBIF.org on 2026-12-30.
+European Bioinformatics Institute (EMBL-EBI), GBIF Helpdesk (2026). INSDC Sequences. Version 1.196. European Nucleotide Archive (EMBL-EBI). Occurrence dataset https://doi.org/10.15468/sbmztx accessed via GBIF.org on 2026-12-30.
+Orrell T, Informatics and Data Science Center - Digital Stewardship (2026). NMNH Extant Specimen Records (USNM, US). Version 1.115. National Museum of Natural History, Smithsonian Institution. Occurrence dataset https://doi.org/10.15468/hnhrg3 accessed via GBIF.org on 2026-12-30.
+Erickson R, Galbraith J, Hoare B (2026). Auckland Museum Land Vertebrates Collection. Version 1.18. Auckland War Memorial Museum. Occurrence dataset https://doi.org/10.15468/xmpo2s accessed via GBIF.org on 2026-12-30.
+naturgucker.de. NABU|naturgucker. Occurrence dataset https://doi.org/10.15468/uc1apo accessed via GBIF.org on 2026-12-30.
+Natural History Museum (2026). Natural History Museum (London) Collection Specimens. Occurrence dataset https://doi.org/10.5519/qd.s0z6cc70 accessed via GBIF.org on 2026-12-30.
+Birda (2026). Birda - Global Observation Dataset. Version 1.19. Birda. Occurrence dataset https://doi.org/10.15468/6kud7x accessed via GBIF.org on 2026-12-30.
+Mertz W, Ludt W, Clardy T, Robson S, Camacho N (2026). LACM Vertebrate Collection. Version 18.20. Natural History Museum of Los Angeles County. Occurrence dataset https://doi.org/10.15468/77rmwd accessed via GBIF.org on 2026-12-30.
+Scholes III, Ph.D. E (2015). Macaulay Library Audio and Video Collection. Cornell Lab of Ornithology. Occurrence dataset https://doi.org/10.15468/ckcdpy accessed via GBIF.org on 2026-12-30.
+National Museum of Natural History, Bulgarian Academy of Sciences (2026). Stuart Baker bird collection. Occurrence dataset https://doi.org/10.15468/jhyqsc accessed via GBIF.org on 2026-12-30.
+Vellinga W P, Planqué B, Vellinga W (2026). Xeno-canto - Bird sounds from around the world. Xeno-canto Foundation for Nature Sounds. Occurrence dataset https://doi.org/10.15468/qv0ksn accessed via GBIF.org on 2026-12-30.
+Harvard University M, Morris P J (2026). Museum of Comparative Zoology, Harvard University. Version 162.533. Museum of Comparative Zoology, Harvard University. Occurrence dataset https://doi.org/10.15468/p5rupv accessed via GBIF.org on 2026-12-30.
+Basu Roy A, Chatterjee L, Samanta T, Basu Roy R, Sengupta N, Barve V (2023). Rapid Documentation Of Avifaunal Diversity of Narathali Bil, Alipurduar, West Bengal, India, 2018. Nature Mates-Nature Club. Occurrence dataset https://doi.org/10.15468/e8e9gg accessed via GBIF.org on 2026-12-30.
+McClennen M, Jenkins J, Uhen M (2024). Paleobiology Database. Version 1.3. Paleobiology Database. Occurrence dataset https://doi.org/10.15468/jfqhiu accessed via GBIF.org on 2026-12-30.
+Queensland Museum (2026). Queensland Museum provider for OZCAM. Occurrence dataset https://doi.org/10.15468/lotsye accessed via GBIF.org on 2026-12-30.
+Canadian Biodiversity Information Facility. Provincial Museum of Alberta, Edmonton, AB, Canada. Birds (Aves). Occurrence dataset https://doi.org/10.15468/xule8i accessed via GBIF.org on 2026-12-30.
+Senckenberg. Collection Aves (bird skins) SMF. Occurrence dataset https://doi.org/10.15468/qn6jaa accessed via GBIF.org on 2026-12-30.
+Biologiezentrum Linz Oberoesterreich (2024). ZOBODAT (Zoological Botanical Database). Occurrence dataset https://doi.org/10.15468/ynjblx accessed via GBIF.org on 2026-12-30.
+Besson L (2016). Collection ornithologique A. Maës. Version 1.1. Muséum Gabriel-Foucher, musée d’histoire naturelle de la ville de Bourges. Occurrence dataset https://doi.org/10.15468/udvrl6 accessed via GBIF.org on 2026-12-30.
+The International Barcode of Life Consortium (2026). International Barcode of Life project (iBOL). Occurrence dataset https://doi.org/10.15468/inygc6 accessed via GBIF.org on 2026-12-30.
+India Biodiversity Portal. India Biodiversity Portal publication grade dataset. Occurrence dataset https://doi.org/10.15468/rs5upd accessed via GBIF.org on 2026-12-30.
+Datta A (2023). Hornbill Watch - Occurrence Dataset (India). Version 1.2. Nature Conservation Foundation. Occurrence dataset https://doi.org/10.15468/u4685j accessed via GBIF.org on 2026-12-30.
+Basu Roy A, Chatterjee L, Basu Roy R, Samanta T, Besra S, Sengupta N, Barve V (2026). Sample Study on Avifaunal Diversity of North Sikkim during October 2018.. Version 1.2. Nature Mates-Nature Club. Sampling event dataset https://doi.org/10.15468/e4x27j accessed via GBIF.org on 2026-12-30.
+Luskin M, Thapa A, Mendes C (2023). Sharing vertebrate occurrence data from camera traps in Asia. Version 1.9. Small Mammals Conservation and Research Foundation. Occurrence dataset https://doi.org/10.15468/r84kt7 accessed via GBIF.org on 2026-12-30.
+Basu Roy A, Chatterjee L, Samanta T, Basu Roy R, Sengupta N, Barve V (2023). Rapid Documentation Of Avifaunal Diversity of Neora Valley National park, Kalimpong,West Bengal, India. Nature Mates-Nature Club. Sampling event dataset https://doi.org/10.15468/e5yfuh accessed via GBIF.org on 2026-12-30.
+Opitz C (2026). SUI Vertebrate Collection. Version 6.2. University of Iowa Museum of Natural History. Occurrence dataset https://doi.org/10.15468/xpsbyo accessed via GBIF.org on 2026-12-30.
+Fahy K (2016). SBMNH Vertebrate Zoology. Version 5.1. Santa Barbara Museum of Natural History. Occurrence dataset https://doi.org/10.15468/amfnkq accessed via GBIF.org on 2026-12-30.
+Grilo C, Neves T, Bates J, le Roux A, Medrano-Vizcaíno P, Quaranta M, Silva I, Soanes K, Wang Y, Abate S, Abra F, Aldaz-Cedeño S, Alencar P, Almeida M, Alves M, Alves P, Ambrozio-Assis A, Ament R, Andrášik R, Araguillin E, Araújo D, Araujo-Quintero A, Arca-Rubio J, Arianejad M, Armas C, Arnold E, Ascensão F, Azhar B, Baek S, Bajpai H, Bakaloudis D, Balbino- Silva A, Balestrieri A, Balestrieri R, Bansal U, Barbraud C, Barg A, Barrientos R, Barth P, Bartonička T, Basdara S, Basile M, Bastianelli M, Batista G, Baxter-Gilbert J, Beduschi J, Behera S, Bélanger-Smith K, Belkacem M, Benedetti Y, Benitez-Badillo G, Betlhoff J, Beulahbah A, Bezerra A, Bíl M, Blamires D, Bogoni J, Bontzorlos V, Borzee A, Boves T, Bovo A, Boyle S, Bretaud J, Bueno C, Bukombe J, Bülbül U, Butti M J, Cabrera-García M, Cacciali P, Camacho C, Campos A, Campos J, Canal D, Canova L, Canul Chuc P, Caravaggi A, Carlson B, Carmona G, Cartes J, Carvalho F, Castelazo-Calva V, Castillo H, Ceron K, Cervantes-Huerta R, Červinka J, Chala D, Charney N D, Chatfield M, Cherem J, Chruszcz B, Çiçek K, Cícha V, Cicort-Lucaciu A, Clevenger A, Colino-Rabanal V, Collinson W, Colombo P, Costa A, Costa G, Costa J, Costa-Silva A, Covaciu-Marcov S, Cove M, Crandall K A, Crane M, Crivellari L, Cunha A, Cunha H, Cunha M, Cupșa D, D'Amico M, Das J, de Barros K, de los Reyes Lara L, Delgado J, Desai S, Desbiez A, Desrochers A, Dias R, Dias T, Duengkae P, Duľa M, Durán-Antonio J, Engleder T, Ernst M, Failla M, Faiz A, Falaschi M, Fantacini F, Ferenți S, Ferreira M, Ferrer M, Filho R, Filius J, Fischer P, Foltête J, Fontes M, Franch M, Freire M, Fyumagwa R, Gallego-García D, Gálvez D, Gama-Campillo L, Garcia N, García-Carrasco J, Garriga N, Gavril V, Geller I, Georgiadis L, Gherghel I, Girardet X, Gohlke S, Gomides S, Gounaris N, González-Calderón A, González-Gallina A, Gordillo-Chávez E, Green-Barber J, Gunson K, Haileselasie T, Hamici F, Hannibal W, Hariohay K M, Hazrati M, Heber S, Heiermann D, Hernandez A, Herrmann M, Heurich M, Hidalgo-Mihart M, Hooft P, Huck S, Huijser M, Husby M, Jaeger J, Jakubas D, Janík T, Jarrín-V P, Jirků M, Joshi N, Joshi R, Juilliard R, Junior M, Junior W, Kaczmarski M, Kang W, Karthick P, Karthick S, Karunarathna S, Karuppusamy S, Kassie A, Keken Z, Kellermann A, Kelly E, Khandakar N, Kindel A, Knitter D, Koç-Gür H, Kolenda K, Konstiotis V, Kontos K, Koroboki I B, Kotsonas E, Kubeček J, Kummoo W, Kušta T, Lagala F, Lahkar B, Langbein J, Lapadula S, Larreátegui-Palma M, Lazaridou D, Lazarus M, Leal C, LeClair G, Lee S, Lehn C, Leite L, Leona Princy J, Leontiou S, Lermen I, Lesbarrères D, Li Q, Litskas V, Litzgus J, Liu Y, Llorente Cabrera G, Loehr V, Lopes E, Lord I, Loukaki-Gountara E, Ludgate R, Luna-Ruíz R, Lyamuya R, Machado F, Machado R, Macías-González M, MacPherson J, Magioli M, Manenti R, Manhas A, Marchesini R, Marko A, Marneweck D, Martínez J, Martínez-Freiría F, Martins L, Masenga E, Mata-Zayas E, Mattia D, Mattisson J, Mayadunnage S, Mayer M, McLennan M, Mdaki M, Melenciuc R, Melo F, Melo F, Meneguz P, Menezes J, Menger T, Mesfin M, Meza-Joya F, Miranda J, Miyamoto A, Moguel-Ordóñez E, Mohammadi A, Montori A, Morelli F, Moreno-Baez M, Moreno-Rueda G, Moriano R, Moura A, Mulualem G, Mundy C, Mwakalebe G, Mysłajek R, Najafi-Majd E, Nasir A, Navarro S, Neda B, Nelli L, Neudert J, Nieuwenhuis M, Nkwabi A, Nowak S, Old J, Oliveira- Santos L, Oliveira D, Oliveira G, Oliveira J, Oliveira S, Orozco-Valor P, Orsi M, Ortega Z, Ottburg F, Özcan A, Özkan H, Paansri P, Pacheco-Figueroa C, Parmelee J, Patterson-Abrolat C, Pease B, Pereira A, Pereira D, Pereira J, Pereira J, Pereira K, Pereira M, Perelló M, Peters W, Piguave-Anchundia O, Pither R, Plante J, Plodowski G, Pop D, Prakash L, Qashqaei A, Quiles P, Rai A, Ramos E, Rascon N, Rassati G, Read K, Redinger J, Revilla E, Ribeiro P, Ribeiro Y, Riley J, Rocha D, Rocha L, Rocha V, Rodrigues R, Rodríguez A, Rodríguez B, Rojas-Soto O, Rolheiser M, Román J, Romportl D, Rosa C, Røskaft E, Ryś M, Sá G, Sachet J, Sacramento E, Saenz J, Sahlean T, Saito E, Salas J, Šálek M, Samson A, Sanjar A, Santacruz M, Santhoshkumar P, Santiago-Plata V, Santos A, Santos X, Sarasola J H, Sarıkurt S, Savini T, Sayers S, Schalk C, Schmidt G, Seburn D, Sedoník J, Seijas A, Sekiama M, Sforza S, Sharma B, Shrestha B, Sidooski R, Sillero N, Silva A, Silva A, Silva D, Silva E, Slomp D, Soofi M, Sosa R, Souza M, Souza W, Spanowicz A, Stanciu C, Stannard H, Sternberg M, Stonecipher G, Strugariu A, Suksavate W, Surasinghe T, Swanepoel L, Swarts H, Tamanha S, Teampanpong J, Teferi M, Teixeira F, Tejera G, Teles L, Tesfahunegny W, Thompson B, Tizzani P, Trakimas G, Umetsu R, Utsa P, Vadodariya V, Valdez-Leal J, Valerio F, van der Grift E, van der Hoek Y, Vasava A, Velázquez N, Velo-Antón G, Vianna V, Vidotto-Magnoni A, Vogiatzakis I, Wale M, Watari Y, Williams S, Winter M, Woo D, Yabu M, Yadav P, Yahya M, Yogui D, Zaharia R, Zakaria S, Zank C, Zanzini A, Zeferino G, Zenere J, Zocche J, Zoel L, Zotos S, Guinard E (2026). Global Roadkill Data: a dataset on terrestrial vertebrate mortality caused by collision with vehicles (Systematic Records). Version 1.10. CIBIO (Research Center in Biodiversity and Genetic Resources) Portugal. Sampling event dataset https://doi.org/10.1038/s41597-024-04207-x accessed via GBIF.org on 2026-12-30.
+Talwar T, Abraham L M (2024). Birds of Loharghat Forest Range, Assam. Version 1.1. 7WEAVES Research. Occurrence dataset https://doi.org/10.15468/wwannc accessed via GBIF.org on 2026-12-30.
+Cawsey M (2026). Australian National Wildlife Collection provider for OZCAM. Commonwealth Scientific and Industrial Research Organisation. Occurrence dataset https://doi.org/10.15468/gscnac accessed via GBIF.org on 2026-12-30.
+Questagame (2026). Earth Guardians Weekly Feed. Occurrence dataset https://doi.org/10.15468/slqqt8 accessed via GBIF.org on 2026-12-30.
+Cicero C (2026). MVZ Bird Collection (Arctos). Version 43.108. Museum of Vertebrate Zoology. Occurrence dataset https://doi.org/10.15468/r1woj3 accessed via GBIF.org on 2026-12-30.
+Audibert C, Ortiz-Régy A (2020). Birds (coll. Bonnetain). Version 1.5. Musée des Confluences. Occurrence dataset https://doi.org/10.15468/ycth48 accessed via GBIF.org on 2026-12-30.
+Motz G (2026). Vertebrate Zoology Division - Ornithology, Yale Peabody Museum. Yale University Peabody Museum. Occurrence dataset https://doi.org/10.15468/h25uz7 accessed via GBIF.org on 2026-12-30.
+Baidya S, Biswas S, Paul A, Datta S, Barman N, Basu Roy A, Barve V (2023). Second DiversityIndia Meet (2023) held at Dibang Valley, Arunachal Pradesh, India. Version 1.2. Nature Mates-Nature Club. Occurrence dataset https://doi.org/10.15468/ghh6y9 accessed via GBIF.org on 2026-12-30.
+Western Australian Museum (2026). Western Australian Museum provider for OZCAM. Occurrence dataset https://doi.org/10.15468/5qt0dm accessed via GBIF.org on 2026-12-30.
+Senckenberg. Collection Ornithologie - SNSD. Occurrence dataset https://doi.org/10.15468/kqi4na accessed via GBIF.org on 2026-12-30.
+MNHN, Chagnoux S, Callou C (2025). The birds collection (ZO) of the Muséum national d'Histoire Naturelle (MNHN - Paris). Version 42.419. MNHN - Museum national d'Histoire naturelle. Occurrence dataset https://doi.org/10.15468/h0xtwv accessed via GBIF.org on 2026-12-30.
+McCormack J (2026). MLZ Bird Collection (Arctos). Version 33.113. Moore Laboratory of Zoology. Occurrence dataset https://doi.org/10.15468/1w791r accessed via GBIF.org on 2026-12-30.
+Karyakin I, Kamenskiy D, Grachev E, Bekmansurov R, Vazhov S, Barashkova A, Shnayder E, Ebel A, Shtol D, Kovalenko A, Nikolenko E, Pchelintsev V, Fedorenko V, Shukov P (2020). Raptors of the World. Version 1.11. Sibecocenter LLC. Occurrence dataset https://doi.org/10.15468/fggsfn accessed via GBIF.org on 2026-12-30.
+Cicero C (2026). MVZ Egg and Nest Collection (Arctos). Version 37.112. Museum of Vertebrate Zoology. Occurrence dataset https://doi.org/10.15468/a7zswp accessed via GBIF.org on 2026-12-30.
+Abraham L M, Bhaduri R, Mandal J (2024). Birds of Silsako Beel, Guwahati. Version 1.1. 7WEAVES Research. Occurrence dataset https://doi.org/10.15468/86uau4 accessed via GBIF.org on 2026-12-30.
+Nelson D, Johnson N (2018). Borror Lab of Bioacoustics (BLB), Ohio State University. Version 84.36. Museum of Biological Diversity, The Ohio State University. Occurrence dataset https://doi.org/10.15468/wyz5x9 accessed via GBIF.org on 2026-12-30.
+Royal Belgian Institute of Natural Sciences: RBINS Bird collection https://doi.org/10.15468/4gzrjh accessed via GBIF.org on 2026-12-30.
+Chatterjee L, Samanta T, Basu Roy A, Barve V (2025). Observation  of Avian species in some places of West Kameng and Tawang Districts in Arunachal Pradesh. Version 1.4. Nature Mates-Nature Club. Sampling event dataset https://doi.org/10.15468/jvym2u accessed via GBIF.org on 2026-12-30.
+Newcastle University (2020). GalliForm: Galliformes occurrence records from the Indo-Malay and Palaearctic, 1800-2008. Occurrence dataset https://doi.org/10.15468/9825yw accessed via GBIF.org on 2026-12-30.
+Vijayalakshmi P V, Praveen J (2024). Research Specimens (Aves) at Thiruvananthapuram Natural History Museum (TNHM). Version 1.1. Thiruvananthapuram Natural History Museum. Occurrence dataset https://doi.org/10.15468/c258ee accessed via GBIF.org on 2026-12-30.
+Smith U (2026). Museums Victoria provider for OZCAM. Museums Victoria. Occurrence dataset https://doi.org/10.15468/lp1ctu accessed via GBIF.org on 2026-12-30.
+Chiozzi G, Vinci C (2026). Raccolta Ornitologica Ercole Turati - Picidae di Alfred Malherbe | Ercole Turati's Ornithological Collection - Alfred Malherbe's Picidae. Version 1.1. Università degli Studi di Firenze, Sistema Museale di Ateneo. Occurrence dataset https://doi.org/10.15468/tf9yev accessed via GBIF.org on 2026-12-30.
+Leibniz Institute for the Analysis of Biodiversity Change (LIB). ZMH Ornithology collection. Occurrence dataset https://doi.org/10.15468/q244c9 accessed via GBIF.org on 2026-12-30.
+Halverson E (2026). University of Wisconsin Zoological Museum Bird Specimens (Arctos). Version 1.14. University of Wisconsin - Madison. Occurrence dataset https://doi.org/10.15468/d59r8y accessed via GBIF.org on 2026-12-30.
+Epperly K (2026). UWBM Ornithology Collection. University of Washington Burke Museum. Occurrence dataset https://doi.org/10.15468/a2cmfl accessed via GBIF.org on 2026-12-30.
+Narwade S (2019). Literature based species occurrence data of birds of North-East India. Version 4.4. Wildlife Institute of India. Occurrence dataset https://doi.org/10.15468/4e7jfl accessed via GBIF.org on 2026-12-30.
+Naniwadekar R, Chaplod S (2026). Frugivore occurrence at fruiting trees in Pakke Tiger Reserve, Arunachal Pradesh, India (2015-2018). Nature Conservation Foundation. Occurrence dataset https://doi.org/10.15468/wds2nb accessed via GBIF.org on 2026-12-30.
+Muséum d'histoire naturelle de Genève (2026). Bird Collection (MHNG-AVES) of Muséum d'histoire naturelle de Genève. Swiss Natural History Collections - SwissNatColl. Occurrence dataset https://doi.org/10.15468/x767j5 accessed via GBIF.org on 2026-12-30.
+Chatterjee L, Samanta T, Basu Roy A, Barve V (2025). One day Observation  of Water birds  in Dipor Bill only Ramsar site in Assam.. Nature Mates-Nature Club. Sampling event dataset https://doi.org/10.15468/drbx2p accessed via GBIF.org on 2026-12-30.
+Hosner P A, Ramello G, van Witteloostuijn A B, Krabbe N, Fjeldså J, Kristensen J B (2026). NHMD Ornithology Collection. Natural History Museum of Denmark. Occurrence dataset https://doi.org/10.15468/zq2fhw accessed via GBIF.org on 2026-12-30.
+Basu Roy A, Chatterjee L, Basu Roy R, Samanta T, Besra S, Sengupta N, Barve V (2026). Sample Study on Avifaunal Diversity of East Sikkim during May 2023.. Version 1.2. Nature Mates-Nature Club. Sampling event dataset https://doi.org/10.15468/gc3z95 accessed via GBIF.org on 2026-12-30.
+Orrell T, Informatics and Data Science Center, Digital Stewardship Team (2026). NMNH Material Samples (USNM). Version 1.98. National Museum of Natural History, Smithsonian Institution. Occurrence dataset https://doi.org/10.15468/jb9tdf accessed via GBIF.org on 2026-12-30.
+UMMZ Birds Data Group, LSA IT A (2026). University of Michigan Museum of Zoology, Division of Birds. Version 14.97. University of Michigan Museum of Zoology. Occurrence dataset https://doi.org/10.15468/lns1qm accessed via GBIF.org on 2026-12-30.
+Dataset: EOD – eBird Observation Dataset 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: UAZ Bird Collection 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: RBINS DaRWIN 
+Rights as supplied: http://creativecommons.org/licenses/by-nc/4.0/legalcode
+Dataset: Bhutan Biodiversity Portal data 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: iNaturalist Research-grade Observations 
+Rights as supplied: http://creativecommons.org/licenses/by-nc/4.0/legalcode
+Dataset: Royal Ontario Museum - Ornithology 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Some finds of birds, mammals, insects, amphibians and reptiles in February 2018 in Assam, West Bengal, Bihar, Delhi and Uttar Pradesh (India) 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Observation.org, Nature data from around the World 
+Rights as supplied: http://creativecommons.org/licenses/by-nc/4.0/legalcode
+Dataset: INSDC Sequences 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: NMNH Extant Specimen Records (USNM, US) 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: Auckland Museum Land Vertebrates Collection 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: NABU|naturgucker 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Natural History Museum (London) Collection Specimens 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: Birda - Global Observation Dataset 
+Rights as supplied: http://creativecommons.org/licenses/by-nc/4.0/legalcode
+Dataset: LACM Vertebrate Collection 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: Macaulay Library Audio and Video Collection 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: Stuart Baker bird collection 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Xeno-canto - Bird sounds from around the world 
+Rights as supplied: http://creativecommons.org/licenses/by-nc/4.0/legalcode
+Dataset: Museum of Comparative Zoology, Harvard University 
+Rights as supplied: http://creativecommons.org/licenses/by-nc/4.0/legalcode
+Dataset: Rapid Documentation Of Avifaunal Diversity of Narathali Bil, Alipurduar, West Bengal, India, 2018 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: Paleobiology Database 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Queensland Museum provider for OZCAM 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Provincial Museum of Alberta, Edmonton, AB, Canada. Birds (Aves) 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Collection Aves (bird skins) SMF 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: ZOBODAT (Zoological Botanical Database) 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: Collection ornithologique A. Maës 
+Rights as supplied: http://creativecommons.org/licenses/by-nc/4.0/legalcode
+Dataset: International Barcode of Life project (iBOL) 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: India Biodiversity Portal publication grade dataset 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Hornbill Watch - Occurrence Dataset (India) 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Sample Study on Avifaunal Diversity of North Sikkim during October 2018. 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: Sharing vertebrate occurrence data from camera traps in Asia 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: Rapid Documentation Of Avifaunal Diversity of Neora Valley National park, Kalimpong,West Bengal, India 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: SUI Vertebrate Collection 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: SBMNH Vertebrate Zoology 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: Global Roadkill Data: a dataset on terrestrial vertebrate mortality caused by collision with vehicles (Systematic Records) 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Birds of Loharghat Forest Range, Assam 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Australian National Wildlife Collection provider for OZCAM 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Earth Guardians Weekly Feed 
+Rights as supplied: http://creativecommons.org/licenses/by-nc/4.0/legalcode
+Dataset: MVZ Bird Collection (Arctos) 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: Birds (coll. Bonnetain) 
+Rights as supplied: http://creativecommons.org/licenses/by-nc/4.0/legalcode
+Dataset: Vertebrate Zoology Division - Ornithology, Yale Peabody Museum 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: Second DiversityIndia Meet (2023) held at Dibang Valley, Arunachal Pradesh, India 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: Western Australian Museum provider for OZCAM 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Collection Ornithologie - SNSD 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: The birds collection (ZO) of the Muséum national d'Histoire Naturelle (MNHN - Paris) 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: MLZ Bird Collection (Arctos) 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: Raptors of the World 
+Rights as supplied: http://creativecommons.org/licenses/by-nc/4.0/legalcode
+Dataset: MVZ Egg and Nest Collection (Arctos) 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: Birds of Silsako Beel, Guwahati 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Borror Lab of Bioacoustics (BLB), Ohio State University 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: RBINS Bird collection 
+Rights as supplied: http://creativecommons.org/licenses/by-nc/4.0/legalcode
+Dataset: Observation  of Avian species in some places of West Kameng and Tawang Districts in Arunachal Pradesh 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: GalliForm: Galliformes occurrence records from the Indo-Malay and Palaearctic, 1800-2008 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Research Specimens (Aves) at Thiruvananthapuram Natural History Museum (TNHM) 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Museums Victoria provider for OZCAM 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Raccolta Ornitologica Ercole Turati - Picidae di Alfred Malherbe | Ercole Turati's Ornithological Collection - Alfred Malherbe's Picidae 
+Rights as supplied: http://creativecommons.org/licenses/by-nc/4.0/legalcode
+Dataset: ZMH Ornithology collection 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: University of Wisconsin Zoological Museum Bird Specimens (Arctos) 
+Rights as supplied: http://creativecommons.org/licenses/by-nc/4.0/legalcode
+Dataset: UWBM Ornithology Collection 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: Literature based species occurrence data of birds of North-East India 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Frugivore occurrence at fruiting trees in Pakke Tiger Reserve, Arunachal Pradesh, India (2015-2018) 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Bird Collection (MHNG-AVES) of Muséum d'histoire naturelle de Genève 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: One day Observation  of Water birds  in Dipor Bill only Ramsar site in Assam. 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: NHMD Ornithology Collection 
+Rights as supplied: http://creativecommons.org/licenses/by/4.0/legalcode
+Dataset: Sample Study on Avifaunal Diversity of East Sikkim during May 2023. 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: NMNH Material Samples (USNM) 
+Rights as supplied: http://creativecommons.org/publicdomain/zero/1.0/legalcode
+Dataset: University of Michigan Museum of Zoology, Division of Birds 
+Rights as supplied: http://creativecommons.org/licenses/by-nc/4.0/legalcode
