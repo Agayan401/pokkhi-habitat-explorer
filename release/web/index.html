@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://gibs.earthdata.nasa.gov; connect-src 'self' https://photon.komoot.io; base-uri 'none'">
 <title>Pokkhi EcoExplorer · Birds of Northeast India</title>
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><meta name="theme-color" content="#205b3b"><meta name="description" content="Explore birds, seasonal reporting and habitats across Northeast India in the Pokkhi regional atlas."><link rel="icon" href="logo.webp"><style>:root{--ink:#163933;--teal:#096653;--dim:#536b67;--line:#dce5df;--pale:#eaf5ee;--paper:#fbfcf9;--blue:#235aae;--shadow:0 2px 6px #10393112,0 7px 18px #1039310b;--head:72px;--pad:clamp(20px,2.1vw,36px);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--paper)}
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><meta name="theme-color" content="#205b3b"><meta name="description" content="Explore birds, seasonal reporting and habitats across Northeast India with Pokkhi EcoExplorer."><link rel="icon" href="logo.webp"><style>:root{--ink:#163933;--teal:#096653;--dim:#536b67;--line:#dce5df;--pale:#eaf5ee;--paper:#fbfcf9;--blue:#235aae;--shadow:0 2px 6px #10393112,0 7px 18px #1039310b;--head:72px;--pad:clamp(20px,2.1vw,36px);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--paper)}
 *{box-sizing:border-box}body,h1,h2,h3,p{margin:0}body{min-width:280px}button,input,select,dialog{color:inherit;font:inherit}button,select,summary{cursor:pointer;touch-action:manipulation}button,select,.look,#coords{border:1px solid var(--line);background:white;border-radius:11px;min-height:44px;padding:0 14px;max-width:100%;font-size:14px;font-weight:600}button,.look,.link,.timeFilter,.regionTitle,.foot,.row,.wordmark,nav,.utility,.mapbar,.dialogHead,#layer,.lookup,.legend{display:flex;align-items:center;gap:9px}button{justify-content:center;line-height:1.3;transition:background .15s,color .15s,box-shadow .15s}button:hover,select:hover,summary:hover{background:var(--pale)}button:active{background:#dbede3}button:disabled{opacity:.45;cursor:default}button:focus-visible,summary:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,#atlas:focus-visible,.look:focus-within{outline:3px solid #226acc;outline-offset:2px}input{min-width:0;max-width:100%}select{appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23275347' stroke-width='1.8'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");background-size:18px;background-position:calc(100% - 9px) center;background-repeat:no-repeat}select:hover{background-color:var(--pale);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23275347' stroke-width='1.8'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E")}a,.link{color:var(--teal);font-weight:600;text-underline-offset:3px}.link,.quiet{background:none;border:0;padding:0;min-height:40px;font-size:14px;gap:6px}.link:hover,.quiet:hover{background:transparent;text-decoration:underline;text-underline-offset:4px}.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.link .ic{width:17px;height:17px}
 h1,.wordmark,h2,.stats strong,.num{font-family:Georgia,"Times New Roman",serif;line-height:1.12;letter-spacing:-.035em}h1{font-size:clamp(30px,2.45vw,40px);overflow-wrap:anywhere;margin:9px 0 5px}h2{font-size:25px}h3{font-size:16px;line-height:1.35}em{color:#3f645c}p,small,.sub,#point,#insight,.foot{color:var(--dim);line-height:1.5}p,.sub{font-size:14px;margin:9px 0 14px}small{font-size:13px}strong,b{font-weight:650}.eyebrow,.tag,.scope{font:700 11px/1.4 Arial,sans-serif;letter-spacing:1.55px;text-transform:uppercase;color:var(--teal)}.row,.dialogHead,.foot{justify-content:space-between}.primary{border:0;background:#096451;color:#fff;font-size:15px;min-height:48px;width:100%}.primary:hover{background:#084c40}.primary .ic{margin-left:4px}kbd{display:inline-grid;place-items:center;font:14px Arial,sans-serif;border:1px solid var(--line);border-radius:5px;height:24px;min-width:23px;background:var(--paper);color:#617770}
 header{height:var(--head);background:white;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 var(--pad)}.wordmark{font-size:28px;font-weight:bold;white-space:nowrap;gap:10px;letter-spacing:-1.1px}.wordmark b{font:500 18px/1 Arial,sans-serif;letter-spacing:-.6px;color:var(--teal)}#icon{width:46px;color:var(--teal)}nav{height:100%;gap:clamp(4px,1vw,22px)}nav button{height:100%;border:0;background:transparent;position:relative;border-radius:0;padding:0 17px;color:var(--dim);font-size:15px}nav button[aria-pressed=true]{color:var(--teal)}nav button[aria-pressed=true]::after{content:'';position:absolute;inset:auto 6px -1px;background:var(--teal);height:4px;border-radius:3px 3px 0 0}.utility{justify-self:end;gap:24px}.utility button{color:#2d544b}.utility #guideLink{background:#f6f9f6;border-color:#dae6de}#guideLink:hover{background:var(--pale)}
@@ -1282,7 +1282,7 @@ TEAM MODAL
 }
 @media(max-width:480px){#searchInput{padding:16px}}
 /* Shared Pokkhi interface from Agayan401/Pokkhi @ 0478d717a80c9037805244594529d26c82ffa2ab. Header/footer art and styles are original project assets. */
-/* Integration overrides: keep the shared site styling, isolate it from the atlas controls. */
+/* Integration overrides: keep the shared site styling, isolate it from the explorer controls. */
 :root{--pokkhi-nav-height:102px;--explorer-bar-height:40px;--head:calc(var(--pokkhi-nav-height) + var(--explorer-bar-height))}
 #pokkhiNavbar{width:100%;height:var(--pokkhi-nav-height);grid-area:auto;justify-self:auto;gap:0;font:16px/1.2 Inter,Arial,sans-serif}
 html,body{max-width:100%;min-width:0;overflow-x:clip}
@@ -1399,6 +1399,14 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
 #finder .findHead .taxonomySource{margin:9px 0 0}
 #profile .taxonomySource{margin:5px 0 13px}
 #profile .scope{margin-bottom:0}
+.finderResultsBar{justify-content:space-between;gap:8px;flex-wrap:wrap}
+#finderScope{font-size:13px;font-weight:600;line-height:1.4;color:#365e43;min-width:0;overflow-wrap:anywhere}
+#guide .dataReview{background:#f7faf6;border:1px solid #d7e4d8;border-radius:11px;margin:14px 0;padding:12px}
+#guide .dataReview label{display:block;font-weight:600;color:#205b3b;font-size:14px;margin-bottom:8px}
+#guide .dataReviewControls{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+#guide .dataReviewControls select{flex:1 1 215px;min-width:0;max-width:100%;font-size:13px}
+#guide .dataReviewControls button{color:white;background:#205b3b;border-color:#205b3b;flex:0 0 auto;font-size:13px}
+#guide .dataReviewControls button:hover{background:#17452b}
 
  .displaced{border-block:1px solid #d0dfda;margin:12px 0;font-size:14px}.displaced summary{color:#08614e;padding:12px 0;cursor:pointer;font-weight:600}.displaced div{padding:9px 0;border-top:1px solid #dce6df}.displaced em,.displaced small{display:block}.displaced p,.displaced button{margin-block:10px}</style><body><nav class="navbar" id="pokkhiNavbar" aria-label="Pokkhi navigation">
         <div class="logo">
@@ -1533,7 +1541,7 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
 <button class="link" id="habSources">How we estimate habitat</button>
 </section>
 </section></main>
-<section id="explorerInfo" aria-labelledby="infoTitle"><div class="infoInner"><div class="infoHeading"><h2 id="infoTitle">About EcoExplorer</h2><p>Using and understanding the atlas</p></div><div class="explorerInfoLinks">
+<section id="explorerInfo" aria-labelledby="infoTitle"><div class="infoInner"><div class="infoHeading"><h2 id="infoTitle">About EcoExplorer</h2><p>Using and understanding EcoExplorer</p></div><div class="explorerInfoLinks">
 <button id="guideLink"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20c-3-2-6-3-10-2V4c4-1 7 0 10 2 3-2 6-3 10-2v14c-4-1-7 0-10 2V6"/></svg> How to use</button>
 <button id="methodsLink"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10h3v10Zm7 0V4h3v16Zm7 0v-7h3v7Z"/></svg> Data &amp; methods</button>
 <button id="sourcesLink"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 11v5m0-9h.01"/></svg> Credits</button>
@@ -1646,7 +1654,7 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
 <div class="dialogHead"><h2 id="findHeading">Find a bird</h2><button data-home class="dialogHome" aria-label="Return to Explorer home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10h-6v-7H9v7H3Z"/></svg> <span>Explorer</span></button><button class="close" aria-label="Close search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
 <div class="findHead">
 <label class="look"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM16 16l5 5"/></svg><input type="search" id="q" aria-label="English, Assamese, phonetic, scientific or historical name" autocomplete="off" placeholder="English / অসমীয়া / scientific name" autofocus></label>
-<div class="row"><select id="filter" aria-label="Catalogue filter"><option value="all">All species &amp; historical groups</option><option value="mapped">With reports</option><option value="single">Single report</option><option value="none">No reports in this atlas</option><option value="docs">Other sources under review</option><option value="group">Historical groups</option></select><span id="matches" role="status"></span></div>
+<div class="row finderResultsBar"><span id="finderScope">All species &amp; historical groups</span><span id="matches" role="status"></span></div>
 <p class="taxonomySource"><span class="taxonomyCaption">Bird names and classification</span><a href="https://www.avilist.org/checklist/v2026/" target="_blank" rel="noopener" title="View the AviList v2026 global bird checklist">AviList v2026</a></p>
 </div>
 <div id="list"></div>
@@ -1658,7 +1666,7 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
 <p class="taxonomySource"><span class="taxonomyCaption">Bird names and classification</span><a href="https://www.avilist.org/checklist/v2026/" target="_blank" rel="noopener" title="View the AviList v2026 global bird checklist">AviList v2026</a></p>
 <div class="row"><div aria-live="polite"><span class="tag" id="family"></span><h2 id="name"></h2><em id="sci"></em><p id="profileRegional" class="regionalName" hidden></p><p id="profileTaxonomy" hidden></p></div><div><div class="num" id="total"></div><small>Regional reports</small></div></div>
 <details hidden class="displaced" id="birdDisplaced"></details><p id="notice" hidden></p>
-<details id="evidence"><summary>Sources and identification notes <small id="hint"></small></summary><div id="recordTypes"></div><div id="review"></div><p class="sub">The totals, charts and CSV include only records accepted for this atlas. Other sources and identification notes are listed separately. No reports does not mean the bird is absent.</p><a href="#sources" id="credits">View data credits</a></details>
+<details id="evidence"><summary>Sources and identification notes <small id="hint"></small></summary><div id="recordTypes"></div><div id="review"></div><p class="sub">The totals, charts and CSV include only accepted records in EcoExplorer. Other sources and identification notes are listed separately. No reports does not mean the bird is absent.</p><a href="#sources" id="credits">View data credits</a></details>
 <div id="detail"><div class="grid"><div id="map"><svg id="geo" role="img" aria-label="Reports by state, listed alongside the map"></svg><div class="legend">Fewer <i></i> More reports · grey means zero</div></div>
 <div><h2>Reports by state</h2><div id="states"></div><p class="sub">Darker states have more reports, not necessarily more birds. The amount of birdwatching varies by state.</p></div></div>
 <div class="row"><h2 id="chartTitle">Month of observation</h2><div><button id="monthly" aria-pressed="true">Month</button> <button id="period" aria-pressed="false">Years</button></div></div>
@@ -1683,11 +1691,11 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
 <p>Drag and zoom freely. Use <b>Pin on map</b> to choose a location and adjust the radius. To change it, use <b>Move pin</b> or <b>Change place</b>. Remove pin clears the circle without resetting the map. Tap report dots for details.</p>
 <h3>Explore your results</h3>
 <p>Choose Species summary for a bird checklist or Habitat summary for the landscape within your radius. Select a bird to explore its reports; All birds returns to the checklist. A species profile includes regional totals, charts and a CSV download.</p>
-<p>Explorer home resets the atlas; Home returns to Pokkhi.</p>
+<p>Explorer home returns to the starting view; Home returns to Pokkhi.</p>
 </section>
 <section id="methods" hidden>
 <h2>About the data</h2>
-<p><b>2,979,439 mapped reports and 70 additional reports with obscured locations · 1803–2025.</b> The atlas covers all eight Northeast Indian states using a GBIF snapshot from 29 December 2026. There are 989 species in the catalogue (942 with reports), plus two historical groups.</p>
+<p><b>2,979,439 mapped reports and 70 additional reports with obscured locations · 1803–2025.</b> EcoExplorer covers all eight Northeast Indian states using a GBIF snapshot from 29 December 2026. There are 989 species in the catalogue (942 with reports), plus two historical groups.</p>
 <details hidden class="displaced" id="allDisplaced"></details><h3>Reading the reports</h3>
 <p>The main source is eBird via GBIF (about 99.6%). Reports include observations, specimens and other evidence, not individual bird counts. More reports may reflect more birdwatching. No reports does not mean a bird is absent. Counts alone cannot establish population trends or habitat preference.</p>
 <h3>Bird names and classification</h3>
@@ -1708,7 +1716,10 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
 <dt>Mapped reports</dt><dd>2,979,439</dd></dl>
 <p>The two downloads include 70 additional detections across 34 species. India Biodiversity Portal supplied 69 and Bhutan Biodiversity Portal supplied one. Both datasets use CC BY 4.0. Publishers randomly shifted coordinates by 5–25 km and supplied no state. Of the shifted points, 69 fall inside the eight-state boundary and one outside. True locations remain unknown. All 70 appear separately above and in bird profiles. We omit coordinates and exact dates and use GBIF species names and observation months.</p>
 <p>Other exclusions were 1,036 unusable dates, 402 uncertain locations, 279 unresolved identifications, 50 zero detections and 84 extra evidence records. Of 449 uncertain identifications reviewed, 170 were accepted after checking names, evidence, dates, locations, reuse terms and duplicates.</p>
-<button id="gaps" class="link">Browse species without accepted reports</button>
+<div class="dataReview">
+<label for="reviewFilter">Review catalogue by report status</label>
+<div class="dataReviewControls"><select id="reviewFilter"><option value="all">All species &amp; historical groups</option><option value="mapped">With reports</option><option value="single">Single report</option><option value="none">No accepted reports</option><option value="docs">Other sources under review</option><option value="group">Historical groups</option></select><button id="reviewCatalogue" type="button">View birds</button></div>
+</div>
 <h3>Map and dates</h3>
 <p>States were assigned before rounding. Reports are aggregated by taxon, state and rounded coordinates at 16,463 locations; radius searches use those approximate coordinates. About 99.7% of reports lack coordinate-accuracy metadata. The 1,808 reports without a single known month and 970 without a single known year (overlapping sets) count in all-dates totals but not corresponding date filters. Dec–Feb spans those months within each selected year.</p>
 <h3>Habitat calculation</h3>
@@ -1721,7 +1732,7 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
 <p>Thank you to the birders, local naturalists, researchers, curators and data publishers who contributed observations and specimens, and to the communities maintaining the maps and open tools used here.</p>
 <h3>Bird records, taxonomy and boundaries</h3>
 <p>GBIF.org (29 December 2026), GBIF Occurrence Downloads <a href="https://doi.org/10.15468/dl.npk6tw">10.15468/dl.npk6tw</a> and <a href="https://doi.org/10.15468/dl.js4s8w">10.15468/dl.js4s8w</a>. Both <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Pokkhi filtered, reconciled and aggregated the records at rounded locations. Cite both downloads and contributing publishers when reusing the summaries.</p>
-<p>AviList Core Team (2026). <a href="https://doi.org/10.2173/avilist.v2026">AviList v2026</a>, CC BY 4.0. Names adapted for the regional catalogue. Alternative English names use the Clements crosswalk in the AviList v2026 extended checklist; differing species limits were checked against the <a href="https://avibase.bsc-eoc.org/checklist.jsp?list=clements&amp;region=ASI">Avibase Clements checklist</a>. Assamese names and phonetic spellings come from <a href="https://pokkhi.in/#directory">Pokkhi’s bird directory</a> and are linked to the atlas catalogue. Regional names are search aids, not additional occurrence evidence. Boundaries simplified and reprojected from DataMeet India community via <a href="https://www.geoboundaries.org/">geoBoundaries gbOpen IND ADM1</a>, 2011, build 6 November 2026, <a href="https://creativecommons.org/licenses/by/2.5/in/">CC BY 2.5 India</a>. Schematic map for biodiversity summaries.</p>
+<p>AviList Core Team (2026). <a href="https://doi.org/10.2173/avilist.v2026">AviList v2026</a>, CC BY 4.0. Names adapted for the regional catalogue. Alternative English names use the Clements crosswalk in the AviList v2026 extended checklist; differing species limits were checked against the <a href="https://avibase.bsc-eoc.org/checklist.jsp?list=clements&amp;region=ASI">Avibase Clements checklist</a>. Assamese names and phonetic spellings come from <a href="https://pokkhi.in/#directory">Pokkhi’s bird directory</a> and are linked to the EcoExplorer catalogue. Regional names are search aids, not additional occurrence evidence. Boundaries simplified and reprojected from DataMeet India community via <a href="https://www.geoboundaries.org/">geoBoundaries gbOpen IND ADM1</a>, 2011, build 6 November 2026, <a href="https://creativecommons.org/licenses/by/2.5/in/">CC BY 2.5 India</a>. Schematic map for biodiversity summaries.</p>
 
 <p><a href="gbif-citations.txt" download>Download the dataset citations</a></p>
 <h3>Habitat maps</h3>
@@ -1771,7 +1782,7 @@ function evidenceFor(x){
   const list=el('ul','');
   ['Human observations','Preserved specimens','Other occurrence records'].forEach((label,i)=>{if(parts[i])list.append(el('li',label+' · '+fmt(parts[i])))});
   body.append(list);
- }else body.append(el('p',has('default')?'The public summary excludes flagged domestic and feral records.':'No accepted reports in this atlas.'));
+ }else body.append(el('p',has('default')?'The public summary excludes flagged domestic and feral records.':'No accepted reports in EcoExplorer.'));
  if(x.rank==='group')body.append(el('p','Older identifications cannot reliably distinguish the species recognised today. These reports remain together in a historical group.'));
  if(corrections[x.name])review.append(el('p','The total includes '+fmt(corrections[x.name])+(corrections[x.name]===1?' report':' reports')+' recovered during the identification review. See Methods for the checks used.'));
  const context={
@@ -1897,7 +1908,7 @@ function show(bird){
  if(b.rank==='group')$('family').textContent='Historical group';
  $('total').textContent=fmt(b.count);
  $('detail').hidden=!b.states.length;$('notice').hidden=!!b.states.length;
- $('notice').textContent='No accepted reports in this atlas. This species may still occur in the region.';
+ $('notice').textContent='No accepted reports in EcoExplorer. This species may still occur in the region.';
  $('states').replaceChildren();$('geo').replaceChildren();$('bars').replaceChildren();
  if(!b.states.length)return;
  const top=Math.max(...b.states),paths=[];
@@ -2715,7 +2726,7 @@ function draw(){
  if(!data){
   $('reports').textContent=$('statesN').textContent='…';$('miniChart').hidden=true;
   $('limited').hidden=true;$('near').hidden=true;
-  legend(failed?'Map data unavailable':'Loading bird reports…',failed?'Regional profiles are available through bird search.':'Loading the regional atlas.',failed?'Retry map':'',loadData,true);
+  legend(failed?'Map data unavailable':'Loading bird reports…',failed?'Regional profiles are available through bird search.':'Loading regional bird reports.',failed?'Retry map':'',loadData,true);
   paint();return;
  }
  const total=aggregate(),bird=state.mode==='bird';
@@ -2740,7 +2751,7 @@ function draw(){
   legend(fmt(visible.length)+' reported '+(visible.length===1?'location':'locations')+(pt?' within '+radius.value+' km':''),'Tap a '+light.toLowerCase()+' dot for details. Locations are approximate (about 1 km); zoom in to separate nearby dots.');
  }else{
   const missing=bird&&!b.count;
-  legend(missing?'No reports in this atlas':'No reports for this selection',missing?'See the species profile for other sources and identification notes.':'Try another area or period. No reports does not mean the bird is absent.',
+  legend(missing?'No reports in EcoExplorer':'No reports for this selection',missing?'See the species profile for other sources and identification notes.':'Try another area or period. No reports does not mean the bird is absent.',
    missing?'Read the evidence':active?'Clear area and date filters':'',missing?profile:clearFilters,true);
  }
  if(bird){
@@ -3259,31 +3270,39 @@ function localList(){
 }
 $('findLocal').oninput=$('sort').onchange=()=>{limit=10;localList()};
 on('moreBirds',()=>{limit+=50;localList()});
+const reviewLabels={all:'All species & historical groups',mapped:'With reports',single:'Single report',none:'No accepted reports',docs:'Other sources under review',group:'Historical groups'};
+let finderFilter='all',reviewMode=false;
 function search(){
- const q=$('q').value,f=$('filter').value,list=$('list'),frag=document.createDocumentFragment();
+ const q=$('q').value,f=finderFilter,list=$('list'),frag=document.createDocumentFragment();
  const results=d.birds.filter(x=>({all:true,mapped:mapped.has(x.name),docs:records[x.name][1].includes('reference'),single:x.count===1,none:!x.count,group:x.rank==='group'})[f]).map(x=>[x,match(x,q)]).filter(pair=>pair[1]).sort((a,b)=>compareSuggestions(a[0],b[0],q,a[1],b[1]));
  $('matches').textContent=results.length+(results.length===1?' match':' matches');
  for(const [x] of results)frag.append(entry(x));
  if(!results.length){
-  const box=el('div','');box.className='noMatches';box.append(el('h3','No matches'),el('p','Try part of a name, like “pipit”, or check the catalogue filter.'));
-  const reset=el('button',f==='all'?'Clear search':'Search all entries');reset.onclick=()=>{if(f==='all')$('q').value='';$('filter').value='all';search();$('q').focus()};
-  box.append(reset);frag.append(box);
+  const box=el('div','');box.className='noMatches';box.append(el('h3','No matches'),el('p',reviewMode?'Try another bird name, or change the report status in Data & methods.':'Try part of a name, like “pipit”.'));
+  if(q.trim()){const reset=el('button','Clear search');reset.onclick=()=>{$('q').value='';search();$('q').focus()};box.append(reset)}
+  if(reviewMode){const back=el('button','Data & methods');back.onclick=()=>closeDialog(()=>guide('methods'),true);box.append(back)}
+  frag.append(box);
  }
  list.replaceChildren(frag);list.scrollTop=0;
 }
-$('q').oninput=search;$('filter').onchange=search;
+$('q').oninput=search;
 $('finder').onkeydown=e=>{
- if(e.target===$('filter')||!['Enter','ArrowDown','ArrowUp'].includes(e.key))return;
+ if(!['Enter','ArrowDown','ArrowUp'].includes(e.key))return;
  const first=$('list').querySelector('button'),cur=e.target.closest('.entry');
  if(!first||(!cur&&e.target!==$('q')))return;
  if(e.key==='Enter'){if(!cur){e.preventDefault();first.click()}return}
  e.preventDefault();
  if(!cur)first.focus();else if(e.key==='ArrowDown')(cur.nextElementSibling||cur).focus();else (cur.previousElementSibling||$('q')).focus();
 };
-function finder(filter='all',q=''){
- $('filter').value=filter;$('q').value=q;openDialog('finder');$('q').focus();search();
+function finder(filter='all',q='',review=false){
+ reviewMode=review===true;
+ finderFilter=reviewMode&&Object.hasOwn(reviewLabels,filter)?filter:'all';
+ $('findHeading').textContent=reviewMode?'Review bird reports':'Find a bird';
+ $('finderScope').textContent=reviewLabels[finderFilter];
+ $('q').value=q;openDialog('finder');$('q').focus();search();
 }
-on('browse',()=>{hideSuggestions();finder()});on('gaps',()=>closeDialog(()=>finder('none'),true));
+on('browse',()=>{hideSuggestions();finder()});
+on('reviewCatalogue',()=>{const filter=$('reviewFilter').value;closeDialog(()=>finder(filter,'',true),true)});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!document.querySelector('dialog[open]')&&!['INPUT','SELECT'].includes(e.target.tagName)){e.preventDefault();heroSearch.focus()}});
 function updateMonths(){
  const i=state.month,peak=Math.max(...hist);
