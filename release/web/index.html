@@ -1396,7 +1396,7 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
 #profile .taxonomySource{margin:3px 0 13px}
 #profile .scope{margin-bottom:0}
 
-</style><body><nav class="navbar" id="pokkhiNavbar" aria-label="Pokkhi navigation">
+ .displaced{border-block:1px solid #d0dfda;margin:12px 0;font-size:14px}.displaced summary{color:#08614e;padding:12px 0;cursor:pointer;font-weight:600}.displaced div{padding:9px 0;border-top:1px solid #dce6df}.displaced em,.displaced small{display:block}.displaced p,.displaced button{margin-block:10px}</style><body><nav class="navbar" id="pokkhiNavbar" aria-label="Pokkhi navigation">
         <div class="logo">
             <a href="https://pokkhi.in/">
                 <img src="logo.webp" alt="Pokkhi home">
@@ -1505,7 +1505,7 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
 <div id="allStats">
 <div class="row"><h2 id="resultTitle">Regional overview</h2><span id="periodName" class="badge">All months</span></div>
 <div class="stats"><div><strong id="reports">…</strong><span id="countLabel">Reports</span></div><div><strong id="statesN">…</strong><span id="secondLabel">Species</span></div></div>
-<p id="limited" hidden></p>
+<p id="limited" hidden></p><details hidden class="displaced" id="extraDisplaced"></details>
 <div class="birdOnly">
 <button id="viewReport" class="primary">Full species profile <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button><p class="profileNote">All eight states · 1803–2025</p>
 <div id="miniChart">
@@ -1653,7 +1653,7 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
 <div class="scope">Northeast India · All months · 1803–2025</div>
 <p class="taxonomySource">Bird names and classification: <a href="https://www.avilist.org/checklist/v2026/" target="_blank" rel="noopener">AviList v2026</a></p>
 <div class="row"><div aria-live="polite"><span class="tag" id="family"></span><h2 id="name"></h2><em id="sci"></em><p id="profileRegional" class="regionalName" hidden></p><p id="profileTaxonomy" hidden></p></div><div><div class="num" id="total"></div><small>Regional reports</small></div></div>
-<p id="notice" hidden></p>
+<details hidden class="displaced" id="birdDisplaced"></details><p id="notice" hidden></p>
 <details id="evidence"><summary>Sources and identification notes <small id="hint"></small></summary><div id="recordTypes"></div><div id="review"></div><p class="sub">The totals, charts and CSV include only records accepted for this atlas. Other sources and identification notes are listed separately. No reports does not mean the bird is absent.</p><a href="#sources" id="credits">View data credits</a></details>
 <div id="detail"><div class="grid"><div id="map"><svg id="geo" role="img" aria-label="Reports by state, listed alongside the map"></svg><div class="legend">Fewer <i></i> More reports · grey means zero</div></div>
 <div><h2>Reports by state</h2><div id="states"></div><p class="sub">Darker states have more reports, not necessarily more birds. The amount of birdwatching varies by state.</p></div></div>
@@ -1683,8 +1683,8 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
 </section>
 <section id="methods" hidden>
 <h2>About the data</h2>
-<p><b>2,979,439 bird reports · 1803–2025.</b> The atlas covers all eight Northeast Indian states using a GBIF snapshot from 29 December 2026. There are 989 species in the catalogue (942 with reports), plus two historical groups.</p>
-<h3>Reading the reports</h3>
+<p><b>2,979,439 mapped reports and 70 additional reports with obscured locations · 1803–2025.</b> The atlas covers all eight Northeast Indian states using a GBIF snapshot from 29 December 2026. There are 989 species in the catalogue (942 with reports), plus two historical groups.</p>
+<details hidden class="displaced" id="allDisplaced"></details><h3>Reading the reports</h3>
 <p>The main source is eBird via GBIF (about 99.6%). Reports include observations, specimens and other evidence, not individual bird counts. More reports may reflect more birdwatching. No reports does not mean a bird is absent. Counts alone cannot establish population trends or habitat preference.</p>
 <h3>Bird names and classification</h3>
 <p>EcoExplorer uses <b><a href="https://www.avilist.org/checklist/v2026/" target="_blank" rel="noopener">AviList v2026</a></b>, the unified global bird checklist, for accepted English and scientific names and species classification. Other checklists may use different names or recognise different species. Alternative names from <a href="https://www.birds.cornell.edu/clementschecklist/download/" target="_blank" rel="noopener">eBird/Clements v2026</a> and regional names remain searchable. “Also called” identifies a different name for the same species; “Also includes” identifies species treated separately by Clements but combined by AviList. These are classification differences, not additional sightings. Historical records that cannot be reliably separated are grouped.</p>
@@ -1697,12 +1697,12 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
 <p>We queried GBIF for georeferenced, quality-screened bird records with CC0 or CC BY 4.0 licences. Of 3,115,298 results, 3,958 iNaturalist and 600 Birda records were withheld for review of dataset terms. Two downloads from 52 datasets contained 3,102,015 and 8,725 distinct records. Extra evidence and references are not counted as additional sightings.</p>
 <dl class="ledger"><dt>Unique records downloaded</dt><dd>3,110,740</dd>
 <dt>Withheld for reuse-rights review</dt><dd>−1,592</dd>
-<dt>Location-privacy screening in this edition</dt><dd>−70</dd>
+<dt>Shown separately with obscured locations</dt><dd>−70</dd>
 <dt>Outside the eight-state boundary</dt><dd>−112,906</dd>
 <dt>Other reports withheld for review</dt><dd>−1,851</dd>
 <dt>Domestic or feral birds</dt><dd>−14,882</dd>
-<dt>Reports in this edition</dt><dd>2,979,439</dd></dl>
-<p>Our policy is to include qualifying publicly available reports without extra exclusion for species protection. The 70 reports previously withheld for location privacy remain outside this edition until their original source records can be checked and the atlas rebuilt. Any coordinates not publicly released by the source cannot be reconstructed.</p>
+<dt>Mapped reports</dt><dd>2,979,439</dd></dl>
+<p>The two downloads include 70 additional detections across 34 species. India Biodiversity Portal supplied 69 and Bhutan Biodiversity Portal supplied one. Both datasets use CC BY 4.0. Publishers randomly shifted coordinates by 5–25 km and supplied no state. Of the shifted points, 69 fall inside the eight-state boundary and one outside. True locations remain unknown. All 70 appear separately above and in bird profiles. We omit coordinates and exact dates and use GBIF species names and observation months.</p>
 <p>Other exclusions were 1,036 unusable dates, 402 uncertain locations, 279 unresolved identifications, 50 zero detections and 84 extra evidence records. Of 449 uncertain identifications reviewed, 170 were accepted after checking names, evidence, dates, locations, reuse terms and duplicates.</p>
 <button id="gaps" class="link">Browse species without accepted reports</button>
 <h3>Map and dates</h3>
@@ -1845,7 +1845,34 @@ const taxonomyLabel=(x,query='')=>{
  }
  return clementsAliases[x.sci]?'Also called '+clementsAliases[x.sci]:'';
 };
+const displaced=[["Amur Falcon", "Falco amurensis", 2021, 11, "10.15468/rs5upd", 1], ["Ashy Bulbul", "Hemixos flavala", 2021, 3, "10.15468/rs5upd", 1], ["Bengal Florican", "Houbaropsis bengalensis", 2017, 2, "10.15468/rs5upd", 1], ["Bengal Florican", "Houbaropsis bengalensis", 2017, 5, "10.15468/rs5upd", 1], ["Bengal Florican", "Houbaropsis bengalensis", 2017, 5, "10.15468/rs5upd", 1], ["Bengal Florican", "Houbaropsis bengalensis", 2017, 5, "10.15468/rs5upd", 1], ["Bengal Florican", "Houbaropsis bengalensis", 2018, 4, "10.15468/rs5upd", 1], ["Black-headed Bulbul", "Brachypodius melanocephalos", 2018, 1, "10.15468/rs5upd", 1], ["Black-naped Monarch", "Hypothymis azurea", 2020, 2, "10.15468/rs5upd", 1], ["Blue-throated Blue Flycatcher", "Cyornis rubeculoides", 2021, 3, "10.15468/rs5upd", 1], ["Blue-throated Blue Flycatcher", "Cyornis rubeculoides", 2021, 3, "10.15468/rs5upd", 1], ["Bronzed Drongo", "Dicrurus aeneus", 2021, 3, "10.15468/rs5upd", 1], ["Bronzed Drongo", "Dicrurus aeneus", 2021, 3, "10.15468/rs5upd", 1], ["Chinese Whistling Thrush", "Myophonus caeruleus", 2014, 5, "10.15468/rs5upd", 1], ["Chinese Whistling Thrush", "Myophonus caeruleus", 2021, 3, "10.15468/rs5upd", 1], ["Common Emerald Dove", "Chalcophaps indica", 2020, 8, "10.15468/rs5upd", 1], ["Fire-tailed Sunbird", "Aethopyga ignicauda", 2014, 5, "10.15468/rs5upd", 1], ["Great Hornbill", "Buceros bicornis", 2012, 1, "10.15468/rs5upd", 1], ["Great Hornbill", "Buceros bicornis", 2013, 11, "10.15468/rs5upd", 1], ["Great Hornbill", "Buceros bicornis", 2016, 3, "10.15468/rs5upd", 1], ["Great Hornbill", "Buceros bicornis", 2017, 4, "10.15468/rs5upd", 1], ["Great Hornbill", "Buceros bicornis", 2017, 7, "10.15468/rs5upd", 1], ["Great Hornbill", "Buceros bicornis", 2017, 7, "10.15468/rs5upd", 1], ["Great Hornbill", "Buceros bicornis", 2018, 1, "10.15468/rs5upd", 1], ["Great Hornbill", "Buceros bicornis", 2020, 1, "10.15468/rs5upd", 1], ["Great Hornbill", "Buceros bicornis", 2020, 2, "10.15468/rs5upd", 1], ["Great Hornbill", "Buceros bicornis", 2020, 4, "10.15468/rs5upd", 1], ["Great Slaty Woodpecker", "Mulleripicus pulverulentus", 2020, 7, "10.15468/rs5upd", 1], ["Greater Adjutant", "Leptoptilos dubius", 2012, 1, "10.15468/rs5upd", 1], ["Greater Adjutant", "Leptoptilos dubius", 2012, 11, "10.15468/rs5upd", 1], ["Greater Adjutant", "Leptoptilos dubius", 2013, 11, "10.15468/rs5upd", 1], ["Greater Adjutant", "Leptoptilos dubius", 2014, 1, "10.15468/rs5upd", 1], ["Greater Adjutant", "Leptoptilos dubius", 2014, 4, "10.15468/rs5upd", 1], ["Greater Adjutant", "Leptoptilos dubius", 2014, 7, "10.15468/rs5upd", 1], ["Greater Adjutant", "Leptoptilos dubius", 2020, 12, "10.15468/rs5upd", 1], ["Greater Adjutant", "Leptoptilos dubius", 2023, 1, "10.15468/rs5upd", 1], ["Greylag Goose", "Anser anser", 2022, 2, "10.15468/rs5upd", 1], ["Himalayan Monal", "Lophophorus impejanus", 2014, 5, "10.15468/rs5upd", 1], ["Himalayan Monal", "Lophophorus impejanus", 2023, 11, "10.15468/rs5upd", 1], ["Indian Peafowl", "Pavo cristatus", 2021, 4, "10.15468/rs5upd", 1], ["Indian Pied Myna", "Gracupica contra", 2020, 1, "10.15468/rs5upd", 1], ["Indian Pied Myna", "Gracupica contra", 2020, 2, "10.15468/rs5upd", 1], ["Mrs. Hume's Pheasant", "Syrmaticus humiae", 2012, 9, "10.15468/rs5upd", 1], ["Peregrine Falcon", "Falco peregrinus", 2013, 12, "10.15468/rs5upd", 1], ["Peregrine Falcon", "Falco peregrinus", 2013, 12, "10.15468/rs5upd", 1], ["Peregrine Falcon", "Falco peregrinus", 2014, 1, "10.15468/rs5upd", 1], ["Pied Bush Chat", "Saxicola caprata", 2020, 2, "10.15468/rs5upd", 1], ["Red-billed Blue Magpie", "Urocissa erythroryncha", 2016, 3, "10.15468/rs5upd", 1], ["Red-headed Trogon", "Harpactes erythrocephalus", 2020, 7, "10.15468/rs5upd", 1], ["Red-headed Vulture", "Sarcogyps calvus", 2015, 1, "10.15468/rs5upd", 1], ["Red-whiskered Bulbul", "Pycnonotus jocosus", 2020, 2, "10.15468/rs5upd", 1], ["Rose-ringed Parakeet", "Psittacula krameri", 2019, 6, "10.15468/rs5upd", 1], ["Rufescent Prinia", "Prinia rufescens", 2021, 3, "10.15468/rs5upd", 1], ["Rufous-necked Hornbill", "Aceros nipalensis", 2013, 2, "10.15468/rs5upd", 1], ["Rufous-necked Hornbill", "Aceros nipalensis", 2014, 10, "10.15468/rs5upd", 1], ["Rufous-necked Hornbill", "Aceros nipalensis", 2022, 9, "10.15468/rs5upd", 1], ["Scarlet-backed Flowerpecker", "Dicaeum cruentatum", 2019, 10, "10.15468/rs5upd", 1], ["Shikra", "Tachyspiza badia", 2020, 2, "10.15468/rs5upd", 1], ["Slender-billed Vulture", "Gyps tenuirostris", 2010, 1, "10.15468/rs5upd", 1], ["Slender-billed Vulture", "Gyps tenuirostris", 2012, 1, "10.15468/rs5upd", 1], ["Steppe Eagle", "Aquila nipalensis", 2014, 1, "10.15468/rs5upd", 1], ["Temminck's Stint", "Calidris temminckii", 2014, 12, "10.15468/wqcp7j", 0], ["Van Hasselt's Sunbird", "Leptocoma brasiliana", 2018, 3, "10.15468/rs5upd", 1], ["Van Hasselt's Sunbird", "Leptocoma brasiliana", 2019, 1, "10.15468/rs5upd", 1], ["Van Hasselt's Sunbird", "Leptocoma brasiliana", 2019, 3, "10.15468/rs5upd", 1], ["Van Hasselt's Sunbird", "Leptocoma brasiliana", 2019, 3, "10.15468/rs5upd", 1], ["Van Hasselt's Sunbird", "Leptocoma brasiliana", 2019, 3, "10.15468/rs5upd", 1], ["Van Hasselt's Sunbird", "Leptocoma brasiliana", 2020, 3, "10.15468/rs5upd", 1], ["White-winged Duck", "Asarcornis scutulata", 2015, 11, "10.15468/rs5upd", 1], ["White-winged Duck", "Asarcornis scutulata", 2020, 4, "10.15468/rs5upd", 1]];
+function evidenceList(id,taxon,filtered){
+ const box=$(id);
+ const rows=displaced.filter(([name,sci,y,m])=>(!taxon||name===taxon.name)&&(!filtered||(y>=state.start&&y<=state.end&&periodOK(m,state.month))));
+ box.hidden=!rows.length;
+ box.replaceChildren();
+ if(!rows.length)return;
+ const add=(tag,text,parent=box)=>{const node=document.createElement(tag);node.textContent=text;parent.append(node);return node};
+ add('summary',rows.length+' additional '+(rows.length===1?'report':'reports')+' with obscured locations');
+ add('p','Publishers shifted locations by 5–25 km. These records appear separately from map totals, state and radius searches, charts and regional CSVs.'+(filtered?' Date filters apply.':' All dates.'));
+ const all=[];
+ for(const [name,sci,y,m,doi,inside] of rows){
+  const date=y+'-'+String(m).padStart(2,'0'),source=doi.endsWith('rs5upd')?'India Biodiversity Portal':'Bhutan Biodiversity Portal';
+  const row=add('div','');add('b',name+' · '+date,row);add('em',sci,row);
+  const link=add('a',source,row);link.href='https://doi.org/'+doi;link.target='_blank';link.rel='noopener';
+  if(!inside)add('small','Published point outside the eight-state boundary',row);
+  all.push([name,sci,date,doi,inside?'Inside':'Outside','5-25 km','CC BY 4.0']);
+ }
+ add('p','GBIF flagged the identification date and taxon ID on these records. Dates above refer to observations. Names follow GBIF interpretations. Multiple reports may describe the same bird.');
+ const save=add('button','Download these reports (CSV)');
+ save.onclick=()=>{
+ const csv=['Bird,GBIF species,Observation month,Source DOI,Published point vs boundary,Location displacement,Licence',...all.map(r=>r.map(v=>JSON.stringify(v)).join(','))].join('\r\n');
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));link.download='Pokkhi-obscured-reports.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+ };
+}
+evidenceList('allDisplaced',null,false);
 function show(bird){
+ evidenceList("birdDisplaced",bird,false);
  b=bird;
  evidenceFor(b);
  for(const k of ['name','sci','family'])$(k).textContent=b[k];
@@ -2678,6 +2705,8 @@ function draw(){
   paint();return;
  }
  const total=aggregate(),bird=state.mode==='bird';
+ if(state.pt||state.mask!==255)$('extraDisplaced').hidden=true;
+ else evidenceList('extraDisplaced',bird?b:null,true);
  const species=d.birds.filter(x=>counts[x.id]&&x.rank!=='group').length;
  const groups=d.birds.filter(x=>counts[x.id]&&x.rank==='group').length;
  const active=hasSelection()||state.month!==-1||!!selectedCounts;
