@@ -3151,23 +3151,31 @@ const searchIndex=new Map(d.birds.map(x=>{
  }
  return [x.sci,indexed];
 }));
+// Apply the same relevance tiers to accepted, alternate, regional and scientific names.
+function nameRank(name,raw,q,parts){
+ if(!name)return 0;
+ const n=name.toLowerCase(),v=fold(name);
+ if(n===raw||(q&&v===q))return 1000;
+ if(n.startsWith(raw)||(q&&v.startsWith(q)))return 800;
+ if(n.includes(raw)||(q&&v.includes(q)))return 600;
+ if(parts.length>1&&parts.every(t=>v.includes(t)))return 400;
+ return 0;
+}
 function match(x,query){
  const raw=query.trim().toLowerCase();if(!raw)return 1;
  const q=fold(raw),parts=raw.match(/[a-z]+/g)||[];
- const rank=s=>{if(!s)return 0;const name=s.toLowerCase(),v=fold(s);return name===raw?1000:name.startsWith(raw)?190:name.includes(raw)?100:q&&v===q?900:q&&v.startsWith(q)?150:q&&v.includes(q)?75:parts.length>1&&parts.every(t=>v.includes(t))?20:0};
  const indexed=searchIndex.get(x.sci);
- let r=Math.max(PokkhiSearch.scoreBird(indexed,PokkhiSearch.normalizeRoman(raw)),rank(x.name),rank(x.sci),rank(indexed.assameseName),rank(indexed.assameseTransliteration));
- for(const n of relatedNames(x))r=Math.max(r,rank(n)*.9);
+ let r=Math.min(350,PokkhiSearch.scoreBird(indexed,PokkhiSearch.normalizeRoman(raw)));
+ for(const n of [x.name,x.sci,indexed.assameseName,indexed.assameseTransliteration,...relatedNames(x)])
+  r=Math.max(r,nameRank(n,raw,q,parts));
  return r;
 }
-function compareSuggestions(a,c,query){
- const q=PokkhiSearch.normalizeRoman(PokkhiSearch.normalizeQuery(query));
- const norm=x=>PokkhiSearch.normalizeRoman(x.name).replace(/-/g,' ').replace(/\s+/g,' ').trim();
- const na=norm(a),nc=norm(c);
- const exactA=match(a,query)>=900,exactC=match(c,query)>=900;
- if(exactA!==exactC)return exactC-exactA;
- if(na.includes(q)!==nc.includes(q))return Number(nc.includes(q))-Number(na.includes(q));
- if(na.startsWith(q)!==nc.startsWith(q))return Number(nc.startsWith(q))-Number(na.startsWith(q));
+function compareSuggestions(a,c,query,scoreA=match(a,query),scoreC=match(c,query)){
+ if(scoreA!==scoreC)return scoreC-scoreA;
+ // An exact accepted name wins only when two results genuinely tie.
+ const raw=query.trim().toLowerCase(),q=fold(raw),parts=raw.match(/[a-z]+/g)||[];
+ const exactA=nameRank(a.name,raw,q,parts)===1000,exactC=nameRank(c.name,raw,q,parts)===1000;
+ if(exactA!==exactC)return Number(exactC)-Number(exactA);
  return a.name.localeCompare(c.name,'en',{sensitivity:'base'});
 }
 const heroSearch=$('searchInput'),heroSuggestions=$('suggestions');
@@ -3180,7 +3188,8 @@ function useSuggestion(x){clearBirdSearch();heroSearch.blur();choose(x)}
 function suggest(){
  const query=heroSearch.value.trim();heroSuggestions.replaceChildren();suggestionActive=-1;
  if(query.length<2){suggestionMatches=[];hideSuggestions();return}
- suggestionMatches=d.birds.filter(x=>match(x,query)).sort((a,c)=>compareSuggestions(a,c,query)).slice(0,5);
+ suggestionMatches=d.birds.map(x=>[x,match(x,query)]).filter(([,score])=>score)
+  .sort((a,c)=>compareSuggestions(a[0],c[0],query,a[1],c[1])).slice(0,5).map(([x])=>x);
  if(!suggestionMatches.length){hideSuggestions();return}
  for(const [i,x] of suggestionMatches.entries()){
   const item=el('button','');item.type='button';item.className='suggestion-item';item.id='birdSuggestion'+i;item.setAttribute('role','option');item.setAttribute('aria-selected','false');item.tabIndex=-1;
@@ -3190,7 +3199,7 @@ function suggest(){
   const roman=PokkhiSearch.normalizeRoman(PokkhiSearch.romanizeAssamese(name));
   local.innerHTML=roman.includes(PokkhiSearch.normalizeRoman(query))?PokkhiSearch.highlightRomanAssamese(escapeHtml(name),query):PokkhiSearch.highlightMatch(escapeHtml(name),query);
   item.append(title,local);
-  const label=taxonomyLabel(x,query);if(label){const note=el('div',label);note.className='suggestion-note';item.append(note)}
+  const label=taxonomyLabel(x,query);if(label){const note=el('div','');note.className='suggestion-note';note.innerHTML=PokkhiSearch.highlightMatch(escapeHtml(label),query);item.append(note)}
   item.onclick=()=>useSuggestion(x);heroSuggestions.append(item);
  }
  heroSuggestions.hidden=false;heroSearch.setAttribute('aria-expanded','true');
@@ -3248,7 +3257,7 @@ $('findLocal').oninput=$('sort').onchange=()=>{limit=10;localList()};
 on('moreBirds',()=>{limit+=50;localList()});
 function search(){
  const q=$('q').value,f=$('filter').value,list=$('list'),frag=document.createDocumentFragment();
- const results=d.birds.filter(x=>({all:true,mapped:mapped.has(x.name),docs:records[x.name][1].includes('reference'),single:x.count===1,none:!x.count,group:x.rank==='group'})[f]).map(x=>[x,match(x,q)]).filter(pair=>pair[1]).sort((a,b)=>b[1]-a[1]);
+ const results=d.birds.filter(x=>({all:true,mapped:mapped.has(x.name),docs:records[x.name][1].includes('reference'),single:x.count===1,none:!x.count,group:x.rank==='group'})[f]).map(x=>[x,match(x,q)]).filter(pair=>pair[1]).sort((a,b)=>compareSuggestions(a[0],b[0],q,a[1],b[1]));
  $('matches').textContent=results.length+(results.length===1?' match':' matches');
  for(const [x] of results)frag.append(entry(x));
  if(!results.length){
@@ -3384,7 +3393,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&navLinks.classList.
 const teamData = {
     "chirantanu-saikia": {
         name: "Chirantanu Saikia",
-        image: "pokkhi/chirantanu-saikia.avif",
+        image: "pokkhi/chirantanu-saikia.avif?v=84729d331eef",
         bio: "An acclaimed wildlife photographer and avid birder with a deep interest in documenting the region's avian diversity. His field observations, photographs and species knowledge form the foundation of Pokkhi's bird directory."
     },
     "abhilash-gayan": {
