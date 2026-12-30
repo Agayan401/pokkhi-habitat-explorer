@@ -1390,10 +1390,14 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
 }
 
 #controls .lookup{margin-bottom:5px}
-#controls .taxonomySource,.findHead .taxonomySource,#profile .taxonomySource{font-size:12px;line-height:1.4;color:#52675a;margin:0 0 11px;font-weight:400}
-.taxonomySource a{color:#205b3b;font-weight:650;text-decoration:underline;text-underline-offset:2px}
-#finder .findHead .taxonomySource{margin:7px 0 0}
-#profile .taxonomySource{margin:3px 0 13px}
+/* A quiet, consistent taxonomy reference, not a competing navigation control. */
+#controls .taxonomySource,.findHead .taxonomySource,#profile .taxonomySource{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12px;line-height:1.4;color:#52675a;margin:3px 0 11px;font-weight:400}
+.taxonomySource .taxonomyCaption{font-weight:500}
+.taxonomySource a{display:inline-flex;align-items:center;justify-content:center;min-height:28px;padding:4px 10px;border:1px solid #c9ddcc;border-radius:999px;background:#edf5ee;color:#205b3b;font-size:12px;font-weight:650;line-height:1.35;text-decoration:none;white-space:nowrap;transition:background-color .15s,border-color .15s}
+.taxonomySource a:hover{background:#deebdf;border-color:#9cbea3;text-decoration:underline;text-underline-offset:2px}
+.taxonomySource a:focus-visible{outline:2px solid #287147;outline-offset:2px}
+#finder .findHead .taxonomySource{margin:9px 0 0}
+#profile .taxonomySource{margin:5px 0 13px}
 #profile .scope{margin-bottom:0}
 
  .displaced{border-block:1px solid #d0dfda;margin:12px 0;font-size:14px}.displaced summary{color:#08614e;padding:12px 0;cursor:pointer;font-weight:600}.displaced div{padding:9px 0;border-top:1px solid #dce6df}.displaced em,.displaced small{display:block}.displaced p,.displaced button{margin-block:10px}</style><body><nav class="navbar" id="pokkhiNavbar" aria-label="Pokkhi navigation">
@@ -1448,7 +1452,7 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
 
 </div>
 <div class="lookup"><div class="search-wrapper"><input type="text" id="searchInput" placeholder="Search birds / চৰাই" aria-label="Search birds by English, Assamese, phonetic or scientific name" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false"><div id="suggestions" class="suggestions" role="listbox" hidden></div></div><button id="browse" aria-haspopup="dialog" aria-label="Browse all birds"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h.1M4 12h.1M4 18h.1M9 6h12M9 12h12M9 18h12"/></svg> Browse</button></div>
-<p class="taxonomySource">Bird names and classification: <a href="https://www.avilist.org/checklist/v2026/" target="_blank" rel="noopener">AviList v2026</a></p>
+<p class="taxonomySource"><span class="taxonomyCaption">Bird names and classification</span><a href="https://www.avilist.org/checklist/v2026/" target="_blank" rel="noopener" title="View the AviList v2026 global bird checklist">AviList v2026</a></p>
 <div id="areaSelect">
 <button id="scope" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l7-2 6 3 7-2v15l-7 2-6-3-7 2zM9 3v15m6-12v15"/></svg> <span id="scopeTitle">All Northeast India</span> <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
 <button id="openTime" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM8 3v4m8-4v4M3 10h18m-13 4h1m3 0h1m3 0h1m-9 3h1m3 0h1"/></svg> <span id="timeTitle">All dates</span> <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -1643,7 +1647,7 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
 <div class="findHead">
 <label class="look"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM16 16l5 5"/></svg><input type="search" id="q" aria-label="English, Assamese, phonetic, scientific or historical name" autocomplete="off" placeholder="English / অসমীয়া / scientific name" autofocus></label>
 <div class="row"><select id="filter" aria-label="Catalogue filter"><option value="all">All species &amp; historical groups</option><option value="mapped">With reports</option><option value="single">Single report</option><option value="none">No reports in this atlas</option><option value="docs">Other sources under review</option><option value="group">Historical groups</option></select><span id="matches" role="status"></span></div>
-<p class="taxonomySource">Bird names and classification: <a href="https://www.avilist.org/checklist/v2026/" target="_blank" rel="noopener">AviList v2026</a></p>
+<p class="taxonomySource"><span class="taxonomyCaption">Bird names and classification</span><a href="https://www.avilist.org/checklist/v2026/" target="_blank" rel="noopener" title="View the AviList v2026 global bird checklist">AviList v2026</a></p>
 </div>
 <div id="list"></div>
 </dialog>
@@ -1651,7 +1655,7 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
 <div class="dialogHead"><button class="link close" aria-label="Back to map"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7 7-7-7 7-7"/></svg> Map</button><b id="profileHeading">Profile</b><button data-home class="dialogHome" aria-label="Return to Explorer home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10h-6v-7H9v7H3Z"/></svg> <span>Explorer</span></button><button class="close" aria-label="Close profile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
 <div class="scroll" id="panel">
 <div class="scope">Northeast India · All months · 1803–2025</div>
-<p class="taxonomySource">Bird names and classification: <a href="https://www.avilist.org/checklist/v2026/" target="_blank" rel="noopener">AviList v2026</a></p>
+<p class="taxonomySource"><span class="taxonomyCaption">Bird names and classification</span><a href="https://www.avilist.org/checklist/v2026/" target="_blank" rel="noopener" title="View the AviList v2026 global bird checklist">AviList v2026</a></p>
 <div class="row"><div aria-live="polite"><span class="tag" id="family"></span><h2 id="name"></h2><em id="sci"></em><p id="profileRegional" class="regionalName" hidden></p><p id="profileTaxonomy" hidden></p></div><div><div class="num" id="total"></div><small>Regional reports</small></div></div>
 <details hidden class="displaced" id="birdDisplaced"></details><p id="notice" hidden></p>
 <details id="evidence"><summary>Sources and identification notes <small id="hint"></small></summary><div id="recordTypes"></div><div id="review"></div><p class="sub">The totals, charts and CSV include only records accepted for this atlas. Other sources and identification notes are listed separately. No reports does not mean the bird is absent.</p><a href="#sources" id="credits">View data credits</a></details>
