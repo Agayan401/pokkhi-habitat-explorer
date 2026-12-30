@@ -46,7 +46,7 @@ body:has(dialog[open]){overflow:hidden}dialog{width:min(610px,95vw);border:0;bor
 #quickProfile{display:flex;position:absolute;top:0;right:10px;min-height:41px;padding:0 4px;gap:4px;font-size:13px}
 #jumpResults{display:flex}
 #toMap{display:flex;position:fixed;bottom:14px;right:16px;box-shadow:var(--shadow);border-radius:99px;background:#104d41;color:#fff;z-index:3;border:none}
-#readout{padding-bottom:70px}
+#readout{padding-bottom:22px}
 #canvas{scroll-margin-top:var(--head)}
 .identity .scene{width:66%;mask-image:linear-gradient(90deg,transparent 20%,#0000 49%,#000 74%)}
 }
@@ -1342,7 +1342,7 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
  #pokkhiNavbar .menu-toggle{justify-self:end}
  #explorerInfo{gap:6px;padding:13px 16px}
  .explorerInfoLinks{gap:10px}
- #pokkhiFooter{padding-bottom:56px}
+ #pokkhiFooter{padding-bottom:0}
 }
 @media(max-width:480px){#searchInput{font-size:1.1rem;padding:16px}#controls .lookup{gap:2px}}
 @media(max-width:360px){#searchInput{font-size:1rem}#explorerBar strong{font-size:16px}.explorerInfoLinks button{font-size:12px}}
@@ -1407,6 +1407,46 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
 #guide .dataReviewControls select{flex:1 1 215px;min-width:0;max-width:100%;font-size:13px}
 #guide .dataReviewControls button{color:white;background:#205b3b;border-color:#205b3b;flex:0 0 auto;font-size:13px}
 #guide .dataReviewControls button:hover{background:#17452b}
+/* Keep a consistent rhythm from the map legend through the results and information links. */
+#readout .stats{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;margin:16px 0;padding:14px 13px;background:#f5f9f5;border:1px solid #dce8de;border-radius:13px}
+#readout .stats>div{min-width:0;gap:5px}
+#readout .stats>div+div{padding-left:14px;border-left:1px solid #d5e3d8}
+#readout .stats strong{font-size:clamp(24px,2.45vw,32px);line-height:1.15;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.035em}
+#readout .stats span{line-height:1.4;font-size:13.5px}
+#readout #dataHint{border-top:0;margin:14px 1px 0;padding:0;font-size:13px;line-height:1.6;color:#52675a}
+#legend #meaning{line-height:1.55}
+#explorerInfo .explorerInfoLinks button{white-space:normal;text-align:center;line-height:1.3}
+@media(max-width:800px){
+ #controls,#readout{padding-inline:16px}
+ #canvas{padding-inline:12px;gap:10px}
+ #legend{padding:9px 13px 13px}
+ #legend .layerNotes{padding-bottom:5px;margin-bottom:6px}
+ #legend .row{min-height:34px;gap:8px}
+ #legend #mapnote{font-size:14.5px}
+ #legend #meaning{margin-top:4px;font-size:13px}
+ #legend #mapKey{width:100%;justify-content:flex-start;gap:8px;min-height:35px}
+ #legend #mapKey:after{content:'';width:7px;height:7px;border-right:1.8px solid currentColor;border-top:1.8px solid currentColor;transform:rotate(45deg);margin-left:auto;margin-right:3px;flex:none}
+ #readout{padding-top:22px;padding-bottom:22px}
+ #readout #resultTitle{font-size:22px;line-height:1.2}
+ #readout .stats{margin:16px 0 13px;padding:14px 12px;gap:11px}
+ #readout .stats strong{font-size:clamp(22px,6.8vw,30px)}
+ #readout .stats>div+div{padding-left:12px}
+ #readout #dataHint{margin-top:14px}
+ #explorerInfo{padding:20px 16px 22px}
+ #explorerInfo .infoInner{flex-direction:column;align-items:stretch;gap:14px}
+ #explorerInfo .explorerInfoLinks{max-width:none;gap:8px}
+ #explorerInfo .explorerInfoLinks button{min-height:68px;padding:10px 6px}
+ #toMap{bottom:calc(12px + env(safe-area-inset-bottom,0px));right:14px;min-height:40px;padding:0 12px;font-size:13px;gap:6px}
+ #toMap .ic{width:17px;height:17px}
+}
+@media(max-width:365px){
+ #controls,#readout{padding-inline:12px}
+ #canvas{padding-inline:9px}
+ #readout .stats{padding:12px 10px;gap:8px}
+ #readout .stats>div+div{padding-left:10px}
+ #readout #resultTitle{font-size:20px}
+ #explorerInfo{padding-inline:12px}
+}
 /* Justify explanatory paragraphs; keep the explicitly centred taxonomy reference distinct. */
 p:not(.taxonomySource){text-align:justify!important;text-justify:inter-word}
 #controls #searchInput::placeholder{font-size:15px}
@@ -1545,7 +1585,7 @@ p:not(.taxonomySource){text-align:justify!important;text-justify:inter-word}
 <button class="link" id="habSources">How we estimate habitat</button>
 </section>
 </section></main>
-<section id="explorerInfo" aria-labelledby="infoTitle"><div class="infoInner"><div class="infoHeading"><h2 id="infoTitle">About EcoExplorer</h2><p>Using and understanding EcoExplorer</p></div><div class="explorerInfoLinks">
+<section id="explorerInfo" aria-labelledby="infoTitle"><div class="infoInner"><div class="infoHeading"><h2 id="infoTitle">About EcoExplorer</h2></div><div class="explorerInfoLinks">
 <button id="guideLink"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20c-3-2-6-3-10-2V4c4-1 7 0 10 2 3-2 6-3 10-2v14c-4-1-7 0-10 2V6"/></svg> How to use</button>
 <button id="methodsLink"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10h3v10Zm7 0V4h3v16Zm7 0v-7h3v7Z"/></svg> Data &amp; methods</button>
 <button id="sourcesLink"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 11v5m0-9h.01"/></svg> Credits</button>
@@ -2362,8 +2402,17 @@ function showPoint(bin){
 }
 on('region',overview);on('centre',centreArea);
 on('zoomIn',()=>map.zoomIn());on('zoomOut',()=>map.zoomOut());
-on('toMap',()=>window.scrollTo(0,0));
-window.addEventListener('scroll',()=>{$('toMap').hidden=scrollY<$('canvas').offsetTop+100},{passive:true});
+on('toMap',()=>$('mapPanel').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+function syncBackToMap(){
+ const headerBottom=$('explorerBar').getBoundingClientRect().bottom;
+ const mapBottom=$('mapPanel').getBoundingClientRect().bottom;
+ const aboutTop=$('explorerInfo').getBoundingClientRect().top;
+ $('toMap').hidden=innerWidth>800||mapBottom>headerBottom+8||aboutTop<=innerHeight+8;
+}
+window.addEventListener('scroll',syncBackToMap,{passive:true});
+window.addEventListener('resize',syncBackToMap,{passive:true});
+if(window.ResizeObserver){const backMapObserver=new ResizeObserver(syncBackToMap);for(const id of ['mapPanel','readout','explorerInfo'])backMapObserver.observe($(id))}
+syncBackToMap();
 if(window.ResizeObserver){
  let width=0;
  new ResizeObserver(()=>{
