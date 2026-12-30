@@ -486,6 +486,13 @@ h1,h2{font-weight:650}
 #desktopPalette li{display:flex;align-items:flex-start;font-size:11px;line-height:1.3;gap:5px}
 #desktopPalette .legend-swatch{flex:none;width:11px;height:11px;margin-top:1px}
 #mapKey{display:none}
+#legend .layerNotes:has(#mapKey[hidden]):has(#satOptions[hidden]){display:none}
+#summaryTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;background:#edf3ed;border:1px solid #d9e3da;border-radius:13px;margin:0 0 17px}
+#summaryTabs button{min-width:0;min-height:44px;padding:9px 4px;font-size:clamp(12px,1.15vw,15px);font-weight:650;color:#315e49;background:transparent;border:0;border-radius:9px;white-space:normal;line-height:1.25}
+#summaryTabs button[aria-selected="true"]{background:#205b3b;color:white;box-shadow:0 2px 5px #17362920}
+#summaryTabs button:focus-visible{outline:2px solid #318454;outline-offset:2px}
+#summaryTabs:not([hidden])+ #allStats .stats{margin-top:16px}
+#summaryTabs:not([hidden])~#habReport{margin-top:0}
 #habReport{margin:16px 0 20px;padding:15px;border-radius:14px;border:1px solid #d7e4d9;background:white}
 .habHead{display:flex;gap:10px;align-items:center;justify-content:space-between}
 .habHead h2{font-size:20px}
@@ -525,6 +532,7 @@ h1,h2{font-weight:650}
  #mapArea{height:clamp(300px,42dvh,490px);flex:none}
  #desktopKey{display:none}
  #mapKey{display:flex;font-size:13px;min-height:39px}
+ #summaryTabs button{font-size:14px}
  #legend{padding:2px 11px 8px}
  #legend #meaning{font-size:12.5px}
  #legend .layerNotes{border-bottom:1px solid #e3ebe4}
@@ -626,16 +634,14 @@ h1,h2{font-weight:650}
 </div>
 </section>
 <section id="readout" aria-label="Bird and habitat results">
+<div id="summaryTabs" role="tablist" aria-label="Location summaries" hidden>
+<button type="button" id="speciesTab" role="tab" aria-controls="allStats" aria-selected="true">Species summary</button>
+<button type="button" id="habitatTab" role="tab" aria-controls="habReport" aria-selected="false" tabindex="-1">Habitat summary</button>
+</div>
 <div id="allStats">
 <div class="row"><h2 id="resultTitle">Regional overview</h2><span id="periodName" class="badge">All months</span></div>
 <div class="stats"><div><strong id="reports">…</strong><span id="countLabel">Reports</span></div><div><strong id="statesN">…</strong><span id="secondLabel">Species</span></div></div>
 <p id="limited" hidden></p>
-<section id="habReport" hidden aria-labelledby="habTitle">
-<div class="habHead"><h2 id="habTitle">Habitat summary</h2><span class="badge">2022</span></div>
-<p id="habText"></p>
-<div id="out" role="status" aria-live="polite"></div><button class="link" id="retryOut" hidden>Try again</button>
-<button class="link" id="habSources">How we estimate habitat</button>
-</section>
 <div class="birdOnly">
 <button id="viewReport" class="primary">Full species profile <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button><p class="profileNote">All eight states · 1803–2025</p>
 <div id="miniChart">
@@ -650,8 +656,14 @@ h1,h2{font-weight:650}
 <div id="localStatus" role="status" hidden></div><div id="localBirds"></div>
 <button id="moreBirds" hidden>Show more <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
 </div>
-</div>
 <p class="dataHint" id="dataHint">Bird reports from 1803–2025, compiled from GBIF. Reports show recorded sightings and other evidence, not the number of individual birds.</p>
+</div>
+<section id="habReport" hidden aria-labelledby="habTitle">
+<div class="habHead"><h2 id="habTitle">Habitat summary</h2><span class="badge">2022</span></div>
+<p id="habText"></p>
+<div id="out" role="status" aria-live="polite"></div><button class="link" id="retryOut" hidden>Try again</button>
+<button class="link" id="habSources">How we estimate habitat</button>
+</section>
 </section></main>
 <footer id="siteFooter"><div class="footerBrand"><img src="logo.webp" alt="" width="44" height="44"><div><strong>Pokkhi EcoExplorer</strong><small>A regional bird and habitat atlas</small></div></div><nav aria-label="Learn about Pokkhi">
 <button id="guideLink"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20c-3-2-6-3-10-2V4c4-1 7 0 10 2 3-2 6-3 10-2v14c-4-1-7 0-10 2V6"/></svg> Tutorial</button>
@@ -736,7 +748,7 @@ h1,h2{font-weight:650}
 <h3>Understanding results</h3>
 <p>Each report is a record of a bird, not an individual bird count. Select a checklist entry for its map and monthly chart. All birds returns to the checklist without changing the area or dates. Full species profile covers the entire region and includes a downloadable CSV.</p>
 <h3>Habitats and map backgrounds</h3>
-<p>Habitat shows land cover and wetlands in 2022. Satellite shows imagery from a chosen date; Street shows roads and landmarks. Once you pin a place, the habitat summary appears automatically with the results and updates when you change the radius. It describes mapped areas, including across state borders.</p>
+<p>Habitat shows land cover and wetlands in 2022. Satellite shows imagery from a chosen date; Street shows roads and landmarks. After pinning a place, choose Species summary or Habitat summary beside or below the map. Habitat is calculated automatically and updates when you change the radius. It describes mapped areas, including across state borders.</p>
 <p>Keyboard: press / to search, arrows to move the map, + or − to zoom and Enter to use the map centre while choosing a location. Home clears the selection.</p>
 </section>
 <section id="methods" hidden>
@@ -1177,7 +1189,7 @@ const counts=new Uint32Array(d.birds.length),hist=new Uint32Array(12);
 const map=L.map('atlas',{zoomSnap:0.1,zoomControl:false,scrollWheelZoom:true,minZoom:4.5,maxZoom:17,maxBounds:[[17,82],[34,103]],zoomAnimation:false,fadeAnimation:false,attributionControl:true});
 map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
 L.control.scale({imperial:false,maxWidth:82}).addTo(map);
-const grids=L.layerGroup().addTo(map),labels=L.layerGroup().addTo(map),lines=L.layerGroup().addTo(map),states=[];
+const grids=L.layerGroup().addTo(map),lines=L.layerGroup().addTo(map),states=[];
 const mapBounds=L.latLngBounds([]),boundaryRings=[];map.setView([26,92.7],6);
 for(const [index,path] of d.paths.entries()){
  for(const ring of path.split('Z').filter(Boolean)){
@@ -1236,7 +1248,6 @@ function centreArea(){
  map.setView(state.pt,Math.min(14,Math.max(7,zoom)),{animate:false});
 }
 const showHabitat=()=>state.base==='habitat';
-const stateLabels=[[28.31,94.32,'Arunachal Pradesh'],[26.35,92.67,'Assam'],[24.68,93.89,'Manipur'],[25.39,91.18,'Meghalaya'],[23.22,92.88,'Mizoram'],[26.19,94.53,'Nagaland'],[27.83,88.53,'Sikkim'],[23.62,91.55,'Tripura']];
 function paintStates(){
  const plain=showHabitat()&&!tiles;
  for(const shape of states){
@@ -1290,20 +1301,6 @@ function paint(){
   }
  }
  c.globalAlpha=1;
- labels.clearLayers();
- if(z<8.4&&state.base==='satellite'){
-  for(const [i,[lat,lng,name]] of stateLabels.entries()){
-   if(!includesState(i)||z<5.85&&[5,6,7].includes(i))continue;
-   const pos=map.latLngToContainerPoint([lat,lng]);
-   if(pos.x<25||pos.y<10||pos.y>h-15||pos.x>w-22)continue;
-   if(state.pt&&map.latLngToContainerPoint(state.pt).distanceTo(pos)<60)continue;
-   if(showPoints()&&visible.length<100&&visible.some(site=>{
-    const spot=map.latLngToContainerPoint([site.lat,site.lng]);
-    return Math.abs(spot.x-pos.x)<(name.length>8?47:34)&&Math.abs(spot.y-pos.y)<(i===0?19:13);
-   }))continue;
-   L.marker([lat,lng],{interactive:false,keyboard:false,icon:L.divIcon({className:'label state',html:'<span>'+name.replace(' ','<br>')+'</span>',iconSize:[108,name.includes(' ')?26:14]})}).addTo(labels);
-  }
- }
  if(state.pt){
   const a=map.latLngToContainerPoint(state.pt);
   c.beginPath();c.arc(a.x,a.y,5.5,0,Math.PI*2);c.fillStyle='#ffb439';c.strokeStyle='#142a28';c.lineWidth=2;c.fill();c.stroke();
@@ -1441,7 +1438,7 @@ function setBase(){
  all('[data-layer]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.layer===base)));
  $('satOptions').hidden=base!=='satellite';
  $('imageDate').textContent=state.landsat?'Landsat 2000':state.day;
- $('mapKey').hidden=!showHabitat();$('desktopKey').hidden=!showHabitat();
+ syncMapKey();
  if(showHabitat())regionMask.remove();else regionMask.addTo(map);
  applyLayer();
  const nasa=state.landsat?'Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual/default/2000-12-01/GoogleMapsCompatible_Level12':'MODIS_Terra_CorrectedReflectance_TrueColor/default/'+state.day+'/GoogleMapsCompatible_Level9';
@@ -1496,7 +1493,6 @@ on('retryTiles',()=>{if(tiles)tiles.remove();tiles=null;paintStates();applyLayer
 let habitatKey='',habitatTimer;
 function syncHabitat(){
  const pt=state.pt;
- $('habReport').hidden=!pt;
  if(!pt){
   clearTimeout(habitatTimer);++run;habitatKey='';out.replaceChildren();$('retryOut').hidden=true;return;
  }
@@ -1633,6 +1629,43 @@ function allDates(){
  state.start=1803;state.end=2025;state.month=-1;selectedCounts=null;
 }
 
+let summaryView='species';
+function syncMapKey(){
+ const hideKey=!showHabitat()||!!state.pt;
+ $('mapKey').hidden=hideKey;$('desktopKey').hidden=hideKey;
+}
+function syncSummary(){
+ const pinned=!!state.pt;
+ if(!pinned)summaryView='species';
+ const habitatActive=pinned&&summaryView==='habitat';
+ $('summaryTabs').hidden=!pinned;
+ $('allStats').hidden=habitatActive;
+ $('habReport').hidden=!habitatActive;
+ for(const [id,active] of [['speciesTab',!habitatActive],['habitatTab',habitatActive]]){
+  $(id).setAttribute('aria-selected',String(active));
+  $(id).tabIndex=active?0:-1;
+ }
+ if(pinned){
+  $('allStats').setAttribute('role','tabpanel');$('allStats').setAttribute('aria-labelledby','speciesTab');
+  $('habReport').setAttribute('role','tabpanel');$('habReport').setAttribute('aria-labelledby','habitatTab');
+ }else{
+  $('allStats').removeAttribute('role');$('allStats').removeAttribute('aria-labelledby');
+  $('habReport').removeAttribute('role');$('habReport').setAttribute('aria-labelledby','habTitle');
+ }
+ syncMapKey();
+}
+function showSummary(view,focus=false){
+ if(!state.pt)return;
+ summaryView=view;syncSummary();
+ if(focus)$(view==='habitat'?'habitatTab':'speciesTab').focus();
+}
+on('speciesTab',()=>showSummary('species'));
+on('habitatTab',()=>showSummary('habitat'));
+$('summaryTabs').addEventListener('keydown',e=>{
+ if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+ e.preventDefault();
+ showSummary(e.key==='Home'?'species':e.key==='End'?'habitat':summaryView==='species'?'habitat':'species',true);
+});
 function sync(){
  const area=regionName(),pt=state.pt;
  $('scopeTitle').textContent=area.length>29?d.states.filter((_,i)=>includesState(i)).length+' states selected':area;$('scope').title=area;
@@ -1664,7 +1697,7 @@ function sync(){
  $('latin').textContent=selected?b.sci:'';
  $('returnPlace').hidden=$('quickProfile').hidden=!selected;
  $('near').hidden=selected||!hasSelection();
- $('allStats').hidden=false;
+ syncSummary();
  $('periodName').textContent=periodText();
  $('clearTime').hidden=state.month===-1;
 }
@@ -1931,7 +1964,7 @@ function identity(x){
 }
 function choose(x,near=false){
  if(state.mode==='explore')recentView={y:scrollY,pt:map.getCenter(),zoom:map.getZoom(),filter:signature()};
- state.dots=true;setPicking(false);identity(x);go('bird');
+ state.dots=true;summaryView='species';setPicking(false);identity(x);go('bird');
 }
 function signature(){return JSON.stringify([state.mask,state.pt?.lat,state.pt?.lng,radius.value,state.month,state.start,state.end])}
 function profile(){if(!b)return;openDialog('profile');$('panel').scrollTop=0}
