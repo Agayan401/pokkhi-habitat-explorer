@@ -1426,12 +1426,12 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
  #legend #meaning{margin-top:4px;font-size:13px}
  #legend #mapKey{width:100%;justify-content:flex-start;gap:8px;min-height:35px}
  #legend #mapKey:after{content:'';width:7px;height:7px;border-right:1.8px solid currentColor;border-top:1.8px solid currentColor;transform:rotate(45deg);margin-left:auto;margin-right:3px;flex:none}
- #readout{padding-top:22px;padding-bottom:22px}
+ #readout{padding-top:16px;padding-bottom:14px}
  #readout #resultTitle{font-size:22px;line-height:1.2}
  #readout .stats{margin:16px 0 13px;padding:14px 12px;gap:11px}
  #readout .stats strong{font-size:clamp(22px,6.8vw,30px)}
  #readout .stats>div+div{padding-left:12px}
- #readout #dataHint{margin-top:14px}
+ #readout #dataHint{margin-top:11px}
  #explorerInfo{padding:20px 16px 22px}
  #explorerInfo .infoInner{flex-direction:column;align-items:stretch;gap:14px}
  #explorerInfo .explorerInfoLinks{max-width:none;gap:8px}
@@ -1447,6 +1447,29 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
  #readout #resultTitle{font-size:20px}
  #explorerInfo{padding-inline:12px}
 }
+/* The unfiltered home summary shows the coverage years as an equal, third statistic. */
+#readout #resultContext:has(#resultTitle[hidden]){justify-content:flex-end}
+#readout #resultContext:not([hidden]){margin-bottom:10px}
+#readout #resultStats.homeStats{grid-template-columns:minmax(0,1.18fr) minmax(0,.62fr) minmax(0,1.2fr);column-gap:0;margin:0;padding:14px 10px;text-align:center}
+#readout #resultStats.homeStats>div{padding-inline:5px;align-content:start}
+#readout #resultStats.homeStats>div+div{padding-left:5px;border-left:1px solid #d5e3d8}
+#readout #resultStats.homeStats strong{font-size:clamp(17px,1.4vw,21px);line-height:1.25;letter-spacing:-.04em}
+#readout #resultStats.homeStats span{font-size:12px;line-height:1.3;white-space:nowrap}
+@media(max-width:800px){
+ #shell{height:auto;min-height:0;gap:0;padding-bottom:0}
+ #readout{min-height:0;margin-bottom:0;padding-bottom:14px}
+ #readout #resultStats.homeStats{padding:14px 6px}
+ #readout #resultStats.homeStats>div{padding-inline:3px;gap:5px}
+ #readout #resultStats.homeStats>div+div{padding-left:3px}
+ #readout #resultStats.homeStats strong{font-size:clamp(15px,4.8vw,25px)}
+ #readout #resultStats.homeStats span{font-size:clamp(10px,3.1vw,13px)}
+ #explorerInfo{margin-top:0;padding-top:18px}
+}
+@media(max-width:320px){
+ #readout #resultStats.homeStats{grid-template-columns:minmax(0,1.12fr) minmax(0,.66fr) minmax(0,1.22fr);padding-inline:3px}
+ #readout #resultStats.homeStats strong{font-size:14px}
+}
+
 /* Justify explanatory paragraphs; keep the explicitly centred taxonomy reference distinct. */
 p:not(.taxonomySource){text-align:justify!important;text-justify:inter-word}
 #controls #searchInput::placeholder{font-size:15px}
@@ -1559,8 +1582,8 @@ p:not(.taxonomySource){text-align:justify!important;text-justify:inter-word}
 <button type="button" id="habitatTab" role="tab" aria-controls="habReport" aria-selected="false" tabindex="-1">Habitat summary</button>
 </div>
 <div id="allStats">
-<div class="row"><h2 id="resultTitle">Regional overview</h2><span id="periodName" class="badge">All months</span></div>
-<div class="stats"><div><strong id="reports">…</strong><span id="countLabel">Reports</span></div><div><strong id="statesN">…</strong><span id="secondLabel">Species</span></div></div>
+<div class="row" id="resultContext" hidden><h2 id="resultTitle" hidden></h2><span id="periodName" class="badge" hidden></span></div>
+<div class="stats homeStats" id="resultStats"><div><strong id="reports">…</strong><span id="countLabel">Reports</span></div><div><strong id="statesN">…</strong><span id="secondLabel">Species</span></div><div id="coverageStat"><strong>1803–2025</strong><span>Years covered</span></div></div>
 <p id="limited" hidden></p><details hidden class="displaced" id="extraDisplaced"></details>
 <div class="birdOnly">
 <button id="viewReport" class="primary">Full species profile <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button><p class="profileNote">All eight states · 1803–2025</p>
@@ -1576,7 +1599,7 @@ p:not(.taxonomySource){text-align:justify!important;text-justify:inter-word}
 <div id="localStatus" role="status" hidden></div><div id="localBirds"></div>
 <button id="moreBirds" hidden>Show more <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
 </div>
-<p class="dataHint" id="dataHint">Mapped bird reports from 1803–2025, compiled from GBIF. Reports show recorded sightings and other evidence, not the number of individual birds.</p>
+<p class="dataHint" id="dataHint">Mapped bird reports compiled from GBIF. Reports represent recorded sightings and other evidence, not the number of individual birds.</p>
 </div>
 <section id="habReport" hidden aria-labelledby="habTitle">
 <div class="habHead"><h2 id="habTitle">Habitat summary</h2><span class="badge">2022</span></div>
@@ -2730,6 +2753,19 @@ $('summaryTabs').addEventListener('keydown',e=>{
  e.preventDefault();
  showSummary(e.key==='Home'?'species':e.key==='End'?'habitat':summaryView==='species'?'habitat':'species',true);
 });
+function syncResultContext(){
+ const filtered=state.month!==-1||!!selectedCounts;
+ const title=state.pt?'Within '+radius.value+' km':state.mask!==255?(d.states.filter((_,i)=>includesState(i)).length===1?regionName():'Selected states'):'';
+ const home=!hasSelection()&&!filtered;
+ $('resultTitle').textContent=title;
+ $('resultTitle').hidden=!title;
+ $('periodName').textContent=filtered?periodText():'';
+ $('periodName').hidden=!filtered;
+ $('resultContext').hidden=!title&&!filtered;
+ $('coverageStat').hidden=!home;
+ $('resultStats').classList.toggle('homeStats',home);
+ $('dataHint').textContent=(home?'Mapped bird reports compiled from GBIF.':'Mapped bird reports from 1803–2025, compiled from GBIF.')+' Reports represent recorded sightings and other evidence, not the number of individual birds.';
+}
 function sync(){
  const area=regionName(),pt=state.pt;
  $('scopeTitle').textContent=area.length>29?d.states.filter((_,i)=>includesState(i)).length+' states selected':area;$('scope').title=area;
@@ -2765,7 +2801,8 @@ function sync(){
  $('returnPlace').hidden=$('quickProfile').hidden=!selected;
  $('near').hidden=selected||!hasSelection();
  syncSummary();
- $('periodName').textContent=periodText();
+ syncResultContext();
+
  $('clearTime').hidden=state.month===-1;
 }
 function draw(){
@@ -2792,7 +2829,6 @@ function draw(){
  $('reports').textContent=fmt(total);$('countLabel').textContent=total===1?'Report':'Reports';
  $('statesN').textContent=fmt(bird?visible.length:species);
  $('secondLabel').textContent=bird?(visible.length===1?'Reported location':'Reported locations'):species===1?'Species':'Species';
- $('resultTitle').textContent=pt?'Within '+radius.value+' km':state.mask===255?'Regional overview':d.states.filter((_,i)=>includesState(i)).length===1?regionName():'Selected states';
  $('limited').hidden=true;
  const sub=state.mask===255?'All states':regionName();
  const scope=(pt?'Within '+radius.value+' km · ':'')+sub+' · '+periodText();
