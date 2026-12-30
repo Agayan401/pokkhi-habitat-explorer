@@ -206,7 +206,7 @@ body:has(dialog[open]){overflow:hidden}dialog{width:min(610px,95vw);border:0;bor
  #mapnote{font-size:14px}
 }
 
-#atlas .reportsLayer{z-index:250;pointer-events:none}
+#atlas .reportsLayer{position:absolute;top:0;left:0;z-index:250;pointer-events:none}
 header{grid-template-columns:1fr auto auto;gap:26px}
 .wordmark{padding:0;justify-self:start;border:0;background:transparent;gap:7px}
 .wordmark:hover{background:transparent}
@@ -1285,6 +1285,8 @@ TEAM MODAL
 /* Integration overrides: keep the shared site styling, isolate it from the atlas controls. */
 :root{--pokkhi-nav-height:102px;--explorer-bar-height:40px;--head:calc(var(--pokkhi-nav-height) + var(--explorer-bar-height))}
 #pokkhiNavbar{width:100%;height:var(--pokkhi-nav-height);grid-area:auto;justify-self:auto;gap:0;font:16px/1.2 Inter,Arial,sans-serif}
+html,body{max-width:100%;min-width:0;overflow-x:clip}
+#pokkhiNavbar,#explorerBar,#shell,#explorerInfo,#pokkhiFooter{max-width:100%;min-width:0}
 #pokkhiNavbar .nav-links{margin:0;padding-left:0;padding-right:0}
 #pokkhiNavbar .logo a{display:block}
 #pokkhiNavbar .menu-toggle{background:transparent;border:0;padding:0;min-height:0;flex:none;box-shadow:none}
@@ -1334,8 +1336,9 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
 @media(max-width:768px){
  :root{--pokkhi-nav-height:86px;--explorer-bar-height:40px}
  #pokkhiNavbar.navbar{column-gap:12px}
- #pokkhiNavbar .nav-links{padding-top:90px;visibility:hidden;pointer-events:none}
- #pokkhiNavbar .nav-links.active{visibility:visible;pointer-events:auto}
+ #pokkhiNavbar .nav-links{padding-top:90px;visibility:hidden;pointer-events:none;max-width:100%}
+ #pokkhiNavbar .nav-links:not(.active){display:none;transform:none}
+ #pokkhiNavbar .nav-links.active{display:flex;visibility:visible;pointer-events:auto;transform:none;width:min(280px,100%)}
  #pokkhiNavbar .menu-toggle{justify-self:end}
  #explorerInfo{gap:6px;padding:13px 16px}
  .explorerInfoLinks{gap:10px}
@@ -1684,7 +1687,7 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
 <h3>Reading the reports</h3>
 <p>The main source is eBird via GBIF (about 99.6%). Reports include observations, specimens and other evidence, not individual bird counts. More reports may reflect more birdwatching. No reports does not mean a bird is absent. Counts alone cannot establish population trends or habitat preference.</p>
 <h3>Bird names and classification</h3>
-<p>EcoExplorer uses <b><a href="https://www.avilist.org/checklist/v2026/" target="_blank" rel="noopener">AviList v2026</a></b>, the unified global bird checklist, for accepted English and scientific names and species classification. Other checklists may use different names or recognise different species. Alternative and regional names remain searchable; historical records that cannot be reliably separated are grouped.</p>
+<p>EcoExplorer uses <b><a href="https://www.avilist.org/checklist/v2026/" target="_blank" rel="noopener">AviList v2026</a></b>, the unified global bird checklist, for accepted English and scientific names and species classification. Other checklists may use different names or recognise different species. Alternative names from <a href="https://www.birds.cornell.edu/clementschecklist/download/" target="_blank" rel="noopener">eBird/Clements v2026</a> and regional names remain searchable. “Also called” identifies a different name for the same species; “Also includes” identifies species treated separately by Clements but combined by AviList. These are classification differences, not additional sightings. Historical records that cannot be reliably separated are grouped.</p>
 <h3>Locations and dates</h3>
 <p>Locations are rounded to 0.01° (about 1 km); original accuracy is often unknown. Reports near a boundary or search radius may therefore be misplaced. Date filters exclude records without the required date detail.</p>
 <h3 id="habGuide">Habitat information</h3>
@@ -1714,7 +1717,7 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
 <p>Thank you to the birders, local naturalists, researchers, curators and data publishers who contributed observations and specimens, and to the communities maintaining the maps and open tools used here.</p>
 <h3>Bird records, taxonomy and boundaries</h3>
 <p>GBIF.org (29 December 2026), GBIF Occurrence Downloads <a href="https://doi.org/10.15468/dl.npk6tw">10.15468/dl.npk6tw</a> and <a href="https://doi.org/10.15468/dl.js4s8w">10.15468/dl.js4s8w</a>. Both <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Pokkhi filtered, reconciled and aggregated the records at rounded locations. Cite both downloads and contributing publishers when reusing the summaries.</p>
-<p>AviList Core Team (2026). <a href="https://doi.org/10.2173/avilist.v2026">AviList v2026</a>, CC BY 4.0. Names adapted for the regional catalogue. Assamese names and phonetic spellings come from <a href="https://pokkhi.in/#directory">Pokkhi’s bird directory</a> and are linked to the atlas catalogue. Regional names are search aids, not additional occurrence evidence. Boundaries simplified and reprojected from DataMeet India community via <a href="https://www.geoboundaries.org/">geoBoundaries gbOpen IND ADM1</a>, 2011, build 6 November 2026, <a href="https://creativecommons.org/licenses/by/2.5/in/">CC BY 2.5 India</a>. Schematic map for biodiversity summaries.</p>
+<p>AviList Core Team (2026). <a href="https://doi.org/10.2173/avilist.v2026">AviList v2026</a>, CC BY 4.0. Names adapted for the regional catalogue. Alternative English names use the Clements crosswalk in the AviList v2026 extended checklist; differing species limits were checked against the <a href="https://avibase.bsc-eoc.org/checklist.jsp?list=clements&amp;region=ASI">Avibase Clements checklist</a>. Assamese names and phonetic spellings come from <a href="https://pokkhi.in/#directory">Pokkhi’s bird directory</a> and are linked to the atlas catalogue. Regional names are search aids, not additional occurrence evidence. Boundaries simplified and reprojected from DataMeet India community via <a href="https://www.geoboundaries.org/">geoBoundaries gbOpen IND ADM1</a>, 2011, build 6 November 2026, <a href="https://creativecommons.org/licenses/by/2.5/in/">CC BY 2.5 India</a>. Schematic map for biodiversity summaries.</p>
 
 <p><a href="gbif-citations.txt" download>Download the dataset citations</a></p>
 <h3>Habitat maps</h3>
@@ -1822,11 +1825,26 @@ function evidenceFor(x){
  if(!has('reference')&&!has('screen'))review.append(el('p','No additional documentary sources have been verified for this profile. The literature review is incomplete.'));
 }
 
-const groupedStonechat=x=>x?.sci==='Saxicola maurus';
-const stonechatNote='AviList v2026 treats Amur Stonechat as a subspecies of Siberian Stonechat. Reports are combined in this atlas.';
-const earedGrebe=x=>x?.sci==='Podiceps nigricollis';
-const taxonomyNote=x=>groupedStonechat(x)?stonechatNote:earedGrebe(x)?'Also known as Eared Grebe. Black-necked Grebe is the AviList v2026 English name.':'';
-const taxonomyLabel=x=>groupedStonechat(x)?'Includes Amur Stonechat':earedGrebe(x)?'Also called Eared Grebe':'';
+// AviList v2026 is the reporting taxonomy; Clements names are search aids.
+const taxonomyNote=x=>{
+ if(!x)return '';
+ const children=clementsIncludes[x.sci];
+ if(children){
+  const names=children.map(([name])=>name).filter(name=>name!==x.name);
+  return 'Also includes '+names.join(', ')+'. eBird/Clements treats these as separate species; EcoExplorer uses the broader AviList classification. Reports are combined and do not establish the presence of every listed form in Northeast India.';
+ }
+ const alternate=clementsAliases[x.sci];
+ return alternate?'Also called '+alternate+' in eBird/Clements.':'';
+};
+const taxonomyLabel=(x,query='')=>{
+ const children=clementsIncludes[x.sci];
+ if(children){
+  const names=children.filter(([name])=>name!==x.name);
+  const q=fold(query),matched=q&&names.find(([name,sci])=>fold(name).includes(q)||fold(sci).includes(q));
+  return 'Also includes '+(matched?matched[0]:names[0][0]+(names.length>1?' + '+(names.length-1)+' more':''));
+ }
+ return clementsAliases[x.sci]?'Also called '+clementsAliases[x.sci]:'';
+};
 function show(bird){
  b=bird;
  evidenceFor(b);
@@ -2198,10 +2216,10 @@ screen.style.pointerEvents='none';screen.setAttribute('aria-hidden','true');
 function paint(){
  const size=map.getSize(),z=map.getZoom(),scale=Math.min(2,window.devicePixelRatio||1);
  const w=size.x,h=size.y;
- screen.width=Math.floor(w*scale);screen.height=Math.floor(h*scale);
- screen.style.width=w+'px';screen.style.height=h+'px';
+ const pw=Math.floor(w*scale),ph=Math.floor(h*scale);
+ if(screen.width!==pw||screen.height!==ph){screen.width=pw;screen.height=ph;screen.style.width=w+'px';screen.style.height=h+'px'}
  L.DomUtil.setPosition(screen,map.containerPointToLayerPoint([0,0]));
- const c=screen.getContext('2d');c.scale(scale,scale);
+ const c=screen.getContext('2d');c.setTransform(scale,0,0,scale,0,0);c.clearRect(0,0,w,h);
  const plain=showHabitat()&&!tiles;
  if(plain){
   const bounds=map.getBounds(),step=z<7?2:z<9?1:z<11?.25:z<13?.05:z<15?.01:.005;
@@ -2223,7 +2241,7 @@ function paint(){
   for(const loc of visible){
    const x=Math.round(loc.x*factor)-origin.x+shift.x,y=Math.round(loc.y*factor)-origin.y+shift.y;
    if(x< -10||y< -10||x>w+10||y>h+10)continue;
-   const id=Math.round(x/stride)*10000+Math.round(y/stride);
+   const id=Math.round(loc.x*factor/stride)+":"+Math.round(loc.y*factor/stride);
    const item=bins.get(id);
    if(!item)bins.set(id,{x,y,n:1,best:loc.count,sites:[loc],anchor:loc});
    else{item.n++;item.sites.push(loc);if(loc.count>item.best)Object.assign(item,{x,y,best:loc.count,anchor:loc})}
@@ -2246,7 +2264,12 @@ function paint(){
  $('atCentre').setAttribute('aria-label','Use map centre as selected location');
  $('zoomOut').disabled=z<=map.getMinZoom();$('zoomIn').disabled=z>=map.getMaxZoom();
 }
-map.on('moveend resize',paint);
+// Keep the canvas and the clickable report locations aligned during dragging and pinch zoom.
+let paintFrame=0;
+function queuePaint(){if(!paintFrame)paintFrame=requestAnimationFrame(()=>{paintFrame=0;paint()})}
+function flushPaint(){if(paintFrame){cancelAnimationFrame(paintFrame);paintFrame=0}paint()}
+map.on('move zoom resize',queuePaint);
+map.on('moveend zoomend',flushPaint);
 function hitAt(point){
  let best=null,distance=Infinity;
  for(const bin of hitBins){
@@ -3068,10 +3091,15 @@ return {normalizeQuery,normalizeRoman,romanizeAssamese,buildSearchIndex,scoreBir
 })();
 
 // Additional search terms affect discovery only. Species identities and counts remain separate.
-const alsoCalled = new Map([['Phylloscopus humei',["Hume's Warbler"]],['Podiceps nigricollis',['Eared Grebe']]]);
+const alsoCalled = new Map([['Phylloscopus humei',["Hume's Warbler"]]]);
+// Exact matching English-name crosswalk from the AviList v2026 extended workbook.
+// Separate Clements species checked against the v2026 Clements checklist.
+const clementsAliases={"Dendrocygna bicolor":"Fulvous Whistling-Duck","Dendrocygna javanica":"Lesser Whistling-Duck","Nettapus coromandelianus":"Cotton Pygmy-Goose","Anser anser":"Graylag Goose","Anser serrirostris":"Tundra Bean-Goose","Anser fabalis":"Taiga Bean-Goose","Polyplectron bicalcaratum":"Gray Peacock-Pheasant","Bambusicola fytchii":"Mountain Bamboo-Partridge","Synoicus chinensis":"Blue-breasted Quail","Perdicula manipurensis":"Manipur Bush-Quail","Podiceps nigricollis":"Eared Grebe","Clamator jacobinus":"Pied Cuckoo","Cacomantis passerinus":"Gray-bellied Cuckoo","Streptopelia tranquebarica":"Red Collared-Dove","Streptopelia orientalis":"Oriental Turtle-Dove","Streptopelia decaocto":"Eurasian Collared-Dove","Columba pulchricollis":"Ashy Wood-Pigeon","Columba hodgsonii":"Speckled Wood-Pigeon","Columba livia":"Rock Pigeon","Chalcophaps indica":"Asian Emerald Dove","Treron phayrei":"Ashy-headed Green-Pigeon","Treron pompadora":"Sri Lanka Green-Pigeon","Treron curvirostra":"Thick-billed Green-Pigeon","Treron apicauda":"Pin-tailed Green-Pigeon","Treron sphenurus":"Wedge-tailed Green-Pigeon","Treron bicinctus":"Orange-breasted Green-Pigeon","Treron phoenicopterus":"Yellow-footed Green-Pigeon","Ducula badia":"Mountain Imperial-Pigeon","Ducula aenea":"Green Imperial-Pigeon","Gallinula chloropus":"Eurasian Moorhen","Esacus recurvirostris":"Great Thick-knee","Burhinus indicus":"Indian Thick-knee","Pluvialis squatarola":"Black-bellied Plover","Pluvialis fulva":"Pacific Golden-Plover","Vanellus cinereus":"Gray-headed Lapwing","Anarhynchus atrifrons":"Tibetan Sand-Plover","Rostratula benghalensis":"Greater Painted-Snipe","Rostratula australis":"Australian Painted-Snipe","Gavia arctica":"Arctic Loon","Egretta gularis":"Western Reef-Heron","Ardeola grayii":"Indian Pond-Heron","Ardeola bacchus":"Chinese Pond-Heron","Ardeola speciosa":"Javan Pond-Heron","Ardea coromanda":"Eastern Cattle-Egret","Ardea cinerea":"Gray Heron","Lyncornis macrotis":"Great Eared-Nightjar","Caprimulgus jotaka":"Gray Nightjar","Phodilus badius":"Oriental Bay-Owl","Tyto longimembris":"Australasian Grass-Owl","Otus spilocephalus":"Mountain Scops-Owl","Otus bakkamoena":"Indian Scops-Owl","Otus lettia":"Collared Scops-Owl","Otus scops":"Eurasian Scops-Owl","Otus sunia":"Oriental Scops-Owl","Ketupa ketupu":"Buffy Fish-Owl","Ketupa zeylonensis":"Brown Fish-Owl","Ketupa flavipes":"Tawny Fish-Owl","Strix leptogrammica":"Brown Wood-Owl","Pernis ptilorhynchus":"Oriental Honey-buzzard","Gyps himalayensis":"Himalayan Griffon","Gyps fulvus":"Eurasian Griffon","Spilornis cheela":"Crested Serpent-Eagle","Circaetus gallicus":"Short-toed Snake-Eagle","Haliaeetus leucoryphus":"Pallas's Fish-Eagle","Icthyophaga ichthyaetus":"Gray-headed Fish-Eagle","Icthyophaga humilis":"Lesser Fish-Eagle","Anorrhinus austeni":"Brown Hornbill","Anthracoceros albirostris":"Oriental Pied-Hornbill","Ceyx erithaca":"Black-backed Dwarf-Kingfisher","Picus canus":"Gray-headed Woodpecker","Yungipicus canicapillus":"Gray-capped Pygmy Woodpecker","Falco tinnunculus":"Eurasian Kestrel","Psittacula finschii":"Gray-headed Parakeet","Loriculus vernalis":"Vernal Hanging-Parrot","Serilophus rubropygius":"Gray-lored Broadbill","Pericrocotus solaris":"Gray-chinned Minivet","Pericrocotus cantonensis":"Brown-rumped Minivet","Pteruthius rufiventer":"Black-headed Shrike-Babbler","Pteruthius flaviscapis":"Pied Shrike-Babbler","Pteruthius aeralatus":"White-browed Shrike-Babbler","Pteruthius xanthochlorus":"Green Shrike-Babbler","Pteruthius melanotis":"Black-eared Shrike-Babbler","Pteruthius aenobarbus":"Trilling Shrike-Babbler","Pteruthius intermedius":"Clicking Shrike-Babbler","Terpsiphone affinis":"Blyth's Paradise-Flycatcher","Terpsiphone paradisi":"Indian Paradise-Flycatcher","Lanius giganteus":"Giant Gray Shrike","Lanius tephronotus":"Gray-backed Shrike","Pyrrhocorax graculus":"Yellow-billed Chough","Dendrocitta formosae":"Gray Treepie","Cissa chinensis":"Common Green-Magpie","Urocissa flavirostris":"Yellow-billed Blue-Magpie","Urocissa erythroryncha":"Red-billed Blue-Magpie","Corvus corax":"Common Raven","Chelidorhynx hypoxanthus":"Yellow-bellied Fairy-Fantail","Culicicapa ceylonensis":"Gray-headed Canary-Flycatcher","Parus cinereus":"Asian Tit","Lophophanes dichrous":"Gray-crested Tit","Plocealauda assamica":"Bengal Bushlark","Calandrella acutirostris":"Hume's Lark","Prinia hodgsonii":"Gray-breasted Prinia","Riparia riparia":"Bank Swallow","Riparia chinensis":"Gray-throated Martin","Ptyonoprogne rupestris":"Eurasian Crag-Martin","Delichon nipalense":"Nepal House-Martin","Delichon lagopodum":"Siberian House-Martin","Delichon dasypus":"Asian House-Martin","Leptopoecile elegans":"Crested Tit-Warbler","Leptopoecile sophiae":"White-browed Tit-Warbler","Aegithalos concinnus":"Black-throated Tit","Aegithalos iouschistos":"Black-browed Tit","Tesia cyaniventer":"Gray-bellied Tesia","Cettia brunnifrons":"Gray-sided Bush Warbler","Horornis fortipes":"Brownish-flanked Bush Warbler","Phylloscopus tephrocephalus":"Gray-crowned Warbler","Phylloscopus poliogenys":"Gray-cheeked Warbler","Phylloscopus xanthoschistos":"Gray-hooded Warbler","Iole propinqua":"Gray-eyed Bulbul","Paradoxornis gularis":"Gray-headed Parrotbill","Pomatorhinus ochraceiceps":"Red-billed Scimitar-Babbler","Pomatorhinus ferruginosus":"Black-crowned Scimitar-Babbler","Pomatorhinus phayrei":"Brown-crowned Scimitar-Babbler","Pomatorhinus superciliaris":"Slender-billed Scimitar-Babbler","Pomatorhinus ruficollis":"Streak-breasted Scimitar-Babbler","Pomatorhinus schisticeps":"White-browed Scimitar-Babbler","Erythrogenys hypoleucos":"Large Scimitar-Babbler","Erythrogenys mcclellandi":"Spot-breasted Scimitar-Babbler","Erythrogenys erythrogenys":"Rusty-cheeked Scimitar-Babbler","Stachyris nigriceps":"Gray-throated Babbler","Heterophasia gracilis":"Gray Sibia","Actinodura strigula":"Chestnut-tailed Minla","Pterorhinus caerulatus":"Gray-sided Laughingthrush","Sturnus vulgaris":"European Starling","Gracupica contra":"Indian Pied Starling","Turdus boulboul":"Gray-winged Blackbird","Turdus feae":"Gray-sided Thrush","Cyornis rubeculoides":"Blue-throated Flycatcher","Myophonus caeruleus":"Chinese Whistling-Thrush","Myophonus flavirostris":"Yellow-billed Whistling-Thrush","Tarsiger hyperythrus":"Rufous-breasted Bush-Robin","Tarsiger indicus":"White-browed Bush-Robin","Tarsiger chrysaeus":"Golden Bush-Robin","Phoenicurus fuliginosus":"Plumbeous Redstart","Phoenicurus erythrogastrus":"White-winged Redstart","Monticola cinclorhyncha":"Blue-capped Rock-Thrush","Monticola rufiventris":"Chestnut-bellied Rock-Thrush","Monticola gularis":"White-throated Rock-Thrush","Monticola solitarius":"Blue Rock-Thrush","Saxicola jerdoni":"Jerdon's Bushchat","Saxicola ferreus":"Gray Bushchat","Saxicola caprata":"Pied Bushchat","Saxicola insignis":"White-throated Bushchat","Motacilla cinerea":"Gray Wagtail","Fringilla coelebs":"Common Chaffinch","Pyrrhula erythaca":"Gray-headed Bullfinch","Pyrrhoplectes epauletta":"Gold-naped Finch","Leucosticte brandti":"Black-headed Mountain Finch","Schoeniclus schoeniclus":"Reed Bunting","Emberiza buchanani":"Gray-necked Bunting"};
+const clementsIncludes={"Porphyrio porphyrio":[["Gray-headed Swamphen","Porphyrio poliocephalus"],["Western Swamphen","Porphyrio porphyrio"],["African Swamphen","Porphyrio madagascariensis"],["Black-backed Swamphen","Porphyrio indicus"],["Philippine Swamphen","Porphyrio pulverulentus"],["Australasian Swamphen","Porphyrio melanotus"]],"Apus pacificus":[["Blyth's Swift","Apus leuconyx"],["Pacific Swift","Apus pacificus"],["Salim Ali's Swift","Apus salimalii"],["Cook's Swift","Apus cooki"]],"Pericrocotus flammeus":[["Orange Minivet","Pericrocotus flammeus"],["Scarlet Minivet","Pericrocotus speciosus"]],"Sturnia malabarica":[["Malabar Starling","Sturnia blythii"],["Chestnut-tailed Starling","Sturnia malabarica"]],"Saxicola maurus":[["Amur Stonechat","Saxicola stejnegeri"],["Siberian Stonechat","Saxicola maurus"]]};
+const clementsNames=x=>[...(clementsAliases[x.sci]?[clementsAliases[x.sci]]:[]),...(clementsIncludes[x.sci]||[]).flat()];
 const regionalNames=JSON.parse($('regionalNames').textContent);
 const regionalFor=x=>regionalNames[x.sci]||[];
-const relatedNames=x=>[...x.aliases,...(oldNames.get(x.sci)||[]),...(alsoCalled.get(x.sci)||[]),...(regionalFor(x)[2]&&regionalFor(x)[2]!==x.name?[regionalFor(x)[2]]:[])];
+const relatedNames=x=>[...x.aliases,...(oldNames.get(x.sci)||[]),...(alsoCalled.get(x.sci)||[]),...clementsNames(x),...(regionalFor(x)[2]&&regionalFor(x)[2]!==x.name?[regionalFor(x)[2]]:[])];
 const searchIndex=new Map(d.birds.map(x=>{
  const [assameseName='',assameseTransliteration='']=regionalFor(x);
  const indexed={name:x.name,assameseName,assameseTransliteration};
@@ -3123,7 +3151,7 @@ function suggest(){
   const roman=PokkhiSearch.normalizeRoman(PokkhiSearch.romanizeAssamese(name));
   local.innerHTML=roman.includes(PokkhiSearch.normalizeRoman(query))?PokkhiSearch.highlightRomanAssamese(escapeHtml(name),query):PokkhiSearch.highlightMatch(escapeHtml(name),query);
   item.append(title,local);
-  const label=taxonomyLabel(x);if(label){const note=el('div',label);note.className='suggestion-note';item.append(note)}
+  const label=taxonomyLabel(x,query);if(label){const note=el('div',label);note.className='suggestion-note';item.append(note)}
   item.onclick=()=>useSuggestion(x);heroSuggestions.append(item);
  }
  heroSuggestions.hidden=false;heroSearch.setAttribute('aria-expanded','true');
@@ -3155,9 +3183,9 @@ function entry(x,near=false){
  if(localName){const local=el('small',localName);local.className='regionalName';local.lang='as';v.append(local)}
  if(fold(query)&&![x.name,x.sci].some(v=>fold(v).includes(fold(query)))){
   const alias=relatedNames(x).find(y=>fold(y).includes(fold(query)));
-  if(alias&&!taxonomyLabel(x))v.append(el('small','Related name · '+alias));
+  if(alias&&!taxonomyLabel(x,query))v.append(el('small','Related name · '+alias));
  }
- const taxLabel=taxonomyLabel(x);if(taxLabel)v.append(el('small',taxLabel));
+ const taxLabel=taxonomyLabel(x,query);if(taxLabel)v.append(el('small',taxLabel));
  if(near){const num=el('span',fmt(counts[x.id]));num.className='entryKind';if(x.rank==='group')v.append(el('small','Historical group'));btn.append(num)}
  else{
   const kind=el('span',kinds(x));kind.className='entryKind';
