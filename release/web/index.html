@@ -1536,7 +1536,7 @@ p:not(.taxonomySource){text-align:justify!important;text-justify:inter-word}
 <div id="localStatus" role="status" hidden></div><div id="localBirds"></div>
 <button id="moreBirds" hidden>Show more <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
 </div>
-<p class="dataHint" id="dataHint">Bird reports from 1803–2025, compiled from GBIF. Reports show recorded sightings and other evidence, not the number of individual birds.</p>
+<p class="dataHint" id="dataHint">Mapped bird reports from 1803–2025, compiled from GBIF. Reports show recorded sightings and other evidence, not the number of individual birds.</p>
 </div>
 <section id="habReport" hidden aria-labelledby="habTitle">
 <div class="habHead"><h2 id="habTitle">Habitat summary</h2><span class="badge">2022</span></div>
@@ -2734,8 +2734,9 @@ function draw(){
   paint();return;
  }
  const total=aggregate(),bird=state.mode==='bird';
- if(state.pt||state.mask!==255)$('extraDisplaced').hidden=true;
- else evidenceList('extraDisplaced',bird?b:null,true);
+ // Keep the general regional overview uncluttered; separate evidence remains in Methods and selected species.
+ if(!bird||state.pt||state.mask!==255)$('extraDisplaced').hidden=true;
+ else evidenceList('extraDisplaced',b,true);
  const species=d.birds.filter(x=>counts[x.id]&&x.rank!=='group').length;
  const groups=d.birds.filter(x=>counts[x.id]&&x.rank==='group').length;
  const active=hasSelection()||state.month!==-1||!!selectedCounts;
