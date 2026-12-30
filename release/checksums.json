@@ -1371,8 +1371,7 @@
  "data/habitat_tiles/README.txt": "27b8a28b86c460ed134af35e076ab41329d30c0cec225883c95b2e28032f6b68",
  "gbif-citations.txt": "0cb28f1fd22d49c37f0db63aa9f80911a8cbaafaacb30d6de11f6ea92f712e46",
  "habitat.html": "ee847f602896bb17d394590166e484407317de93edeee814c994e0a825b1e743",
- "index.html": "626f85fa7f0f897cd5801c2d0eaebcd48b422a73643029db073b47de67c058b2",
- "local.json": "d5dceb51fb9841c3de41ab754b254cd5ddac90a165f36863967ed57f9982a7e7",
+ "index.html": "918f5f1ae646367c88573e89eac7e1fcdffcc49f7d10c82b7358385223444400",
  "tiles.json": "aa537274006a3f8a6dded11ef00e1da4c880f14fa9dfa40b454a2f80e1663b82",
  "vendor/leaflet/LICENSE": "53e8dc25862014e4324741ca18fbe3611e11d42ef69f59f86ea8c5389647d4cb",
  "vendor/leaflet/images/layers-2x.png": "066daca850d8ffbef007af00b06eac0015728dee279c51f3cb6c716df7c42edf",
@@ -1385,5 +1384,10 @@
  "vendor/pako/LICENSE": "a04665b3b2de56c66730c1f720f528175739e4104f79073614aa611da1e85539",
  "vendor/pako/pako.min.js": "ede2693a4a6a5126b9d35669062b358ecab6ae7b9b86a1cf302feb45a8514907",
  "vendor/proj4/LICENSE.md": "d514fd8b286fc00a5c97a29f8a99b73f1a4053bbdd00c400aee5f24a1b6b301e",
- "vendor/proj4/proj4.js": "4975fbf411fac1842c5b91d362d323d3f01ca0cb52385a2ea219790ffaa20a80"
+ "vendor/proj4/proj4.js": "4975fbf411fac1842c5b91d362d323d3f01ca0cb52385a2ea219790ffaa20a80",
+ "gazetteer.json": "628ef52803a535bb8949aa4e383c7fa513c6d257dbc3a0d50e85da2367662674",
+ "points-1-0.txt": "c406e86bb8903c92c8198176bbd213cc22346fd3faacb5f719c4f63317ffa6ae",
+ "points-1-1.txt": "4da7cc3eea59e39319cd73d6782c6f8d7ff96ea8b8445c5eee4bfc3878a5a352",
+ "points-1-2.txt": "f4a7c1f56a55d2736e5e23a626b0f44b3dccbf9046ece34da1082e35cd628b63",
+ "points-1-3.txt": "babb75f8a00299c2447c7f229ff1ab5946bb093ce774e8f2f812ce4d86d21733"
 }
