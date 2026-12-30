@@ -1687,7 +1687,7 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
 <details hidden class="displaced" id="allDisplaced"></details><h3>Reading the reports</h3>
 <p>The main source is eBird via GBIF (about 99.6%). Reports include observations, specimens and other evidence, not individual bird counts. More reports may reflect more birdwatching. No reports does not mean a bird is absent. Counts alone cannot establish population trends or habitat preference.</p>
 <h3>Bird names and classification</h3>
-<p>EcoExplorer uses <b><a href="https://www.avilist.org/checklist/v2026/" target="_blank" rel="noopener">AviList v2026</a></b>, the unified global bird checklist, for accepted English and scientific names and species classification. Other checklists may use different names or recognise different species. Alternative names from <a href="https://www.birds.cornell.edu/clementschecklist/download/" target="_blank" rel="noopener">eBird/Clements v2026</a> and regional names remain searchable. “Also called” identifies a different name for the same species; “Also includes” identifies species treated separately by Clements but combined by AviList. These are classification differences, not additional sightings. Historical records that cannot be reliably separated are grouped.</p>
+<p>EcoExplorer uses <b><a href="https://www.avilist.org/checklist/v2026/" target="_blank" rel="noopener">AviList v2026</a></b>, the unified global bird checklist, for accepted English and scientific names and species classification. Other checklists may use different names or recognise different species. Alternative names from <a href="https://www.birds.cornell.edu/clementschecklist/download/" target="_blank" rel="noopener">eBird/Clements v2026</a> and regional names remain searchable. “Also called” identifies a distinct name for the same species. Minor spelling and hyphenation variants are searchable without a separate label; “Also includes” identifies species treated separately by Clements but combined by AviList. These are classification differences, not additional sightings. Historical records that cannot be reliably separated are grouped.</p>
 <h3>Locations and dates</h3>
 <p>Locations are rounded to 0.01° (about 1 km); original accuracy is often unknown. Reports near a boundary or search radius may therefore be misplaced. Date filters exclude records without the required date detail.</p>
 <h3 id="habGuide">Habitat information</h3>
@@ -1826,6 +1826,15 @@ function evidenceFor(x){
 }
 
 // AviList v2026 is the reporting taxonomy; Clements names are search aids.
+// Suppress cosmetic variants from labels, while retaining the complete search crosswalk.
+const nameDisplayKey=name=>name.normalize('NFKD').toLowerCase()
+ .replace(/[^a-z]/g,'').replace(/grey/g,'gray')
+ .replace(/brownishflanked/g,'brownflanked').replace(/goldennaped/g,'goldnaped');
+const sameDisplayName=(a,b)=>nameDisplayKey(a)===nameDisplayKey(b);
+const displayClementsAlias=x=>{
+ const alias=clementsAliases[x.sci];
+ return alias&&!sameDisplayName(x.name,alias)?alias:'';
+};
 const taxonomyNote=x=>{
  if(!x)return '';
  const children=clementsIncludes[x.sci];
@@ -1833,7 +1842,7 @@ const taxonomyNote=x=>{
   const names=children.map(([name])=>name).filter(name=>name!==x.name);
   return 'Also includes '+names.join(', ')+'. eBird/Clements treats these as separate species; EcoExplorer uses the broader AviList classification. Reports are combined and do not establish the presence of every listed form in Northeast India.';
  }
- const alternate=clementsAliases[x.sci];
+ const alternate=displayClementsAlias(x);
  return alternate?'Also called '+alternate+' in eBird/Clements.':'';
 };
 const taxonomyLabel=(x,query='')=>{
@@ -1843,7 +1852,8 @@ const taxonomyLabel=(x,query='')=>{
   const q=fold(query),matched=q&&names.find(([name,sci])=>fold(name).includes(q)||fold(sci).includes(q));
   return 'Also includes '+(matched?matched[0]:names[0][0]+(names.length>1?' + '+(names.length-1)+' more':''));
  }
- return clementsAliases[x.sci]?'Also called '+clementsAliases[x.sci]:'';
+ const alternate=displayClementsAlias(x);
+ return alternate?'Also called '+alternate:'';
 };
 const displaced=[["Amur Falcon", "Falco amurensis", 2021, 11, "10.15468/rs5upd", 1], ["Ashy Bulbul", "Hemixos flavala", 2021, 3, "10.15468/rs5upd", 1], ["Bengal Florican", "Houbaropsis bengalensis", 2017, 2, "10.15468/rs5upd", 1], ["Bengal Florican", "Houbaropsis bengalensis", 2017, 5, "10.15468/rs5upd", 1], ["Bengal Florican", "Houbaropsis bengalensis", 2017, 5, "10.15468/rs5upd", 1], ["Bengal Florican", "Houbaropsis bengalensis", 2017, 5, "10.15468/rs5upd", 1], ["Bengal Florican", "Houbaropsis bengalensis", 2018, 4, "10.15468/rs5upd", 1], ["Black-headed Bulbul", "Brachypodius melanocephalos", 2018, 1, "10.15468/rs5upd", 1], ["Black-naped Monarch", "Hypothymis azurea", 2020, 2, "10.15468/rs5upd", 1], ["Blue-throated Blue Flycatcher", "Cyornis rubeculoides", 2021, 3, "10.15468/rs5upd", 1], ["Blue-throated Blue Flycatcher", "Cyornis rubeculoides", 2021, 3, "10.15468/rs5upd", 1], ["Bronzed Drongo", "Dicrurus aeneus", 2021, 3, "10.15468/rs5upd", 1], ["Bronzed Drongo", "Dicrurus aeneus", 2021, 3, "10.15468/rs5upd", 1], ["Chinese Whistling Thrush", "Myophonus caeruleus", 2014, 5, "10.15468/rs5upd", 1], ["Chinese Whistling Thrush", "Myophonus caeruleus", 2021, 3, "10.15468/rs5upd", 1], ["Common Emerald Dove", "Chalcophaps indica", 2020, 8, "10.15468/rs5upd", 1], ["Fire-tailed Sunbird", "Aethopyga ignicauda", 2014, 5, "10.15468/rs5upd", 1], ["Great Hornbill", "Buceros bicornis", 2012, 1, "10.15468/rs5upd", 1], ["Great Hornbill", "Buceros bicornis", 2013, 11, "10.15468/rs5upd", 1], ["Great Hornbill", "Buceros bicornis", 2016, 3, "10.15468/rs5upd", 1], ["Great Hornbill", "Buceros bicornis", 2017, 4, "10.15468/rs5upd", 1], ["Great Hornbill", "Buceros bicornis", 2017, 7, "10.15468/rs5upd", 1], ["Great Hornbill", "Buceros bicornis", 2017, 7, "10.15468/rs5upd", 1], ["Great Hornbill", "Buceros bicornis", 2018, 1, "10.15468/rs5upd", 1], ["Great Hornbill", "Buceros bicornis", 2020, 1, "10.15468/rs5upd", 1], ["Great Hornbill", "Buceros bicornis", 2020, 2, "10.15468/rs5upd", 1], ["Great Hornbill", "Buceros bicornis", 2020, 4, "10.15468/rs5upd", 1], ["Great Slaty Woodpecker", "Mulleripicus pulverulentus", 2020, 7, "10.15468/rs5upd", 1], ["Greater Adjutant", "Leptoptilos dubius", 2012, 1, "10.15468/rs5upd", 1], ["Greater Adjutant", "Leptoptilos dubius", 2012, 11, "10.15468/rs5upd", 1], ["Greater Adjutant", "Leptoptilos dubius", 2013, 11, "10.15468/rs5upd", 1], ["Greater Adjutant", "Leptoptilos dubius", 2014, 1, "10.15468/rs5upd", 1], ["Greater Adjutant", "Leptoptilos dubius", 2014, 4, "10.15468/rs5upd", 1], ["Greater Adjutant", "Leptoptilos dubius", 2014, 7, "10.15468/rs5upd", 1], ["Greater Adjutant", "Leptoptilos dubius", 2020, 12, "10.15468/rs5upd", 1], ["Greater Adjutant", "Leptoptilos dubius", 2023, 1, "10.15468/rs5upd", 1], ["Greylag Goose", "Anser anser", 2022, 2, "10.15468/rs5upd", 1], ["Himalayan Monal", "Lophophorus impejanus", 2014, 5, "10.15468/rs5upd", 1], ["Himalayan Monal", "Lophophorus impejanus", 2023, 11, "10.15468/rs5upd", 1], ["Indian Peafowl", "Pavo cristatus", 2021, 4, "10.15468/rs5upd", 1], ["Indian Pied Myna", "Gracupica contra", 2020, 1, "10.15468/rs5upd", 1], ["Indian Pied Myna", "Gracupica contra", 2020, 2, "10.15468/rs5upd", 1], ["Mrs. Hume's Pheasant", "Syrmaticus humiae", 2012, 9, "10.15468/rs5upd", 1], ["Peregrine Falcon", "Falco peregrinus", 2013, 12, "10.15468/rs5upd", 1], ["Peregrine Falcon", "Falco peregrinus", 2013, 12, "10.15468/rs5upd", 1], ["Peregrine Falcon", "Falco peregrinus", 2014, 1, "10.15468/rs5upd", 1], ["Pied Bush Chat", "Saxicola caprata", 2020, 2, "10.15468/rs5upd", 1], ["Red-billed Blue Magpie", "Urocissa erythroryncha", 2016, 3, "10.15468/rs5upd", 1], ["Red-headed Trogon", "Harpactes erythrocephalus", 2020, 7, "10.15468/rs5upd", 1], ["Red-headed Vulture", "Sarcogyps calvus", 2015, 1, "10.15468/rs5upd", 1], ["Red-whiskered Bulbul", "Pycnonotus jocosus", 2020, 2, "10.15468/rs5upd", 1], ["Rose-ringed Parakeet", "Psittacula krameri", 2019, 6, "10.15468/rs5upd", 1], ["Rufescent Prinia", "Prinia rufescens", 2021, 3, "10.15468/rs5upd", 1], ["Rufous-necked Hornbill", "Aceros nipalensis", 2013, 2, "10.15468/rs5upd", 1], ["Rufous-necked Hornbill", "Aceros nipalensis", 2014, 10, "10.15468/rs5upd", 1], ["Rufous-necked Hornbill", "Aceros nipalensis", 2022, 9, "10.15468/rs5upd", 1], ["Scarlet-backed Flowerpecker", "Dicaeum cruentatum", 2019, 10, "10.15468/rs5upd", 1], ["Shikra", "Tachyspiza badia", 2020, 2, "10.15468/rs5upd", 1], ["Slender-billed Vulture", "Gyps tenuirostris", 2010, 1, "10.15468/rs5upd", 1], ["Slender-billed Vulture", "Gyps tenuirostris", 2012, 1, "10.15468/rs5upd", 1], ["Steppe Eagle", "Aquila nipalensis", 2014, 1, "10.15468/rs5upd", 1], ["Temminck's Stint", "Calidris temminckii", 2014, 12, "10.15468/wqcp7j", 0], ["Van Hasselt's Sunbird", "Leptocoma brasiliana", 2018, 3, "10.15468/rs5upd", 1], ["Van Hasselt's Sunbird", "Leptocoma brasiliana", 2019, 1, "10.15468/rs5upd", 1], ["Van Hasselt's Sunbird", "Leptocoma brasiliana", 2019, 3, "10.15468/rs5upd", 1], ["Van Hasselt's Sunbird", "Leptocoma brasiliana", 2019, 3, "10.15468/rs5upd", 1], ["Van Hasselt's Sunbird", "Leptocoma brasiliana", 2019, 3, "10.15468/rs5upd", 1], ["Van Hasselt's Sunbird", "Leptocoma brasiliana", 2020, 3, "10.15468/rs5upd", 1], ["White-winged Duck", "Asarcornis scutulata", 2015, 11, "10.15468/rs5upd", 1], ["White-winged Duck", "Asarcornis scutulata", 2020, 4, "10.15468/rs5upd", 1]];
 function evidenceList(id,taxon,filtered){
@@ -3211,7 +3221,7 @@ function entry(x,near=false){
  const localName=regionalFor(x)[0];
  if(localName){const local=el('small',localName);local.className='regionalName';local.lang='as';v.append(local)}
  if(fold(query)&&![x.name,x.sci].some(v=>fold(v).includes(fold(query)))){
-  const alias=relatedNames(x).find(y=>fold(y).includes(fold(query)));
+  const alias=relatedNames(x).find(y=>!sameDisplayName(x.name,y)&&fold(y).includes(fold(query)));
   if(alias&&!taxonomyLabel(x,query))v.append(el('small','Related name · '+alias));
  }
  const taxLabel=taxonomyLabel(x,query);if(taxLabel)v.append(el('small',taxLabel));
