@@ -1567,7 +1567,7 @@ p:not(.taxonomySource){text-align:justify!important;text-justify:inter-word}
 <div class="eyebrow" id="group">Birds of Northeast India</div>
 <button id="returnPlace" class="link" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7 7-7-7 7-7"/></svg> All birds</button>
 <button class="link" id="quickProfile" hidden>Profile <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
-<h1 id="focusBird">Explore birds and habitats</h1><p id="welcome">Find where a bird has been reported, or choose an area to discover its birds and habitats.</p><em id="latin" hidden></em><p id="selectedRegional" class="regionalName" lang="as" hidden></p><p id="selectedTaxonomy" hidden></p>
+<h1 id="focusBird">Explore birds and habitats</h1><p id="welcome">Find where a bird has been reported, or choose an area to discover its birds and habitats.</p><em id="latin" hidden></em><p id="selectedRegional" class="regionalName" lang="as" hidden></p><p id="selectedTaxonomy" hidden></p><p id="assamPhoto" hidden style="font-size:14px;line-height:1.45;margin:8px 0;color:#215443"><b>Assam · 6 May 2023</b><br>Dhadum pathaar, Tinsukia · eBird photos, no mapped GBIF record. <button class="link" id="photoDetails">View evidence</button></p>
 <svg class="scene" viewBox="0 0 460 120" aria-hidden="true" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
 <defs>
 <linearGradient id="back" x2="0" y2="1"><stop stop-color="#9fc8b6"/><stop offset="1" stop-color="#e4efdc"/></linearGradient>
@@ -1839,6 +1839,12 @@ p:not(.taxonomySource){text-align:justify!important;text-justify:inter-word}
 <p>Land cover and wetlands come from 2022 satellite-derived maps (GLC_FCS30D and GWL_FCS30D), combined into 900 m grid cells. The map shows the main habitat, with wetlands taking priority. Summaries use the area mapped by each dataset separately. Small features may be missed; the habitat map describes 2022, regardless of the bird dates selected.</p>
 <details><summary>Data screening &amp; calculation details</summary>
 <h3>Source and record checks</h3>
+<details><summary>Why an eBird report may be missing</summary><p>Our map uses the <a href="https://doi.org/10.15468/dl.htsx8w">GBIF archive</a>. Its eBird contribution can differ from the live eBird website. A photo is evidence, but multiple photos may belong to one checklist. For example, two photos from Tinsukia on 6 May 2023 are documented on the Javan Pond Heron profile. There is no matching GBIF record for that date in India. This difference remains unexplained.</p></details>
+<details><summary>Historical range conflicts · 280 specimens</summary>
+<p>We checked the <a href="https://doi.org/10.15468/lns1qm">University of Michigan Museum of Zoology catalogue via GBIF</a>. The following are part of the unresolved identifications. They have not been added to the map.</p>
+<p><b>139 prinias.</b> The label <i>Prinia crinigera catharia</i> predates or uses a different classification from AviList. AviList places <i>catharia</i> under Striped Prinia, a species of southeastern China and Taiwan. One <a href="https://www.gbif.org/occurrence/1987474871">catalogue entry</a> documents a previous name, <i>nebulosa</i>. See <a href="https://doi.org/10.1111/ibi.12759">Alström et al. (2020)</a>.</p>
+<p><b>124 fulvettas.</b> The name <i>Alcippe brunneicauda</i> conflicts with the current range of Brown Fulvetta. For 114 specimens, the <a href="https://www.gbif.org/occurrence/1987511111">museum remarks</a> give an earlier label, <i>Castaneiceps brunneicauda</i>. That label alone does not establish the modern identification.</p>
+<p><b>17 leafbirds.</b> <a href="https://www.gbif.org/occurrence/1987506319">Historical specimens</a> carry the nominate <i>Chloropsis cochinchinensis</i> name. AviList restricts Javan Leafbird to Java. Blue-winged Leafbird occurs in Northeast India, but a locality alone cannot resolve the identification.</p></details>
 <p>We queried GBIF for birds in India inside the regional polygon, with coordinates and no GBIF geospatial issue. We included all licences and datasets. The first 3,110,740 records were already reviewed in the <a href="https://doi.org/10.15468/dl.npk6tw">first</a> and <a href="https://doi.org/10.15468/dl.js4s8w">second</a> downloads. We revisited 1,248 Stuart Baker specimens under the publisher’s non-profit terms. Other prior decisions remain in place. Among these records, 2,667 had changed scientific name strings or issue flags, with no changes to the species field, dates or coordinates. Earlier identifications remain subject to review.</p>
 <p><strong>2026 is incomplete.</strong> The 8,358 mapped reports through 25 December came from iNaturalist, Observation.org, Birda and Xeno-canto. No eBird reports for 2026 were available. Do not interpret lower coverage as a decline.</p>
 <p>We screened 83,655 additions and reassessed 1,248 <a href="https://doi.org/10.15468/jhyqsc">Stuart Baker specimens from the National Museum of Natural History, Sofia</a> for non-profit use. The ledger assigns one outcome per row. We required a full date, an in-region public point and no stated uncertainty over 10 km. Missing uncertainty for observations does not imply accuracy. Specimens required uncertainty, a collection identifier and a compatible location label when supplied.</p>
@@ -2049,6 +2055,9 @@ function show(bird){
   const summary=supplement?Object.entries(supplement).map(([source,n])=>source+' · '+fmt(n)).join(' / '):'';
   note.innerHTML='<strong>Accepted record · All dates</strong><p>'+summary+'</p>'+(bird.sci==='Antigone antigone'?"<p><b>Sarus Crane \u00b7 One historical specimen</b><br>Royal Belgian Institute of Natural Sciences, 3585D. Labelled Sikkim, 23 August 1886. GBIF entries <a href=\"https://www.gbif.org/occurrence/3024483197\">3024483197</a> and <a href=\"https://www.gbif.org/occurrence/3025785463\">3025785463</a> share one specimen identifier. The stated uncertainty is 999,999 m. Accepted as one historical specimen. We cannot reliably place it on the map or assign a search radius.</p>":bird.sci==='Ardeola speciosa'?"<p><b>Javan Pond Heron \u00b7 Manipur</b><br>Brodie Cass Talbott, 15 April 2016, <a href=\"https://www.inaturalist.org/observations/230871399\">iNaturalist</a> via <a href=\"https://www.gbif.org/occurrence/4994016035\">GBIF</a>. Reported uncertainty is 2,226 m. Accepted as reported by the observer. Pokkhi has not independently confirmed the identification.</p>":'')+'<p>'+(bird.sci==='Antigone antigone'?'Historical evidence only.':'Included in mapped totals.')+' Non-commercial research only. <a href="#sources" id="researchCredit">Sources and licences</a></p>';
   $('researchCredit').onclick=e=>{e.preventDefault();guide('sources')};
+ }
+ if(bird.sci==='Ardeola speciosa'){
+  note.insertAdjacentHTML('beforeend','<hr><strong>Assam · Photographic evidence outside map totals</strong><p>6 May 2023 · Dhadum pathaar, Tinsukia. Two photos credited to Jyotirmay Baishya appear under Javan Pond-Heron in a contributed screenshot of the <a target="_blank" rel="noopener" href="https://ebird.org/species/japher1/IN-AS">eBird Assam species page</a>. They may show a single encounter. The checklist and exact location have not been verified.</p><p>No matching report was found in the GBIF download. We have not added a map point or counted the photographs as separate observations.</p>');
  }
  if(bird.sci==='Psittacula derbiana'){
   note.hidden=false;
@@ -2909,6 +2918,7 @@ function sync(){
  const regional=selected?regionalFor(b)[0]:'';
  $('selectedRegional').textContent=regional||'';$('selectedRegional').hidden=!regional;
  const taxNote=selected?taxonomyNote(b):'';$('selectedTaxonomy').hidden=!taxNote;$('selectedTaxonomy').textContent=taxNote;
+ $('assamPhoto').hidden=!(selected&&b.sci==='Ardeola speciosa'&&!state.pt&&includesState(d.states.indexOf('Assam'))&&state.start<=2023&&state.end>=2023&&periodOK(5,state.month));
  $('returnPlace').hidden=$('quickProfile').hidden=!selected;
  $('near').hidden=selected||!hasSelection();
  syncSummary();
@@ -2952,6 +2962,8 @@ function draw(){
   legend(fmt(visible.length)+' reported '+(visible.length===1?'location':'locations')+(pt?' within '+radius.value+' km':''),'Tap a '+light.toLowerCase()+' dot for details. Locations are approximate (about 1 km); zoom in to separate nearby dots.');
  }else{
   const missing=bird&&!b.count;
+  if(bird&&!$('assamPhoto').hidden)legend('No mapped reports in this selection','Photo evidence from Tinsukia is listed separately. No coordinates inferred.','View evidence',profile,true);
+  else
   legend(missing&&b.sci==='Antigone antigone'?'One historical specimen · location uncertain':missing?'No mapped reports in EcoExplorer':'No reports for this selection',missing?'See the species profile for other sources and identification notes.':'Try another area or period. No reports does not mean the bird is absent.',
    missing?'Read the evidence':active?'Clear area and date filters':'',missing?profile:clearFilters,true);
  }
@@ -3531,6 +3543,7 @@ function choose(x,near=false){
  clearBirdSearch();state.dots=true;summaryView='species';setPicking(false);identity(x);go('bird');
 }
 function signature(){return JSON.stringify([state.mask,state.pt?.lat,state.pt?.lng,radius.value,state.month,state.start,state.end])}
+$('photoDetails').onclick=profile;
 function profile(){if(!b)return;openDialog('profile');$('panel').scrollTop=0}
 function relatedProfile(target){
  identity(target);$('evidence').open=true;$('panel').scrollTop=0;
