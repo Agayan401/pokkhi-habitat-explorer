@@ -1386,6 +1386,13 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
  #guide .readTabs button{font-size:12px;padding-inline:5px}
 }
 
+#controls .lookup{margin-bottom:5px}
+#controls .taxonomySource,.findHead .taxonomySource,#profile .taxonomySource{font-size:12px;line-height:1.4;color:#52675a;margin:0 0 11px;font-weight:400}
+.taxonomySource a{color:#205b3b;font-weight:650;text-decoration:underline;text-underline-offset:2px}
+#finder .findHead .taxonomySource{margin:7px 0 0}
+#profile .taxonomySource{margin:3px 0 13px}
+#profile .scope{margin-bottom:0}
+
 </style><body><nav class="navbar" id="pokkhiNavbar" aria-label="Pokkhi navigation">
         <div class="logo">
             <a href="https://pokkhi.in/">
@@ -1438,6 +1445,7 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
 
 </div>
 <div class="lookup"><div class="search-wrapper"><input type="text" id="searchInput" placeholder="Search birds / চৰাই" aria-label="Search birds by English, Assamese, phonetic or scientific name" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false"><div id="suggestions" class="suggestions" role="listbox" hidden></div></div><button id="browse" aria-haspopup="dialog" aria-label="Browse all birds"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h.1M4 12h.1M4 18h.1M9 6h12M9 12h12M9 18h12"/></svg> Browse</button></div>
+<p class="taxonomySource">Bird names and classification: <a href="https://www.avilist.org/checklist/v2026/" target="_blank" rel="noopener">AviList v2026</a></p>
 <div id="areaSelect">
 <button id="scope" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l7-2 6 3 7-2v15l-7 2-6-3-7 2zM9 3v15m6-12v15"/></svg> <span id="scopeTitle">All Northeast India</span> <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
 <button id="openTime" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM8 3v4m8-4v4M3 10h18m-13 4h1m3 0h1m3 0h1m-9 3h1m3 0h1"/></svg> <span id="timeTitle">All dates</span> <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -1632,6 +1640,7 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
 <div class="findHead">
 <label class="look"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM16 16l5 5"/></svg><input type="search" id="q" aria-label="English, Assamese, phonetic, scientific or historical name" autocomplete="off" placeholder="English / অসমীয়া / scientific name" autofocus></label>
 <div class="row"><select id="filter" aria-label="Catalogue filter"><option value="all">All species &amp; historical groups</option><option value="mapped">With reports</option><option value="single">Single report</option><option value="none">No reports in this atlas</option><option value="docs">Other sources under review</option><option value="group">Historical groups</option></select><span id="matches" role="status"></span></div>
+<p class="taxonomySource">Bird names and classification: <a href="https://www.avilist.org/checklist/v2026/" target="_blank" rel="noopener">AviList v2026</a></p>
 </div>
 <div id="list"></div>
 </dialog>
@@ -1639,6 +1648,7 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
 <div class="dialogHead"><button class="link close" aria-label="Back to map"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7 7-7-7 7-7"/></svg> Map</button><b id="profileHeading">Profile</b><button data-home class="dialogHome" aria-label="Return to Explorer home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10h-6v-7H9v7H3Z"/></svg> <span>Explorer</span></button><button class="close" aria-label="Close profile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
 <div class="scroll" id="panel">
 <div class="scope">Northeast India · All months · 1803–2025</div>
+<p class="taxonomySource">Bird names and classification: <a href="https://www.avilist.org/checklist/v2026/" target="_blank" rel="noopener">AviList v2026</a></p>
 <div class="row"><div aria-live="polite"><span class="tag" id="family"></span><h2 id="name"></h2><em id="sci"></em><p id="profileRegional" class="regionalName" hidden></p><p id="profileTaxonomy" hidden></p></div><div><div class="num" id="total"></div><small>Regional reports</small></div></div>
 <p id="notice" hidden></p>
 <details id="evidence"><summary>Sources and identification notes <small id="hint"></small></summary><div id="recordTypes"></div><div id="review"></div><p class="sub">The totals, charts and CSV include only records accepted for this atlas. Other sources and identification notes are listed separately. No reports does not mean the bird is absent.</p><a href="#sources" id="credits">View data credits</a></details>
@@ -1673,8 +1683,10 @@ select,select:hover,select:focus,select:active{background-repeat:no-repeat;backg
 <p><b>2,979,439 bird reports · 1803–2025.</b> The atlas covers all eight Northeast Indian states using a GBIF snapshot from 29 December 2026. There are 989 species in the catalogue (942 with reports), plus two historical groups.</p>
 <h3>Reading the reports</h3>
 <p>The main source is eBird via GBIF (about 99.6%). Reports include observations, specimens and other evidence, not individual bird counts. More reports may reflect more birdwatching. No reports does not mean a bird is absent. Counts alone cannot establish population trends or habitat preference.</p>
-<h3>Locations, dates and names</h3>
-<p>Locations are rounded to 0.01° (about 1 km); original accuracy is often unknown. Reports near a boundary or radius may therefore be misplaced. Date filters exclude records without the required date detail. Names follow AviList v2026; older and regional names remain searchable. Historical identifications that cannot be separated reliably are grouped.</p>
+<h3>Bird names and classification</h3>
+<p>EcoExplorer uses <b><a href="https://www.avilist.org/checklist/v2026/" target="_blank" rel="noopener">AviList v2026</a></b>, the unified global bird checklist, for accepted English and scientific names and species classification. Other checklists may use different names or recognise different species. Alternative and regional names remain searchable; historical records that cannot be reliably separated are grouped.</p>
+<h3>Locations and dates</h3>
+<p>Locations are rounded to 0.01° (about 1 km); original accuracy is often unknown. Reports near a boundary or search radius may therefore be misplaced. Date filters exclude records without the required date detail.</p>
 <h3 id="habGuide">Habitat information</h3>
 <p>Land cover and wetlands come from 2022 satellite-derived maps (GLC_FCS30D and GWL_FCS30D), combined into 900 m grid cells. The map shows the main habitat, with wetlands taking priority. Summaries use the area mapped by each dataset separately. Small features may be missed; the habitat map describes 2022, regardless of the bird dates selected.</p>
 <details><summary>Data screening &amp; calculation details</summary>
@@ -1811,7 +1823,10 @@ function evidenceFor(x){
 }
 
 const groupedStonechat=x=>x?.sci==='Saxicola maurus';
-const stonechatNote='Includes Amur Stonechat in this catalogue; reports are not separated by these names.';
+const stonechatNote='AviList v2026 treats Amur Stonechat as a subspecies of Siberian Stonechat. Reports are combined in this atlas.';
+const earedGrebe=x=>x?.sci==='Podiceps nigricollis';
+const taxonomyNote=x=>groupedStonechat(x)?stonechatNote:earedGrebe(x)?'Also known as Eared Grebe. Black-necked Grebe is the AviList v2026 English name.':'';
+const taxonomyLabel=x=>groupedStonechat(x)?'Includes Amur Stonechat':earedGrebe(x)?'Also called Eared Grebe':'';
 function show(bird){
  b=bird;
  evidenceFor(b);
@@ -1819,7 +1834,7 @@ function show(bird){
  const [regional='',transliteration='']=regionalFor(b);
  $('profileRegional').textContent=regional+(regional&&transliteration?' ('+transliteration+')':'');
  $('profileRegional').hidden=!regional;
- $('profileTaxonomy').hidden=!groupedStonechat(b);$('profileTaxonomy').textContent=groupedStonechat(b)?stonechatNote:'';
+ const taxNote=taxonomyNote(b);$('profileTaxonomy').hidden=!taxNote;$('profileTaxonomy').textContent=taxNote;
  if(b.rank==='group')$('family').textContent='Historical group';
  $('total').textContent=fmt(b.count);
  $('detail').hidden=!b.states.length;$('notice').hidden=!!b.states.length;
@@ -2618,7 +2633,7 @@ function sync(){
  $('latin').textContent=selected?b.sci:'';
  const regional=selected?regionalFor(b)[0]:'';
  $('selectedRegional').textContent=regional||'';$('selectedRegional').hidden=!regional;
- $('selectedTaxonomy').hidden=!(selected&&groupedStonechat(b));$('selectedTaxonomy').textContent=selected&&groupedStonechat(b)?stonechatNote:'';
+ const taxNote=selected?taxonomyNote(b):'';$('selectedTaxonomy').hidden=!taxNote;$('selectedTaxonomy').textContent=taxNote;
  $('returnPlace').hidden=$('quickProfile').hidden=!selected;
  $('near').hidden=selected||!hasSelection();
  syncSummary();
@@ -3053,7 +3068,7 @@ return {normalizeQuery,normalizeRoman,romanizeAssamese,buildSearchIndex,scoreBir
 })();
 
 // Additional search terms affect discovery only. Species identities and counts remain separate.
-const alsoCalled = new Map([['Phylloscopus humei',["Hume's Warbler"]]]);
+const alsoCalled = new Map([['Phylloscopus humei',["Hume's Warbler"]],['Podiceps nigricollis',['Eared Grebe']]]);
 const regionalNames=JSON.parse($('regionalNames').textContent);
 const regionalFor=x=>regionalNames[x.sci]||[];
 const relatedNames=x=>[...x.aliases,...(oldNames.get(x.sci)||[]),...(alsoCalled.get(x.sci)||[]),...(regionalFor(x)[2]&&regionalFor(x)[2]!==x.name?[regionalFor(x)[2]]:[])];
@@ -3108,7 +3123,7 @@ function suggest(){
   const roman=PokkhiSearch.normalizeRoman(PokkhiSearch.romanizeAssamese(name));
   local.innerHTML=roman.includes(PokkhiSearch.normalizeRoman(query))?PokkhiSearch.highlightRomanAssamese(escapeHtml(name),query):PokkhiSearch.highlightMatch(escapeHtml(name),query);
   item.append(title,local);
-  if(groupedStonechat(x)){const note=el('div','Includes Amur Stonechat');note.className='suggestion-note';item.append(note)}
+  const label=taxonomyLabel(x);if(label){const note=el('div',label);note.className='suggestion-note';item.append(note)}
   item.onclick=()=>useSuggestion(x);heroSuggestions.append(item);
  }
  heroSuggestions.hidden=false;heroSearch.setAttribute('aria-expanded','true');
@@ -3140,9 +3155,9 @@ function entry(x,near=false){
  if(localName){const local=el('small',localName);local.className='regionalName';local.lang='as';v.append(local)}
  if(fold(query)&&![x.name,x.sci].some(v=>fold(v).includes(fold(query)))){
   const alias=relatedNames(x).find(y=>fold(y).includes(fold(query)));
-  if(alias&&!groupedStonechat(x))v.append(el('small','Related name · '+alias));
+  if(alias&&!taxonomyLabel(x))v.append(el('small','Related name · '+alias));
  }
- if(groupedStonechat(x))v.append(el('small','Includes Amur Stonechat'));
+ const taxLabel=taxonomyLabel(x);if(taxLabel)v.append(el('small',taxLabel));
  if(near){const num=el('span',fmt(counts[x.id]));num.className='entryKind';if(x.rank==='group')v.append(el('small','Historical group'));btn.append(num)}
  else{
   const kind=el('span',kinds(x));kind.className='entryKind';
