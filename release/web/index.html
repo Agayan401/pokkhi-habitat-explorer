@@ -1539,6 +1539,16 @@ p:not(.taxonomySource){text-align:justify!important;text-justify:inter-word}
  #canvas{position:relative;top:auto}
 }
 
+
+#annual{margin:10px 0 14px;border:1px solid #d1e3dc;border-radius:12px;background:#f6faf7;font-size:14px;color:#174934}
+#annual summary{cursor:pointer;font-weight:650;padding:12px}
+#annualBody{padding:0 12px 12px;line-height:1.45}
+#annualRows{max-height:236px;overflow:auto;margin:8px 0;font-variant-numeric:tabular-nums}
+#annualRows div{display:grid;grid-template-columns:4ch 1fr auto;align-items:center;gap:10px;padding:5px 4px}
+#annualRows i{height:8px;border-radius:4px;background:#278064;min-width:2px}
+#annualRows b{min-width:9ch;text-align:right}
+#annualBody small{display:block;font-size:13px}
+#resultContext{flex-wrap:wrap}
 </style><body><nav class="navbar" id="pokkhiNavbar" aria-label="Pokkhi navigation">
         <div class="logo">
             <a href="https://pokkhi.in/">
@@ -1567,7 +1577,7 @@ p:not(.taxonomySource){text-align:justify!important;text-justify:inter-word}
 <div class="eyebrow" id="group">Birds of Northeast India</div>
 <button id="returnPlace" class="link" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7 7-7-7 7-7"/></svg> All birds</button>
 <button class="link" id="quickProfile" hidden>Profile <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
-<h1 id="focusBird">Explore birds and habitats</h1><p id="welcome">Find where a bird has been reported, or choose an area to discover its birds and habitats.</p><em id="latin" hidden></em><p id="selectedRegional" class="regionalName" lang="as" hidden></p><p id="selectedTaxonomy" hidden></p><p id="assamPhoto" hidden style="font-size:14px;line-height:1.45;margin:8px 0;color:#215443"><b>Assam · 6 May 2023</b><br>Dhadum pathaar, Tinsukia · 1 Javan Pond-Heron reported on eBird with photos. This report is outside the GBIF map totals. <button class="link" id="photoDetails">View evidence</button></p>
+<h1 id="focusBird">Explore birds and habitats</h1><p id="welcome">Welcome to Pokkhi EcoExplorer. Search for a bird or choose a place to explore birds and habitats across Northeast India.</p><em id="latin" hidden></em><p id="selectedRegional" class="regionalName" lang="as" hidden></p><p id="selectedTaxonomy" hidden></p><p id="assamPhoto" hidden style="font-size:14px;line-height:1.45;margin:8px 0;color:#215443"><b>Assam · 6 May 2023</b><br>Dhadum pathaar, Tinsukia · 1 Javan Pond-Heron reported on eBird with photos. This report is outside the GBIF map totals. <button class="link" id="photoDetails">View evidence</button></p>
 <svg class="scene" viewBox="0 0 460 120" aria-hidden="true" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
 <defs>
 <linearGradient id="back" x2="0" y2="1"><stop stop-color="#9fc8b6"/><stop offset="1" stop-color="#e4efdc"/></linearGradient>
@@ -1624,13 +1634,13 @@ p:not(.taxonomySource){text-align:justify!important;text-justify:inter-word}
 </div>
 
 <div id="tileError" role="status" hidden>Habitat unavailable. Boundaries shown. <button class="link" id="retryTiles">Retry</button></div>
-<div id="baseError" role="status" hidden>Some tiles did not load. <button class="link" id="retryBase">Retry</button><button class="link" id="defaultStyle">Habitat</button></div>
+<div id="baseError" role="status" hidden>Parts of the map did not load. <button class="link" id="retryBase">Retry</button><button class="link" id="defaultStyle">Habitat</button></div>
 <div id="pickHint" role="status" hidden>Tap the map to place the pin</div><div id="centreTarget" aria-hidden="true" hidden></div><div id="mapAction"><button id="cancelPick" hidden>Cancel</button><button id="atCentre" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM12 2v5m0 10v5M2 12h5m10 0h5m-10 0h.1"/></svg> <span>Use map centre</span></button></div>
 </div>
 </div>
 <div id="legend">
 <details id="desktopKey" aria-label="Habitat map legend">
-<summary class="keyHeading"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8l10-5 10 5-10 5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span><strong>Habitat map legend</strong><small>2022 · dominant habitat</small></span><svg class="ic legendChevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+<summary class="keyHeading"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8l10-5 10 5-10 5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span><strong>Habitat map legend</strong><small>2022 · main habitat</small></span><svg class="ic legendChevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
 <div id="desktopPalette"></div>
 </details>
 <div class="layerNotes"><button class="link" id="mapKey"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8l10-5 10 5-10 5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></svg> Habitat map legend · 2022</button>
@@ -1648,9 +1658,10 @@ p:not(.taxonomySource){text-align:justify!important;text-justify:inter-word}
 <div id="allStats">
 <div class="row" id="resultContext" hidden><h2 id="resultTitle" hidden></h2><span id="periodName" class="badge" hidden></span></div>
 <div class="stats homeStats" id="resultStats"><div><strong id="reports">…</strong><span id="countLabel">Reports</span></div><div><strong id="statesN">…</strong><span id="secondLabel">Species</span></div><div id="coverageStat"><strong>1803–2026</strong><span>Years · 2026 partial</span></div></div>
+<details id="annual" hidden><summary>Reports by year</summary><div id="annualBody"></div></details>
 <p id="limited" hidden></p><details hidden class="displaced" id="extraDisplaced"></details>
 <div class="birdOnly">
-<button id="viewReport" class="primary">Full species profile <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button><p class="profileNote">All eight states · 1803–2026</p>
+<button id="viewReport" class="primary">Regional bird profile <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button><p class="profileNote">All eight states · All dates</p>
 <div id="miniChart">
 <div class="row"><h3>Reports by month</h3><button class="link" id="clearTime" hidden>All months</button></div>
 <div id="spark"></div><p id="insight"></p>
@@ -1752,7 +1763,7 @@ p:not(.taxonomySource){text-align:justify!important;text-justify:inter-word}
 <label for="season">Month or season</label><select id="season" aria-label="Filter by month or season"><option value="-1">All months</option><optgroup label="Three months"><option value="12">Dec – Feb</option><option value="13">Mar – May</option><option value="14">Jun – Aug</option><option value="15">Sep – Nov</option></optgroup><optgroup id="monthChoices" label="Month"></optgroup></select>
 <div class="row years"><label>From year<select id="fromYear"></select></label><label>Through year<select id="toYear"></select></label></div>
 <div class="presets"><button data-year="0">All years</button><button data-year="2021">2021–2026</button><button data-year="2025">2025 only</button><button data-year="2026">2026 only</button></div>
-<p><strong>2026 is partial.</strong> 8,358 reports through 25 December, with no eBird contribution for that year. Both years are included. Shorter ranges include only reports with a known year; all years also includes reports dated to a wider period.</p>
+<p><strong>2026 is partial.</strong> 8,358 reports through 25 December, with no eBird contribution for that year. The range includes both the first and last year. Choose All years to include reports without a single known year.</p>
 <p id="timeError" role="status" hidden></p>
 <div class="row"><button class="link" id="resetPeriod">Clear dates</button><button class="primary" id="applyTime">Apply dates</button></div>
 </div></dialog>
@@ -1793,14 +1804,14 @@ p:not(.taxonomySource){text-align:justify!important;text-justify:inter-word}
 <dialog id="profile" aria-labelledby="profileHeading">
 <div class="dialogHead"><button class="link close" aria-label="Back to map"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7 7-7-7 7-7"/></svg> Map</button><b id="profileHeading">Profile</b><button data-home class="dialogHome" aria-label="Return to Explorer home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10h-6v-7H9v7H3Z"/></svg> <span>Explorer</span></button><button class="close" aria-label="Close profile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
 <div class="scroll" id="panel">
-<div class="scope">Northeast India · All months · 1803–2026</div>
+<div class="scope">All eight states · 1803–2026 (2026 partial). Map filters do not apply to this profile or its CSV.</div>
 <p class="taxonomySource"><span class="taxonomyCaption">Bird names and classification based on</span> <a href="https://www.avilist.org/checklist/v2026/" target="_blank" rel="noopener" title="View the AviList v2026 global bird checklist">AviList v2026</a></p>
 <div class="row"><div aria-live="polite"><span class="tag" id="family"></span><h2 id="name"></h2><em id="sci"></em><p id="profileRegional" class="regionalName" hidden></p><p id="profileTaxonomy" hidden></p></div><div><div class="num" id="total"></div><small>Regional reports</small></div></div>
 <details hidden class="displaced" id="birdDisplaced"></details><div id="researchNote" hidden style="padding:12px;background:#eff6f1;border-radius:10px;font-size:14px"></div><p id="notice" hidden></p>
 <details id="evidence"><summary>Sources and identification notes <small id="hint"></small></summary><div id="recordTypes"></div><div id="review"></div><p class="sub">The totals, charts and CSV include only accepted records in EcoExplorer. Other sources and identification notes are listed separately. No reports does not mean the bird is absent.</p><a href="#sources" id="credits">View data credits</a></details>
 <div id="detail"><div class="grid"><div id="map"><svg id="geo" role="img" aria-label="Reports by state, listed alongside the map"></svg><div class="legend">Fewer <i></i> More reports · grey means zero</div></div>
 <div><h2>Reports by state</h2><div id="states"></div><p class="sub">Darker states have more reports, not necessarily more birds. The amount of birdwatching varies by state.</p></div></div>
-<div class="row"><h2 id="chartTitle">Month of observation</h2><div><button id="monthly" aria-pressed="true">Month</button> <button id="period" aria-pressed="false">Years</button></div></div>
+<div class="row"><h2 id="chartTitle">Month of observation</h2><div><button id="monthly" aria-pressed="true">Month</button> <button id="period" aria-pressed="false">Year groups</button></div></div>
 <div id="trend"><div class="chart" id="bars"></div></div><p class="sub" id="chartNote"></p></div>
 <div class="row"><small>The same bird may have been reported more than once.</small><button id="csv"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> Download CSV</button></div>
 </div>
@@ -1821,11 +1832,11 @@ p:not(.taxonomySource){text-align:justify!important;text-justify:inter-word}
 <h3 id="mapGuide">Explore the map</h3>
 <p>Drag and zoom freely. Use <b>Pin on map</b> to choose a location and adjust the radius. To change it, use <b>Move pin</b> or <b>Change place</b>. Remove pin clears the circle without resetting the map. Tap report dots for details.</p>
 <h3>Explore your results</h3>
-<p>Choose Species summary for a bird checklist or Habitat summary for the landscape within your radius. Select a bird to explore its reports; All birds returns to the checklist. A species profile includes regional totals, charts and a CSV download.</p>
-<p>Explorer home returns to the starting view; Home returns to Pokkhi.</p>
+<p>Choose Species summary for a bird checklist or Habitat summary for the landscape within your radius. Select a bird to see its reports. Choose All birds to return to the checklist. Open Reports by year for counts matching your filters. Tap a month to filter the map. Tap it again to clear that month. A species profile includes regional totals, charts and a CSV download.</p>
+<p>Explorer home resets the map and filters. Home returns to Pokkhi.</p>
 </section>
 <section id="methods" hidden>
-<h2>About the data</h2>
+<h2>About the data</h2><p>A report is a record of a bird observation or other evidence, such as a museum specimen. A blank area can mean nobody reported birds there, or that we lack usable records. It does not establish that a bird is absent.</p>
 <p><b>3,040,937 mapped reports plus 70 reports with obscured locations and one historical Sarus Crane specimen without a reliable point · 1803–2026.</b> EcoExplorer covers all eight Northeast Indian states using a GBIF snapshot from 30 December 2026. There are 990 species in the catalogue (947 with mapped reports), plus two historical groups.</p>
 <h3>Non-commercial research collection</h3>
 <p>EcoExplorer is a free, non-commercial research project. We accept sources permitting non-commercial use, including CC BY-NC. Each source retains its own terms. Please credit the publishers and check the terms before reusing data.</p>
@@ -1834,18 +1845,18 @@ p:not(.taxonomySource){text-align:justify!important;text-justify:inter-word}
 <h3>Bird names and classification</h3>
 <p>EcoExplorer uses <b><a href="https://www.avilist.org/checklist/v2026/" target="_blank" rel="noopener">AviList v2026</a></b>, the unified global bird checklist, for accepted English and scientific names and species classification. Other checklists may use different names or recognise different species. Alternative names from <a href="https://www.birds.cornell.edu/clementschecklist/download/" target="_blank" rel="noopener">eBird/Clements v2026</a> and regional names remain searchable. “Also called” identifies a distinct name for the same species. Spelling and hyphenation variants are shown too. “Also includes” identifies species treated separately by Clements but combined by AviList. These are classification differences, not additional sightings. Historical records that cannot be reliably separated are grouped.</p>
 <h3>Locations and dates</h3>
-<p>Locations are rounded to 0.01° (about 1 km); original accuracy is often unknown. Reports near a boundary or search radius may therefore be misplaced. Date filters exclude records without the required date detail.</p>
+<p>Locations are rounded to 0.01° (about 1 km); original accuracy is often unknown. Reports near a boundary or search radius may therefore be misplaced. The full collection includes 970 reports without a single known year. Choosing a shorter year range excludes them. Month and season filters require a known month. Yearly counts follow the map filters. Monthly bars compare all months for the chosen area and years.</p>
 <h3 id="habGuide">Habitat information</h3>
 <p>Land cover and wetlands come from 2022 satellite-derived maps (GLC_FCS30D and GWL_FCS30D), combined into 900 m grid cells. The map shows the main habitat, with wetlands taking priority. Summaries use the area mapped by each dataset separately. Small features may be missed; the habitat map describes 2022, regardless of the bird dates selected.</p>
-<details><summary>Data screening &amp; calculation details</summary>
+<details><summary>How we checked reports and calculated totals</summary>
 <h3>Source and record checks</h3>
-<details><summary>Why an eBird report may be missing</summary><p>Our map uses the <a href="https://doi.org/10.15468/dl.htsx8w">GBIF archive</a>. Its eBird contribution can differ from the live eBird website. A photo is evidence, but multiple photos may belong to one checklist. For example, two photos from Tinsukia on 6 May 2023 are documented on the Javan Pond Heron profile. There is no matching GBIF record for that date in India. This difference remains unexplained.</p></details>
+<details><summary>Why an eBird report may be missing</summary><p>Our map uses the <a href="https://doi.org/10.15468/dl.htsx8w">GBIF archive</a>. Its eBird contribution can differ from the live eBird website. A photo is evidence, but multiple photos may belong to one checklist. On 6 May 2023, an eBird checklist from Tinsukia listed four Indian Pond-Herons and one Javan Pond-Heron. Only the Indian Pond-Herons appear in our download for that checklist. See the Javan Pond-Heron profile for the sources.</p></details>
 <details><summary>Historical range conflicts · 280 specimens</summary>
 <p>We checked the <a href="https://doi.org/10.15468/lns1qm">University of Michigan Museum of Zoology catalogue via GBIF</a>. The following are part of the unresolved identifications. They have not been added to the map.</p>
 <p><b>139 prinias.</b> The label <i>Prinia crinigera catharia</i> predates or uses a different classification from AviList. AviList places <i>catharia</i> under Striped Prinia, a species of southeastern China and Taiwan. One <a href="https://www.gbif.org/occurrence/1987474871">catalogue entry</a> documents a previous name, <i>nebulosa</i>. See <a href="https://doi.org/10.1111/ibi.12759">Alström et al. (2020)</a>.</p>
 <p><b>124 fulvettas.</b> The name <i>Alcippe brunneicauda</i> conflicts with the current range of Brown Fulvetta. For 114 specimens, the <a href="https://www.gbif.org/occurrence/1987511111">museum remarks</a> give an earlier label, <i>Castaneiceps brunneicauda</i>. That label alone does not establish the modern identification.</p>
 <p><b>17 leafbirds.</b> <a href="https://www.gbif.org/occurrence/1987506319">Historical specimens</a> carry the nominate <i>Chloropsis cochinchinensis</i> name. AviList restricts Javan Leafbird to Java. Blue-winged Leafbird occurs in Northeast India, but a locality alone cannot resolve the identification.</p></details>
-<p>We queried GBIF for birds in India inside the regional polygon, with coordinates and no GBIF geospatial issue. We included all licences and datasets. The first 3,110,740 records were already reviewed in the <a href="https://doi.org/10.15468/dl.npk6tw">first</a> and <a href="https://doi.org/10.15468/dl.js4s8w">second</a> downloads. We revisited 1,248 Stuart Baker specimens under the publisher’s non-profit terms. Other prior decisions remain in place. Among these records, 2,667 had changed scientific name strings or issue flags, with no changes to the species field, dates or coordinates. Earlier identifications remain subject to review.</p>
+<p>We searched GBIF for bird records within our study area in India. We required coordinates and excluded records that GBIF flagged for location problems. We included all licences and datasets. The first 3,110,740 records were already reviewed in the <a href="https://doi.org/10.15468/dl.npk6tw">first</a> and <a href="https://doi.org/10.15468/dl.js4s8w">second</a> downloads. We revisited 1,248 Stuart Baker specimens under the publisher’s non-profit terms. Other prior decisions remain in place. Among these records, 2,667 had changed scientific name strings or issue flags, with no changes to the species field, dates or coordinates. Earlier identifications remain subject to review.</p>
 <p><strong>2026 is incomplete.</strong> The 8,358 mapped reports through 25 December came from iNaturalist, Observation.org, Birda and Xeno-canto. No eBird reports for 2026 were available. Do not interpret lower coverage as a decline.</p>
 <p>We screened 83,655 additions and reassessed 1,248 <a href="https://doi.org/10.15468/jhyqsc">Stuart Baker specimens from the National Museum of Natural History, Sofia</a> for non-profit use. The ledger assigns one outcome per row. We required a full date, an in-region public point and no stated uncertainty over 10 km. Missing uncertainty for observations does not imply accuracy. Specimens required uncertainty, a collection identifier and a compatible location label when supplied.</p>
 <p>We used publisher names, including AviList subspecies and Clements species grouped by AviList. Where GBIF’s interpretation differed, an unambiguous original observation name took precedence. A missing taxon ID alone did not disqualify a matching name. Unresolved historic splits remain separate. We screened for repeats by species, day and coordinates rounded to five decimals, preferring existing reports. For new specimens we retained distinct identifiers within collections. Coincident observations can be merged and some repeats can remain.</p>
@@ -1870,7 +1881,7 @@ p:not(.taxonomySource){text-align:justify!important;text-justify:inter-word}
 <div class="dataReviewControls"><select id="reviewFilter"><option value="recovered">Newly mapped reports · 107 species</option><option value="historical">Accepted historical evidence · Sarus Crane</option><option value="all">All species &amp; historical groups</option><option value="mapped">With reports</option><option value="single">Single report</option><option value="none">No mapped reports</option><option value="docs">Documentary sources</option><option value="group">Historical groups</option></select><button id="reviewCatalogue" type="button">View birds</button></div>
 </div>
 <h3>Map and dates</h3>
-<p>States were assigned before rounding. Reports are aggregated by taxon, state and rounded coordinates at 17,799 locations; radius searches use those approximate coordinates. Many records lack coordinate uncertainty estimates. Map precision varies by source. The 1,808 reports without a single known month and 970 without a single known year (overlapping sets) count in all-dates totals but not corresponding date filters. Dec–Feb spans those months within each selected year.</p>
+<p>We assigned each report to a state before rounding its coordinates. We grouped reports by bird, state and rounded position at 17,799 locations. Searches around a pin use those approximate positions. Many records lack coordinate uncertainty estimates. Map precision varies by source. The 1,808 reports without a single known month and 970 without a single known year (overlapping sets) count in all-dates totals but not corresponding date filters. Dec–Feb spans those months within each selected year.</p>
 <h3>Habitat calculation</h3>
 <p>The 325,206 grid cells were reprojected using nearest-neighbour sampling. Circle summaries weight each cell by its overlapping area, assuming its habitat proportions are distributed evenly. One wetland cell differed in a centre-pixel check; the original processing notebook was unavailable for full independent reproduction.</p>
 </details>
@@ -1913,7 +1924,7 @@ let b,monthly=true;
 function chart(){
  const a=monthly?b.months:b.years;
  $('monthly').setAttribute('aria-pressed',monthly);$('period').setAttribute('aria-pressed',!monthly);
- $('chartTitle').textContent=monthly?'Month of observation':'Reporting periods';
+ $('chartTitle').textContent=monthly?'Reports by month':'Reports by time period';
  $('bars').replaceChildren();
  a.forEach((n,i)=>{const v=el('div',''),bar=el('i','');bar.style.height=120*n/Math.max(1,...a)+'px';v.append(el('b',fmt(n)),bar,el('span',(monthly?months:years)[i]));$('bars').append(v)});
  $('chartNote').textContent=(monthly?'All years combined. Reports without a single specified month are excluded.':'Periods vary in length. Reports spanning multiple years are excluded. These counts do not measure population change.')+' Included '+fmt(a.reduce((x,y)=>x+y,0))+' of '+fmt(b.count)+' reports.';
@@ -2357,7 +2368,7 @@ const radius=$('radius'),season=$('season'),out=$('out');
 const longMonths='January February March April May June July August September October November December'.split(' ');
 longMonths.forEach((n,i)=>$('monthChoices').append(new Option(n,i)));
 const all=s=>[...document.querySelectorAll(s)],on=(id,fn)=>$(id).onclick=fn;
-const periodText=()=>whenLabel(),formatPoint=pt=>pt.lat.toFixed(4)+'° N · '+pt.lng.toFixed(4)+'° E';
+const periodText=()=> (state.month<0?'':whenLabel().split(' · ')[0]+' · ')+(selectedCounts?yearsLabel():'1803–2026')+(state.end===2026?' (2026 partial)':''),formatPoint=pt=>pt.lat.toFixed(4)+'° N · '+pt.lng.toFixed(4)+'° E';
 const state={mode:'explore',mask:255,areaChosen:false,pt:null,place:'',base:'habitat',dots:true,start:1803,end:2026,month:-1,landsat:false,day:'2025-11-15'};
 let data,failed=false,local=[],recent=[],run=0,visible=[],found=[],recentView,resetView=false;
 const mapped=new Set(d.birds.filter(x=>x.count).map(x=>x.name));
@@ -2514,7 +2525,10 @@ function showPoint(bin){
  const container=el('div','');container.className='reportPopup';
  const total=bin.sites.reduce((n,site)=>n+site.count,0);
  container.append(el('h3',state.mode==='bird'?b.name:'Bird reports here'));
- container.append(el('p',fmt(total)+(total===1?' report':' reports')+' · '+periodText()));
+ container.append(el('p',fmt(total)+(total===1?' report':' reports')+' · Filter: '+periodText()));
+ const dates=el('small','Loading report years…');dates.style.display='block';
+ container.append(dates);
+ loadYearIndex().then(()=>{if(container.isConnected)dates.textContent='Reported years · '+datedSpan(yearCounts(bin.sites))}).catch(()=>{dates.textContent='Reported years unavailable.'});
  const statesHere=[...new Set(bin.sites.map(site=>d.states[site.st]))];
  container.append(el('small',statesHere.join(', ')+(bin.n===1?' · '+bin.anchor.lat.toFixed(2)+'° N, '+bin.anchor.lng.toFixed(2)+'° E':' · '+bin.n+' nearby location groups')));
  if(state.mode!=='bird'){
@@ -2787,11 +2801,14 @@ function decodeYears(encoded){
  if(undated!==970||pos!==bin.length||d.birds.some((x,k)=>x.years.some((n,i)=>check[k][i]!==n)))throw Error('Periods disagree');
  return {offsets,year,amount};
 }
-async function yearRange(start,end){
+async function loadYearIndex(){
  if(!yearsCache){
   if(!yearTask)yearTask=Promise.all([0,1,2,3].map(i=>getFile('years-5-'+i+'.txt'))).then(parts=>decodeYears(parts.join(''))).finally(()=>yearTask=null);
   yearsCache=await yearTask;
  }
+}
+async function yearRange(start,end){
+ await loadYearIndex();
  const {offsets,year,amount}=yearsCache,counts=new Uint32Array(offsets.length-1);
  for(let k=0;k<counts.length;k++){
   for(let i=offsets[k];i<offsets[k+1];i++){
@@ -2874,7 +2891,7 @@ $('summaryTabs').addEventListener('keydown',e=>{
  showSummary(e.key==='Home'?'species':e.key==='End'?'habitat':summaryView==='species'?'habitat':'species',true);
 });
 function syncResultContext(){
- const filtered=state.month!==-1||!!selectedCounts;
+ const filtered=hasSelection()||state.month!==-1||!!selectedCounts;
  const title=state.pt?'Within '+radius.value+' km':state.mask!==255?(d.states.filter((_,i)=>includesState(i)).length===1?regionName():'Selected states'):'';
  const home=!hasSelection()&&!filtered;
  $('resultTitle').textContent=title;
@@ -2884,7 +2901,7 @@ function syncResultContext(){
  $('resultContext').hidden=!title&&!filtered;
  $('coverageStat').hidden=!home;
  $('resultStats').classList.toggle('homeStats',home);
- $('dataHint').textContent=(home?'Mapped bird reports compiled from GBIF.':'Mapped bird reports from 1803–2026, compiled from GBIF.')+' 2026 is partial. Reports represent recorded sightings and other evidence, not the number of individual birds.';
+ $('dataHint').textContent='Each report is a record from GBIF. It can describe several birds or a museum specimen. The same bird can appear in several reports.';
 }
 function sync(){
  const area=regionName(),pt=state.pt;
@@ -2926,6 +2943,53 @@ function sync(){
 
  $('clearTime').hidden=state.month===-1;
 }
+let annualVersion=0;
+function yearCounts(sites){
+ const {offsets,year,amount}=yearsCache, sums=new Uint32Array(225);
+ for(const s of sites)for(let j=s.start;j<s.end;j++){
+  const k=data.key[j];
+  if((state.mode==='bird'&&k>>4!==b.id)||!periodOK(k&15,state.month))continue;
+  for(let p=offsets[j];p<offsets[j+1];p++){
+   const y=year[p];
+   if(!selectedCounts||(1802+y>=state.start&&1802+y<=state.end))sums[y]+=amount[p];
+  }
+ }
+ return sums;
+}
+function datedSpan(sums){
+ const dated=Array.from(sums.keys()).filter(y=>y&&sums[y]);
+ if(!dated.length)return 'Year unknown';
+ return (dated.length===1?String(1802+dated[0]):(1802+dated[0])+'–'+(1802+dated.at(-1)))+(sums[0]?' + uncertain dates':'');
+}
+async function annualView(){
+ const ticket=++annualVersion,body=$('annualBody');
+ const heading=$('annual').querySelector('summary');
+ heading.textContent='Reports by year';
+ if($('annual').hidden||(!$('annual').open&&state.mode!=='bird'&&!yearsCache))return;
+ body.textContent='Loading reports by year…';
+ try{
+  await loadYearIndex();
+  if(ticket!==annualVersion)return;
+  const sums=yearCounts(visible),peak=Math.max(...sums.slice(1));
+  if(sums.reduce((a,n)=>a+n,0)!==visible.reduce((a,s)=>a+s.count,0))throw Error('Year total mismatch');
+  heading.textContent='Reports by year · '+datedSpan(sums);
+  if(!$('annual').open)return;
+  body.replaceChildren();
+  if(peak){
+   body.append(el('small','Only years with matching reports are listed. Longer bars mean more reports.'));
+   const list=el('section','');list.id='annualRows';list.tabIndex=0;list.setAttribute('aria-label','Mapped reports by year');
+   for(let i=224;i>0;i--)if(sums[i]){
+    const row=el('div',''),bar=el('i','');
+    bar.style.width=100*sums[i]/peak+'%';
+    row.append(el('span',String(1802+i)),bar,el('b',fmt(sums[i])));list.append(row);
+   }
+   body.append(list);
+  }
+  if(sums[0])body.append(el('small','Year uncertain · '+fmt(sums[0])+' included in the total.'));
+  body.append(el('small',(state.end===2026?'2026 is incomplete and has no eBird reports in this download. ':'')+'More people reporting birds can raise these counts even if bird numbers stay the same.'));
+ }catch(e){if(ticket===annualVersion)body.textContent='Yearly counts unavailable. Close and reopen to retry.'}
+}
+$('annual').ontoggle=annualView;
 function draw(){
  map.closePopup();sync();syncHabitat();grids.clearLayers();
  const pt=state.pt,range=+radius.value*1000;
@@ -2941,6 +3005,7 @@ function draw(){
   paint();return;
  }
  const total=aggregate(),bird=state.mode==='bird';
+ $('annual').hidden=!total;annualView();
  // Keep the general regional overview uncluttered; separate evidence remains in Methods and selected species.
  if(!bird||state.pt||state.mask!==255)$('extraDisplaced').hidden=true;
  else evidenceList('extraDisplaced',b,true);
@@ -2952,7 +3017,7 @@ function draw(){
  $('secondLabel').textContent=bird?(visible.length===1?'Reported location':'Reported locations'):species===1?'Species':'Species';
  $('limited').hidden=true;
  const sub=state.mask===255?'All states':regionName();
- const scope=(pt?'Within '+radius.value+' km · ':'')+sub+' · '+periodText();
+ const scope=state.mask!==255&&regionName().includes(',')?'Selected: '+regionName()+'. ':'';
  const light=state.base==='satellite'?'Yellow':bird?'Blue':'Teal';
  if(!hasSelection()){
   legend('Explore the map','Find a place or pin the map to explore local birds and habitats.', '',null,true);
@@ -2962,7 +3027,7 @@ function draw(){
   legend(fmt(visible.length)+' reported '+(visible.length===1?'location':'locations')+(pt?' within '+radius.value+' km':''),'Tap a '+light.toLowerCase()+' dot for details. Locations are approximate (about 1 km); zoom in to separate nearby dots.');
  }else{
   const missing=bird&&!b.count;
-  if(bird&&!$('assamPhoto').hidden)legend('No mapped reports in this selection','Photo evidence from Tinsukia is listed separately. No coordinates inferred.','View evidence',profile,true);
+  if(bird&&!$('assamPhoto').hidden)legend('No mapped reports in this selection','One eBird report from Tinsukia appears separately. The exact location is unknown.','View evidence',profile,true);
   else
   legend(missing&&b.sci==='Antigone antigone'?'One historical specimen · location uncertain':missing?'No mapped reports in EcoExplorer':'No reports for this selection',missing?'See the species profile for other sources and identification notes.':'Try another area or period. No reports does not mean the bird is absent.',
    missing?'Read the evidence':active?'Clear area and date filters':'',missing?profile:clearFilters,true);
@@ -2970,7 +3035,8 @@ function draw(){
  if(bird){
   $('miniChart').hidden=!hist.some(Boolean);
   if(active||!total){
-   $('limited').hidden=false;$('limited').textContent=scope+' · '+fmt(b.count)+' reports across all states and dates.';
+   $('limited').hidden=false;$('limited').textContent=scope+'All eight states · '+fmt(b.count)+(b.count===1?' mapped report':' mapped reports')+' across all dates.';
+   if(!pt&&state.mask===255&&!selectedCounts&&state.month<0)$('limited').hidden=true;
   }
   updateMonths();
  }else{
@@ -3465,7 +3531,7 @@ function entry(x,near=false){
  if(near){const num=el('span',fmt(counts[x.id]));num.className='entryKind';if(x.rank==='group')v.append(el('small','Historical group'));btn.append(num)}
  else{
   const kind=el('span',kinds(x));kind.className='entryKind';
-  if(finderFilter==='recovered')kind.append(el('small','+'+fmt(recovered[x.sci])+' in latest review'));if(x.count)kind.append(el('small',fmt(x.count)+(x.count===1?' report':' reports')));
+  if(finderFilter==='recovered')kind.append(el('small','+'+fmt(recovered[x.sci])+' in latest review'));if(x.count)kind.append(el('small',fmt(x.count)+(x.count===1?' report':' reports')+' · Region, all dates'));
   btn.append(kind);
  }
  btn.onclick=()=>{if(near)choose(x,true);else closeDialog(()=>choose(x,false))};
@@ -3478,7 +3544,7 @@ function localList(){
  found=local.filter(x=>match(x,q)).sort((a,c)=>sort==='alpha'?a.name.localeCompare(c.name):(counts[c.id]-counts[a.id])*(sort==='least'?-1:1));
  for(const x of found.slice(0,limit))list.append(entry(x,true));
  $('localStatus').hidden=false;
- $('localStatus').textContent=found.length?'Showing '+Math.min(found.length,limit)+' of '+found.length+' checklist entries':q?'No matching entries here. Search all birds above.':'No reports for these filters.';
+ $('localStatus').textContent=found.length?'Showing '+Math.min(found.length,limit)+' of '+found.length+' entries · Numbers show mapped reports':q?'No matching entries here. Search all birds above.':'No mapped reports match. Try a wider area or more years. Birds may still occur here.';
  $('moreBirds').hidden=found.length<=limit;
 }
 $('findLocal').oninput=$('sort').onchange=()=>{limit=10;localList()};
@@ -3524,13 +3590,13 @@ function updateMonths(){
  hist.forEach((n,j)=>{
   const btn=el('button',''),bar=el('i','');
   bar.style.height=(peak?64*n/peak:0)+'px';if(n===peak)btn.className='peak';
-  btn.append(bar,el('span',months[j]));btn.title=longMonths[j]+' · '+fmt(n)+' reports';
+  btn.append(bar,el('span',months[j]));btn.title=longMonths[j]+' · '+fmt(n)+(n===1?' report':' reports');
   btn.setAttribute('aria-label',btn.title);btn.setAttribute('aria-pressed',i>=0&&periodOK(j+1,i));
   btn.onclick=()=>{selectPeriod(i===j?-1:j);if(innerWidth<=800)$('canvas').scrollIntoView({block:'center'});else $('spark').children[j].focus({preventScroll:true})};
   $('spark').append(btn);
  });
  const month=i>=0&&i<12?i:hist.indexOf(peak);
- $('insight').textContent=longMonths[month]+' · '+fmt(hist[month])+' reports in this area. Tap a month to filter the map.';
+ $('insight').textContent=(i>=0&&i<12?'Selected month · ':'Most reported · ')+longMonths[month]+' · '+fmt(hist[month])+(hist[month]===1?' report':' reports')+'. Bars compare all months for this area and year range. Tap a month to filter.';
 }
 function identity(x){
  monthly=true;show(x);
