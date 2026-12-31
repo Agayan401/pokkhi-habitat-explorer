@@ -30,10 +30,17 @@
  function resolveTaxon(term,birds,aliases){
   const key=norm(term).replace(/^(all |the )+/,'').trim();
   if(!key||/^(birds?|species|all birds|bird species|reports?|observations?|records?|sightings?)$/.test(key))return {ids:null,group:''};
-  const group=GROUPS[key]||Object.values(GROUPS).find(f=>norm(f)===key);
+  // Informal names such as warblers span several families. Match the accepted names
+  // rather than inventing a single taxonomic family.
+  if(/^warblers?$/.test(key)){
+   const ids=birds.flatMap((x,i)=>x.rank==='species'&&/\bwarblers?\b/i.test(x.name)?[i]:[]);
+   if(ids.length)return {ids,group:'Warblers (English-name group)'};
+  }
+  const groupKey=GROUPS[key]?key:GROUPS[key+'s']?key+'s':key;
+  const group=GROUPS[groupKey]||Object.values(GROUPS).find(f=>norm(f)===key);
   if(group){
    // Family scope is made explicit: no informal "duck" or "owl" claim beyond these names.
-   const families=key==='owls'?['Strigidae','Tytonidae']:key==='parrots'?['Psittaculidae','Psittacidae']: [group];
+   const families=groupKey==='owls'?['Strigidae','Tytonidae']:groupKey==='parrots'?['Psittaculidae','Psittacidae']: [group];
    const ids=birds.flatMap((x,i)=>families.includes(x.family)&&x.rank==='species'?[i]:[]);
    if(ids.length)return {ids,group:families.join(' + ')+' (family group)'};
   }
@@ -78,8 +85,13 @@
   if(!t||t.length>500)throw Error('Enter a question of up to 500 characters.');
   const answer=faq(t);if(answer)return {faq:answer};
   if(/^(analyse|analyze|summarise|summarize|chart|export|show) (the |my )?(current|selected) (filters|selection|results|area|map)$/.test(t)){if(!current)throw Error('Choose a selection on the map first.');return validate({...current},birds);}
-  if(/\b(population|abundance|probability|predict|population trend|rare|rarest|endangered|migration|breeding|density|likely|best place|hotspots?|elevation|altitude|district|week|day|today|yesterday|last year|last month|recent|not|except|exclude|without|absence|percentage|percent|proportion|ratio|increase|decrease|correlation|p value|statistical significance|trend|trends)\b/.test(t))throw Error('This needs information or methods beyond the mapped report-count query. Try a named species, location and date range, or ask about data limitations.');
+  if(/\bdistrict\b/.test(t))throw Error('District-wide reports need a district boundary, which is not available yet. Search by state or within a specified radius of a place instead.');
+  if(/\b(population|abundance|probability|predict|population trend|rare|rarest|endangered|migration|breeding|density|likely|best place|hotspots?|elevation|altitude|week|day|today|yesterday|last year|last month|recent|not|except|exclude|without|absence|percentage|percent|proportion|ratio|increase|decrease|correlation|p value|statistical significance|trend|trends)\b/.test(t))throw Error('This needs information or methods beyond the mapped report-count query. Try a named species, location and date range, or ask about data limitations.');
   const q=blank();
+  // "Tell me about <bird group> of/in <place>" is a regional catalogue query,
+  // not a general web query. Keep the geographical scope explicit.
+  t=t.replace(/^(?:tell me about|information on|information about)\s+(.+?)\s+of\s+(.+)$/,'$1 in $2')
+     .replace(/^(?:tell me about|information on|information about)\s+(?=.+?\s+(?:in|within|near|around)\s+)/,'');
   // Only understood words are removed. Unsupported leftovers must resolve exactly to a bird or place.
   if(/\b(?:by|per) year\b|\bannual\b/.test(t)){q.chart='year';t=t.replace(/\b(?:by|per) year\b|\bannual\b/g,' ');}
   else if(/\b(?:by|per) month\b|\bmonthly\b/.test(t)){q.chart='month';t=t.replace(/\b(?:by|per) month\b|\bmonthly\b/g,' ');}
@@ -112,7 +124,7 @@
     const parts=scope.split(/\s*(?:,| and )\s*/);
     const ids=parts.map(p=>states.findIndex(s=>norm(s)===p));
     if(ids.every(i=>i>=0))q.mask=ids.reduce((m,i)=>m|1<<i,0);
-    else if(parts.length===1&&!q.place)q.place=scope;
+    else if(!q.place&&(parts.length===1||(parts.length===2&&ids[0]<0&&ids[1]>=0))){q.place=scope;if(parts.length===2)q.mask=1<<ids[1];}
     else throw Error('Use recognised state names or one place with a radius.');
    }
   }
@@ -125,7 +137,7 @@
   Object.assign(q,resolveTaxon(t,birds,aliases));
   if(q.place){
    if(q.place==='current pin'||q.place==='my pin'){if(!current?.pt)throw Error('Pin a location on the map first.');q.pt={...current.pt};q.place=current.place||'Current pin';}
-   else {if(!resolvePlace)throw Error('Place lookup is unavailable.');const p=await resolvePlace(q.place);q.pt={lat:p.lat,lng:p.lng};q.place=p.name;}
+   else {if(!resolvePlace)throw Error('Place lookup is unavailable.');const p=await resolvePlace(q.place);q.pt={lat:p.lat,lng:p.lng};q.place=p.name;if(p.stateExplicit&&Number.isInteger(p.stateIndex)&&p.stateIndex>=0&&q.mask===255)q.mask=1<<p.stateIndex;}
   }
   if(q.habitat&&!q.pt)throw Error('Habitat composition needs a pin and radius. Try "Habitat within 10 km of Tezpur".');
   return validate(q,birds);
@@ -176,7 +188,7 @@
  }
  function scopeLabel(q,states){
   const region=q.mask===255?'Northeast India':states.filter((_,i)=>q.mask&(1<<i)).join(', ');
-  return q.pt?q.radius+' km around '+(q.place||'selected pin')+' · '+region:region;
+  return q.pt?q.radius+' km around '+(q.place||'selected pin')+(q.mask===255||norm(q.place).endsWith(', '+norm(region))?'':' · '+region):region;
  }
  function metadata(result,birds,states){
   const q=result.q;

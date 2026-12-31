@@ -70,7 +70,7 @@ async function until(check,label,ms=45000){const end=Date.now()+ms;while(Date.no
     calls++;assert.equal(route.request().headers().authorization,undefined);
     assert.ok(route.request().postDataJSON().question);
     const body=next==='suggestion'?{suggestion:'Reports by year for Great Hornbill in Assam'}:
-     next==='research'?{research:[{text:'Grebes dive and herons wade.',refs:[1,2]}],sources:[{id:1,title:'Grebe',url:'https://en.wikipedia.org/?curid=12',provider:'Wikipedia',license:'CC BY-SA 4.0'},{id:2,title:'Heron',url:'https://en.wikipedia.org/?curid=34',provider:'Wikipedia',license:'CC BY-SA 4.0'}]}:{error:'Advanced AI unavailable; local tools work independently'};
+     next==='research'?{mode:'source_excerpts',research:[{heading:'Grebe',text:'Grebes dive and herons wade.',refs:[1,3]}],sources:[{id:1,title:'Grebe',url:'https://en.wikipedia.org/?curid=12',provider:'Wikipedia',license:'CC BY-SA 4.0'},{id:3,title:'Heron',url:'https://en.wikipedia.org/?curid=34',provider:'Wikipedia',license:'CC BY-SA 4.0'}]}:{error:'Advanced AI unavailable; local tools work independently'};
     await route.fulfill({status:next==='quota'?429:200,json:body});return;
    }
    const response=await route.fetch({url:source+url.pathname+url.search});
@@ -95,8 +95,17 @@ async function until(check,label,ms=45000){const end=Date.now()+ms;while(Date.no
   assert.match(await mock.locator('#assistantResults').textContent(),/Grebes dive and herons wade/);
   assert.equal(await mock.locator('#assistantResults .pa-inline-source').count(),2);
   assert.equal(await mock.locator('#assistantResults .pa-research-source a').count(),2);
+  assert.match(await mock.locator('#assistantResults .pa-research-source a').nth(1).textContent(),/^\[2\]/);
+  assert.doesNotMatch(await mock.locator('#assistantResults').textContent(),/AI could not complete a summary/);
   assert.equal(await mock.locator('#assistantResults .pa-research-source a').first().getAttribute('href'),'https://en.wikipedia.org/?curid=12');
   assert.equal(await mock.locator('#assistantResults .pa-metrics').count(),0);
+  await submit('Hornbill records in Sonitpur, Assam');assert.equal(calls,2);
+  assert.match(await mock.locator('#assistantResults').textContent(),/10 km around Sonitpur/);
+  await submit('Search within 20 km radius');assert.equal(calls,2);
+  assert.match(await mock.locator('#assistantResults').textContent(),/20 km around Sonitpur/);
+  assert.match(await mock.locator('#assistantResults').textContent(),/Bucerotidae/);
+  await submit('Tell me about Warblers of Assam');assert.equal(calls,2);
+  assert.match(await mock.locator('#assistantResults').textContent(),/Warblers \(English-name group\)/);
   next='quota';assert.match(await submit('Differences between grebes and ducks'),/quota or rate limit/);assert.equal(calls,3);
   assert.match(await submit('What is AviList?'),/documented methods/);assert.equal(calls,3);
   console.log('PASS: key-free local-first routing, cited research, reviewed query and quota fallback');

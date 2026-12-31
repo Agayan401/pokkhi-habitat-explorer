@@ -49,8 +49,15 @@
   const scope=t.match(/^(?:same for |what about |now in |now for )(.+)$/);
   const stateIdx=scope?d.states.findIndex(x=>P.norm(x)===scope[1]):-1;
   const top=t.match(/^(?:show |only |now )?top (\d+)$/);
-  if(!m&&!date&&stateIdx<0&&!top)return null;
-  if(!last)throw Error('Ask about a bird or an area first so I know what to change.');
+  // Radius-only follow-ups retain the previous bird, place, state and dates.
+  if(/(?:^|\s)-\d+\s*(?:km|kilomet)/i.test(text))throw Error('Use a positive radius between 1 and 50 km.');
+  const radiusChange=t.match(/^(?:(?:please )?(?:search|look|find|show(?: me)?|check|change|set|increase|decrease|expand|reduce|extend|use|now|try|make it)(?:\s+(?:it|the search|the radius|radius|area|search area|to|within|in|a|of|around|by))*\s+)?(?:within\s+|radius\s+(?:of\s+|to\s+)?)?(\d+)\s*(?:km|kilometres?|kilometers?)(?:\s+(?:radius|circle|around it))?$/);
+  if(!m&&!date&&stateIdx<0&&!top&&!radiusChange)return null;
+  if(!last){
+   if(radiusChange&&current().pt)return P.validate({...current(),radius:+radiusChange[1]},d.birds);
+   if(radiusChange)throw Error('Which place should I search within '+radiusChange[1]+' km of? Enter a place name or pin it on the map first.');
+   throw Error('Ask about a bird or an area first so I know what to change.');
+  }
   const q={...last.q,ids:last.q.ids?.slice()??null,pt:last.q.pt?{...last.q.pt}:null};
   if(m)q.chart=['bird','species'].includes(m[1])?'species':m[1];
   if(date){q.start=+date[1];q.end=+(date[2]||date[1]);}
@@ -59,6 +66,7 @@
    q.mask=1<<stateIdx;
   }
   if(top){q.chart='species';q.top=+top[1];}
+  if(radiusChange){if(!q.pt){const pin=current();if(pin.pt){q.pt=pin.pt;q.place=pin.place;}else throw Error('Which place should I search within '+radiusChange[1]+' km of? Enter a place name or pin it on the map first.');}q.radius=+radiusChange[1];}
   return P.validate(q,d.birds);
  }
  async function lookupPlace(input){
@@ -82,7 +90,7 @@
    throw Error('No exact local place match for "'+input+'". '+(options.length?'Try '+options.join(', ')+'. ':'')+'You can pin a place on the map and use the current selection.');
   }
   const [name,lat,lng,code]=exact[0];
-  return {name:name+', '+(d.states[placeStates.indexOf(code)]||'Northeast India'),lat,lng};
+  return {name:name+', '+(d.states[placeStates.indexOf(code)]||'Northeast India'),lat,lng,stateIndex:placeStates.indexOf(code),stateExplicit:st>=0};
  }
  const options=()=>({birds:d.birds,states:d.states,aliases:names,resolvePlace:lookupPlace,current:current()});
  function guideLink(parent,section,label){btn(parent,label,()=>closeDialog(()=>guide(section),true),'link');}
@@ -121,14 +129,15 @@
   const meta=P.metadata(r,d.birds,d.states),head=add(results,'div',undefined,'pa-resulthead');
   add(head,'h3',meta.title);
   add(head,'p',meta.scope+' · '+meta.period);
-  if(r.q.pt)add(head,'small','Approximate report positions within the selected circle; state and time filters also apply.');
+  if(r.q.pt)add(head,'small','Reports within a circle around the selected coordinates, not across an entire district. Locations are approximate.');
+  if(r.q.group==='Warblers (English-name group)')add(head,'small','Warblers occur in several families. This group includes birds with “warbler” in their accepted English name.');
   const metrics=add(results,'div',undefined,'pa-metrics');
   for(const [n,label] of [[r.total,'Reports'],[r.nSpecies,'Species'],[r.locations,'Locations']]){const m=add(metrics,'div');add(m,'strong',P.format(n));add(m,'span',label);}
   if(r.groups)add(results,'small',r.groups+' historical group'+(r.groups===1?'':'s')+' included in reports, not counted as species.');
   if(!r.total)add(results,'p','No mapped reports match these filters. This does not establish absence.','pa-note');
   const actions=add(results,'div',undefined,'pa-actions');
   if(r.q.ids===null||r.q.ids.length===1)btn(actions,'Show on map',()=>applyMap(r.q),'pa-primary');
-  else add(actions,'small','Choose an individual bird from the checklist to map its reports.');
+  else if(r.total)add(actions,'small','Choose an individual bird from the checklist to map its reports.');
   if(r.q.pt)btn(actions,'Habitat summary',()=>applyMap({...r.q,ids:null,group:'',habitat:true}),'pa-secondary');
   const chartBox=add(results,'details',undefined,'pa-disclosure pa-chart');add(chartBox,'summary','Chart & downloads');
   chartBox.open=r.q.chart!=='species'||/\b(?:chart|plot|compare|graph|figure|export|download)\b/i.test(activeTurn?.querySelector('.pa-user')?.textContent||'');
@@ -149,10 +158,12 @@
    btn(downloads,'PNG figure',async()=>{try{await png(svg);}catch(e){announce(e.message);}});
    if(r.unknown)add(chartBody,'small',P.format(r.unknown)+' reports with uncertain '+(r.q.chart==='year'?'year':'month')+' included in the total and CSV, but not plotted.');
   }
-  if(r.entries.length){
-   const box=add(results,'details',undefined,'pa-disclosure pa-data');add(box,'summary','Bird checklist · '+r.entries.length+' entries');
+  const checklist=r.q.group?r.entries.filter(item=>item.reports>0):r.entries;
+  if(checklist.length){
+   const box=add(results,'details',undefined,'pa-disclosure pa-data');add(box,'summary','Bird checklist · '+checklist.length+' entries');
+   if(/^tell me about\b/i.test(activeTurn?.querySelector('.pa-user')?.textContent||''))box.open=true;
    const list=add(box,'div',undefined,'pa-list');
-   for(const item of r.entries){
+   for(const item of checklist){
     const row=add(list,'div',undefined,'pa-bird-row'),name=add(row,'div');
     add(name,'strong',item.label);add(name,'small',item.sci+(item.rank==='group'?' · historical group':''));
     const action=add(row,'div');add(action,'b',P.format(item.reports));btn(action,'Map',()=>applyMap({...r.q,ids:[item.id],group:''}),'pa-small');
@@ -164,7 +175,7 @@
   const link=add(note,'a','GBIF download and citation');link.href='https://doi.org/10.15468/dl.htsx8w';link.target='_blank';link.rel='noopener';
   const pub=add(note,'a','Publisher citations');pub.href='gbif-citations.txt';pub.download='';
   guideLink(note,'methods','Data & methods');
-  announce('Analysis complete · calculated from Explorer’s mapped report index.');
+  announce('Analysis complete');
  }
  async function execute(qOrText,{allowCloud=true,label='',reuse=false}={}){
   if(busy||!dialog.open)return;
@@ -202,7 +213,7 @@
     try{const h=await queryNeighbourhood(q.pt.lat,q.pt.lng,q.radius);if(ticket!==revision||!dialog.open)return;body.innerHTML=h.found.length?['Land cover','Wetlands'].map((label,i)=>renderHabitatSource(label,i,h.found)).join(''):'No habitat coverage for this circle.';}
     catch(e){if(ticket===revision)body.textContent='Habitat estimates could not load. Try the map’s habitat summary.';}
    }
-  }catch(e){if(ticket===revision){announce(e.message||'Unable to analyse this question. Try a more specific request.');add(results,'p','Try one of the examples above, or use the current map selection.','pa-note');}}
+  }catch(e){if(ticket===revision){announce(e.message||'Unable to analyse this question. Try a more specific request.');add(results,'p','You can specify a bird, a state or a place with a radius, or use the map selection.','pa-note');}}
   finally{if(ticket===revision)disable(false);}
  }
  function example(text,allowCloud=true){execute(text,{allowCloud});}
@@ -223,7 +234,7 @@
  try{const url=new URL(configured);if(url.protocol==='https:'&&url.hostname.endsWith('.workers.dev')&&!url.username&&!url.password&&!url.search&&!url.hash&&url.pathname==='/ask')endpoint=url.href;}catch{}
  cloudStatus.hidden=!endpoint;
  function eligibleForAI(error,text){
-  return text.trim().length>0&&text.trim().length<=500&&(/^(I could not identify |This needs information or methods beyond |For comparisons, use individual species)/.test(error?.message||''));
+  return text.trim().length>0&&text.trim().length<=500&&!/\b(?:radius|within\s+\d+\s*(?:km|kilomet)|district)\b/i.test(text)&&(/^(I could not identify |This needs information or methods beyond |For comparisons, use individual species)/.test(error?.message||''));
  }
  function naturalHistory(text){
   // Explicit general questions should not accidentally turn into regional counts.
@@ -241,20 +252,21 @@
   if(!Array.isArray(payload.sources)||!payload.sources.length||!payload.sources.every(validSource))return false;
   const sources=new Map(payload.sources.map(s=>[s.id,s]));
   if(sources.size!==payload.sources.length)return false;
+  const numbers=new Map([...sources.keys()].map((id,i)=>[id,i+1]));
   const sections=payload.research;
   if(!payload.unavailable&&(!Array.isArray(sections)||!sections.length||sections.length>6||sections.some(s=>typeof s.text!=='string'||!s.text.trim()||s.text.length>700||!Array.isArray(s.refs)||!s.refs.length||s.refs.some(n=>!sources.has(n)))))return false;
-  add(results,'h3',payload.unavailable?'Relevant reading':payload.mode==='source_excerpts'?'Source excerpts':'From web sources','pa-research-label');
-  if(payload.unavailable)add(results,'p','I found sources but could not verify a complete answer. Read them directly below.','pa-note');
-  if(payload.mode==='source_excerpts')add(results,'small','The AI could not complete a summary, so these are short descriptions from the original sources.');
+  if(payload.unavailable)add(results,'p','I couldn’t verify a complete answer. These references may help.','pa-note');
+  else if(payload.mode==='source_excerpts')add(results,'h3','From the sources','pa-research-label');
   if(!payload.unavailable)for(const sec of sections){
+   if(typeof sec.heading==='string'&&sec.heading.length<=180)add(results,'h4',sec.heading,'pa-research-topic');
    const p=add(results,'p',sec.text,'pa-answer pa-research-paragraph');
    for(const id of [...new Set(sec.refs)]){
-    const a=add(p,'a',' ['+id+']','pa-inline-source');a.href=sources.get(id).url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label','Source '+id+': '+sources.get(id).title);
+    const a=add(p,'a',' ['+numbers.get(id)+']','pa-inline-source');a.href=sources.get(id).url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label','Source '+numbers.get(id)+': '+sources.get(id).title);
    }
   }
   const box=add(results,'div',undefined,'pa-research-sources');add(box,'h4','Sources');
   for(const s of sources.values()){
-   const row=add(box,'div',undefined,'pa-research-source'),a=add(row,'a','['+s.id+'] '+s.title);
+   const row=add(box,'div',undefined,'pa-research-source'),a=add(row,'a','['+numbers.get(s.id)+'] '+s.title);
    a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';
    add(row,'small',s.provider==='Wikipedia'?'Wikipedia contributors · CC BY-SA 4.0':'Europe PMC · article licence at source');
   }
@@ -262,8 +274,8 @@
    const note=add(box,'small','Wikipedia content and adaptations are CC BY-SA 4.0. ');
    const link=add(note,'a','Licence');link.href='https://creativecommons.org/licenses/by-sa/4.0/';link.target='_blank';link.rel='noopener noreferrer';
   }
-  add(results,'p','External sources are separate from Explorer’s observations and may use different taxonomy. Check the linked sources for details.','pa-limits');
-  announce(payload.unavailable?'Sources found.':'');
+  add(results,'p','External sources may use different bird classifications from Explorer.','pa-limits');
+  announce('');
   return true;
  }
  async function autoCloud(text,ticket,localReason){

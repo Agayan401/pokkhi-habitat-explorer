@@ -32,6 +32,11 @@ function original(q){
   assert.match(P.svg(r,birds,states),/CC BY-NC 4\.0/);
   console.log(question,'=>',r.total,'reports;',r.nSpecies,'species');
  }
+ const warblers=await P.parse('Tell me about Warblers of Assam',opts);
+ assert.equal(warblers.group,'Warblers (English-name group)');assert.ok(warblers.ids.length>5);assert.ok(warblers.ids.every(id=>/\bwarbler\b/i.test(birds[id].name)));
+ assert.equal(warblers.mask,1<<states.indexOf('Assam'));assert.ok(run(warblers).total>0);
+ const district=await P.parse('Hornbill records in Sonitpur, Assam',opts);assert.equal(district.mask,1<<states.indexOf('Assam'));assert.ok(district.pt);assert.equal(district.group,'Bucerotidae (family group)');
+ assert.equal((await P.parse('Hornbills within 20 km of Sonitpur, Assam',opts)).radius,20);
  const q={...P.blank(),chart:'year'};
  const annual=run(q);assert.equal(annual.total,base.total);assert.equal(annual.unknown,970);
  for(const month of [0,5,11,12,13,14,15]){const filter={...P.blank(),month,chart:'month',start:2020,end:2025};assert.equal(run(filter).total,original(filter));}
@@ -56,12 +61,12 @@ function original(q){
    return Response.json({query:{pages:[{pageid:term==='grebes'?12:34,title:term==='grebes'?'Grebe':'Heron',extract:term==='grebes'?'Grebes are aquatic diving birds. Their lobed toes and legs positioned far back assist swimming and diving.':'Herons are long-legged wading birds, often with long necks, that commonly forage in shallow water.'}]}});
   };
   const researched=await worker.fetch(request('Differences between grebes and herons'),{...env,AI:{run:async(model,args)=>{
-    const payload=JSON.parse(args.messages[1].content);assert.equal(payload.mode,'web research');assert.equal(payload.evidence.length,2);assert.equal(model,'@cf/meta/llama-3.3-70b-instruct-fp8-fast');assert.equal(args.response_format.type,'json_schema');
+    const payload=JSON.parse(args.messages[1].content);assert.equal(payload.mode,'web research');assert.equal(payload.evidence.length,2);assert.equal(model,'@cf/meta/llama-3.3-70b-instruct-fp8-fast');assert.equal(args.response_format.type,'json_object');
     return {response:JSON.stringify({research:[{text:'Grebes dive and have toes adapted to swimming.',refs:[1]},{text:'Herons usually wade in shallow water with long legs.',refs:[2]}]})};
   }}});
   assert.equal(researched.status,200);const ans=await researched.json();assert.equal(ans.research.length,2);assert.deepEqual(ans.sources.map(x=>x.url),['https://en.wikipedia.org/?curid=12','https://en.wikipedia.org/?curid=34']);assert.deepEqual(queries,['grebes','herons']);
   assert.equal(validateResearch({research:[{text:'Unsupported',refs:[3]}]},[{title:'Grebe'}]),null);
-  const invalid=await worker.fetch(request('Differences between grebes and herons'),{...env,AI:{run:async()=>({response:'{"research":[{"text":"Unsupported","refs":[9]}]}'})}});assert.equal((await invalid.json()).mode,'source_excerpts');
+  const invalid=await worker.fetch(request('Differences between grebes and herons'),{...env,AI:{run:async()=>({response:'{"research":[{"text":"Unsupported","refs":[9]}]}'})}});const fallback=await invalid.json();assert.equal(fallback.mode,'source_excerpts');assert.deepEqual(fallback.research.map(x=>x.heading),['Grebe','Heron']);
   global.fetch=async()=>new Response('Unavailable',{status:503});const unavailable=await worker.fetch(request('Differences between grebes and herons'),{...env,AI:{run:async()=>{throw Error('must not infer without web evidence')}}});assert.equal(unavailable.status,422);
  }finally{global.fetch=realFetch;}
  console.log('PASS: actual report totals, exports, free-tier guard, no-key access, web retrieval, citation validation and fail-closed research.');

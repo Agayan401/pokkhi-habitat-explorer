@@ -115,17 +115,19 @@ jobs:
               // One genuine inference with live upstream retrieval; no retries of inference.
               const errors=[];page.on('pageerror',e=>errors.push(e.message));
               await page.locator('#assistantOpen').click();
-              await page.locator('#assistantQuestion').fill('Differences between grebes and herons');
+              await page.locator('#assistantQuestion').fill('Differences between egrets and herons');
               const pending=page.waitForResponse(r=>r.url()===origin+'/ask'&&r.request().method()==='POST',{timeout:60000});
               await page.locator('#assistantRun').click();
               const response=await pending,body=await response.json();
               console.log('Live research HTTP',response.status(),'source titles:',body.sources?.map(s=>s.title),'has research:',Array.isArray(body.research),'mode:',body.mode,'error:',body.error);
               assert.equal(response.status(),200);
               assert.ok(Array.isArray(body.research)&&body.research.length>0,'No grounded answer');
-              assert.ok(body.sources?.some(s=>/grebe/i.test(s.title)));
+              assert.ok(body.sources?.some(s=>/egret/i.test(s.title)));
               assert.ok(body.sources?.some(s=>/heron/i.test(s.title)));
               await page.locator('#assistantResults .pa-research-source a').first().waitFor({timeout:15000});
               assert.ok(await page.locator('#assistantResults .pa-inline-source').count()>=2);
+              assert.doesNotMatch(await page.locator('#assistantResults').textContent(),/AI could not complete a summary/);
+              assert.match(await page.locator('#assistantResults .pa-research-source a').nth(1).textContent(),/^\[2\]/);
               assert.equal(await page.locator('#assistantCloudDetails').count(),0);
               assert.deepEqual(errors,[]);
               console.log('PASS: live cited comparison, real browser rendering, no key, three permitted origins and rejected unapproved origin.');
