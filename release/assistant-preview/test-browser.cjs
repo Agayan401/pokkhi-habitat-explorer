@@ -81,14 +81,14 @@ async function until(check,label,ms=45000){const end=Date.now()+ms;while(Date.no
   const origin='https://pokkhi-assistant-preview.example-test.workers.dev';
   const source=(process.env.PREVIEW_URL||'http://127.0.0.1:8765/').replace(/\/$/,'');
   const mock=await browser.newPage({viewport:{width:360,height:800}});
-  let calls=0,next='suggestion';
+  let calls=0,next='suggestion',lastRequest;
   await mock.route(origin+'/**',async route=>{
    const url=new URL(route.request().url());
    if(url.pathname==='/ask'){
     calls++;assert.equal(route.request().headers().authorization,undefined);
-    assert.ok(route.request().postDataJSON().question);
+    lastRequest=route.request().postDataJSON();assert.ok(lastRequest.question);assert.ok(Array.isArray(lastRequest.taxa));
     const body=next==='suggestion'?{suggestion:'Reports by year for Great Hornbill in Assam'}:
-     next==='research'?{mode:'source_excerpts',research:[{heading:'Grebe',text:'Grebes dive and herons wade.',refs:[1,3]}],sources:[{id:1,title:'Grebe',url:'https://en.wikipedia.org/?curid=12',provider:'Wikipedia',license:'CC BY-SA 4.0'},{id:3,title:'Heron',url:'https://en.wikipedia.org/?curid=34',provider:'Wikipedia',license:'CC BY-SA 4.0'}]}:{error:'Advanced AI unavailable; local tools work independently'};
+     next==='research'?{mode:'source_excerpts',research:[{heading:'Grebe',text:'Grebes dive and herons wade.',refs:[1,3]}],sources:[{id:1,title:'Grebe',url:'https://en.wikipedia.org/?curid=12',provider:'Wikipedia',license:'CC BY-SA 4.0'},{id:3,title:'Heron',url:'https://en.wikipedia.org/?curid=34',provider:'Wikipedia',license:'CC BY-SA 4.0'}]}:next==='scholarly'?{mode:'synthesis',research:[{text:'Test abstract evidence, not a local population estimate.',refs:[1,2]}],sources:[{id:1,title:'Fictional published monitoring test',url:'https://europepmc.org/article/MED/987654',provider:'Europe PMC',kind:'article abstract',journal:'Fictional test journal'},{id:2,title:'Fictional abundance test',url:'https://doi.org/10.1234/example.2',provider:'Crossref',kind:'article abstract'}]}:next==='gap'?{unavailable:true,reason:'no_relevant_literature',sources:[{id:1,title:'Black Bulbul',url:'https://en.wikipedia.org/?curid=88',provider:'Wikipedia'}]}:next==='incomplete'?{unavailable:true,reason:'literature_search_incomplete',sources:[]}:{error:'Advanced AI unavailable; local tools work independently'};
     await route.fulfill({status:next==='quota'?429:200,json:body});return;
    }
    const response=await route.fetch({url:source+url.pathname+url.search});
@@ -140,6 +140,19 @@ async function until(check,label,ms=45000){const end=Date.now()+ms;while(Date.no
   assert.match(await mock.locator('#assistantResults').textContent(),/Warblers \(English-name group\)/);
   next='quota';assert.match(await submit('Differences between grebes and ducks'),/quota or rate limit/);assert.equal(calls,3);
   assert.match(await submit('What is AviList?'),/documented methods/);assert.equal(calls,3);
+  next='scholarly';await submit('Research published population trends of Black Bulbul');assert.equal(calls,4);
+  assert.deepEqual(lastRequest.taxa,[{name:'Black Bulbul',sci:'Hypsipetes leucocephalus'}]);
+  assert.match(await mock.locator('#assistantResults').textContent(),/journal abstract/);
+  assert.equal(await mock.locator('#assistantResults .pa-research-source a').nth(0).getAttribute('href'),'https://europepmc.org/article/MED/987654');
+  assert.equal(await mock.locator('#assistantResults .pa-research-source a').nth(1).getAttribute('href'),'https://doi.org/10.1234/example.2');
+  next='gap';await submit('Find published studies on Black Bulbul population trends in Assam');assert.equal(calls,5);
+  assert.match(await mock.locator('#assistantResults').textContent(),/does not prove that no studies exist/);
+  assert.match(await mock.locator('#assistantResults').textContent(),/Species background · not journal evidence/);
+  assert.equal(await mock.locator('#assistantResults .pa-inline-source').count(),0);
+  next='incomplete';await submit('Research published population trends of Black Bulbul');assert.equal(calls,6);
+  assert.match(await mock.locator('#assistantResults').textContent(),/scholarly search was incomplete/);
+  assert.equal(await mock.locator('#assistantResults .pa-research-source').count(),0);
+  console.log('PASS: modern scholarly identifiers, catalogue binomial hints and honest literature gaps');
   console.log('PASS: key-free local-first routing, cited research, reviewed query and quota fallback');
   await mock.locator('#assistantDialog .close').click();
   await mock.locator('#scope').click();
