@@ -87,6 +87,16 @@ function original(q){
   assert.equal(result.total,14889);assert.equal(result.total,original(trend));assert.equal(result.rows.reduce((n,r)=>n+r.reports,0)+result.unknown,result.total);
   assert.match(P.csv(result,birds,states),/instead of a population or abundance estimate/);assert.match(P.svg(result,birds,states),/<polyline/);assert.ok(P.annualSummary(result).peak.reports>0);
  }
+ const exactQuestion='Explain the population trend of whiskered bulbul in Sonitpur';
+ const whiskered=birds.find(x=>x.name==='Red-whiskered Bulbul');assert.ok(whiskered);
+ const wq=await P.parse(exactQuestion,opts),wr=run(wq);
+ assert.deepEqual(wq.ids,[whiskered.id]);assert.equal(wq.district,district.district);assert.equal(wq.chart,'year');assert.equal(wq.populationProxy,true);
+ assert.deepEqual(wq.inferredNames,[{input:'whiskered bulbul',name:'Red-whiskered Bulbul'}]);
+ assert.equal(wr.total,original(wq));assert.ok(wr.total>0);assert.match(P.csv(wr,birds,states),/whiskered bulbul → Red-whiskered Bulbul/);
+ console.log('SONITPUR WHISKERED BULBUL:',wr.total,'reports',JSON.stringify(P.annualSummary(wr)));
+ assert.deepEqual((await P.parse('Describe the population trend of Red-whiskered Bulbul in Sonitpur district',opts)).inferredNames,[]);
+ await assert.rejects(()=>P.parse('Explain the population trend of bulbul in Sonitpur',opts));
+ await assert.rejects(()=>P.parse('Explain the population trend of palm swift in Sonitpur',opts),/ambiguous/);
  const scoped=await P.parse('Graph the Black Bulbul population trend in Assam from 2010 to 2025',opts);assert.equal(scoped.mask,1<<states.indexOf('Assam'));assert.equal(scoped.start,2010);assert.equal(scoped.end,2025);assert.equal(run(scoped).total,original(scoped));
  const recent=await P.parse('Plot Black Bulbul sightings over time for the last 10 years',opts);assert.equal(recent.start,2016);assert.equal(recent.end,2025);assert.equal(recent.relativeYears,10);assert.equal(run(recent).total,original(recent));
  for(const question of ['Year-wise report counts for Black Bulbul','Graph the annual sightings of Black Bulbul in Assam','Show graph of reports of Black Bulbul by year','What is the trend of Black Bulbul']){const query=await P.parse(question,opts);assert.deepEqual(query.ids,[black]);assert.equal(query.chart,'year');}
@@ -102,12 +112,14 @@ function original(q){
  assert.equal((await P.parse('Reports in Assam since 2015',opts)).end,2025);
  assert.match(P.faq('What is AviList?'),/AviList/);
  const assistantSource=fs.readFileSync(path.join(web,'assistant.js'),'utf8');
- const uiCtx=vm.createContext({d:{birds},URL});
- vm.runInContext(assistantSource.slice(assistantSource.indexOf(' function naturalHistory('),assistantSource.indexOf(' function offlineNote('))+'\n'+assistantSource.slice(assistantSource.indexOf(' function validSource('),assistantSource.indexOf(' const unavailableReasons=')),uiCtx);
+ const uiCtx=vm.createContext({d:{birds},URL,P});
+ vm.runInContext(assistantSource.slice(assistantSource.indexOf(' function eligibleForAI('),assistantSource.indexOf(' function offlineNote('))+'\n'+assistantSource.slice(assistantSource.indexOf(' function validSource('),assistantSource.indexOf(' const unavailableReasons=')),uiCtx);
  assert.deepEqual(JSON.parse(JSON.stringify(uiCtx.researchTaxa('Research population trends of Black Bulbul in Assam'))),[{name:'Black Bulbul',sci:'Hypsipetes leucocephalus'}]);
  assert.deepEqual(JSON.parse(JSON.stringify(uiCtx.researchTaxa('What is the difference between Black Bulbul and Red-vented Bulbul?'))).map(x=>x.name),['Black Bulbul','Red-vented Bulbul']);
  assert.equal(uiCtx.naturalHistory('Find published studies on Black Bulbul population trends in Assam'),true);
  assert.equal(uiCtx.naturalHistory('Provide a graph of population trend of Black Bulbul'),false);
+ assert.equal(uiCtx.naturalHistory(exactQuestion),false);
+ assert.equal(uiCtx.eligibleForAI(new Error('I could not identify that bird'),exactQuestion),false);
  assert.equal(uiCtx.validSource({id:1,title:'Test',provider:'Crossref',url:'https://doi.org/10.1234/example.2'}),true);
  assert.equal(uiCtx.validSource({id:1,title:'Test',provider:'Europe PMC',url:'https://europepmc.org/article/MED/987654'}),true);
  assert.equal(uiCtx.validSource({id:1,title:'Test',provider:'Crossref',url:'https://evil.example/10.1234/example.2'}),false);
@@ -200,6 +212,27 @@ function original(q){
   const incomplete=await worker.fetch(modernRequest(literatureQ),noInference);assert.equal((await incomplete.json()).reason,'literature_search_incomplete');
   global.fetch=async url=>new URL(url).hostname==='en.wikipedia.org'?Response.json({query:{pages:[wikiFixture.query.pages[1]]}}):Response.json({resultList:{result:[]},message:{items:[]}});
   const none=await worker.fetch(modernRequest(literatureQ),noInference);assert.deepEqual((await none.json()).sources,[]);
+  // Regression for the exact screenshot: an older client must not send the
+  // local question to scientific research, and an explicit district research
+  // question must exclude a Spanish study about the same species.
+  const redTaxa=[{name:'Red-whiskered Bulbul',sci:'Pycnonotus jocosus'}];
+  let scopedFetches=0;
+  global.fetch=async url=>{scopedFetches++;const u=new URL(url);
+   if(u.hostname==='en.wikipedia.org')return Response.json({query:{pages:[]}});
+   if(u.hostname==='www.ebi.ac.uk'){assert.match(u.searchParams.get('query'),/TITLE_ABS:"Sonitpur"/);return Response.json({resultList:{result:[]}});}
+   assert.match(u.searchParams.get('query'),/Sonitpur/);
+   return Response.json({message:{items:[{DOI:'10.1234/spanish-test',type:'journal-article',title:['Population increase of the invasive red-whiskered bulbul in Valencia, Spain'],abstract:'This fictional test abstract describes bird surveys of red-whiskered bulbul abundance in Valencia, Spain over a period of several years.'}]}});
+  };
+  const localOnly=await worker.fetch(modernRequest(exactQuestion,[]),noInference);
+  assert.equal((await localOnly.json()).reason,'local_report_query');assert.equal(scopedFetches,0);
+  const districtResearch='Research published population trends of Red-whiskered Bulbul (Pycnonotus jocosus) in Sonitpur district, Assam';
+  const foreign=await worker.fetch(modernRequest(districtResearch,redTaxa),noInference);
+  const foreignAnswer=await foreign.json();assert.equal(foreignAnswer.reason,'no_relevant_local_literature');assert.deepEqual(foreignAnswer.sources,[]);
+  global.fetch=async url=>{const u=new URL(url);if(u.hostname==='en.wikipedia.org')return Response.json({query:{pages:[]}});if(u.hostname==='www.ebi.ac.uk')return Response.json({resultList:{result:[]}});
+   return Response.json({message:{items:[{DOI:'10.1234/local-test',type:'journal-article',title:['Monitoring red-whiskered bulbul populations in Sonitpur'],abstract:'This fictional test abstract discusses monitoring of red-whiskered bulbul populations with repeated bird surveys in Sonitpur district of Assam.'}]}});
+  };
+  const localStudy=await worker.fetch(modernRequest(districtResearch,redTaxa),{...env,AI:{run:async(model,args)=>{const e=JSON.parse(args.messages[1].content).evidence;assert.equal(e.length,1);assert.match(e[0].title,/Sonitpur/);return {response:{research:[{text:'The test study monitored birds in Sonitpur.',refs:[1]}]}};}}});
+  assert.equal((await localStudy.json()).sources[0].url,'https://doi.org/10.1234/local-test');
   // General natural history retains only exact species background, including
   // scientific-name questions, while the mixed comparison retains both groups.
   global.fetch=async url=>{const u=new URL(url);if(u.hostname==='en.wikipedia.org')return Response.json(wikiFixture);return Response.json({resultList:{result:[]},message:{items:[]}});};
