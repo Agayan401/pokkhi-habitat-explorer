@@ -64,7 +64,9 @@
   'Top 10 birds within 10 km of Tezpur',
   'Compare Black-necked Grebe and Little Grebe in Assam',
   'Reports by month for birds in Sikkim from 2020 to 2025',
-  'Habitat within 10 km of Tezpur'
+  'Habitat within 10 km of Tezpur',
+  'Provide a graph of population trend of Black Bulbul',
+  'Compare Black Bulbul with Red-vented Bulbul over time in Assam'
  ];
  function faq(text){
   const t=norm(text).replace(/[?.!]+$/,'');
@@ -80,14 +82,51 @@
    return 'No. Report counts are affected by reporting effort, coverage and repeat sightings. They do not estimate abundance, probability of occurrence or population trends.';
   return '';
  }
+ // Rewrite explicit analytical wording, never guess a taxon, place or actual
+ // population trend. The flags survive follow-ups and accompany the exports.
+ function analyticalWording(text){
+  let t=text.replace(/^(?:please\s+|(?:can|could|would) you\s+)+/,'').trim();
+  const relative=t.match(/\b(?:over the |in the |for the |over |in |for )?(?:last|latest|past)\s+(\d{1,3})\s+years\b/);
+  let relativeYears=0;
+  if(relative){relativeYears=+relative[1];if(!int(relativeYears,1,MAX-MIN+1))throw Error('Choose between 1 and '+(MAX-MIN+1)+' available years.');t=t.replace(relative[0],' from '+(MAX-relativeYears+1)+' to '+MAX);}
+  const timeIntent=/\b(?:trends?|over time|yearly|annual(?:ly)?|year wise|year by year|year on year|by year|per year|changed over time)\b/.test(t)||(/\b(?:graph|chart|plot|figure|visuali[sz]e)\b/.test(t)&&/\b\d{4}\s+(?:to|through|and|\s)\s*(?:\d{4})\b/.test(t));
+  const populationProxy=timeIntent&&/\b(?:population|abundance)\b/.test(t);
+  const how=t.match(/^how (?:has|have|did) (?:the )?(?:(population|abundance) of )?(.+?) (?:changed?|varied|fluctuated|evolved) over time(.*)$/);
+  if(how)t=(how[1]?how[1]+' of ':'')+how[2]+how[3]+' over time';
+  // Strip only a leading presentation request; graph alone need not mean annual.
+  t=t.replace(/^(?:(?:provide|give|show|draw|create|generate|make|produce|plot)(?: me)?\s+)?(?:a |the )?(?:(?:line|bar|time series) )?(?:graph|chart|plot|figure|visuali[sz]ation)\s+(?:of |for |showing )?/,'');
+  if(timeIntent){
+   t=t.replace(/^(?:what (?:is|are)|how (?:is|are))\s+(?:the\s+)?/,'');
+   // Convert the requested population trajectory into a *report* trajectory.
+   // Other scientific claims (prediction, density, percent change, etc.) stay blocked.
+   t=t.replace(/\b(?:population|abundance)\s+trends?\s+(?:of|for)\s+/g,'')
+      .replace(/\btrends?\s+(?:in|of)\s+(?:the )?(?:population|abundance)\s+(?:of|for)\s+/g,'')
+      .replace(/\b(?:population|abundance)\s+trends?\b/g,'')
+      .replace(/\b(?:the )?(?:population|abundance)\s+of\s+/g,'')
+      .replace(/\b(?:population|abundance)(?=\s+(?:over time|by year|per year|in \d{4}|from \d{4})|$)/g,'');
+   t=t.replace(/\b(?:report(?:ing)?|record|sighting|observation)\s+trends?\b(?:\s+(?:of|for))?/g,'')
+      .replace(/\btrends?\s+(?:of|for|in)\s+/g,'')
+      .replace(/\b(?:trends?|over time|year wise|year by year|year on year|yearly|annually)\b/g,' ');
+  }
+  t=t.replace(/\bmonth wise\b|\bmonth by month\b/g,'by month').replace(/\bstate wise\b|\bstate by state\b/g,'by state');
+  // 'Compare X with Y' expresses the same taxon scope as 'Compare X and Y'.
+  if(/^compare\s+/.test(t))t=t.replace(/\s+(?:with|versus)\s+/,' and ');
+  t=t.replace(/\s+/g,' ').trim();
+  if(/^(?:in|across|within|at|near|around|from)\s+/.test(t)&&timeIntent)t='reports '+t;
+  return {text:t,timeIntent,populationProxy,relativeYears};
+ }
  async function parse(input,{birds,states,aliases=()=>[],resolvePlace,current}){
   if(/(?:^|\s)-\d/.test(String(input)))throw Error('Use a positive radius and valid years.');
   let t=norm(input).replace(/[?.!]+$/,'');
   if(!t||t.length>500)throw Error('Enter a question of up to 500 characters.');
   const answer=faq(t);if(answer)return {faq:answer};
   if(/^(analyse|analyze|summarise|summarize|chart|export|show) (the |my )?(current|selected) (filters|selection|results|area|map)$/.test(t)){if(!current)throw Error('Choose a selection on the map first.');return validate({...current},birds);}
-  if(/\b(population|abundance|probability|predict|population trend|rare|rarest|endangered|migration|breeding|density|likely|best place|hotspots?|elevation|altitude|week|day|today|yesterday|last year|last month|recent|not|except|exclude|without|absence|percentage|percent|proportion|ratio|increase|decrease|correlation|p value|statistical significance|trend|trends)\b/.test(t))throw Error('This needs information or methods beyond the mapped report-count query. Try a named species, location and date range, or ask about data limitations.');
   const q=blank();
+  const wording=analyticalWording(t);t=wording.text;
+  if(wording.timeIntent)q.chart='year';
+  if(wording.populationProxy)q.populationProxy=true;
+  if(wording.relativeYears)q.relativeYears=wording.relativeYears;
+  if(/\b(population|abundance|probability|predict|population trend|rare|rarest|endangered|migration|breeding|density|likely|best place|hotspots?|elevation|altitude|week|day|today|yesterday|last year|last month|recent|not|except|exclude|without|absence|percentage|percent|proportion|ratio|increase|decrease|correlation|p value|statistical significance|trend|trends)\b/.test(t))throw Error('This needs information or methods beyond the mapped report-count query. Try a named species, location and date range, or ask about data limitations.');
   // "Tell me about <bird group> of/in <place>" is a regional catalogue query,
   // not a general web query. Keep the geographical scope explicit.
   t=t.replace(/^(?:tell me about|information on|information about)\s+(.+?)\s+of\s+(.+)$/,'$1 in $2')
@@ -97,7 +136,7 @@
   else if(/\b(?:by|per) month\b|\bmonthly\b/.test(t)){q.chart='month';t=t.replace(/\b(?:by|per) month\b|\bmonthly\b/g,' ');}
   else if(/\b(?:by|per) state\b/.test(t)){q.chart='state';t=t.replace(/\b(?:by|per) state\b/g,' ');}
   const top=t.match(/\btop\s+(\d+)\b/);if(top){q.top=+top[1];t=t.replace(top[0],' ');}
-  if(/\bhabitat\b/.test(t)){q.habitat=true;t=t.replace(/\bhabitat(?: summary| composition)?\b/g,'birds');}
+  if(/\bhabitat\b/.test(t)){if(wording.timeIntent)throw Error('Pokkhi has a 2022 habitat snapshot, not historical habitat trends. Ask for habitat composition around a place.');q.habitat=true;t=t.replace(/\bhabitat(?: summary| composition)?\b/g,'birds');}
   let ranges=t.match(/\b(?:from\s+|between\s+)?(\d{4})\s*(?:to|through|and|\s)\s*(\d{4})\b/);
   if(ranges){q.start=+ranges[1];q.end=+ranges[2];t=t.replace(ranges[0],' ');}
   else{
@@ -133,10 +172,11 @@
   // Common request phrases, not arbitrary word deletion.
   t=t.replace(/^(?:please\s+)?(?:show(?: me)?|find(?: me)?|list|count|compare|plot|chart|export|analyse|analyze|summarise|summarize|how many|what are|what|which are|which|give me)\s+/,'')
    .replace(/^(?:the\s+)?(?:number of|total|most reported|reported)\s+/,'')
-   .replace(/^(?:reports?|records?|observations?|sightings?)\s+(?:of|for)\s+/,'')
+   .replace(/^(?:the\s+)?(?:reports?|records?|observations?|sightings?|report counts?|observation counts?|record counts?|sighting counts?)\s+(?:of|for)\s+/,'')
    .replace(/\s+(?:species|reports?|records?|observations?|sightings?)\s*$/,'')
    .replace(/^for\s+/,'').trim();
   Object.assign(q,resolveTaxon(t,birds,aliases));
+  if(q.populationProxy&&q.ids===null&&!/\b(?:birds|species)\b/.test(t))throw Error('Which bird would you like to see? Explorer can graph its recorded reports, not population estimates.');
   if(q.place){
    if(q.place==='current pin'||q.place==='my pin'){if(!current?.pt)throw Error('Pin a location on the map first.');q.pt={...current.pt};q.place=current.place||'Current pin';}
    else {if(!resolvePlace)throw Error('Place lookup is unavailable.');const p=await resolvePlace(q.place);q.pt={lat:p.lat,lng:p.lng};q.place=p.name;if(p.stateExplicit&&Number.isInteger(p.stateIndex)&&p.stateIndex>=0&&q.mask===255)q.mask=1<<p.stateIndex;}
@@ -152,6 +192,8 @@
   if(needsYears&&!years)throw Error('Yearly index is not ready.');
   const ids=q.ids===null?null:new Set(q.ids);
   const species=new Uint32Array(birds.length),months=new Uint32Array(13),stateCounts=new Uint32Array(states.length),yearCounts=new Uint32Array(MAX-MIN+2);
+  const seriesIds=q.chart==='year'&&!q.group&&q.ids?.length>1&&q.ids.length<=6?q.ids:[];
+  const seriesCounts=new Map(seriesIds.map(i=>[i,new Uint32Array(MAX-MIN+2)]));
   const stateSpecies=states.map(()=>new Set());
   let total=0,locations=0;
   for(const site of data.sites){
@@ -168,7 +210,7 @@
      for(let p=years.offsets[j];p<years.offsets[j+1];p++){
       const y=years.year[p],a=years.amount[p],actual=y+1802;
       if(y>223||(!full&&(actual<q.start||actual>q.end)))continue;
-      n+=a;yearCounts[y]+=a;
+      n+=a;yearCounts[y]+=a;if(seriesCounts.has(k))seriesCounts.get(k)[y]+=a;
      }
      if(full&&n!==data.amount[j])throw Error('Annual and mapped counts disagree. No figure was generated.');
     }
@@ -187,7 +229,15 @@
   const unknown=q.chart==='year'?yearCounts[0]:q.chart==='month'?months[0]:0;
   // Invariant: chart and accompanying table must reconcile to report total.
   if(rows.reduce((a,x)=>a+x.reports,0)+unknown!==total)throw Error('Result totals disagree. No figure was generated.');
-  return {total,nSpecies,groups,locations,entries,rows,unknown,q};
+  const series=seriesIds.map(id=>({id,label:birds[id].name,values:rows.map(r=>seriesCounts.get(id)[+r.label-1802]),unknown:seriesCounts.get(id)[0]}));
+  if(series.length&&rows.some((row,i)=>series.reduce((n,s)=>n+s.values[i],0)!==row.reports))throw Error('Species series and combined totals disagree.');
+  return {total,nSpecies,groups,locations,entries,rows,unknown,q,series};
+ }
+ function annualSummary(result){
+  if(result.q.chart!=='year')return null;
+  const known=result.rows.filter(r=>r.reports>0);if(!known.length)return null;
+  const peak=known.reduce((a,b)=>b.reports>=a.reports?b:a);
+  return {first:known[0],last:known[known.length-1],peak,yearsWithReports:known.length,knownTotal:result.total-result.unknown};
  }
  function scopeLabel(q,states){
   const region=q.district?D.label(q.district)+' · 2021 boundary':q.mask===255?'Northeast India':states.filter((_,i)=>q.mask&(1<<i)).join(', ');
@@ -195,23 +245,32 @@
  }
  function metadata(result,birds,states){
   const q=result.q;
-  return {title:taxLabel(q,birds),scope:scopeLabel(q,states),period:dateLabel(q),chart:q.chart,report_count:result.total,species_count:result.nSpecies,historical_groups:result.groups,locations:result.locations,unknown:result.unknown,citation:CITATION,limitations:LIMITS+(q.district?' '+D.attribution+' Reports assigned by mapped coordinates within the 2021 boundary and recorded state; not historical administrative units.':'')};
+  return {title:taxLabel(q,birds),scope:scopeLabel(q,states),period:dateLabel(q),chart:q.chart,report_count:result.total,species_count:result.nSpecies,historical_groups:result.groups,locations:result.locations,unknown:result.unknown,...(q.populationProxy?{interpretation:'Report trend shown instead of a population or abundance estimate.'}:{}),citation:CITATION,limitations:LIMITS+(q.district?' '+D.attribution+' Reports assigned by mapped coordinates within the 2021 boundary and recorded state; not historical administrative units.':'')};
  }
  function csvCell(value){let s=String(value??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
  function csv(result,birds,states){
-  const m=metadata(result,birds,states), lines=[['Pokkhi Explorer — report summary'],...Object.entries(m),['Publisher citations','https://pokkhi.in/explorer/gbif-citations.txt'],[],['Category','Scientific name','Taxonomic rank','Reports','Species (state breakdown only)']];
-  for(const r of result.rows)lines.push([r.label,r.sci||'',r.rank||'',r.reports,r.species??'']);
-  if(result.unknown)lines.push(['Date uncertain','','',result.unknown,'']);
+  const m=metadata(result,birds,states),series=result.series||[], lines=[['Pokkhi Explorer — report summary'],...Object.entries(m),['Publisher citations','https://pokkhi.in/explorer/gbif-citations.txt'],[],['Category','Scientific name','Taxonomic rank','Reports','Species (state breakdown only)',...series.map(s=>s.label+' reports')]];
+  for(const [i,r] of result.rows.entries())lines.push([r.label,r.sci||'',r.rank||'',r.reports,r.species??'',...series.map(s=>s.values[i])]);
+  if(result.unknown)lines.push(['Date uncertain','','',result.unknown,'',...series.map(s=>s.unknown)]);
   return '\uFEFF'+lines.map(r=>r.map(csvCell).join(',')).join('\r\n');
  }
  function svg(result,birds,states){
   const m=metadata(result,birds,states),year=result.q.chart==='year',rows=result.q.chart==='species'?result.rows.slice(0,result.q.top):result.rows;
-  const peak=Math.max(1,...rows.map(r=>r.reports)),w=1100,plotLeft=year?90:325,plotWidth=year?940:610,top=146,barHeight=32,plotHeight=year?325:Math.max(60,rows.length*barHeight),h=top+plotHeight+150;
+  const series=result.series||[],colors=['#205b43','#176eab','#a25416','#7355a4','#b13a66','#50642e'];
+  const peak=Math.max(1,...(series.length?series.flatMap(s=>s.values):rows.map(r=>r.reports))),w=1100,plotLeft=year?100:325,plotWidth=year?930:610,top=series.length?154+Math.ceil(series.length/3)*29:146,barHeight=32,plotHeight=year?325:Math.max(60,rows.length*barHeight),h=top+plotHeight+150;
   let graphics='';
   if(year){
-   const bw=plotWidth/Math.max(1,rows.length),base=top+plotHeight;
-   for(let i=0;i<=4;i++){const y=base-i*plotHeight/4;graphics+='<line x1="'+plotLeft+'" y1="'+y+'" x2="'+(plotLeft+plotWidth)+'" y2="'+y+'" stroke="#d6e1db"/><text x="'+(plotLeft-10)+'" y="'+(y+5)+'" text-anchor="end" font-size="14">'+format(Math.round(peak*i/4))+'</text>';}
-   rows.forEach((r,i)=>{const bh=plotHeight*r.reports/peak,x=plotLeft+i*bw;graphics+='<rect x="'+x+'" y="'+(base-bh)+'" width="'+Math.max(.5,bw*.88)+'" height="'+bh+'" fill="#205b43"><title>'+esc(r.label)+': '+r.reports+'</title></rect>';if(i===0||i===rows.length-1||i%Math.ceil(rows.length/10)===0&&i<rows.length-3)graphics+='<text x="'+(x+bw/2)+'" y="'+(base+21)+'" font-size="13" text-anchor="middle">'+r.label+'</text>';});
+   const base=top+plotHeight,upper=Math.max(4,Math.ceil(peak/4)*4),x=i=>plotLeft+(rows.length===1?plotWidth/2:plotWidth*i/Math.max(1,rows.length-1)),y=n=>base-plotHeight*n/upper;
+   for(let i=0;i<=4;i++){const ordinate=upper*i/4,py=y(ordinate);graphics+='<line x1="'+plotLeft+'" y1="'+py+'" x2="'+(plotLeft+plotWidth)+'" y2="'+py+'" stroke="#d6e1db"/><text x="'+(plotLeft-10)+'" y="'+(py+5)+'" text-anchor="end" font-size="16">'+format(ordinate)+'</text>';}
+   graphics+='<text x="25" y="'+(top+plotHeight/2)+'" transform="rotate(-90 25 '+(top+plotHeight/2)+')" text-anchor="middle" font-size="16">Mapped reports</text>';
+   for(const [j,s] of (series.length?series:[{label:m.title,values:rows.map(r=>r.reports)}]).entries()){
+    const color=colors[j],dash=j%3===1?'8 4':j%3===2?'3 4':'';
+    if(series.length){const lx=40+(j%3)*350,ly=152+Math.floor(j/3)*29;graphics+='<line x1="'+lx+'" y1="'+ly+'" x2="'+(lx+32)+'" y2="'+ly+'" stroke="'+color+'" stroke-width="4" stroke-dasharray="'+dash+'"/><text x="'+(lx+40)+'" y="'+(ly+5)+'" font-size="15">'+esc(s.label.length>31?s.label.slice(0,29)+'…':s.label)+'</text>';}
+    graphics+='<polyline points="'+s.values.map((n,i)=>x(i).toFixed(2)+','+y(n).toFixed(2)).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="'+dash+'"/>';
+    s.values.forEach((n,i)=>{if(n||rows.length<35)graphics+='<circle cx="'+x(i)+'" cy="'+y(n)+'" r="'+(rows.length>70?2.5:4)+'" fill="'+color+'"><title>'+esc(s.label+' · '+rows[i].label+': '+format(n)+' reports')+'</title></circle>';});
+   }
+   rows.forEach((r,i)=>{if(i===0||i===rows.length-1||i%Math.ceil(rows.length/8)===0&&i<rows.length-3)graphics+='<text x="'+x(i)+'" y="'+(base+23)+'" font-size="16" text-anchor="middle">'+r.label+'</text>';});
+   graphics+='<text x="'+(plotLeft+plotWidth/2)+'" y="'+(base+46)+'" font-size="15" text-anchor="middle">Report year</text>';
   } else {
    rows.forEach((r,i)=>{const y=top+i*barHeight;graphics+='<text x="'+(plotLeft-12)+'" y="'+(y+19)+'" text-anchor="end" font-size="16">'+esc(r.label.length>34?r.label.slice(0,32)+'…':r.label)+'</text><rect x="'+plotLeft+'" y="'+(y+4)+'" width="'+(plotWidth*r.reports/peak)+'" height="22" rx="3" fill="#205b43"><title>'+esc(r.label)+': '+r.reports+'</title></rect><text x="'+(plotLeft+plotWidth*r.reports/peak+9)+'" y="'+(y+20)+'" font-size="15">'+format(r.reports)+'</text>';});
   }
@@ -219,5 +278,5 @@
   const scope=m.scope.length>105?m.scope.slice(0,102)+'…':m.scope,title=m.title.length>105?m.title.slice(0,102)+'…':m.title;
   return '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img"><title>'+esc(m.title+' — reports by '+result.q.chart)+'</title><desc>'+esc(m.scope+'; '+m.period+'; '+CITATION+'; '+LIMITS)+'</desc><rect width="100%" height="100%" fill="white"/><g font-family="Arial,sans-serif" fill="#193e30"><text x="36" y="35" font-size="15" font-weight="bold">POKKHI EXPLORER · REPORTS BY '+result.q.chart.toUpperCase()+'</text><text x="36" y="69" font-size="24" font-weight="bold">'+esc(title)+'</text><text x="36" y="98" font-size="17">'+esc(scope+' · '+m.period)+'</text><text x="36" y="125" font-size="16">'+esc(format(result.total)+' mapped reports · '+format(result.nSpecies)+' species'+suffix)+'</text>'+graphics+'<line x1="36" x2="1064" y1="'+(h-82)+'" y2="'+(h-82)+'" stroke="#d6e1db"/><text x="36" y="'+(h-59)+'" font-size="13">Source: GBIF download 10.15468/dl.htsx8w (30 Dec 2026) · AviList v2026 · CC BY-NC 4.0</text><text x="36" y="'+(h-39)+'" font-size="13">Mapped reports are not individual birds. Partial eBird coverage; reporting effort varies.</text><text x="36" y="'+(h-19)+'" font-size="13">Credit Pokkhi Explorer and contributing publishers. No reports does not mean absence.</text></g></svg>';
  }
- return {MIN,MAX,MONTHS,CITATION,LIMITS,examples,norm,blank,validate,parse,analyse,metadata,csv,svg,format,faq,taxLabel,scopeLabel,dateLabel};
+ return {MIN,MAX,MONTHS,CITATION,LIMITS,examples,norm,blank,validate,parse,analyse,metadata,csv,svg,format,faq,taxLabel,scopeLabel,dateLabel,resolveTaxon,annualSummary};
 });
