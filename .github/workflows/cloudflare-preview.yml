@@ -119,7 +119,7 @@ jobs:
               const pending=page.waitForResponse(r=>r.url()===origin+'/ask'&&r.request().method()==='POST',{timeout:60000});
               await page.locator('#assistantRun').click();
               const response=await pending,body=await response.json();
-              console.log('Live research HTTP',response.status(),'source titles:',body.sources?.map(s=>s.title),'has research:',Array.isArray(body.research),'error:',body.error);
+              console.log('Live research HTTP',response.status(),'source titles:',body.sources?.map(s=>s.title),'has research:',Array.isArray(body.research),'mode:',body.mode,'error:',body.error);
               assert.equal(response.status(),200);
               assert.ok(Array.isArray(body.research)&&body.research.length>0,'No grounded answer');
               assert.ok(body.sources?.some(s=>/grebe/i.test(s.title)));

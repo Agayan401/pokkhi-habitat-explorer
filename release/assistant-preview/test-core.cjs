@@ -56,12 +56,12 @@ function original(q){
    return Response.json({query:{pages:[{pageid:term==='grebes'?12:34,title:term==='grebes'?'Grebe':'Heron',extract:term==='grebes'?'Grebes are aquatic diving birds. Their lobed toes and legs positioned far back assist swimming and diving.':'Herons are long-legged wading birds, often with long necks, that commonly forage in shallow water.'}]}});
   };
   const researched=await worker.fetch(request('Differences between grebes and herons'),{...env,AI:{run:async(model,args)=>{
-    const payload=JSON.parse(args.messages[1].content);assert.equal(payload.mode,'web research');assert.equal(payload.evidence.length,2);
+    const payload=JSON.parse(args.messages[1].content);assert.equal(payload.mode,'web research');assert.equal(payload.evidence.length,2);assert.equal(model,'@cf/meta/llama-3.3-70b-instruct-fp8-fast');assert.equal(args.response_format.type,'json_schema');
     return {response:JSON.stringify({research:[{text:'Grebes dive and have toes adapted to swimming.',refs:[1]},{text:'Herons usually wade in shallow water with long legs.',refs:[2]}]})};
   }}});
   assert.equal(researched.status,200);const ans=await researched.json();assert.equal(ans.research.length,2);assert.deepEqual(ans.sources.map(x=>x.url),['https://en.wikipedia.org/?curid=12','https://en.wikipedia.org/?curid=34']);assert.deepEqual(queries,['grebes','herons']);
   assert.equal(validateResearch({research:[{text:'Unsupported',refs:[3]}]},[{title:'Grebe'}]),null);
-  const invalid=await worker.fetch(request('Differences between grebes and herons'),{...env,AI:{run:async()=>({response:'{"research":[{"text":"Unsupported","refs":[9]}]}'})}});assert.equal((await invalid.json()).unavailable,true);
+  const invalid=await worker.fetch(request('Differences between grebes and herons'),{...env,AI:{run:async()=>({response:'{"research":[{"text":"Unsupported","refs":[9]}]}'})}});assert.equal((await invalid.json()).mode,'source_excerpts');
   global.fetch=async()=>new Response('Unavailable',{status:503});const unavailable=await worker.fetch(request('Differences between grebes and herons'),{...env,AI:{run:async()=>{throw Error('must not infer without web evidence')}}});assert.equal(unavailable.status,422);
  }finally{global.fetch=realFetch;}
  console.log('PASS: actual report totals, exports, free-tier guard, no-key access, web retrieval, citation validation and fail-closed research.');

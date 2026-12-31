@@ -243,9 +243,10 @@
   if(sources.size!==payload.sources.length)return false;
   const sections=payload.research;
   if(!payload.unavailable&&(!Array.isArray(sections)||!sections.length||sections.length>6||sections.some(s=>typeof s.text!=='string'||!s.text.trim()||s.text.length>700||!Array.isArray(s.refs)||!s.refs.length||s.refs.some(n=>!sources.has(n)))))return false;
-  add(results,'h3',payload.unavailable?'Relevant reading':'From web sources','pa-research-label');
+  add(results,'h3',payload.unavailable?'Relevant reading':payload.mode==='source_excerpts'?'Source excerpts':'From web sources','pa-research-label');
   if(payload.unavailable)add(results,'p','I found sources but could not verify a complete answer. Read them directly below.','pa-note');
-  else for(const sec of sections){
+  if(payload.mode==='source_excerpts')add(results,'small','The AI could not complete a summary, so these are short descriptions from the original sources.');
+  if(!payload.unavailable)for(const sec of sections){
    const p=add(results,'p',sec.text,'pa-answer pa-research-paragraph');
    for(const id of [...new Set(sec.refs)]){
     const a=add(p,'a',' ['+id+']','pa-inline-source');a.href=sources.get(id).url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label','Source '+id+': '+sources.get(id).title);
@@ -258,7 +259,7 @@
    add(row,'small',s.provider==='Wikipedia'?'Wikipedia contributors · CC BY-SA 4.0':'Europe PMC · article licence at source');
   }
   if([...sources.values()].some(s=>s.provider==='Wikipedia')){
-   const note=add(box,'small','AI summary of retrieved sources; adapted Wikipedia content is CC BY-SA 4.0. ');
+   const note=add(box,'small','Wikipedia content and adaptations are CC BY-SA 4.0. ');
    const link=add(note,'a','Licence');link.href='https://creativecommons.org/licenses/by-sa/4.0/';link.target='_blank';link.rel='noopener noreferrer';
   }
   add(results,'p','External sources are separate from Explorer’s observations and may use different taxonomy. Check the linked sources for details.','pa-limits');
@@ -267,7 +268,7 @@
  }
  async function autoCloud(text,ticket,localReason){
   announce('Looking for an answer…');
-  const control=new AbortController(),timer=setTimeout(()=>control.abort(),35000);activeAbort=control;
+  const control=new AbortController(),timer=setTimeout(()=>control.abort(),45000);activeAbort=control;
   try{
    const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:text}),signal:control.signal,credentials:'omit',cache:'no-store',redirect:'error'});
    if(ticket!==revision||!dialog.open)return;
