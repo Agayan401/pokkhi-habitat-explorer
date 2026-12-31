@@ -54,6 +54,26 @@ function original(q){
  
  const q={...P.blank(),chart:'year'};
  const annual=run(q);assert.equal(annual.total,base.total);assert.equal(annual.unknown,970);
+ // A population graph request must produce the exact available report series,
+ // not a fabricated abundance trend, and must work without any cloud request.
+ const black=birds.findIndex(x=>x.name==='Black Bulbul'),red=birds.findIndex(x=>x.name==='Red-vented Bulbul');
+ assert.ok(black>=0&&red>=0);
+ for(const question of ['Provide a graph of population trend of black bulbul','What is the population trend of Black Bulbul?','How has the population of Black Bulbul changed over time?']){
+  const trend=await P.parse(question,opts),result=run(trend);
+  assert.equal(trend.populationProxy,true,question);assert.equal(trend.chart,'year');assert.deepEqual(trend.ids,[black]);
+  assert.equal(result.total,14889);assert.equal(result.total,original(trend));assert.equal(result.rows.reduce((n,r)=>n+r.reports,0)+result.unknown,result.total);
+  assert.match(P.csv(result,birds,states),/instead of a population or abundance estimate/);assert.match(P.svg(result,birds,states),/<polyline/);assert.ok(P.annualSummary(result).peak.reports>0);
+ }
+ const scoped=await P.parse('Graph the Black Bulbul population trend in Assam from 2010 to 2025',opts);assert.equal(scoped.mask,1<<states.indexOf('Assam'));assert.equal(scoped.start,2010);assert.equal(scoped.end,2025);assert.equal(run(scoped).total,original(scoped));
+ const recent=await P.parse('Plot Black Bulbul sightings over time for the last 10 years',opts);assert.equal(recent.start,2016);assert.equal(recent.end,2025);assert.equal(recent.relativeYears,10);assert.equal(run(recent).total,original(recent));
+ for(const question of ['Year-wise report counts for Black Bulbul','Graph the annual sightings of Black Bulbul in Assam','Show graph of reports of Black Bulbul by year','What is the trend of Black Bulbul']){const query=await P.parse(question,opts);assert.deepEqual(query.ids,[black]);assert.equal(query.chart,'year');}
+ const reporting=await P.parse('Reporting trends in Assam',opts);assert.equal(reporting.ids,null);assert.equal(reporting.chart,'year');assert.equal(reporting.mask,1<<states.indexOf('Assam'));
+ const compare=await P.parse('Compare Black Bulbul with Red-vented Bulbul over time in Assam',opts),compared=run(compare);
+ assert.deepEqual(compare.ids,[black,red]);assert.equal(compared.series.length,2);assert.equal(compared.total,compare.ids.reduce((n,id)=>n+original({...compare,ids:[id]}),0));
+ for(let i=0;i<compared.rows.length;i++)assert.equal(compared.rows[i].reports,compared.series.reduce((n,s)=>n+s.values[i],0));
+ assert.equal(compared.unknown,compared.series.reduce((n,s)=>n+s.unknown,0));assert.match(P.csv(compared,birds,states),/Black Bulbul reports/);assert.match(P.svg(compared,birds,states),/Red-vented Bulbul/);
+ for(const question of ['Predict population trend of Black Bulbul','Population of Black Bulbul','Population trend in Assam','Graph habitat trend near Tezpur','Population trend of Black Bulbul percentage change'])await assert.rejects(()=>P.parse(question,opts),question);
+ console.log('PASS: population request translated into actual Black Bulbul report series; exact multi-species comparisons and date scopes.');
  for(const month of [0,5,11,12,13,14,15]){const filter={...P.blank(),month,chart:'month',start:2020,end:2025};assert.equal(run(filter).total,original(filter));}
  for(const query of ['How many endangered birds in Assam','birds in Assam 2026','birds within 100 km of Tezpur','birds within -10 km of Tezpur','birds in Assam from 2025 to 2020','Fancy Mystery Bird in Assam'])await assert.rejects(()=>P.parse(query,opts),query);
  assert.equal((await P.parse('Reports in Assam since 2015',opts)).end,2025);

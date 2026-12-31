@@ -110,3 +110,17 @@
 
 /* Cited web research is visually distinct from local report analysis. */
 .pa-research-label{font-size:.8rem!important;font-weight:650!important;color:#4e6b5c!important;margin:0 0 .45rem!important}.pa-research-paragraph{text-align:left!important;line-height:1.55!important;margin:.5rem 0 .85rem!important}.pa-inline-source{display:inline-block;margin-left:.2rem;font-size:.8em;color:#18583b;text-decoration:underline;font-weight:650}.pa-research-sources{border-top:1px solid #dce6df;padding-top:.75rem;margin-top:1rem}.pa-research-sources h4{font-size:.92rem;margin:0 0 .55rem;color:#214d37}.pa-research-source{display:grid;gap:.18rem;padding:.5rem 0;border-bottom:1px solid #e2ebe4}.pa-research-source a{color:#145638;text-decoration:underline;overflow-wrap:anywhere;font-weight:600}.pa-research-source small,.pa-research-sources>small{color:#62736a;font-size:.77rem;display:block;line-height:1.4}.pa-research-sources>small{margin-top:.6rem}
+
+/* Clear evidence vs. inference, and readable trend controls on small screens. */
+.pa-interpretation{padding:12px 14px;margin:0 0 12px;border-left:3px solid #527d60;background:#eff5ee;border-radius:0 9px 9px 0;color:#234b37}
+.pa-interpretation strong{display:block;font-size:0.96rem;line-height:1.4}
+.pa-interpretation p{font-size:0.88rem;line-height:1.5;margin:6px 0 0}
+.pa-trend-summary{margin:10px 0;line-height:1.5;color:#244b38}
+.pa-trend-summary p{margin:0 0 5px;font-size:0.93rem}
+.pa-trend-summary small{display:block;color:#586d61}
+.pa-period-actions{flex-wrap:wrap;margin:8px 0}
+.pa-table-scroll{overflow:auto;max-height:280px;margin-top:6px;border-radius:7px;overscroll-behavior:contain}
+.pa-table-scroll table{width:100%;border-collapse:collapse;font-size:0.85rem;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.pa-table-scroll th,.pa-table-scroll td{padding:7px 9px;border-bottom:1px solid #e0e9e1}
+.pa-table-scroll thead th{position:sticky;top:0;background:#edf4ef;color:#254b39;z-index:1;white-space:normal;min-width:82px}
+.pa-table-scroll th:first-child{text-align:left}

@@ -83,6 +83,14 @@ async function until(check,label,ms=45000){const end=Date.now()+ms;while(Date.no
   await until(async()=>await mock.locator('#reports').textContent()==='3,032,579','mock baseline',60000);
   await mock.locator('#assistantOpen').click();
   const submit=async q=>{await mock.locator('#assistantQuestion').fill(q);await mock.locator('#assistantRun').click();await until(()=>mock.locator('#assistantRun').isEnabled(),'automatic routing');return mock.locator('#assistantStatus').textContent()};
+  assert.match(await submit('Provide a graph of population trend of black bulbul'),/Analysis complete/);
+  assert.equal(calls,0);assert.equal(await mock.locator('#assistantResults .pa-metrics strong').first().textContent(),'14,889');
+  assert.match(await mock.locator('#assistantResults .pa-interpretation').textContent(),/reporting trend, not a population estimate/);
+  assert.equal(await mock.locator('#assistantResults .pa-figure polyline').count(),1);
+  await mock.locator('#assistantResults').getByRole('button',{name:'Latest 10 available years',exact:true}).click();
+  await until(()=>mock.locator('#assistantRun').isEnabled(),'latest years');assert.match(await mock.locator('#assistantResults .pa-resulthead').textContent(),/2016–2025/);
+  assert.match(await submit('what about Red-vented Bulbul'),/Analysis complete/);assert.match(await mock.locator('#assistantResults .pa-resulthead').textContent(),/Red-vented Bulbul/);assert.match(await mock.locator('#assistantResults .pa-resulthead').textContent(),/2016–2025/);
+  assert.match(await submit('compare it with Black Bulbul'),/Analysis complete/);assert.equal(await mock.locator('#assistantResults .pa-figure polyline').count(),2);assert.equal(calls,0);
   assert.match(await submit('Reports by year for Great Hornbill in Assam'),/Analysis complete/);
   assert.equal(calls,0);assert.equal(await mock.locator('#assistantCloudDetails').count(),0);
   assert.match(await submit('Great Hornbill in Assam from 1700 to 2000'),/Invalid filters/);assert.equal(calls,0);
