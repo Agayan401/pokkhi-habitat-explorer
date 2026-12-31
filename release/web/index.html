@@ -1697,7 +1697,7 @@ details.learn summary,#regionalYears summary{cursor:pointer;font-weight:600;colo
 </div>
 </div>
 <div id="mapArea">
-<div id="atlas" aria-label="Explore the map. Drag or use arrow keys to move, and use plus and minus to zoom. To select or change a location, use the Pin on map or Move pin control."></div>
+<div id="atlas" aria-label="Explore the map. Drag or use arrow keys to move, and use plus and minus to zoom. To select or change a location, use Pin on map or Move pin. After removing a pin, click an empty map location or press Enter to select the map centre."></div>
 <div class="mapTools">
 <div><button id="zoomIn" aria-label="Zoom in" title="Zoom in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button><button id="zoomOut" aria-label="Zoom out" title="Zoom out"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>
 <button id="region" aria-label="Fit selected states" title="Fit selected states"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5M8 12h8m-4-4v8"/></svg></button>
@@ -1904,7 +1904,7 @@ details.learn summary,#regionalYears summary{cursor:pointer;font-weight:600;colo
 <button data-go="time"><span><b>Choose dates</b><small>Filter by months or years</small></span></button>
 </div>
 <h3 id="mapGuide">Explore the map</h3>
-<ul class="facts"><li><b>Pin on map</b> selects a place. Adjust the radius to change the search area.</li><li><b>Move pin</b> changes the centre. <b>Remove pin</b> clears the circle.</li><li>Choose one map layer. Habitat shows land cover, Satellite shows imagery and Street shows roads and place names.</li><li>Tap a dot for reports and links to the original GBIF records. Zoom in to separate nearby dots.</li></ul>
+<ul class="facts"><li><b>Pin on map</b> selects a place. Adjust the radius to change the search area.</li><li><b>Move pin</b> changes the centre. <b>Remove pin</b> clears the circle without changing the map view. Tap an empty spot to pin another location.</li><li>Choose one map layer. Habitat shows land cover, Satellite shows imagery and Street shows roads and place names.</li><li>Tap a dot for reports and links to the original GBIF records. Zoom in to separate nearby dots.</li></ul>
 <h3>Read the results</h3><ul class="facts"><li>Choose a bird to see its reports. <b>All birds</b> returns to the checklist.</li><li>Choose <b>Habitat summary</b> for land cover inside the circle.</li><li>Use the date selector above the map to choose a range, or select a month or year in a chart.</li><li>The regional profile and its CSV cover all eight states and all dates. Selecting a profile chart resets the map area.</li><li><b>Explorer home</b> clears filters. <b>Home</b> opens Pokkhi.</li></ul>
 </section>
 <section id="methods" hidden>
@@ -2445,7 +2445,7 @@ cutoutPane.style.zIndex='230';cutoutPane.style.pointerEvents='none';
 const regionMask=L.polygon([[[-85,-179.99],[-85,179.99],[85,179.99],[85,-179.99]],...boundaryRings],{
  pane:'regionMask',interactive:false,stroke:false,fill:true,fillColor:'#e8f0eb',fillOpacity:1,fillRule:'evenodd',smoothFactor:0
 });
-let picking=false,hitBins=[],allowQuickPin=true;
+let picking=false,hitBins=[],allowQuickPin=true,repinReady=false;
 const hasSelection=()=>state.mode==='bird'||!!state.pt||state.areaChosen||state.mask!==255;
 function showPoints(){return hasSelection()&&state.dots}
 function setPicking(value){
@@ -2578,7 +2578,7 @@ async function pickDates(start,end,month,regional,btn){
   const next=start===1803&&end===2025?null:await yearRange(start,end);
   if(token!==actionVersion||!btn.isConnected||(regional&&!$('profile').open))return;
   const apply=()=>{
-   if(regional){state.mask=255;state.pt=null;state.place='';state.areaChosen=false;paintStates()}
+   if(regional){repinReady=false;state.mask=255;state.pt=null;state.place='';state.areaChosen=false;paintStates()}
    state.start=start;state.end=end;selectedCounts=next;state.dots=true;
    selectPeriod(month);if(regional)doFit();
    $('resultStats').scrollIntoView({block:'center'});
@@ -2935,7 +2935,7 @@ for(let i=0;i<2;i++){
 }
 function legend(title,desc,action='',fn=null,empty=false){
  $('mapnote').textContent=title;$('mapnote').classList.toggle('empty',empty);
- $('meaning').textContent=picking?'Tap the map or use the map centre. Cancel to keep the current selection.':desc;
+ $('meaning').textContent=picking?'Tap the map or use the map centre. Cancel to keep the current selection.':repinReady?(hasSelection()?desc+' Tap an empty spot to place a new pin.':'Tap the map to place a new pin, or find a place.'):desc;
  $('recover').hidden=!action;$('recover').textContent=action;$('recover').onclick=fn;
 }
 function doFit(){
@@ -3224,10 +3224,10 @@ function draw(){
 }
 function clearLocal(){$('findLocal').value='';limit=10}
 function clearFilters(){
- setPicking(false);state.areaChosen=false;state.mask=255;state.pt=null;state.place='';allDates();radius.value='10';clearLocal();paintStates();draw();doFit();
+ repinReady=false;setPicking(false);state.areaChosen=false;state.mask=255;state.pt=null;state.place='';allDates();radius.value='10';clearLocal();paintStates();draw();doFit();
 }
 function resetFilters(){
- allowQuickPin=true;setPicking(false);recentView=null;$('sort').value='counts';state.areaChosen=false;state.mask=255;state.pt=null;state.place='';allDates();state.dots=true;
+ allowQuickPin=true;repinReady=false;setPicking(false);recentView=null;$('sort').value='counts';state.areaChosen=false;state.mask=255;state.pt=null;state.place='';allDates();state.dots=true;
  radius.value='10';clearLocal();go('explore');
 }
 on('reset',resetFilters);
@@ -3243,7 +3243,7 @@ function selectArea(pt,name='',source='search'){
  const camera=cameraView(),wasPinned=!!state.pt;
  // A map-selected point keeps a close view; moving a pin never resets the camera.
  const retain=source==='map'&&(wasPinned||camera.zoom>=areaZoom(pt));
- allowQuickPin=false;state.pt=pt;state.place=name;setPicking(false);clearLocal();draw();
+ allowQuickPin=false;repinReady=false;state.pt=pt;state.place=name;setPicking(false);clearLocal();draw();
  if(retain)keepCamera(camera);else doFit();
  if(window.innerWidth<=800&&window.scrollY>$('mapPanel').offsetTop+150)$('mapPanel').scrollIntoView({block:'start'});
 }
@@ -3251,18 +3251,18 @@ map.on('click',e=>{
  if(picking){selectArea(e.latlng,'','map');return}
  const hit=hitAt(e.containerPoint);
  if(hit&&showPoints()){showPoint(hit);return}
- // An untouched home map can still be used to start area exploration.
- if(!hasSelection()&&allowQuickPin)selectArea(e.latlng,'','map');
+ // A removed pin leaves empty map space ready for a new location; report dots retain priority.
+ if(!state.pt&&(repinReady||(!hasSelection()&&allowQuickPin)))selectArea(e.latlng,'','map');
 });
 $('atlas').addEventListener('keydown',e=>{
  if(e.target!==$('atlas'))return;
- if(e.key==='Enter'&&picking){e.preventDefault();selectArea(map.getCenter(),'','map')}
+ if(e.key==='Enter'&&(picking||(!state.pt&&repinReady))){e.preventDefault();selectArea(map.getCenter(),'','map')}
  if(e.key==='Escape'&&picking){setPicking(false);draw()}
 });
 on('atCentre',()=>{if(picking)selectArea(map.getCenter(),'','map')});
 function removePin(){
  const camera=cameraView();
- allowQuickPin=false;setPicking(false);state.pt=null;state.place='';clearLocal();draw();keepCamera(camera);
+ allowQuickPin=false;repinReady=true;state.pt=null;state.place='';setPicking(false);clearLocal();draw();keepCamera(camera);
 }
 on('removeCircle',removePin);
 let frame;
@@ -3285,7 +3285,7 @@ $('allStates').onchange=()=>{for(const x of stateBoxes)x.checked=false;syncCheck
 on('scope',()=>{stateBoxes.forEach((box,i)=>box.checked=state.mask!==255&&includesState(i));syncChecks();openDialog('areas')});
 on('applyStates',()=>closeDialog(()=>{
  const choice=stateBoxes.reduce((mask,x,i)=>x.checked?mask|1<<i:mask,0)||255;
- setPicking(false);state.areaChosen=true;
+ repinReady=false;setPicking(false);state.areaChosen=true;
  state.mask=choice;
  clearLocal();paintStates();draw();doFit();window.scrollTo(0,0);
 }));
@@ -3839,7 +3839,7 @@ function go(mode,remember=true){
  if(mode==='bird'&&!b){finder();return}
  const from=state.mode,returning=mode==='explore'&&from==='bird'&&recentView?.filter===signature();
  if(remember&&from!==mode&&!history.state?.stack)history.pushState({mode},'',mode==='bird'?'#birds':'#explore');
- state.mode=mode;setPicking(false);
+ state.mode=mode;repinReady=false;setPicking(false);
  $('shell').dataset.view=mode;
  map.invalidateSize({pan:false});
  if($('shell').dataset.base!==state.base)setBase();
