@@ -7,11 +7,11 @@
  const add=(parent,tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;parent.append(node);return node;};
  const btn=(parent,label,fn,cls)=>{const n=add(parent,'button',label,cls);n.type='button';n.onclick=fn;return n;};
  const names=x=>[...relatedNames(x),...regionalFor(x).slice(0,2)];
- let revision=0,last=null,placePromise;
+ let revision=0,last=null,placePromise,previewKey='';
  const current=()=>({...P.blank(),ids:state.mode==='bird'&&b?[b.id]:null,mask:state.mask,pt:state.pt?{lat:state.pt.lat,lng:state.pt.lng}:null,place:state.place||'',radius:+radius.value,start:state.start,end:state.end,month:state.month});
  function announce(message){status.textContent=message;}
  function clear(){results.replaceChildren();follow.replaceChildren();last=null;}
- function disable(value){runButton.disabled=value;$a('assistantCurrent').disabled=value;}
+ function disable(value){runButton.disabled=value;$a('assistantCurrent').disabled=value;cloudButton.disabled=value;}
  async function lookupPlace(input){
   const parts=input.match(/^(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)$/);
   if(parts){const lat=+parts[1],lng=+parts[2];if(!validPair(lat,lng))throw Error('Coordinates must be in the Explorer study range.');return {lat,lng,name:lat+', '+lng};}
@@ -111,10 +111,21 @@
   guideLink(note,'methods','Data & methods');
   announce('Analysis complete · calculated from Explorer’s mapped report index.');
  }
- async function execute(qOrText){
-  const ticket=++revision;disable(true);clear();announce('Checking your question…');
+ async function execute(qOrText,{allowCloud=true}={}){
+  const ticket=++revision;disable(true);clear();hideAccess();announce('Checking your question…');
   try{
-   const q=typeof qOrText==='string'?await P.parse(qOrText,options()):P.validate(qOrText,d.birds);
+   let q;
+   try{q=typeof qOrText==='string'?await P.parse(qOrText,options()):P.validate(qOrText,d.birds);}
+   catch(e){
+    if(ticket!==revision||!dialog.open)return;
+    // Only unsupported wording/conceptual requests can fall back. Invalid dates, coordinates,
+    // ambiguous names/places and unavailable data need explicit correction, not AI guesses.
+    if(allowCloud&&endpoint&&typeof qOrText==='string'&&eligibleForAI(e,qOrText)){
+     await autoCloud(qOrText.trim(),ticket,e.message);
+     return;
+    }
+    throw e;
+   }
    if(ticket!==revision||!dialog.open)return;
    if(q.faq){add(results,'p',q.faq,'pa-answer');guideLink(results,'methods','Read Data & methods');announce('Answer from Explorer’s documented methods.');return;}
    if(!data){announce(failed?'Report data could not be loaded. Retry the map first.':'Bird reports are still loading. Try again when the map is ready.');return;}
@@ -134,38 +145,72 @@
   }catch(e){if(ticket===revision){announce(e.message||'Unable to analyse this question. Try a more specific request.');add(results,'p','Try one of the examples above, or use the current map selection.','pa-note');}}
   finally{if(ticket===revision)disable(false);}
  }
- function example(text){question.value=text;execute(text);}
+ function example(text,allowCloud=true){question.value=text;execute(text,{allowCloud});}
  const list=$a('assistantExamples');
  for(const x of P.examples)btn(list,x,()=>example(x));
  $a('assistantForm').onsubmit=e=>{e.preventDefault();execute(question.value);};
  $a('assistantCurrent').onclick=()=>{const q=current();question.value='Analyse current selection';execute(q);};
  $a('assistantOpen').onclick=()=>{openDialog('assistantDialog');question.focus();};
- dialog.addEventListener('close',()=>{++revision;disable(false);cloudButton.disabled=false;$a('assistantAccess').value='';});
- // Deliberately no configured cloud endpoint or secret in the shipped branch.
+ const access=$a('assistantAccess'),cloudDetails=$a('assistantCloudDetails'),cloudStatus=$a('assistantCloudStatus');
+ // Endpoint is inserted only in the isolated hosted preview. No key is embedded or persisted.
  const configured=$a('assistantEndpoint').content.trim();
  let endpoint=null;
  try{const url=new URL(configured);if(url.protocol==='https:'&&url.hostname.endsWith('.workers.dev')&&!url.username&&!url.password&&!url.search&&!url.hash&&url.pathname==='/ask')endpoint=url.href;}catch{}
- $a('assistantCloudDetails').hidden=!endpoint;
- $a('assistantCloudStatus').hidden=!!endpoint;
- cloudButton.onclick=async()=>{
-  if(!endpoint)return;
-  const text=question.value.trim(),key=$a('assistantAccess').value.trim();
-  if(!text||text.length>500||!key){announce('Enter a question and your private preview access key.');return;}
-  const ticket=++revision;clear();disable(true);cloudButton.disabled=true;announce('Contacting the optional AI service…');
+ cloudDetails.querySelector('summary').textContent='Private beta access';
+ cloudDetails.querySelector('p').textContent='For this private test, enter your preview key once per page. When local analysis cannot handle a question, only your typed question is sent to Cloudflare AI. Do not include private information. Suggested filters require your review.';
+ cloudButton.textContent='Continue';
+ access.minLength=24;access.autocomplete='off';
+ cloudStatus.hidden=true;
+ if(endpoint){
+  announce('Automatic assistance · local data first');
+  const note=$a('assistantDialog').querySelector('.pa-intro');
+  note.textContent='Ask about birds, places, periods and Explorer data. The assistant automatically uses local analysis first and AI when needed.';
+ }
+ function hideAccess(){cloudDetails.hidden=true;cloudDetails.open=false;access.value='';}
+ function askForKey(message){
+  cloudDetails.hidden=false;cloudDetails.open=true;access.value='';announce(message);
+ }
+ function eligibleForAI(error,text){
+  return text.trim().length>0&&text.trim().length<=500&&(/^(I could not identify |This needs information or methods beyond )/.test(error?.message||''));
+ }
+ function offlineNote(localReason){
+  add(results,'p',localReason,'pa-note');
+  add(results,'p','Try an example or use the current map selection.','pa-note');
+ }
+ async function autoCloud(text,ticket,localReason){
+  if(!previewKey){
+   offlineNote(localReason);
+   askForKey('AI assistance is useful for this question. Enter your private beta key to continue.');
+   return;
+  }
+  announce('Local analysis needs help with this question. Asking AI…');
   const control=new AbortController(),timer=setTimeout(()=>control.abort(),25000);
   try{
-   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({question:text}),signal:control.signal,credentials:'omit',cache:'no-store',redirect:'error'});
-   if(!response.ok)throw Error(response.status===429?'AI free quota or rate limit reached. Local tools still work.':'Advanced AI is unavailable. Local search and export still work.');
+   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+previewKey},body:JSON.stringify({question:text}),signal:control.signal,credentials:'omit',cache:'no-store',redirect:'error'});
+   if(ticket!==revision||!dialog.open)return;
+   if(response.status===401){
+    previewKey='';offlineNote(localReason);
+    askForKey('The private beta key was not accepted. Please enter it again.');return;
+   }
+   if(!response.ok)throw Error(response.status===429?'AI free quota or rate limit reached. Local tools still work.':'AI assistance is unavailable. Local search and export still work.');
    const payload=await response.json();if(ticket!==revision||!dialog.open)return;
    if(typeof payload.suggestion==='string'&&payload.suggestion.length<=500&&payload.suggestion.trim()){
-    add(results,'h3','Suggested query from AI');add(results,'p',payload.suggestion);
-    add(results,'small','Review the suggested wording, then run it through the same local validated analysis. No data has been calculated yet.');
-    btn(results,'Run suggested query',()=>example(payload.suggestion),'pa-primary');
-   } else if(typeof payload.explanation==='string'&&payload.explanation.length<=1500&&payload.explanation.trim()){
+    add(results,'h3','Suggested search');add(results,'p',payload.suggestion);
+    add(results,'small','Check the suggested wording and filters before running it. Report counts will be calculated locally.');
+    btn(results,'Run suggested query',()=>example(payload.suggestion,false),'pa-primary');
+   }else if(typeof payload.explanation==='string'&&payload.explanation.length<=1500&&payload.explanation.trim()){
     add(results,'h3','AI explanation · verify against sources');add(results,'p',payload.explanation,'pa-answer');guideLink(results,'methods','Read Data & methods');
-   } else throw Error('The AI could not provide a supported response. Try the local examples.');
-   announce('AI response received. Explorer numbers always come from the local index.');
-  }catch(e){if(ticket===revision)announce(e.name==='AbortError'?'Advanced AI timed out. Local tools still work.':e.message);}
-  finally{clearTimeout(timer);if(ticket===revision){cloudButton.disabled=false;disable(false);}}
+   }else throw Error('The AI could not provide a supported response. Try the local examples.');
+   announce('AI assistance received. Explorer numbers always come from the local index.');
+  }catch(e){if(ticket===revision){announce(e.name==='AbortError'?'AI assistance timed out. Local tools still work.':e.message);offlineNote(localReason);}}
+  finally{clearTimeout(timer);}
+ }
+ cloudButton.onclick=()=>{
+  if(!endpoint)return;
+  const key=access.value.trim();
+  if(key.length<24){announce('Enter your private beta key (at least 24 characters).');return;}
+  // Keep only in this page's memory, clear the password field immediately.
+  previewKey=key;hideAccess();execute(question.value);
  };
+ dialog.addEventListener('close',()=>{++revision;disable(false);hideAccess();});
 })();
