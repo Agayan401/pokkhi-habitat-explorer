@@ -100,6 +100,12 @@ async function until(check,label,ms=45000){const end=Date.now()+ms;while(Date.no
   assert.equal(await mock.locator('#assistantResults .pa-research-source a').first().getAttribute('href'),'https://en.wikipedia.org/?curid=12');
   assert.equal(await mock.locator('#assistantResults .pa-metrics').count(),0);
   await submit('Hornbill records in Sonitpur, Assam');assert.equal(calls,2);
+  assert.match(await mock.locator('#assistantResults').textContent(),/Sonitpur district, Assam/);
+  assert.equal(await mock.locator('#assistantResults .pa-metrics strong').first().textContent(),'1,619');
+  assert.equal(await mock.locator('#assistantResults .pa-metrics strong').nth(1).textContent(),'5');
+  await submit('Search within 20 km radius');assert.equal(calls,2);
+  assert.match(await mock.locator('#assistantStatus').textContent(),/district-wide search has no centre/);
+  await submit('Hornbills within 10 km of Sonitpur, Assam');assert.equal(calls,2);
   assert.match(await mock.locator('#assistantResults').textContent(),/10 km around Sonitpur/);
   await submit('Search within 20 km radius');assert.equal(calls,2);
   assert.match(await mock.locator('#assistantResults').textContent(),/20 km around Sonitpur/);
@@ -109,6 +115,21 @@ async function until(check,label,ms=45000){const end=Date.now()+ms;while(Date.no
   next='quota';assert.match(await submit('Differences between grebes and ducks'),/quota or rate limit/);assert.equal(calls,3);
   assert.match(await submit('What is AviList?'),/documented methods/);assert.equal(calls,3);
   console.log('PASS: key-free local-first routing, cited research, reviewed query and quota fallback');
+  await mock.locator('#assistantDialog .close').click();
+  await mock.locator('#scope').click();
+  await mock.locator('#areaDistrictsTab').click();
+  await mock.locator('#districtState').selectOption('1');
+  await mock.locator('#districtChoice').selectOption({label:'Sonitpur'});
+  await mock.locator('#applyDistrict').click();
+  await until(async()=>await mock.locator('#reports').textContent()==='137,373','Sonitpur district map reports',60000);
+  assert.match(await mock.locator('#scope').textContent(),/Sonitpur/);
+  await mock.locator('#assistantOpen').click();
+  await submit('Birds in Sonitpur district');
+  assert.equal(await mock.locator('#assistantResults .pa-metrics strong').first().textContent(),'137,373');
+  assert.equal(await mock.locator('#assistantResults .pa-metrics strong').nth(1).textContent(),'530');
+  await mock.locator('#assistantResults').getByRole('button',{name:'Show on map',exact:true}).click();
+  await until(async()=>await mock.locator('#reports').textContent()==='137,373','district assistant map handoff');
+  console.log('PASS: Sonitpur selector, district query, exact report totals, radius follow-up and map handoff');
   await mock.close();
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

@@ -1,8 +1,8 @@
 /* Pokkhi Explorer assistant — deterministic, dependency-free query and analysis engine. */
 (function(root,factory){
- const core=factory();
+ const core=factory(typeof module==='object'&&module.exports?require('./districts.js'):root.PokkhiDistricts);
  if(typeof module==='object'&&module.exports)module.exports=core;else root.PokkhiAssistant=core;
-})(typeof globalThis!=='undefined'?globalThis:this,function(){
+})(typeof globalThis!=='undefined'?globalThis:this,function(D){
  'use strict';
  const MIN=1803,MAX=2025;
  const MONTHS='January February March April May June July August September October November December'.split(' ');
@@ -17,10 +17,11 @@
  const format=n=>Number(n).toLocaleString('en-US');
  const dateLabel=q=>[q.start===MIN&&q.end===MAX?'1803–2025 (includes uncertain years)':q.start===q.end?String(q.start):q.start+'–'+q.end,q.month<0?'':q.month<12?MONTHS[q.month]:SEASONS[q.month-12]].filter(Boolean).join(' · ');
  const taxLabel=(q,birds)=>q.ids===null?'All birds':q.group||q.ids.map(i=>birds[i].name).join(' / ');
- function blank(){return {ids:null,group:'',mask:255,place:'',pt:null,radius:10,start:MIN,end:MAX,month:-1,chart:'species',top:10,habitat:false};}
+ function blank(){return {ids:null,group:'',mask:255,district:null,place:'',pt:null,radius:10,start:MIN,end:MAX,month:-1,chart:'species',top:10,habitat:false};}
  function validate(q,birds){
   if(!q||!int(q.mask,1,255)||!int(q.start,MIN,MAX)||!int(q.end,q.start,MAX)||!int(q.month,-1,15)||!int(q.radius,1,50)||!int(q.top,1,30)||!['species','year','month','state'].includes(q.chart))throw Error('Invalid filters. Use years 1803–2025 and a radius of 1–50 km.');
   if(q.ids!==null&&(!Array.isArray(q.ids)||!q.ids.length||q.ids.some(i=>!int(i,0,birds.length-1))||new Set(q.ids).size!==q.ids.length))throw Error('Choose recognised bird names.');
+  if(q.district&&(!D?.info(q.district)||!(q.mask&(1<<D.info(q.district).state))))throw Error('Choose a recognised district and state.');
   if(q.pt&&(!Number.isFinite(q.pt.lat)||!Number.isFinite(q.pt.lng)||q.pt.lat<21||q.pt.lat>30||q.pt.lng<87||q.pt.lng>98))throw Error('Choose coordinates in Northeast India.');
   return q;
  }
@@ -85,7 +86,6 @@
   if(!t||t.length>500)throw Error('Enter a question of up to 500 characters.');
   const answer=faq(t);if(answer)return {faq:answer};
   if(/^(analyse|analyze|summarise|summarize|chart|export|show) (the |my )?(current|selected) (filters|selection|results|area|map)$/.test(t)){if(!current)throw Error('Choose a selection on the map first.');return validate({...current},birds);}
-  if(/\bdistrict\b/.test(t))throw Error('District-wide reports need a district boundary, which is not available yet. Search by state or within a specified radius of a place instead.');
   if(/\b(population|abundance|probability|predict|population trend|rare|rarest|endangered|migration|breeding|density|likely|best place|hotspots?|elevation|altitude|week|day|today|yesterday|last year|last month|recent|not|except|exclude|without|absence|percentage|percent|proportion|ratio|increase|decrease|correlation|p value|statistical significance|trend|trends)\b/.test(t))throw Error('This needs information or methods beyond the mapped report-count query. Try a named species, location and date range, or ask about data limitations.');
   const q=blank();
   // "Tell me about <bird group> of/in <place>" is a regional catalogue query,
@@ -124,8 +124,10 @@
     const parts=scope.split(/\s*(?:,| and )\s*/);
     const ids=parts.map(p=>states.findIndex(s=>norm(s)===p));
     if(ids.every(i=>i>=0))q.mask=ids.reduce((m,i)=>m|1<<i,0);
+    else if(D?.resolve(scope)){const district=D.resolve(scope);q.district=district.id;q.mask=1<<district.state;}
+    else if(/\bdistrict\b/.test(scope))throw Error('I could not find that district in the 2021 boundaries. Try the district name with its state, or choose a district on the map.');
     else if(!q.place&&(parts.length===1||(parts.length===2&&ids[0]<0&&ids[1]>=0))){q.place=scope;if(parts.length===2)q.mask=1<<ids[1];}
-    else throw Error('Use recognised state names or one place with a radius.');
+    else throw Error('Use recognised state or district names, or one place with a radius.');
    }
   }
   // Common request phrases, not arbitrary word deletion.
@@ -139,7 +141,7 @@
    if(q.place==='current pin'||q.place==='my pin'){if(!current?.pt)throw Error('Pin a location on the map first.');q.pt={...current.pt};q.place=current.place||'Current pin';}
    else {if(!resolvePlace)throw Error('Place lookup is unavailable.');const p=await resolvePlace(q.place);q.pt={lat:p.lat,lng:p.lng};q.place=p.name;if(p.stateExplicit&&Number.isInteger(p.stateIndex)&&p.stateIndex>=0&&q.mask===255)q.mask=1<<p.stateIndex;}
   }
-  if(q.habitat&&!q.pt)throw Error('Habitat composition needs a pin and radius. Try "Habitat within 10 km of Tezpur".');
+  if(q.habitat&&!q.pt)throw Error(q.district?'District habitat totals are not available yet. Pin a location to see habitat within a circle.':'Habitat composition needs a pin and radius. Try "Habitat within 10 km of Tezpur".');
   return validate(q,birds);
  }
  function analyse(q,{birds,states,data,years,distance}){
@@ -154,6 +156,7 @@
   let total=0,locations=0;
   for(const site of data.sites){
    if(!(q.mask&(1<<site.st)))continue;
+   if(q.district&&!D.contains(q.district,site.lat,site.lng))continue;
    if(q.pt&&(Math.abs(site.lat-q.pt.lat)>q.radius*1000/110000||Math.abs(site.lng-q.pt.lng)>q.radius*1000/95000||distance(q.pt,[site.lat,site.lng])>q.radius*1000))continue;
    let siteTotal=0;
    for(let j=site.start;j<site.end;j++){
@@ -187,12 +190,12 @@
   return {total,nSpecies,groups,locations,entries,rows,unknown,q};
  }
  function scopeLabel(q,states){
-  const region=q.mask===255?'Northeast India':states.filter((_,i)=>q.mask&(1<<i)).join(', ');
-  return q.pt?q.radius+' km around '+(q.place||'selected pin')+(q.mask===255||norm(q.place).endsWith(', '+norm(region))?'':' · '+region):region;
+  const region=q.district?D.label(q.district)+' · 2021 boundary':q.mask===255?'Northeast India':states.filter((_,i)=>q.mask&(1<<i)).join(', ');
+  return q.pt?q.radius+' km around '+(q.place||'selected pin')+(!q.district&&(q.mask===255||norm(q.place).endsWith(', '+norm(region)))?'':' · '+region):region;
  }
  function metadata(result,birds,states){
   const q=result.q;
-  return {title:taxLabel(q,birds),scope:scopeLabel(q,states),period:dateLabel(q),chart:q.chart,report_count:result.total,species_count:result.nSpecies,historical_groups:result.groups,locations:result.locations,unknown:result.unknown,citation:CITATION,limitations:LIMITS};
+  return {title:taxLabel(q,birds),scope:scopeLabel(q,states),period:dateLabel(q),chart:q.chart,report_count:result.total,species_count:result.nSpecies,historical_groups:result.groups,locations:result.locations,unknown:result.unknown,citation:CITATION,limitations:LIMITS+(q.district?' '+D.attribution+' Reports assigned by mapped coordinates within the 2021 boundary and recorded state; not historical administrative units.':'')};
  }
  function csvCell(value){let s=String(value??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
  function csv(result,birds,states){

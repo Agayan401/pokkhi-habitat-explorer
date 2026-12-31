@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),zlib=require('node:zlib'),path=require('node:path');
 const web=process.env.PREVIEW_WEB||path.join(__dirname,'../web');
 const P=require(path.join(path.resolve(web),'assistant-core.js'));
+const D=require(path.join(path.resolve(web),'districts.js'));
 const html=fs.readFileSync(path.join(web,'index.html'),'utf8'),d=JSON.parse(html.match(/<script type="application\/json" id="data">([\s\S]*?)<\/script>/)[1]);
 d.birds.forEach((b,i)=>b.id=i);
 const source=html.slice(html.indexOf('function decode(encoded)'),html.indexOf('async function loadData()'));
@@ -8,7 +9,7 @@ const yearSource=html.slice(html.indexOf('function decodeYears(encoded)'),html.i
 const aggregate=html.slice(html.indexOf('function periodOK(m,i)'),html.indexOf('let baseLayer;'));
 const rad=x=>x*Math.PI/180;
 function distance(p,[lat,lng]){const a=Math.sin(rad(lat-p.lat)/2)**2+Math.cos(rad(p.lat))*Math.cos(rad(lat))*Math.sin(rad(lng-p.lng)/2)**2;return 6371000*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
-const ctx={d,pako:{ungzip:x=>zlib.gunzipSync(x)},atob:x=>Buffer.from(x,'base64').toString('binary'),map:{options:{crs:{latLngToPoint:()=>({x:0,y:0})}},distance},L:{latLng:(lat,lng)=>({lat,lng})},counts:new Uint32Array(d.birds.length),hist:new Uint32Array(12),visible:[],radius:{value:10},state:{},b:null,selectedCounts:null};
+const ctx={d,PokkhiDistricts:D,pako:{ungzip:x=>zlib.gunzipSync(x)},atob:x=>Buffer.from(x,'base64').toString('binary'),map:{options:{crs:{latLngToPoint:()=>({x:0,y:0})}},distance},L:{latLng:(lat,lng)=>({lat,lng})},counts:new Uint32Array(d.birds.length),hist:new Uint32Array(12),visible:[],radius:{value:10},state:{},b:null,selectedCounts:null};
 ctx.includesState=i=>!!(ctx.state.mask&(1<<i));
 vm.createContext(ctx);vm.runInContext(source+'\n'+yearSource+'\n'+aggregate,ctx);
 const parts=prefix=>Array.from({length:4},(_,i)=>fs.readFileSync(path.join(web,prefix+'-5-'+i+'.txt'),'utf8')).join('');
@@ -16,7 +17,7 @@ ctx.data=ctx.decode(parts('points'));ctx.years=ctx.decodeYears(parts('years'));
 const birds=d.birds,states=d.states,data=ctx.data,years=ctx.years,opts={birds,states,aliases:x=>x.aliases,resolvePlace:async p=>({name:p,lat:26.6333,lng:92.8})};
 function run(q){return P.analyse(q,{birds,states,data,years,distance});}
 function original(q){
- ctx.state={mode:q.ids?.length===1?'bird':'explore',mask:q.mask,pt:q.pt,month:q.month};ctx.b=q.ids?.length===1?birds[q.ids[0]]:null;ctx.radius.value=q.radius;
+ ctx.state={mode:q.ids?.length===1?'bird':'explore',mask:q.mask,district:q.district,pt:q.pt,month:q.month};ctx.b=q.ids?.length===1?birds[q.ids[0]]:null;ctx.radius.value=q.radius;
  const full=q.start===P.MIN&&q.end===P.MAX;
  ctx.selectedCounts=full?null:Uint32Array.from({length:years.offsets.length-1},(_,j)=>{let n=0;for(let k=years.offsets[j];k<years.offsets[j+1];k++){const y=years.year[k]+1802;if(y>=q.start&&y<=q.end)n+=years.amount[k]}return n});
  return ctx.aggregate();
@@ -35,8 +36,22 @@ function original(q){
  const warblers=await P.parse('Tell me about Warblers of Assam',opts);
  assert.equal(warblers.group,'Warblers (English-name group)');assert.ok(warblers.ids.length>5);assert.ok(warblers.ids.every(id=>/\bwarbler\b/i.test(birds[id].name)));
  assert.equal(warblers.mask,1<<states.indexOf('Assam'));assert.ok(run(warblers).total>0);
- const district=await P.parse('Hornbill records in Sonitpur, Assam',opts);assert.equal(district.mask,1<<states.indexOf('Assam'));assert.ok(district.pt);assert.equal(district.group,'Bucerotidae (family group)');
- assert.equal((await P.parse('Hornbills within 20 km of Sonitpur, Assam',opts)).radius,20);
+ const district=await P.parse('Hornbill records in Sonitpur, Assam',opts);assert.equal(district.mask,1<<states.indexOf('Assam'));assert.ok(district.district);assert.equal(district.pt,null);assert.equal(district.group,'Bucerotidae (family group)');
+ assert.equal(D.catalogue.length,119);
+ assert.equal(new Set(D.catalogue.map(d=>d.state)).size,8);
+ await D.load(district.district);
+ const dr=run(district);assert.ok(dr.total>0);assert.equal(dr.total,district.ids.reduce((n,id)=>n+original({...district,ids:[id]}),0));
+ const allDistrict=await P.parse('Birds in Sonitpur district, Assam',opts);assert.equal(allDistrict.district,district.district);
+ const ar=run(allDistrict);assert.equal(ar.total,original(allDistrict));assert.ok(ar.total>=dr.total);
+ const annualDistrict={...district,chart:'year',start:2000,end:2025};assert.equal(run(annualDistrict).total,district.ids.reduce((n,id)=>n+original({...annualDistrict,ids:[id]}),0));
+ const explicitCircle=await P.parse('Hornbills within 20 km of Sonitpur, Assam',opts);assert.equal(explicitCircle.radius,20);assert.equal(explicitCircle.district,null);assert.ok(explicitCircle.pt);
+ assert.equal(D.resolve('Tezpur'),null);assert.equal(D.resolve('Sonitpur district of Assam').id,district.district);
+ await assert.rejects(()=>P.parse('Birds in Nonexistent district, Assam',opts));
+ for(const state of D.states){const entry=D.catalogue.find(x=>D.states[x.state]===state);await D.load(entry.id);assert.equal(D.geometry(entry.id).type,'MultiPolygon');}
+ assert.match(P.csv(dr,birds,states),/2021 boundary/);assert.match(P.csv(dr,birds,states),/ODbL/);
+ console.log('DISTRICT VERIFIED:',D.label(district.district),'hornbills',dr.total,'reports',dr.nSpecies,'species, all birds',ar.total,'reports',ar.nSpecies,'species');
+ if(process.env.SITE_DUMP)fs.writeFileSync(process.env.SITE_DUMP,JSON.stringify(data.sites.map(s=>[s.st,s.lat,s.lng,s.start,s.end,Array.from(data.amount.slice(s.start,s.end)).reduce((a,b)=>a+b,0)])));
+ 
  const q={...P.blank(),chart:'year'};
  const annual=run(q);assert.equal(annual.total,base.total);assert.equal(annual.unknown,970);
  for(const month of [0,5,11,12,13,14,15]){const filter={...P.blank(),month,chart:'month',start:2020,end:2025};assert.equal(run(filter).total,original(filter));}

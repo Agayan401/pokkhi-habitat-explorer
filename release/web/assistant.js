@@ -9,7 +9,7 @@
  const btn=(parent,label,fn,cls)=>{const n=add(parent,'button',label,cls);n.type='button';n.onclick=fn;return n;};
  const names=x=>[...relatedNames(x),...regionalFor(x).slice(0,2)];
  let revision=0,last=null,placePromise,busy=false,activeAbort=null;
- const current=()=>({...P.blank(),ids:state.mode==='bird'&&b?[b.id]:null,mask:state.mask,pt:state.pt?{lat:state.pt.lat,lng:state.pt.lng}:null,place:state.place||'',radius:+radius.value,start:state.start,end:state.end,month:state.month});
+ const current=()=>({...P.blank(),ids:state.mode==='bird'&&b?[b.id]:null,mask:state.mask,district:state.district,pt:state.pt?{lat:state.pt.lat,lng:state.pt.lng}:null,place:state.place||'',radius:+radius.value,start:state.start,end:state.end,month:state.month});
  function announce(message){if(status)status.textContent=message;}
  function disable(value){
   busy=value;runButton.disabled=value;$a('assistantCurrent').disabled=value;
@@ -48,11 +48,12 @@
   const date=t.match(/^(?:same for |what about |now in |now for )(\d{4})(?:\s+(?:to|through|and|\s)\s*(\d{4}))?$/);
   const scope=t.match(/^(?:same for |what about |now in |now for )(.+)$/);
   const stateIdx=scope?d.states.findIndex(x=>P.norm(x)===scope[1]):-1;
+  const district=scope&&stateIdx<0?PokkhiDistricts.resolve(scope[1]):null;
   const top=t.match(/^(?:show |only |now )?top (\d+)$/);
   // Radius-only follow-ups retain the previous bird, place, state and dates.
   if(/(?:^|\s)-\d+\s*(?:km|kilomet)/i.test(text))throw Error('Use a positive radius between 1 and 50 km.');
   const radiusChange=t.match(/^(?:(?:please )?(?:search|look|find|show(?: me)?|check|change|set|increase|decrease|expand|reduce|extend|use|now|try|make it)(?:\s+(?:it|the search|the radius|radius|area|search area|to|within|in|a|of|around|by))*\s+)?(?:within\s+|radius\s+(?:of\s+|to\s+)?)?(\d+)\s*(?:km|kilometres?|kilometers?)(?:\s+(?:radius|circle|around it))?$/);
-  if(!m&&!date&&stateIdx<0&&!top&&!radiusChange)return null;
+  if(!m&&!date&&stateIdx<0&&!district&&!top&&!radiusChange)return null;
   if(!last){
    if(radiusChange&&current().pt)return P.validate({...current(),radius:+radiusChange[1]},d.birds);
    if(radiusChange)throw Error('Which place should I search within '+radiusChange[1]+' km of? Enter a place name or pin it on the map first.');
@@ -63,10 +64,11 @@
   if(date){q.start=+date[1];q.end=+(date[2]||date[1]);}
   if(stateIdx>=0){
    if(q.pt)throw Error('Your previous result uses a pinned circle. Please specify the bird and new state in a new question.');
-   q.mask=1<<stateIdx;
+   q.mask=1<<stateIdx;q.district=null;
   }
+  if(district){q.district=district.id;q.mask=1<<district.state;q.pt=null;q.place='';q.habitat=false;}
   if(top){q.chart='species';q.top=+top[1];}
-  if(radiusChange){if(!q.pt){const pin=current();if(pin.pt){q.pt=pin.pt;q.place=pin.place;}else throw Error('Which place should I search within '+radiusChange[1]+' km of? Enter a place name or pin it on the map first.');}q.radius=+radiusChange[1];}
+  if(radiusChange){if(q.district&&!q.pt)throw Error('A district-wide search has no centre. Specify a place, for example “Hornbills within 20 km of Tezpur”, or pin a location on the map.');if(!q.pt){const pin=current();if(pin.pt){q.pt=pin.pt;q.place=pin.place;}else throw Error('Which place should I search within '+radiusChange[1]+' km of? Enter a place name or pin it on the map first.');}q.radius=+radiusChange[1];}
   return P.validate(q,d.birds);
  }
  async function lookupPlace(input){
@@ -113,10 +115,11 @@
   const token=revision;
   try{
    announce('Preparing map filters…');
+   if(q.district)await PokkhiDistricts.load(q.district);
    const next=q.start===P.MIN&&q.end===P.MAX?null:await yearRange(q.start,q.end);
    if(token!==revision||!dialog.open)return;
    closeDialog(()=>{
-    state.mask=q.mask;state.areaChosen=q.mask!==255;state.pt=q.pt?L.latLng(q.pt.lat,q.pt.lng):null;state.place=q.place||'';radius.value=String(q.radius);
+    state.mask=q.mask;state.district=q.district||null;state.areaChosen=q.mask!==255||!!q.district;state.pt=q.pt?L.latLng(q.pt.lat,q.pt.lng):null;state.place=q.place||'';radius.value=String(q.radius);
     state.start=q.start;state.end=q.end;state.month=q.month;selectedCounts=next;state.dots=true;repinReady=false;setPicking(false);clearLocal();
     if(q.ids)choose(d.birds[q.ids[0]]);else go('explore');
     if(q.habitat&&state.pt){summaryView='habitat';syncSummary();}
@@ -129,7 +132,8 @@
   const meta=P.metadata(r,d.birds,d.states),head=add(results,'div',undefined,'pa-resulthead');
   add(head,'h3',meta.title);
   add(head,'p',meta.scope+' · '+meta.period);
-  if(r.q.pt)add(head,'small','Reports within a circle around the selected coordinates, not across an entire district. Locations are approximate.');
+  if(r.q.district)add(head,'small','2021 district boundary · report locations are approximate. Newer district changes are not represented.');
+  else if(r.q.pt)add(head,'small','Reports within a circle around the selected coordinates, not across an entire district. Locations are approximate.');
   if(r.q.group==='Warblers (English-name group)')add(head,'small','Warblers occur in several families. This group includes birds with “warbler” in their accepted English name.');
   const metrics=add(results,'div',undefined,'pa-metrics');
   for(const [n,label] of [[r.total,'Reports'],[r.nSpecies,'Species'],[r.locations,'Locations']]){const m=add(metrics,'div');add(m,'strong',P.format(n));add(m,'span',label);}
@@ -138,6 +142,7 @@
   const actions=add(results,'div',undefined,'pa-actions');
   if(r.q.ids===null||r.q.ids.length===1)btn(actions,'Show on map',()=>applyMap(r.q),'pa-primary');
   else if(r.total)add(actions,'small','Choose an individual bird from the checklist to map its reports.');
+  if(r.q.district&&r.q.ids&&r.q.ids.length!==1)btn(actions,'Show all birds in district',()=>applyMap({...r.q,ids:null,group:''}),'pa-secondary');
   if(r.q.pt)btn(actions,'Habitat summary',()=>applyMap({...r.q,ids:null,group:'',habitat:true}),'pa-secondary');
   const chartBox=add(results,'details',undefined,'pa-disclosure pa-chart');add(chartBox,'summary','Chart & downloads');
   chartBox.open=r.q.chart!=='species'||/\b(?:chart|plot|compare|graph|figure|export|download)\b/i.test(activeTurn?.querySelector('.pa-user')?.textContent||'');
@@ -172,6 +177,7 @@
   add(results,'p','Reports are recorded evidence, not individual birds. Coverage is incomplete.','pa-limits');
   const sourceBox=add(results,'details',undefined,'pa-disclosure');add(sourceBox,'summary','Sources & limitations');
   const note=add(sourceBox,'div',undefined,'pa-citation');add(note,'p',P.LIMITS);
+  if(r.q.district){add(note,'p',PokkhiDistricts.attribution);const a=add(note,'a','Boundary information');a.href='districts-manifest.json';a.target='_blank';a.rel='noopener';}
   const link=add(note,'a','GBIF download and citation');link.href='https://doi.org/10.15468/dl.htsx8w';link.target='_blank';link.rel='noopener';
   const pub=add(note,'a','Publisher citations');pub.href='gbif-citations.txt';pub.download='';
   guideLink(note,'methods','Data & methods');
@@ -200,7 +206,8 @@
    if(ticket!==revision||!dialog.open)return;
    if(q.faq){add(results,'p',q.faq,'pa-answer');guideLink(results,'methods','Read Data & methods');announce('Answer from Explorer’s documented methods.');return;}
    if(!data){announce(failed?'Report data could not be loaded. Retry the map first.':'Bird reports are still loading. Try again when the map is ready.');return;}
-   announce('Calculating report counts…');
+   announce(q.district?'Loading district boundary…':'Calculating report counts…');
+   if(q.district)await PokkhiDistricts.load(q.district);
    if(q.chart==='year'||q.start!==P.MIN||q.end!==P.MAX)await loadYearIndex();
    if(ticket!==revision||!dialog.open)return;
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
@@ -213,13 +220,14 @@
     try{const h=await queryNeighbourhood(q.pt.lat,q.pt.lng,q.radius);if(ticket!==revision||!dialog.open)return;body.innerHTML=h.found.length?['Land cover','Wetlands'].map((label,i)=>renderHabitatSource(label,i,h.found)).join(''):'No habitat coverage for this circle.';}
     catch(e){if(ticket===revision)body.textContent='Habitat estimates could not load. Try the map’s habitat summary.';}
    }
-  }catch(e){if(ticket===revision){announce(e.message||'Unable to analyse this question. Try a more specific request.');add(results,'p','You can specify a bird, a state or a place with a radius, or use the map selection.','pa-note');}}
+  }catch(e){if(ticket===revision){announce(e.message||'Unable to analyse this question. Try a more specific request.');add(results,'p','Specify a bird, state, district or place with a radius, or use the map selection.','pa-note');}}
   finally{if(ticket===revision)disable(false);}
  }
  function example(text,allowCloud=true){execute(text,{allowCloud});}
  const list=$a('assistantExamples');
  const starterLabels=['Hornbills in Assam','Great Hornbill by year','Birds near Tezpur','Compare two grebes','Bird reports by month','Habitat near Tezpur'];
  for(const [i,x] of P.examples.entries()){const button=btn(list,starterLabels[i]||x,()=>example(x));button.title=x;}
+ btn(list,'Hornbills in Sonitpur',()=>example('Hornbills in Sonitpur district'));
  btn(list,'Grebes vs herons',()=>example('Differences between grebes and herons'));
  $a('assistantForm').onsubmit=e=>{e.preventDefault();execute(question.value);};
  question.addEventListener('input',resizeInput);
