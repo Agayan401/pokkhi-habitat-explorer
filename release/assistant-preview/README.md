@@ -20,14 +20,38 @@ Click **Ask Pokkhi · Analysis & export**. Example questions:
 
 The local mode supports complete English, scientific, alternate and available Assamese names; named taxonomic families; all or selected states; exact local gazetteer places or coordinates; radius (1–50 km); inclusive years (1803–2025); months; counts by taxon, year, month and state; and the current Explorer selection including existing season filters. Use the checklist to map one bird. Multiple birds can be compared in tables and charts, not plotted together on the existing single-species map. Habitat estimates reuse the existing area-weighted map method; figure export is currently for bird-report charts. Results are scoped and independently calculated. Queries outside supported grammar return a clear message rather than guessing. All analyses use the actual screened mapped observations, not individual bird counts or population estimates. CSV includes all rows, whereas the bird figure shows up to the chosen number. Dataset attribution, CC BY-NC 4.0 and reporting limitations are embedded. No cloud request, separate database or model download is necessary for local mode.
 
-## Optional private Workers AI beta (not deployed)
+## Online preview (Cloudflare Workers Free; opt-in only)
 
-1. Confirm the Cloudflare account is on **Workers Free** (not Workers Paid). Do not enable billing, paid addons, a paid gateway or automatic model fallback. Cloudflare's provider-level daily quota is the authoritative hard limit: https://developers.cloudflare.com/workers-ai/platform/pricing/ . A free plan rejects usage beyond 10,000 neurons/day, as documented at https://developers.cloudflare.com/workers-ai/platform/errors/ . If the account is ever upgraded, disable this worker first. The app's environment flag cannot itself verify the billing plan.
-2. In this directory, deploy the Worker using Wrangler only after reviewing the configuration. Deploy with the default `CONFIRM_WORKERS_FREE = "no"` first. Set a unique secret using `npx wrangler secret put PREVIEW_ACCESS_KEY` (at least 24 characters). Keep the secret private, never put it in the repo, website source, or a public URL. Set ALLOWED_ORIGINS in wrangler.toml to exactly the authorised preview origin(s), then set CONFIRM_WORKERS_FREE to yes only after verification. Deploy with `npx wrangler deploy`. This is a manual setup, not part of GitHub Actions.
-3. Set the empty assistantEndpoint meta tag in the extracted preview index.html to the authorised worker URL `https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev/ask`. For a branch build update the checksum accordingly. The private key is entered in the dialog for testing only; it is not stored. The provider receives only the typed question, never the automatically selected pin or records. Do not enter private information. Production public access would require a reviewed abuse-control strategy (e.g. Turnstile and a suitable rate limit) before release.
-4. The optional model can rephrase complex requests into supported queries (users review and run locally), or explain the documented methods and limitations. It cannot access the dataset, execute code or generate authoritative report counts. Unsupported queries, unavailable service, timeouts and exhausted quota leave the local assistant operational.
+The new workflow **Cloudflare assistant preview (opt-in only)** deploys a single isolated Worker with static assets and the private AI route. It cannot deploy from main and it does not change Cloudflare DNS, any custom domain, either live site, or the production GitHub Pages deployment. It builds only from the audited public release, leaves the original manifest and records untouched, and adds no-index headers to the preview. The static preview URL is unlisted but public; only the AI endpoint requires the preview access key. Do not use it for confidential content.
 
-The Worker does not use paid bindings, AI Gateway credits, retries or an external model API. The private key plus in-memory per-IP throttle mitigate beta abuse; the limiter is not distributed. The billing flag defaults to disabled. Model availability and quality must still be verified on the actual Cloudflare account.
+### One-time owner setup
+
+1. Log in to the Cloudflare dashboard. Confirm the account is on **Workers Free**, not Workers Paid. Never upgrade or enable billing/paid AI to use this preview. On Free, Cloudflare blocks AI after the daily free allocation (10,000 neurons); static requests are free and unlimited. See [AI pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/) and [static assets billing](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/). If your account is already paid, stop: do not enable this deployment. The workflow cannot verify or change your billing plan.
+2. Under Workers & Pages, create a new blank/Hello World Worker named exactly `pokkhi-assistant-preview`. Use its generated workers.dev URL. If that name already exists, verify it is the dedicated Pokkhi beta Worker before proceeding. Do not attach any DNS routes, custom domains or production sites.
+3. Create a short-lived **account API token restricted to Editor on that individual Worker**, not the whole account. See [Workers roles and permissions](https://developers.cloudflare.com/workers/authorization/workers/) and [Wrangler GitHub Actions](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/). Do not grant DNS, billing, production Worker or account administration access. Find your Cloudflare account ID. If individual-Worker scope is unavailable in your interface, stop and ask; don't substitute a broader token.
+4. In the GitHub Explorer repo (Settings → Environments), create environment `pokkhi-assistant-preview`, limit deployment branches to `assistant-preview` if the option is available, and add these environment **secrets**:
+
+   | Secret | Value |
+   |---|---|
+   | CLOUDFLARE_API_TOKEN | The scoped preview Worker API token |
+   | CLOUDFLARE_ACCOUNT_ID | The Cloudflare account ID |
+   | PREVIEW_ACCESS_KEY | A unique random key at least 24 characters long; keep it securely for the private AI test |
+
+   Never paste these into Issues, source files, public GitHub variables or a chat. The key goes to Cloudflare as a secret in the same deployment. Nothing is embedded in the frontend.
+5. In the repo's Settings → Secrets and variables → Actions → Variables, add the following repository variables:
+
+   | Variable | Value |
+   |---|---|
+   | POKKHI_PREVIEW_ORIGIN | The exact Worker URL, e.g. https://pokkhi-assistant-preview.YOUR-SUBDOMAIN.workers.dev (no path) |
+   | POKKHI_PREVIEW_DEPLOY_FREE | `yes`, **only** after confirming the account is Workers Free |
+
+6. Tell the developer that setup is complete. A push to `assistant-preview` triggers the workflow. The initial no-credentials check verifies the build and dry-runs Wrangler without deployment. The opt-in job deploys the existing beta Worker only, verifies the static URL, rejection of unauthenticated/unapproved-origin AI calls and exactly one authenticated inference attempt. It will not retry inference or try a paid model. If AI fails (e.g. quota or model unavailable), the static preview/local tools continue working. The verified URL is reported in the workflow summary on success.
+
+### Using the hybrid assistant
+
+Open the verified workers.dev preview and click **Ask Pokkhi**. Local analysis is always available, with no network or model dependency beyond the existing Explorer files. For an advanced question, enter the private access key in the dialog. Only the typed question is sent for inference; no pin, coordinates, or observation records are added automatically. Don't enter private information. The optional model proposes a query for review and local execution or explains the documented methodology. It never supplies authoritative report counts. The quota and private preview key protect the AI route; its per-IP throttle is in-memory and not distributed. Public production deployment would need a reviewed abuse-control strategy.
+
+To stop future deployments set `POKKHI_PREVIEW_DEPLOY_FREE` to `no`. This stops CI deployments but **does not disable an already deployed Worker or AI endpoint**. Disable the beta Worker in the Cloudflare dashboard before upgrading the account, or remove its PREVIEW_ACCESS_KEY secret. Revoke the short-lived API token when no longer needed. Do not change any live Pokkhi route.
 
 ## Tests
 Run `node release/assistant-preview/test-core.cjs` in the checked-out repository. It decodes the actual public point and year files using the existing Explorer code, reconciles report totals against the original aggregation routine and checks exports, unsupported inputs, dates, seasons and the worker contract using a mock AI binding. The branch CI also attempts a real Chromium smoke test on the assembled preview.
