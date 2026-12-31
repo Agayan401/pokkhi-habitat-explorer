@@ -4,6 +4,7 @@ See README for explicit free-plan opt-in and Worker-scoped credentials.
 """
 import argparse
 import hashlib
+from html.parser import HTMLParser
 import json
 import os
 from pathlib import Path
@@ -108,12 +109,32 @@ def smoke(origin):
     key = os.environ.get("PREVIEW_ACCESS_KEY", "")
     if len(key) < 24:
         raise ValueError("PREVIEW_ACCESS_KEY must be at least 24 characters.")
-    # Retry static checks only to allow edge propagation; never retry model inference.
-    for attempt in range(4):
-        status, raw, headers = request(origin + "/")
-        if status == 200 and f'content="{origin}/ask"'.encode() in raw:
-            break
-        if attempt == 3:
+    # Static assets can take time to propagate after a successful Worker upload.
+    # Read the actual endpoint meta element rather than assuming HTML attribute order.
+    # Retry static checks only; never retry model inference.
+    class PreviewMeta(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.endpoint = None
+        def handle_starttag(self, tag, attrs):
+            attrs = dict(attrs)
+            if tag == "meta" and attrs.get("id") == "assistantEndpoint":
+                self.endpoint = attrs.get("content")
+    for attempt in range(13):
+        try:
+            status, raw, headers = request(origin + "/", headers={
+                "Accept": "text/html", "User-Agent": "Pokkhi-Preview-Smoke/1.1",
+                "Cache-Control": "no-cache"})
+            parser = PreviewMeta()
+            parser.feed(raw.decode("utf-8", errors="replace"))
+            matched = parser.endpoint == origin + "/ask"
+            if status == 200 and matched:
+                print("PASS: static preview served with the expected AI endpoint.")
+                break
+            print(f"Static preview check {attempt+1}/13: HTTP {status}, endpoint matches: {matched}.")
+        except (urllib.error.URLError, TimeoutError) as error:
+            print(f"Static preview check {attempt+1}/13: {type(error).__name__}.")
+        if attempt == 12:
             raise ValueError("Preview HTML is not yet served with the configured endpoint.")
         time.sleep(5)
     # The worker must protect inference even though static assets are public.
