@@ -77,7 +77,7 @@ def preparation(origin, mode):
         "assets": {"directory": OUT.name, "binding": "ASSETS", "run_worker_first": ["/ask"]},
         "ai": {"binding": "AI"},
         "vars": {
-            "ALLOWED_ORIGINS": origin,
+            "ALLOWED_ORIGINS": origin + ",https://agayan401.github.io",
             "CONFIRM_WORKERS_FREE": "yes" if mode == "deploy" else "no",
         },
     }

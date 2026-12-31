@@ -26,6 +26,21 @@ jobs:
       - name: Assemble verified public files only
         run: python3 release/assemble.py _site
 
+      - name: Enable the private beta AI gateway on GitHub Pages only
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          p = Path('_site/index.html')
+          marker = '<meta id="assistantEndpoint" content="">'
+          html = p.read_text(encoding='utf-8')
+          if html.count(marker) != 1:
+              raise SystemExit('Expected exactly one assistant endpoint marker')
+          tmp = p.with_name('.assistant-config.tmp')
+          tmp.write_text(html.replace(marker, '<meta id="assistantEndpoint" content="https://pokkhi-assistant-preview.agayan401.workers.dev/ask">', 1), encoding='utf-8')
+          os.replace(tmp, p)
+          PY
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 

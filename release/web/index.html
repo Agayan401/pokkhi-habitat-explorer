@@ -1665,7 +1665,7 @@ details.learn summary,#regionalYears summary{cursor:pointer;font-weight:600;colo
 
 </div>
 <div class="lookup"><div class="search-wrapper"><input type="text" id="searchInput" placeholder="Search birds (English / অসমীয়া)..." aria-label="Search birds by English, Assamese, phonetic or scientific name" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false"><div id="suggestions" class="suggestions" role="listbox" hidden></div></div><button id="browse" aria-haspopup="dialog" aria-label="Browse all birds"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h.1M4 12h.1M4 18h.1M9 6h12M9 12h12M9 18h12"/></svg> Browse</button></div>
-<button id="assistantOpen" type="button" aria-haspopup="dialog" aria-controls="assistantDialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 1-8 8H5l1.8-3.3A8 8 0 1 1 20 11Z"/><path d="M9 10h6M9 13h4"/></svg> Ask Pokkhi · Analysis &amp; export</button><p class="taxonomySource"><span class="taxonomyCaption">Bird names and classification based on</span> <a href="https://www.avilist.org/checklist/v2026/" target="_blank" rel="noopener" title="View the AviList v2026 global bird checklist">AviList v2026</a></p>
+<button id="assistantOpen" type="button" aria-haspopup="dialog" aria-controls="assistantDialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 1-8 8H5l1.8-3.3A8 8 0 1 1 20 11Z"/><path d="M9 10h6M9 13h4"/></svg> Ask Pokkhi</button><p class="taxonomySource"><span class="taxonomyCaption">Bird names and classification based on</span> <a href="https://www.avilist.org/checklist/v2026/" target="_blank" rel="noopener" title="View the AviList v2026 global bird checklist">AviList v2026</a></p>
 <div id="areaSelect">
 <button id="scope" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l7-2 6 3 7-2v15l-7 2-6-3-7 2zM9 3v15m6-12v15"/></svg> <span id="scopeTitle">All Northeast India</span> <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
 <button id="openTime" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM8 3v4m8-4v4M3 10h18m-13 4h1m3 0h1m3 0h1m-9 3h1m3 0h1"/></svg> <span id="timeTitle">All dates</span> <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -1823,19 +1823,29 @@ details.learn summary,#regionalYears summary{cursor:pointer;font-weight:600;colo
 <button id="toMap" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l7-2 6 3 7-2v15l-7 2-6-3-7 2zM9 3v15m6-12v15"/></svg> Back to map</button>
 
 <dialog id="assistantDialog" aria-labelledby="assistantHeading">
- <div class="dialogHead"><h2 id="assistantHeading">Ask Pokkhi</h2><button class="close" type="button" aria-label="Close assistant">×</button></div>
- <div class="scroll">
-  <p class="pa-intro">Ask about recorded birds, places and periods. Create report summaries and download figures or tables.</p>
+ <div class="dialogHead pa-head">
+  <div class="pa-brand"><img src="logo.webp" alt="" width="38" height="38"><div><h2 id="assistantHeading">Ask Pokkhi</h2><span>Birds &amp; habitats</span></div></div>
+  <div class="pa-head-actions"><button type="button" id="assistantNew" aria-label="Start a new chat" title="New chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New chat</span></button><button class="close" type="button" aria-label="Close assistant">×</button></div>
+ </div>
+ <div id="assistantMessages" class="pa-messages" role="log" aria-label="Conversation" aria-live="off" tabindex="0">
+  <div id="assistantWelcome" class="pa-welcome">
+   <div class="pa-welcome-mark"><img src="logo.webp" alt="" width="56" height="56"></div>
+   <h3>What would you like to explore?</h3>
+   <p>Ask about birds, recorded sightings and habitats across Northeast India.</p>
+   <div id="assistantExamples" aria-label="Suggested questions"></div>
+  </div>
+  <div id="assistantHistory"></div>
+ </div>
+ <details class="pa-cloud" id="assistantCloudDetails" hidden><summary>Private beta access</summary><p>Enter your test key to continue. Only your question is sent to Cloudflare AI.</p><label for="assistantAccess">Preview key</label><div class="pa-keyrow"><input type="password" id="assistantAccess" autocomplete="off"><button type="button" id="assistantCloud">Continue</button></div></details>
+ <div class="pa-composer">
   <form id="assistantForm">
-   <label for="assistantQuestion">Your question</label>
-   <textarea id="assistantQuestion" rows="3" maxlength="500" placeholder="e.g. Hornbills in Assam from 2015 to 2025" required></textarea>
-   <div class="pa-actions"><button id="assistantRun" type="submit" class="pa-primary">Analyse</button><button type="button" id="assistantCurrent">Use current map selection</button></div>
+   <textarea id="assistantQuestion" rows="1" maxlength="500" aria-label="Your question" placeholder="Ask about birds, places or habitats…" required></textarea>
+   <button id="assistantRun" type="submit" class="pa-send" aria-label="Send message" title="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
   </form>
-  <details class="pa-examples"><summary>Example questions</summary><div id="assistantExamples"></div></details>
-  <div id="assistantStatus" role="status" aria-live="polite">Local analysis · no AI model download</div>
-  <div id="assistantResults" aria-label="Assistant results"></div><div id="assistantFollow"></div>
-  <small id="assistantCloudStatus">Optional advanced AI is not connected in this preview. Local analysis works independently.</small>
-  <details class="pa-cloud" id="assistantCloudDetails" hidden><summary>Advanced AI (optional)</summary><p>Only your typed question is sent to the private Cloudflare preview service. Do not include private information. The AI may misunderstand; confirm any suggested query before running it.</p><label for="assistantAccess">Private preview access key</label><input type="password" id="assistantAccess" autocomplete="off"><button type="button" id="assistantCloud">Ask advanced AI</button></details>
+  <div class="pa-composer-foot">
+   <button type="button" id="assistantCurrent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/></svg> Use map selection</button>
+   <small id="assistantCloudStatus">AI may assist with questions. Avoid sharing private information.</small>
+  </div>
  </div>
 </dialog>
 

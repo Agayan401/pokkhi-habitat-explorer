@@ -1,46 +1,109 @@
-/* Preview-only styles, matching Pokkhi's established palette. */
-#assistantOpen{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;background:#f1f7f2;border:1px solid #bfd4c5;color:#145136;font-weight:700;border-radius:12px;margin:12px 0 15px;box-shadow:none}
-#assistantOpen svg{width:21px;height:21px;flex:none;stroke:currentColor;stroke-width:1.8;fill:none}
-#assistantDialog{width:min(780px,calc(100% - 28px));max-height:min(90dvh,900px);color:#213d2f}
-#assistantDialog .scroll{display:grid;gap:16px}
-#assistantDialog p,#assistantDialog small{line-height:1.55}
-#assistantDialog label{font-size:14px;font-weight:650;color:#284d3a}
-#assistantDialog .pa-intro{color:#50665a}
-#assistantDialog form{display:grid;gap:10px}
-#assistantQuestion{display:block;width:100%;border:1px solid #bfcfc4;border-radius:11px;padding:13px;font:inherit;resize:vertical;min-height:80px;background:#fff;color:#213d2f}
-#assistantDialog .pa-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#assistantDialog button.pa-primary{background:#205b3b;color:#fff;border:1px solid #205b3b}
-#assistantDialog button:not(.close):not(.link){min-height:40px;border-radius:9px;white-space:normal}
-#assistantDialog #assistantExamples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}
-#assistantDialog #assistantExamples button{text-align:left;justify-content:flex-start;line-height:1.4;font-size:13px;font-weight:550;padding:10px;background:#fff}
-#assistantDialog details.pa-examples,#assistantDialog details.pa-cloud,#assistantDialog details.pa-data{border:1px solid #d2ded5;border-radius:12px;padding:12px;background:#f8faf7}
-#assistantDialog summary{font-weight:650;cursor:pointer}
-#assistantStatus{min-height:20px;color:#405d4d;font-size:13px}
-#assistantResults{display:grid;gap:14px;min-width:0}
-#assistantResults:empty,#assistantFollow:empty{display:none}
-#assistantDialog .pa-resulthead{border-top:1px solid #d8e2da;padding-top:14px}
-#assistantDialog .pa-resulthead h3{font-size:21px;line-height:1.3;overflow-wrap:anywhere}
-#assistantDialog .pa-resulthead p{color:#51675a;font-size:14px}
-#assistantDialog .pa-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #d3e2d7;background:#edf5ef;border-radius:12px;padding:14px 5px;text-align:center}
-#assistantDialog .pa-metrics div+div{border-left:1px solid #d3e2d7}
-#assistantDialog .pa-metrics strong{display:block;font-size:clamp(17px,3.5vw,27px);font-variant-numeric:tabular-nums}
-#assistantDialog .pa-metrics span{font-size:13px;color:#4d6455}
-#assistantDialog .pa-chart-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-#assistantDialog .pa-chart-controls label{display:flex;align-items:center;gap:6px}
-#assistantDialog .pa-chart-controls select{width:auto;max-width:100%;padding:7px 22px 7px 8px;min-height:38px}
-#assistantDialog .pa-figure{overflow:auto;max-height:490px;background:white;border:1px solid #d5dfd7;border-radius:12px}
-#assistantDialog .pa-figure svg{display:block;width:100%;min-width:500px;height:auto}
-#assistantDialog .pa-list{margin-top:8px;max-height:330px;overflow:auto}
-#assistantDialog .pa-bird-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 2px;border-top:1px solid #dce7df}
-#assistantDialog .pa-bird-row small{display:block;font-style:italic}
-#assistantDialog .pa-bird-row div:last-child{flex:none;display:flex;gap:8px;align-items:center}
-#assistantDialog button.pa-small{font-size:12px;min-height:32px!important;padding:5px 8px}
-#assistantDialog .pa-note,#assistantDialog .pa-answer{padding:12px;border-radius:10px;background:#f4f7f1;color:#385443}
-#assistantDialog .pa-citation{font-size:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-#assistantDialog .pa-citation p{flex-basis:100%}
-#assistantDialog .pa-citation a{color:#205b3b}
-#assistantDialog .pa-cloud label{display:block;margin:10px 0}
-#assistantAccess{width:100%;padding:9px;border:1px solid #bdcec1;border-radius:8px}
-#assistantCloudStatus{font-size:12px;color:#5d7064}
+/* Ask Pokkhi: conversational layout using Pokkhi's existing forest-green palette. */
+#assistantOpen{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;background:#f1f7f2;border:1px solid #bfd4c5;color:#145136;font-weight:700;border-radius:12px;margin:12px 0 15px;box-shadow:none}
+#assistantOpen svg,#assistantDialog button svg{width:20px;height:20px;flex:none;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#assistantDialog{width:min(790px,calc(100% - 32px));height:min(790px,90dvh);max-width:100%;max-height:90dvh;color:#253c30;background:#fff;border-radius:22px;padding:0;overflow:hidden}
+#assistantDialog[open]{display:flex;flex-direction:column}
+#assistantDialog p,#assistantDialog small{line-height:1.55;overflow-wrap:anywhere}
+#assistantDialog p{text-align:start}
 #assistantDialog [hidden]{display:none!important}
-@media(max-width:550px){#assistantDialog{width:100%;max-height:94dvh}#assistantDialog #assistantExamples{grid-template-columns:1fr}#assistantDialog .pa-figure svg{min-width:440px}#assistantDialog .pa-metrics{padding:10px 4px}}
+#assistantDialog button:focus-visible,#assistantDialog textarea:focus-visible,#assistantDialog input:focus-visible{outline:2px solid #397b56;outline-offset:2px}
+#assistantDialog .pa-head{display:flex;align-items:center;justify-content:space-between;flex:none;padding:14px 20px;gap:12px;background:#fff;min-height:68px;border-bottom:1px solid #e4eae5}
+#assistantDialog .pa-brand,#assistantDialog .pa-head-actions{display:flex;align-items:center;gap:10px;min-width:0}
+#assistantDialog .pa-brand img{border-radius:50%;object-fit:contain;border:1px solid #e0e8e0;background:white;flex:none}
+#assistantDialog .pa-brand h2{font-size:19px;line-height:1.2;font-weight:730;color:#174f34;white-space:nowrap}
+#assistantDialog .pa-brand span{display:block;font-size:12px;color:#63786b;margin-top:3px}
+#assistantNew{background:#fff;color:#245d3d;border:1px solid #dce6dc;gap:6px;min-height:36px;padding:0 10px;white-space:nowrap;border-radius:9px;font-size:13px}
+#assistantDialog .pa-head .close{margin:0;font-size:28px;width:38px;min-height:38px;line-height:1;color:#395344}
+#assistantDialog .pa-messages{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:22px clamp(16px,4vw,36px) 18px;background:#fff;scrollbar-width:thin;scrollbar-color:#cbd8cd transparent}
+#assistantDialog .pa-welcome{text-align:center;max-width:550px;margin:clamp(20px,7vh,72px) auto 18px}
+#assistantDialog .pa-welcome-mark{display:flex;align-items:center;justify-content:center;width:72px;height:72px;margin:0 auto 14px;background:#f3f8f3;border-radius:24px}
+#assistantDialog .pa-welcome-mark img{border-radius:50%;object-fit:contain}
+#assistantDialog .pa-welcome h3{font-size:clamp(23px,4vw,30px);font-weight:735;letter-spacing:-.6px;line-height:1.2;color:#153e2a}
+#assistantDialog .pa-welcome p{text-align:center;font-size:15px;color:#52695b;margin:10px auto 20px;max-width:390px}
+#assistantExamples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:480px;margin:auto}
+#assistantExamples button{min-height:46px;justify-content:flex-start;text-align:left;line-height:1.4;padding:10px 13px;background:#f7faf7;border:1px solid #e0e9e1;color:#235538;border-radius:11px;font-size:13px;font-weight:600;white-space:normal}
+#assistantExamples button:hover{background:#edf5ee}
+#assistantHistory{display:flex;flex-direction:column;gap:24px;max-width:690px;margin:0 auto}
+#assistantDialog .pa-turn{display:flex;flex-direction:column;gap:12px;min-width:0}
+#assistantDialog .pa-user{align-self:flex-end;max-width:min(88%,520px);padding:11px 15px;background:#e7f1e8;color:#17462f;border-radius:18px 18px 4px 18px;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+#assistantDialog .pa-assistant{align-self:stretch;display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:10px;align-items:start;min-width:0}
+#assistantDialog .pa-avatar{width:32px;height:32px;object-fit:contain;border-radius:50%;border:1px solid #e1e8e1}
+#assistantDialog .pa-response{display:grid;gap:10px;min-width:0;padding:3px 0 4px}
+#assistantDialog .pa-speaker{font-size:13px;color:#245839;font-weight:750}
+#assistantDialog .pa-status{font-size:12px;color:#66796d;line-height:1.45;min-height:1px;overflow-wrap:anywhere}
+#assistantDialog .pa-status[data-busy=true]{display:flex;align-items:center;gap:7px;color:#326848}
+#assistantDialog .pa-status[data-busy=true]:before{content:'';width:12px;height:12px;border:2px solid #d5e6d7;border-top-color:#2a6743;border-radius:50%;animation:paSpin .8s linear infinite;flex:none}
+@keyframes paSpin{to{transform:rotate(360deg)}}
+#assistantDialog .pa-results{display:grid;gap:11px;min-width:0}
+#assistantDialog .pa-results:empty{display:none}
+#assistantDialog .pa-resulthead{padding:0}
+#assistantDialog .pa-resulthead h3{font-size:19px;line-height:1.25;font-weight:720;overflow-wrap:anywhere}
+#assistantDialog .pa-resulthead p{color:#586c60;font-size:13px;margin-top:5px}
+#assistantDialog .pa-resulthead small{display:block;font-size:12px;color:#637568;margin-top:4px}
+#assistantDialog .pa-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #e0e9e0;background:#f6faf6;border-radius:12px;padding:13px 3px;text-align:center;min-width:0}
+#assistantDialog .pa-metrics div+div{border-left:1px solid #dce9dc}
+#assistantDialog .pa-metrics strong{display:block;font-size:clamp(14px,3.7vw,25px);line-height:1.25;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;color:#1c4d31}
+#assistantDialog .pa-metrics span{display:block;font-size:11px;color:#587062;margin-top:5px}
+#assistantDialog .pa-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+#assistantDialog .pa-actions button,#assistantDialog .pa-chart-controls select{border:1px solid #dbe5dc;background:white;color:#245b3e;border-radius:9px;min-height:36px;padding:6px 11px;font-size:12px;font-weight:650;white-space:normal}
+#assistantDialog .pa-actions button.pa-primary,#assistantDialog button.pa-primary{background:#205b3b;border-color:#205b3b;color:white}
+#assistantDialog .pa-actions button:hover{filter:brightness(.97)}
+#assistantDialog .pa-disclosure{border:1px solid #e1e8e1;border-radius:11px;background:#fbfcfb;padding:0 11px;min-width:0}
+#assistantDialog .pa-disclosure summary{font-size:13px;font-weight:650;color:#24553a;cursor:pointer;padding:11px 0;min-height:38px;overflow-wrap:anywhere}
+#assistantDialog .pa-disclosure[open]>summary{border-bottom:1px solid #e2e9e2;margin-bottom:10px}
+#assistantDialog .pa-disclosure-body{display:grid;gap:10px;padding-bottom:11px;min-width:0}
+#assistantDialog .pa-chart-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#assistantDialog .pa-chart-controls label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:650;color:#3f5d4a}
+#assistantDialog .pa-chart-controls select{width:auto;max-width:100%;padding:6px 20px 6px 8px}
+#assistantDialog .pa-figure{overflow:auto;max-height:420px;background:white;border:1px solid #e2e8e2;border-radius:10px;min-width:0}
+#assistantDialog .pa-figure svg{display:block;width:100%;min-width:480px;height:auto}
+#assistantDialog .pa-list{max-height:300px;overflow:auto;padding-bottom:4px}
+#assistantDialog .pa-bird-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 1px;border-bottom:1px solid #e4ebe4;font-size:13px}
+#assistantDialog .pa-bird-row small{display:block;font-style:italic;font-size:12px}
+#assistantDialog .pa-bird-row div:last-child{flex:none;display:flex;gap:6px;align-items:center}
+#assistantDialog button.pa-small{font-size:11px;min-height:31px;padding:4px 7px;border-radius:8px}
+#assistantDialog .pa-note,#assistantDialog .pa-answer{color:#334c3b;font-size:15px;line-height:1.6}
+#assistantDialog .pa-note{background:#f6f8f5;padding:10px;border-radius:10px;font-size:13px}
+#assistantDialog .pa-citation{font-size:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-bottom:10px}
+#assistantDialog .pa-citation p{flex-basis:100%;font-size:12px}
+#assistantDialog .pa-citation a{color:#205b3b;text-decoration:underline}
+#assistantDialog .pa-citation .link{font-size:12px;padding:0;min-height:30px}
+#assistantDialog .pa-limits{font-size:12px;color:#64766a}
+#assistantDialog .pa-cloud{flex:none;border:1px solid #dce7dc;border-radius:12px;margin:0 16px 9px;padding:10px 13px;background:#f7faf7;max-height:35dvh;overflow:auto}
+#assistantDialog .pa-cloud summary{font-size:13px;font-weight:650;cursor:pointer;color:#235438}
+#assistantDialog .pa-cloud p{font-size:12px;color:#52695b;margin:7px 0}
+#assistantDialog .pa-cloud label{display:block;font-size:12px;margin:6px 0}
+#assistantDialog .pa-keyrow{display:flex;gap:8px;align-items:center}
+#assistantAccess{min-width:0;flex:1;width:100%;padding:9px;border:1px solid #ceddce;border-radius:8px;font-size:16px;background:#fff}
+#assistantCloud{flex:none;background:#205b3b;border-color:#205b3b;color:#fff;min-height:40px;border-radius:9px}
+#assistantDialog .pa-composer{flex:none;padding:12px clamp(16px,4vw,36px) max(13px,env(safe-area-inset-bottom));background:#fff;border-top:1px solid #edf0ed}
+#assistantForm{display:flex;align-items:flex-end;gap:9px;border:1px solid #c9d9cc;border-radius:20px;padding:9px 9px 9px 14px;max-width:690px;margin:0 auto;box-shadow:0 3px 14px #23432b08;min-width:0;background:#fff}
+#assistantForm:focus-within{border-color:#80ae8c}
+#assistantQuestion{display:block;min-width:0;flex:1;border:0;background:none;padding:9px 0;color:#213d2f;font:inherit;font-size:16px;line-height:1.35;min-height:39px;max-height:96px;resize:none;overflow-y:auto;outline:none!important}
+#assistantQuestion::placeholder{color:#849488}
+#assistantRun{display:flex;justify-content:center;align-items:center;width:40px;height:40px;min-height:40px;flex:none;border:0;padding:0;border-radius:13px;background:#205b3b;color:white}
+#assistantRun:disabled{opacity:.45;cursor:default}
+#assistantDialog .pa-composer-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;max-width:690px;margin:6px auto 0}
+#assistantCurrent{border:0;padding:0 3px;background:none;color:#356449;min-height:30px;font-size:12px;gap:5px;font-weight:650}
+#assistantCurrent svg{width:16px;height:16px}
+#assistantCloudStatus{font-size:11px;color:#708275}
+@media(prefers-reduced-motion:reduce){#assistantDialog .pa-status[data-busy=true]:before{animation:none}}
+@media(max-width:550px){
+ #assistantDialog{width:100vw;height:100dvh;max-height:100dvh;max-width:100vw;margin:0;border-radius:0}
+ #assistantDialog .pa-head{padding:10px 14px;min-height:64px}
+ #assistantDialog .pa-brand img{width:34px;height:34px}
+ #assistantDialog .pa-brand h2{font-size:18px}
+ #assistantDialog .pa-head-actions{gap:4px}
+ #assistantNew{padding:0 8px}
+ #assistantDialog .pa-welcome{margin:clamp(22px,7vh,55px) auto 14px}
+ #assistantDialog .pa-messages{padding:16px 12px}
+ #assistantDialog .pa-assistant{grid-template-columns:26px minmax(0,1fr);gap:7px}
+ #assistantDialog .pa-avatar{width:26px;height:26px}
+ #assistantDialog .pa-metrics{padding:10px 2px}
+ #assistantDialog .pa-composer{padding:9px 12px max(8px,env(safe-area-inset-bottom))}
+ #assistantDialog .pa-composer-foot{gap:2px}
+ #assistantDialog .pa-figure svg{min-width:415px}
+ #assistantExamples{gap:6px}
+ #assistantExamples button{padding:9px;min-height:50px}
+}
+@media(max-width:350px){#assistantNew span{display:none}#assistantDialog .pa-welcome h3{font-size:23px}#assistantExamples{grid-template-columns:1fr}#assistantDialog .pa-metrics strong{font-size:14px}}

@@ -1,17 +1,66 @@
-/* Bridge to the existing Explorer data and map. Only loaded in assistant-preview. */
+/* Conversational bridge to Explorer data and optional AI. */
 (function(){
  'use strict';
  const P=globalThis.PokkhiAssistant;
  const $a=id=>document.getElementById(id);
- const dialog=$a('assistantDialog'), question=$a('assistantQuestion'), results=$a('assistantResults'), status=$a('assistantStatus'), runButton=$a('assistantRun'), cloudButton=$a('assistantCloud'), follow=$a('assistantFollow');
+ const dialog=$a('assistantDialog'), question=$a('assistantQuestion'), runButton=$a('assistantRun'), cloudButton=$a('assistantCloud'), historyBox=$a('assistantHistory'), messages=$a('assistantMessages'), welcome=$a('assistantWelcome');
+ let results=null,status=null,activeTurn=null;
  const add=(parent,tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;parent.append(node);return node;};
  const btn=(parent,label,fn,cls)=>{const n=add(parent,'button',label,cls);n.type='button';n.onclick=fn;return n;};
  const names=x=>[...relatedNames(x),...regionalFor(x).slice(0,2)];
- let revision=0,last=null,placePromise,previewKey='';
+ let revision=0,last=null,placePromise,previewKey='',busy=false,pendingQuestion='',activeAbort=null;
  const current=()=>({...P.blank(),ids:state.mode==='bird'&&b?[b.id]:null,mask:state.mask,pt:state.pt?{lat:state.pt.lat,lng:state.pt.lng}:null,place:state.place||'',radius:+radius.value,start:state.start,end:state.end,month:state.month});
- function announce(message){status.textContent=message;}
- function clear(){results.replaceChildren();follow.replaceChildren();last=null;}
- function disable(value){runButton.disabled=value;$a('assistantCurrent').disabled=value;cloudButton.disabled=value;}
+ function announce(message){if(status)status.textContent=message;}
+ function disable(value){
+  busy=value;runButton.disabled=value;$a('assistantCurrent').disabled=value;cloudButton.disabled=value;
+  if(status)status.dataset.busy=String(value);
+  for(const control of historyBox.querySelectorAll('button,select'))control.disabled=value;
+ }
+ function resizeInput(){question.style.height='auto';question.style.height=Math.min(96,Math.max(39,question.scrollHeight))+'px';}
+ function scrollTurn(turn=activeTurn){
+  if(!turn||!dialog.open)return;
+  requestAnimationFrame(()=>{messages.scrollTop+=turn.getBoundingClientRect().top-messages.getBoundingClientRect().top-10;});
+ }
+ function beginTurn(text,reuse=false){
+  if(reuse&&activeTurn&&results){results.replaceChildren();return;}
+  if(status){status.removeAttribute('id');status.setAttribute('aria-live','off');status.removeAttribute('role');}
+  if(results)results.removeAttribute('id');
+  welcome.hidden=true;
+  activeTurn=add(historyBox,'article',undefined,'pa-turn');
+  const user=add(activeTurn,'div',text,'pa-user');user.setAttribute('aria-label','You: '+text);
+  const assistant=add(activeTurn,'div',undefined,'pa-assistant');
+  const avatar=add(assistant,'img',undefined,'pa-avatar');avatar.src='logo.webp';avatar.alt='';avatar.width=32;avatar.height=32;
+  const response=add(assistant,'div',undefined,'pa-response');add(response,'div','Pokkhi','pa-speaker');
+  status=add(response,'div','','pa-status');status.id='assistantStatus';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+  results=add(response,'div',undefined,'pa-results');results.id='assistantResults';results.setAttribute('aria-label','Assistant results');
+  // Bound memory for very large report checklists; preserve the latest 20 exchanges.
+  while(historyBox.children.length>20)historyBox.firstElementChild.remove();
+  scrollTurn();
+ }
+ function resetChat(){
+  ++revision;activeAbort?.abort();activeAbort=null;pendingQuestion='';disable(false);
+  historyBox.replaceChildren();results=null;status=null;activeTurn=null;last=null;welcome.hidden=false;
+  hideAccess();question.value='';resizeInput();messages.scrollTop=0;question.focus();
+ }
+ function followup(text){
+  const t=P.norm(text).replace(/[?.!]+$/,'');
+  let m=t.match(/^(?:(?:now |show (?:this |it )?|group (?:this |it )?|plot (?:this |it )?))?by (year|month|state|bird|species)$/);
+  const date=t.match(/^(?:same for |what about |now in |now for )(\d{4})(?:\s+(?:to|through|and|\s)\s*(\d{4}))?$/);
+  const scope=t.match(/^(?:same for |what about |now in |now for )(.+)$/);
+  const stateIdx=scope?d.states.findIndex(x=>P.norm(x)===scope[1]):-1;
+  const top=t.match(/^(?:show |only |now )?top (\d+)$/);
+  if(!m&&!date&&stateIdx<0&&!top)return null;
+  if(!last)throw Error('Ask about a bird or an area first so I know what to change.');
+  const q={...last.q,ids:last.q.ids?.slice()??null,pt:last.q.pt?{...last.q.pt}:null};
+  if(m)q.chart=['bird','species'].includes(m[1])?'species':m[1];
+  if(date){q.start=+date[1];q.end=+(date[2]||date[1]);}
+  if(stateIdx>=0){
+   if(q.pt)throw Error('Your previous result uses a pinned circle. Please specify the bird and new state in a new question.');
+   q.mask=1<<stateIdx;
+  }
+  if(top){q.chart='species';q.top=+top[1];}
+  return P.validate(q,d.birds);
+ }
  async function lookupPlace(input){
   const parts=input.match(/^(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)$/);
   if(parts){const lat=+parts[1],lng=+parts[2];if(!validPair(lat,lng))throw Error('Coordinates must be in the Explorer study range.');return {lat,lng,name:lat+', '+lng};}
@@ -51,6 +100,7 @@
   } finally{URL.revokeObjectURL(url);}
  }
  async function applyMap(q){
+  if(busy)return;
   if(q.ids&&q.ids.length!==1){announce('The existing map supports one bird at a time. Select an individual species in the table to map it.');return;}
   const token=revision;
   try{
@@ -76,24 +126,31 @@
   for(const [n,label] of [[r.total,'Reports'],[r.nSpecies,'Species'],[r.locations,'Locations']]){const m=add(metrics,'div');add(m,'strong',P.format(n));add(m,'span',label);}
   if(r.groups)add(results,'small',r.groups+' historical group'+(r.groups===1?'':'s')+' included in reports, not counted as species.');
   if(!r.total)add(results,'p','No mapped reports match these filters. This does not establish absence.','pa-note');
-  const controls=add(results,'div',undefined,'pa-chart-controls');
+  const actions=add(results,'div',undefined,'pa-actions');
+  if(r.q.ids===null||r.q.ids.length===1)btn(actions,'Show on map',()=>applyMap(r.q),'pa-primary');
+  else add(actions,'small','Choose an individual bird from the checklist to map its reports.');
+  if(r.q.pt)btn(actions,'Habitat summary',()=>applyMap({...r.q,ids:null,group:'',habitat:true}),'pa-secondary');
+  const chartBox=add(results,'details',undefined,'pa-disclosure pa-chart');add(chartBox,'summary','Chart & downloads');
+  chartBox.open=r.q.chart!=='species'||/\b(?:chart|plot|compare|graph|figure|export|download)\b/i.test(activeTurn?.querySelector('.pa-user')?.textContent||'');
+  const chartBody=add(chartBox,'div',undefined,'pa-disclosure-body');
+  const controls=add(chartBody,'div',undefined,'pa-chart-controls');
   const label=add(controls,'label','Group reports by ');const chart=add(label,'select');chart.setAttribute('aria-label','Group reports by');
   for(const [value,text] of [['species','Bird'],['year','Year'],['month','Month'],['state','State']])chart.append(new Option(text,value));
-  chart.value=r.q.chart;chart.onchange=()=>execute({...r.q,chart:chart.value});
-  if(r.q.chart==='species'&&r.rows.length>r.q.top){const top=add(controls,'label','Chart rows '),select=add(top,'select');for(const n of [5,10,15,20,30])select.append(new Option(n,n));if(![5,10,15,20,30].includes(r.q.top))select.append(new Option(r.q.top,r.q.top));select.value=r.q.top;select.onchange=()=>execute({...r.q,top:+select.value});}
+  chart.value=r.q.chart;chart.onchange=()=>{const choice=chart.value;chart.value=r.q.chart;execute({...r.q,chart:choice},{label:'Show these reports by '+(choice==='species'?'bird':choice)});};
+  if(r.q.chart==='species'&&r.rows.length>r.q.top){const top=add(controls,'label','Chart rows '),select=add(top,'select');for(const n of [5,10,15,20,30])select.append(new Option(n,n));if(![5,10,15,20,30].includes(r.q.top))select.append(new Option(r.q.top,r.q.top));select.value=r.q.top;select.onchange=()=>{const choice=+select.value;select.value=r.q.top;execute({...r.q,top:choice},{label:'Show the top '+choice+' birds'});};}
   {
-   const svg=P.svg(r,d.birds,d.states),figure=add(results,'div',undefined,'pa-figure');
+   const svg=P.svg(r,d.birds,d.states),figure=add(chartBody,'div',undefined,'pa-figure');
    // XML is constructed entirely from escaped catalogue labels and numeric values.
    const xml=new DOMParser().parseFromString(svg,'image/svg+xml');
    figure.append(document.importNode(xml.documentElement,true));
-   const downloads=add(results,'div',undefined,'pa-actions');
+   const downloads=add(chartBody,'div',undefined,'pa-actions');
    btn(downloads,'CSV table',()=>download('pokkhi-report-summary.csv',new Blob([P.csv(r,d.birds,d.states)],{type:'text/csv;charset=utf-8'})));
    btn(downloads,'SVG figure',()=>download('pokkhi-report-figure.svg',new Blob([svg],{type:'image/svg+xml;charset=utf-8'})));
    btn(downloads,'PNG figure',async()=>{try{await png(svg);}catch(e){announce(e.message);}});
-   if(r.unknown)add(results,'small',P.format(r.unknown)+' reports with uncertain '+(r.q.chart==='year'?'year':'month')+' included in the total and CSV, but not plotted.');
+   if(r.unknown)add(chartBody,'small',P.format(r.unknown)+' reports with uncertain '+(r.q.chart==='year'?'year':'month')+' included in the total and CSV, but not plotted.');
   }
   if(r.entries.length){
-   const box=add(results,'details',undefined,'pa-data');add(box,'summary','Bird checklist · '+r.entries.length+' entries');
+   const box=add(results,'details',undefined,'pa-disclosure pa-data');add(box,'summary','Bird checklist · '+r.entries.length+' entries');
    const list=add(box,'div',undefined,'pa-list');
    for(const item of r.entries){
     const row=add(list,'div',undefined,'pa-bird-row'),name=add(row,'div');
@@ -101,21 +158,24 @@
     const action=add(row,'div');add(action,'b',P.format(item.reports));btn(action,'Map',()=>applyMap({...r.q,ids:[item.id],group:''}),'pa-small');
    }
   }
-  const actions=add(results,'div',undefined,'pa-actions');
-  if(r.q.ids===null||r.q.ids.length===1)btn(actions,'Show on map',()=>applyMap(r.q),'pa-primary');
-  else add(actions,'small','To map an individual bird, open the checklist and choose Map.');
-  if(r.q.pt)btn(actions,'Habitat summary',()=>applyMap({...r.q,ids:null,group:'',habitat:true}),'pa-secondary');
-  const note=add(results,'div',undefined,'pa-citation');add(note,'p',P.LIMITS);
+  add(results,'p','Reports are recorded evidence, not individual birds. Coverage is incomplete.','pa-limits');
+  const sourceBox=add(results,'details',undefined,'pa-disclosure');add(sourceBox,'summary','Sources & limitations');
+  const note=add(sourceBox,'div',undefined,'pa-citation');add(note,'p',P.LIMITS);
   const link=add(note,'a','GBIF download and citation');link.href='https://doi.org/10.15468/dl.htsx8w';link.target='_blank';link.rel='noopener';
   const pub=add(note,'a','Publisher citations');pub.href='gbif-citations.txt';pub.download='';
   guideLink(note,'methods','Data & methods');
   announce('Analysis complete · calculated from Explorer’s mapped report index.');
  }
- async function execute(qOrText,{allowCloud=true}={}){
-  const ticket=++revision;disable(true);clear();hideAccess();announce('Checking your question…');
+ async function execute(qOrText,{allowCloud=true,label='',reuse=false}={}){
+  if(busy||!dialog.open)return;
+  if(typeof qOrText==='string'&&!qOrText.trim())return;
+  pendingQuestion='';
+  const userText=label||(typeof qOrText==='string'?qOrText.trim():'Analyse selected map filters');
+  beginTurn(userText,reuse);question.value='';resizeInput();hideAccess();
+  const ticket=++revision;disable(true);announce('Checking your question…');
   try{
    let q;
-   try{q=typeof qOrText==='string'?await P.parse(qOrText,options()):P.validate(qOrText,d.birds);}
+   try{q=typeof qOrText==='string'?(followup(qOrText)||await P.parse(qOrText,options())):P.validate(qOrText,d.birds);}
    catch(e){
     if(ticket!==revision||!dialog.open)return;
     // Only unsupported wording/conceptual requests can fall back. Invalid dates, coordinates,
@@ -145,30 +205,27 @@
   }catch(e){if(ticket===revision){announce(e.message||'Unable to analyse this question. Try a more specific request.');add(results,'p','Try one of the examples above, or use the current map selection.','pa-note');}}
   finally{if(ticket===revision)disable(false);}
  }
- function example(text,allowCloud=true){question.value=text;execute(text,{allowCloud});}
+ function example(text,allowCloud=true){execute(text,{allowCloud});}
  const list=$a('assistantExamples');
- for(const x of P.examples)btn(list,x,()=>example(x));
+ const starterLabels=['Hornbills in Assam','Great Hornbill by year','Birds near Tezpur','Compare two grebes','Bird reports by month','Habitat near Tezpur'];
+ for(const [i,x] of P.examples.entries()){const button=btn(list,starterLabels[i]||x,()=>example(x));button.title=x;}
  $a('assistantForm').onsubmit=e=>{e.preventDefault();execute(question.value);};
- $a('assistantCurrent').onclick=()=>{const q=current();question.value='Analyse current selection';execute(q);};
- $a('assistantOpen').onclick=()=>{openDialog('assistantDialog');question.focus();};
+ question.addEventListener('input',resizeInput);
+ question.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!busy){e.preventDefault();execute(question.value);}});
+ $a('assistantCurrent').onclick=()=>execute(current(),{label:'Analyse current map selection'});
+ $a('assistantNew').onclick=resetChat;
+ $a('assistantOpen').onclick=()=>{openDialog('assistantDialog');if(activeTurn)scrollTurn();resizeInput();};
+
  const access=$a('assistantAccess'),cloudDetails=$a('assistantCloudDetails'),cloudStatus=$a('assistantCloudStatus');
  // Endpoint is inserted only in the isolated hosted preview. No key is embedded or persisted.
  const configured=$a('assistantEndpoint').content.trim();
  let endpoint=null;
  try{const url=new URL(configured);if(url.protocol==='https:'&&url.hostname.endsWith('.workers.dev')&&!url.username&&!url.password&&!url.search&&!url.hash&&url.pathname==='/ask')endpoint=url.href;}catch{}
- cloudDetails.querySelector('summary').textContent='Private beta access';
- cloudDetails.querySelector('p').textContent='For this private test, enter your preview key once per page. When local analysis cannot handle a question, only your typed question is sent to Cloudflare AI. Do not include private information. Suggested filters require your review.';
- cloudButton.textContent='Continue';
  access.minLength=24;access.autocomplete='off';
- cloudStatus.hidden=true;
- if(endpoint){
-  announce('Automatic assistance · local data first');
-  const note=$a('assistantDialog').querySelector('.pa-intro');
-  note.textContent='Ask about birds, places, periods and Explorer data. The assistant automatically uses local analysis first and AI when needed.';
- }
+ cloudStatus.hidden=!endpoint;
  function hideAccess(){cloudDetails.hidden=true;cloudDetails.open=false;access.value='';}
- function askForKey(message){
-  cloudDetails.hidden=false;cloudDetails.open=true;access.value='';announce(message);
+ function askForKey(message,text){
+  pendingQuestion=text;cloudDetails.hidden=false;cloudDetails.open=true;access.value='';announce(message);scrollTurn();
  }
  function eligibleForAI(error,text){
   return text.trim().length>0&&text.trim().length<=500&&(/^(I could not identify |This needs information or methods beyond )/.test(error?.message||''));
@@ -180,17 +237,17 @@
  async function autoCloud(text,ticket,localReason){
   if(!previewKey){
    offlineNote(localReason);
-   askForKey('AI assistance is useful for this question. Enter your private beta key to continue.');
+   askForKey('AI can help with this question. Enter your private beta key to continue.',text);
    return;
   }
   announce('Local analysis needs help with this question. Asking AI…');
-  const control=new AbortController(),timer=setTimeout(()=>control.abort(),25000);
+  const control=new AbortController(),timer=setTimeout(()=>control.abort(),25000);activeAbort=control;
   try{
    const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+previewKey},body:JSON.stringify({question:text}),signal:control.signal,credentials:'omit',cache:'no-store',redirect:'error'});
    if(ticket!==revision||!dialog.open)return;
    if(response.status===401){
     previewKey='';offlineNote(localReason);
-    askForKey('The private beta key was not accepted. Please enter it again.');return;
+    askForKey('The private beta key was not accepted. Please enter it again.',text);return;
    }
    if(!response.ok)throw Error(response.status===429?'AI free quota or rate limit reached. Local tools still work.':'AI assistance is unavailable. Local search and export still work.');
    const payload=await response.json();if(ticket!==revision||!dialog.open)return;
@@ -203,14 +260,15 @@
    }else throw Error('The AI could not provide a supported response. Try the local examples.');
    announce('AI assistance received. Explorer numbers always come from the local index.');
   }catch(e){if(ticket===revision){announce(e.name==='AbortError'?'AI assistance timed out. Local tools still work.':e.message);offlineNote(localReason);}}
-  finally{clearTimeout(timer);}
+  finally{clearTimeout(timer);if(activeAbort===control)activeAbort=null;}
  }
  cloudButton.onclick=()=>{
-  if(!endpoint)return;
+  if(!endpoint||!pendingQuestion)return;
   const key=access.value.trim();
   if(key.length<24){announce('Enter your private beta key (at least 24 characters).');return;}
   // Keep only in this page's memory, clear the password field immediately.
-  previewKey=key;hideAccess();execute(question.value);
+  const text=pendingQuestion;previewKey=key;hideAccess();execute(text,{reuse:true});
  };
- dialog.addEventListener('close',()=>{++revision;disable(false);hideAccess();});
+ access.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();cloudButton.click();}});
+ dialog.addEventListener('close',()=>{++revision;activeAbort?.abort();activeAbort=null;if(busy)announce('Response stopped. You can ask again.');disable(false);hideAccess();pendingQuestion='';});
 })();

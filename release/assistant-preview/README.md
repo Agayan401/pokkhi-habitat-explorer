@@ -1,15 +1,15 @@
 # Pokkhi Explorer — isolated assistant preview
 
-This branch is deliberately separate from main and image-preview. It must not be deployed by the production Pages workflow. No existing bird records, mapping data, taxonomic mappings or habitat computations were changed.
+This branch is deliberately separate from main and image-preview. Preview builds cannot deploy Pages directly; a reviewed fast-forward to main enables the GitHub Pages beta only. No existing bird records, mapping data, taxonomic mappings or habitat computations were changed.
 
 ## Try the preview
 Download the `pokkhi-assistant-preview` artifact from the branch's Assistant preview workflow run, unzip it, then serve the extracted directory using a local HTTP server (not file://):
     
     python -m http.server 8765 --bind 127.0.0.1
 
-Open http://127.0.0.1:8765/ on your computer. The artifact includes the existing Explorer data, so it is larger than the assistant itself. For a phone, use a separate private preview server, not the production Pages workflow. No website link is added to pokkhi.in.
+Open http://127.0.0.1:8765/ on your computer. The artifact includes the existing Explorer data, so it is larger than the assistant itself. For a phone, use a separate private preview server, not the production Pages workflow. The separate pokkhi.in site is not modified.
 
-Click **Ask Pokkhi · Analysis & export**. Example questions:
+Click **Ask Pokkhi**. Example questions:
 
 - Hornbills in Assam from 2015 to 2025
 - Reports by year for Great Hornbill in Assam
@@ -24,7 +24,7 @@ The local mode supports complete English, scientific, alternate and available As
 
 The designated test URL is [pokkhi-assistant-preview.agayan401.workers.dev](https://pokkhi-assistant-preview.agayan401.workers.dev/). The deployment workflow must pass before this URL serves Explorer.
 
-The new workflow **Cloudflare assistant preview (opt-in only)** deploys a single isolated Worker with static assets and the private AI route. It cannot deploy from main and it does not change Cloudflare DNS, any custom domain, either live site, or the production GitHub Pages deployment. It builds only from the audited public release, leaves the original manifest and records untouched, and adds no-index headers to the preview. The static preview URL is unlisted but public; only the AI endpoint requires the preview access key. Do not use it for confidential content.
+The new workflow **Cloudflare assistant preview (opt-in only)** deploys a single isolated Worker with static assets and the private AI route. It cannot deploy from main and it does not change Cloudflare DNS, any custom domain, the pokkhi.in site, or the GitHub Pages deployment itself. It builds only from the audited public release, leaves the original manifest and records untouched, and adds no-index headers to the preview. The static preview URL is unlisted but public; only the AI endpoint requires the preview access key. Do not use it for confidential content.
 
 ### One-time owner setup
 
@@ -51,7 +51,7 @@ The new workflow **Cloudflare assistant preview (opt-in only)** deploys a single
 
 ### Using the hybrid assistant
 
-Open the verified workers.dev preview and click **Ask Pokkhi**. Use the same question field and Analyse button for everything. The assistant automatically tries validated local analysis or documented FAQs first. Only unfamiliar wording or questions beyond the supported report-count grammar can fall back to Cloudflare AI; invalid filters, ambiguous places or bird names and unavailable data must be corrected rather than guessed. In the private beta, the first AI-bound question asks for the preview key; it stays only in page memory until reload, and the password field is immediately cleared. No key is needed for local queries. Only the typed question is sent for inference; no pin, coordinates, or observation records are added automatically. Don't enter private information. The optional model proposes a query for review and local execution or explains the documented methodology. It never supplies authoritative report counts. Before any key-free public launch, add and test an abuse-control strategy (e.g. free Turnstile and enforced usage limits). The quota and private preview key protect the AI route; its per-IP throttle is in-memory and not distributed. Public production deployment would need a reviewed abuse-control strategy.
+Open the verified workers.dev preview or the GitHub Pages beta at https://agayan401.github.io/pokkhi-habitat-explorer/ and click **Ask Pokkhi**. Use one message field and Send button for everything. The chat retains up to 20 exchanges in page memory; New chat clears them. Exact follow-ups such as “by year” and “same for 2020” reuse the most recent validated analysis. Charts, checklists and sources can be expanded when needed. The assistant automatically tries validated local analysis or documented FAQs first. Only unfamiliar wording or questions beyond the supported report-count grammar can fall back to Cloudflare AI; invalid filters, ambiguous places or bird names and unavailable data must be corrected rather than guessed. In the private beta, the first AI-bound question asks for the preview key; it stays only in page memory until reload, and the password field is immediately cleared. No key is needed for local queries. Only the typed question is sent for inference; no pin, coordinates, or observation records are added automatically. Don't enter private information. The optional model proposes a query for review and local execution or explains the documented methodology. It never supplies authoritative report counts. Before any key-free public launch, add and test an abuse-control strategy (e.g. free Turnstile and enforced usage limits). The quota and private preview key protect the AI route; its per-IP throttle is in-memory and not distributed. Public key-free deployment to pokkhi.in would need a reviewed abuse-control strategy. Only the exact workers.dev origin and https://agayan401.github.io are allowed by the beta API.
 
 To stop future deployments set `POKKHI_PREVIEW_DEPLOY_FREE` to `no`. This stops CI deployments but **does not disable an already deployed Worker or AI endpoint**. Disable the beta Worker in the Cloudflare dashboard before upgrading the account, or remove its PREVIEW_ACCESS_KEY secret. Revoke the short-lived API token when no longer needed. Do not change any live Pokkhi route.
 

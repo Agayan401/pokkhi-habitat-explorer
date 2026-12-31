@@ -131,6 +131,11 @@ jobs:
               let wrongBody; try {wrongBody=await wrong.json()}catch{wrongBody=null;}
               console.log('Wrong-origin response:',wrong.status,classify(wrongBody));
               assert.equal(wrong.status,403,'Wrong origin must be rejected');
+              // GitHub Pages is also an explicit beta origin; no new inference is needed.
+              const githubPreflight=await fetch(origin+'/ask',{method:'OPTIONS',headers:{Origin:'https://agayan401.github.io','Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'authorization,content-type'},redirect:'error'});
+              assert.equal(githubPreflight.status,204,'GitHub Pages preflight failed');
+              assert.equal(githubPreflight.headers.get('access-control-allow-origin'),'https://agayan401.github.io');
+              console.log('PASS: GitHub Pages beta origin allowed');
               // Exactly one authenticated inference; no automatic retry or fallback.
               const answer = await ask(key);
               console.log('Authenticated response:',answer.status, answer.status===200?'received':classify(answer.body));

@@ -12,27 +12,36 @@ async function until(check,label,ms=45000){const end=Date.now()+ms;while(Date.no
   await page.locator('#assistantOpen').click();
   await page.locator('#assistantCurrent').click();
   await until(async()=>/Analysis complete/.test(await page.locator('#assistantStatus').textContent()),'current selection');
-  assert.deepEqual(await page.locator('.pa-metrics strong').allTextContents(),['3,032,579','947','17,458']);
+  assert.deepEqual(await page.locator('#assistantResults .pa-metrics strong').allTextContents(),['3,032,579','947','17,458']);
   // The local assistant never changes the map before the user requests it.
   assert.equal(await page.locator('#reports').textContent(),'3,032,579');
   const ask=async q=>{await page.locator('#assistantQuestion').fill(q);await page.locator('#assistantRun').click();await until(()=>page.locator('#assistantRun').isEnabled(),'question result');return page.locator('#assistantStatus').textContent()};
   let answer=await ask('Reports by year for Great Hornbill in Assam');assert.match(answer,/Analysis complete/);
   const ref=3901; // independently reconciled against the original Explorer aggregation in test-core.cjs
-  assert.equal((await page.locator('.pa-metrics strong').first().textContent()).replaceAll(',',''),String(ref));
+  assert.equal((await page.locator('#assistantResults .pa-metrics strong').first().textContent()).replaceAll(',',''),String(ref));
   console.log('Regional baseline and Great Hornbill year chart match:',ref);
-  answer=await ask('Hornbills in Assam from 2015 to 2025');assert.match(answer,/Analysis complete/);assert.equal(await page.locator('.pa-metrics strong').nth(1).textContent(),'5');
-  console.log('Hornbill date range:',await page.locator('.pa-metrics strong').allTextContents());
+  // Chat retains the earlier result and supports bounded follow-up filters.
+  answer=await ask('same for 2015 to 2025');assert.match(answer,/Analysis complete/);
+  assert.equal(await page.locator('#assistantResults .pa-metrics strong').first().textContent(),'3,424');
+  answer=await ask('by month');assert.match(answer,/Analysis complete/);
+  assert.equal(await page.locator('#assistantResults .pa-metrics strong').first().textContent(),'3,424');
+  assert.equal(await page.locator('#assistantHistory .pa-turn').count(),4);
+  assert.equal(await page.locator('#assistantHistory .pa-turn').nth(1).locator('.pa-metrics strong').first().textContent(),'3,901');
+  assert.equal(await page.locator('#assistantHistory #assistantResults').count(),1);
+  answer=await ask('Hornbills in Assam from 2015 to 2025');assert.match(answer,/Analysis complete/);assert.equal(await page.locator('#assistantResults .pa-metrics strong').nth(1).textContent(),'5');
+  console.log('Hornbill date range:',await page.locator('#assistantResults .pa-metrics strong').allTextContents());
   answer=await ask('Top 10 birds within 10 km of Tezpur');assert.match(answer,/Analysis complete/);
-  const localTotal=await page.locator('.pa-metrics strong').first().textContent();
+  const localTotal=await page.locator('#assistantResults .pa-metrics strong').first().textContent();
+  await page.locator('#assistantResults .pa-chart summary').click();
   for(const [label,filename] of [['CSV table','pokkhi-report-summary.csv'],['SVG figure','pokkhi-report-figure.svg'],['PNG figure','pokkhi-report-figure.png']]){
-   const dl=page.waitForEvent('download',{timeout:10000});await page.getByRole('button',{name:label,exact:true}).click();const downloaded=await dl;assert.equal(downloaded.suggestedFilename(),filename);assert.equal(await downloaded.failure(),null);
+   const dl=page.waitForEvent('download',{timeout:10000});await page.locator('#assistantResults').getByRole('button',{name:label,exact:true}).click();const downloaded=await dl;assert.equal(downloaded.suggestedFilename(),filename);assert.equal(await downloaded.failure(),null);
   }
-  await page.getByRole('button',{name:'Show on map',exact:true}).click();
+  await page.locator('#assistantResults').getByRole('button',{name:'Show on map',exact:true}).click();
   await page.locator('#assistantDialog').waitFor({state:'hidden'});
   await until(async()=>await page.locator('#reports').textContent()===localTotal,'map handoff');
   console.log('Tezpur radius matches map:',localTotal);
   await page.locator('#assistantOpen').click();
-  answer=await ask('How many endangered birds are there in Assam?');assert.match(answer,/beyond/);assert.equal(await page.locator('.pa-metrics').count(),0);
+  answer=await ask('How many endangered birds are there in Assam?');assert.match(answer,/beyond/);assert.equal(await page.locator('#assistantResults .pa-metrics').count(),0);
   answer=await ask('What is AviList?');assert.match(answer,/documented methods/);
   assert.equal(await page.locator('#assistantCloudDetails').isVisible(),false);
   await page.locator('#assistantDialog .close').click();
@@ -41,8 +50,15 @@ async function until(check,label,ms=45000){const end=Date.now()+ms;while(Date.no
   answer=await ask('Compare Black-necked Grebe and Little Grebe in Assam');assert.match(answer,/Analysis complete/);
   const layout={viewport:page.viewportSize().width,doc:(await page.locator('html').boundingBox()).width,dialog:(await page.locator('#assistantDialog').boundingBox()).width};
   assert.ok(layout.doc<=layout.viewport+1);assert.ok(layout.dialog<=layout.viewport+1);
-  assert.deepEqual(errors,[]);console.log('PASS: desktop/mobile assistant, actual data, exports, map hand-off, unsupported guard, FAQ, disabled cloud',layout);
+  assert.deepEqual(errors,[]);console.log('PASS: desktop/mobile chat, history, follow-up filters, actual data, exports, map hand-off, unsupported guard, FAQ, disabled cloud',layout);
   await page.screenshot({path:process.env.SCREENSHOT_PATH||'assistant-mobile-preview.png'});
+  const composer=await page.locator('#assistantForm').boundingBox();
+  assert.ok(composer.y+composer.height<=page.viewportSize().height+1,'composer remains visible');
+  await page.locator('#assistantNew').click();
+  assert.equal(await page.locator('#assistantHistory .pa-turn').count(),0);
+  assert.equal(await page.locator('#assistantWelcome').isVisible(),true);
+  assert.match(await ask('by year'),/Ask about a bird or an area first/);
+  console.log('PASS: fixed mobile composer and new chat clears conversation context');
   // Exercise automatic routing with an intercepted, same-origin fake Worker.
   // No external inference, no real preview key and no network request to the fake domain.
   const origin='https://pokkhi-assistant-preview.example-test.workers.dev';
@@ -80,10 +96,11 @@ async function until(check,label,ms=45000){const end=Date.now()+ms;while(Date.no
   await until(()=>mock.locator('#assistantRun').isEnabled(),'automatic AI suggestion');
   assert.equal(calls,1);assert.match(await mock.locator('#assistantStatus').textContent(),/AI assistance received/);
   assert.equal(await mock.locator('#assistantAccess').inputValue(),'');
-  assert.equal(await mock.locator('.pa-metrics').count(),0,'AI does not calculate or automatically run suggested filters');
-  await mock.getByRole('button',{name:'Run suggested query'}).click();
+  assert.equal(await mock.locator('#assistantHistory .pa-turn').count(),3,'beta key resumes the same message');
+  assert.equal(await mock.locator('#assistantResults .pa-metrics').count(),0,'AI does not calculate or automatically run suggested filters');
+  await mock.locator('#assistantResults').getByRole('button',{name:'Run suggested query'}).click();
   await until(()=>mock.locator('#assistantRun').isEnabled(),'reviewed local analysis');
-  assert.equal(await mock.locator('.pa-metrics strong').first().textContent(),'3,901');assert.equal(calls,1);
+  assert.equal(await mock.locator('#assistantResults .pa-metrics strong').first().textContent(),'3,901');assert.equal(calls,1);
   next='explanation';
   assert.match(await submit('How do reporting gaps influence conclusions?'),/AI assistance received/);
   assert.equal(calls,2);assert.equal(await mock.locator('#assistantCloudDetails').isVisible(),false);
