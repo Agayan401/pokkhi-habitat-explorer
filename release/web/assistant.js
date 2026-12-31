@@ -9,7 +9,7 @@
  const btn=(parent,label,fn,cls)=>{const n=add(parent,'button',label,cls);n.type='button';n.onclick=fn;return n;};
  const names=x=>[...relatedNames(x),...regionalFor(x).slice(0,2)];
  let revision=0,last=null,placePromise,busy=false,activeAbort=null;
- const current=()=>({...P.blank(),ids:state.mode==='bird'&&b?[b.id]:null,mask:state.mask,district:state.district,pt:state.pt?{lat:state.pt.lat,lng:state.pt.lng}:null,place:state.place||'',radius:+radius.value,start:state.start,end:state.end,month:state.month});
+ const current=()=>({...P.blank(),ids:state.mode==='bird'&&b?(b.reportIds||[b.id]):null,mask:state.mask,district:state.district,pt:state.pt?{lat:state.pt.lat,lng:state.pt.lng}:null,place:state.place||'',radius:+radius.value,start:state.start,end:state.end,month:state.month});
  function announce(message){if(status)status.textContent=message;}
  function disable(value){
   busy=value;runButton.disabled=value;$a('assistantCurrent').disabled=value;
@@ -78,7 +78,7 @@
   }
   if(district){q.district=district.id;q.mask=1<<district.state;q.pt=null;q.place='';q.habitat=false;}
   if(taxon){
-   if(comparison){if(!q.ids||q.ids.length!==1||taxon.ids.length!==1)throw Error('Choose two individual birds to compare.');q.ids=[...new Set([...q.ids,...taxon.ids])];q.group='';}
+   if(comparison){if(!q.ids||(q.ids.length!==1&&!P.isWhistlingView(q.ids,d.birds))||(taxon.ids.length!==1&&!P.isWhistlingView(taxon.ids,d.birds)))throw Error('Choose two individual birds to compare.');q.ids=[...new Set([...q.ids,...taxon.ids])];q.group='';}
    else Object.assign(q,taxon);
   }
   if(top){q.chart='species';q.top=+top[1];}
@@ -119,11 +119,11 @@
   const actions=add(results,'div',undefined,'pa-disclosure-body');
   add(actions,'p','You can still explore these verified records across Northeast India (all dates):','pa-note');
   const choices=add(actions,'div',undefined,'pa-actions');
-  for(const id of ids)btn(choices,d.birds[id].name+' · annual reports',()=>execute({...P.blank(),ids:[id],chart:'year'},{label:'Annual reports for '+d.birds[id].name+' in Northeast India'}),'pa-secondary');
+  for(const id of ids)btn(choices,d.birds[id].name+' · annual reports',()=>execute({...P.blank(),ids:P.expandWhistling([id],d.birds),chart:'year'},{label:'Annual reports for '+d.birds[id].name+' in Northeast India'}),'pa-secondary');
   return true;
  }
  function contextualResearch(text){
-  if(last?.q.ids?.length!==1||!/(?:\bits\b|\bit\b|\bthis bird\b|\bthat species\b)/i.test(text))return text;
+  if((last?.q.ids?.length!==1&&!P.isWhistlingView(last?.q.ids,d.birds))||!/(?:\bits\b|\bit\b|\bthis bird\b|\bthat species\b)/i.test(text))return text;
   const name=d.birds[last.q.ids[0]].name;
   // The user explicitly refers to that bird. Never add a previous location,
   // pin, private information, or the contents of earlier messages to web queries.
@@ -144,7 +144,7 @@
  }
  async function applyMap(q){
   if(busy)return;
-  if(q.ids&&q.ids.length!==1){announce('The existing map supports one bird at a time. Select an individual species in the table to map it.');return;}
+  if(q.ids&&q.ids.length!==1&&!P.isWhistlingView(q.ids,d.birds)){announce('The existing map supports one bird at a time. Select an individual species in the table to map it.');return;}
   const token=revision;
   try{
    announce('Preparing map filters…');
@@ -154,7 +154,7 @@
    closeDialog(()=>{
     state.mask=q.mask;state.district=q.district||null;state.areaChosen=q.mask!==255||!!q.district;state.pt=q.pt?L.latLng(q.pt.lat,q.pt.lng):null;state.place=q.place||'';radius.value=String(q.radius);
     state.start=q.start;state.end=q.end;state.month=q.month;selectedCounts=next;state.dots=true;repinReady=false;setPicking(false);clearLocal();
-    if(q.ids)choose(d.birds[q.ids[0]]);else go('explore');
+    if(q.ids)choose(P.isWhistlingView(q.ids,d.birds)?d.birds.find(x=>x.sci==='Myophonus flavirostris'):d.birds[q.ids[0]]);else go('explore');
     if(q.habitat&&state.pt){summaryView='habitat';syncSummary();}
     $a('mapPanel').scrollIntoView({block:'nearest'});
    },true);
@@ -173,6 +173,14 @@
   const metrics=add(results,'div',undefined,'pa-metrics');
   for(const [n,label] of [[r.total,'Reports'],[r.nSpecies,'Species'],[r.locations,'Locations']]){const m=add(metrics,'div');add(m,'strong',P.format(n));add(m,'span',label);}
   if(r.groups)add(results,'small',r.groups+' historical group'+(r.groups===1?'':'s')+' included in reports, not counted as species.');
+  if(P.includesWhistlingHistory(r.q.ids,d.birds)){
+   const note=add(results,'div',undefined,'pa-interpretation');add(note,'strong','Includes pre-split Blue Whistling Thrush records.');
+   add(note,'p',P.WHISTLING_NOTE);
+   for(const taxon of ['Myophonus flavirostris','Myophonus caeruleus sensu lato']){
+    const bird=d.birds.find(b=>b.sci===taxon),item=r.entries.find(e=>e.id===bird.id);add(note,'p',bird.name+': '+P.format(item?.reports||0)+' reports in the selected filters.');
+   }
+   const a=add(note,'a','2026 taxonomic split · Cornell Clements Checklist');a.href='https://www.birds.cornell.edu/clementschecklist/updates-and-corrections-october-2026/';a.target='_blank';a.rel='noopener noreferrer';
+  }
   if(!r.total)add(results,'p','No mapped reports match these filters. This does not establish absence.','pa-note');
   const annual=P.annualSummary(r);
   if(annual){
@@ -182,7 +190,11 @@
    if(r.unknown)add(summary,'small',P.format(r.unknown)+' reports have no known single year.');
   }
   const actions=add(results,'div',undefined,'pa-actions');
-  if(r.q.ids===null||r.q.ids.length===1)btn(actions,'Show on map',()=>applyMap(r.q),'pa-primary');
+  if(endpoint&&r.q.populationProxy&&(r.q.ids?.length===1||P.isWhistlingView(r.q.ids,d.birds))){
+   const bird=d.birds[r.q.ids.find(id=>d.birds[id].rank==='species')];
+   if(bird)btn(actions,'Research published population evidence',()=>execute('Research published population trends of '+bird.name+' ('+bird.sci+')'),'pa-secondary');
+  }
+  if(r.q.ids===null||r.q.ids.length===1||P.isWhistlingView(r.q.ids,d.birds))btn(actions,'Show on map',()=>applyMap(r.q),'pa-primary');
   else if(r.total)add(actions,'small','Choose an individual bird from the checklist to map its reports.');
   if(r.q.district&&r.q.ids&&r.q.ids.length!==1)btn(actions,'Show all birds in district',()=>applyMap({...r.q,ids:null,group:''}),'pa-secondary');
   if(r.q.pt)btn(actions,'Habitat summary',()=>applyMap({...r.q,ids:null,group:'',habitat:true}),'pa-secondary');
@@ -225,7 +237,7 @@
    for(const item of checklist){
     const row=add(list,'div',undefined,'pa-bird-row'),name=add(row,'div');
     add(name,'strong',item.label);add(name,'small',item.sci+(item.rank==='group'?' · historical group':''));
-    const action=add(row,'div');add(action,'b',P.format(item.reports));btn(action,'Map',()=>applyMap({...r.q,ids:[item.id],group:''}),'pa-small');
+    const action=add(row,'div');add(action,'b',P.format(item.reports));btn(action,'Map',()=>applyMap({...r.q,ids:P.expandWhistling([item.id],d.birds),group:''}),'pa-small');
    }
   }
   add(results,'p','Reports are recorded evidence, not individual birds. Coverage is incomplete.','pa-limits');
@@ -299,6 +311,7 @@
   return text.trim().length>0&&text.trim().length<=500&&!/\b(?:radius|within\s+\d+\s*(?:km|kilomet)|district)\b/i.test(text)&&(/^(I could not identify |This needs information or methods beyond |For comparisons, use individual species)/.test(error?.message||''));
  }
  function naturalHistory(text){
+  if(/^research published population trends of /i.test(text))return true;
   // Explicit general questions should not accidentally turn into regional counts.
   return ( /\b(?:differences? between|distinguish(?: between)?|identification|how to identify|diet|what do .+ eat|what does .+ eat|breeding|migration|plumage|nesting|scientific evidence|peer.reviewed|research|papers)\b/i.test(text)||/^(?:what (?:is|are)|why|how (?:do|does|can|are|is))\b/i.test(text)&&!/\b(?:in|within|near|around|from)\b/i.test(text) )&&!/\b(?:reports?|sightings?|records?|chart|graph|plot|trend|trends|over time|annual|yearly|export|count|within \d+ km)\b/i.test(text);
  }
@@ -308,7 +321,7 @@
  }
  function validSource(s){
   if(!s||!Number.isInteger(s.id)||s.id<1||s.id>5||typeof s.title!=='string'||s.title.length>200)return false;
-  try{const u=new URL(s.url);return u.protocol==='https:'&&!u.username&&!u.password&&!u.hash&&((u.hostname==='en.wikipedia.org'&&u.pathname==='/'&&/^\?curid=\d+$/.test(u.search))||(u.hostname==='europepmc.org'&&/^\/articles\/PMC\d+$/.test(u.pathname)&&!u.search));}catch{return false;}
+  try{const u=new URL(s.url);return u.protocol==='https:'&&!u.username&&!u.password&&!u.hash&&((u.hostname==='en.wikipedia.org'&&u.pathname==='/'&&/^\?curid=\d+$/.test(u.search))||(u.hostname==='europepmc.org'&&/^\/articles\/PMC\d+$/.test(u.pathname)&&!u.search)||(u.hostname==='www.birds.cornell.edu'&&u.pathname==='/clementschecklist/updates-and-corrections-october-2026/'&&!u.search));}catch{return false;}
  }
  function citedResearch(payload){
   if(!Array.isArray(payload.sources)||!payload.sources.length||!payload.sources.every(validSource))return false;
@@ -330,7 +343,7 @@
   for(const s of sources.values()){
    const row=add(box,'div',undefined,'pa-research-source'),a=add(row,'a','['+numbers.get(s.id)+'] '+s.title);
    a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';
-   add(row,'small',s.provider==='Wikipedia'?'Wikipedia contributors · CC BY-SA 4.0':'Europe PMC · article licence at source');
+   add(row,'small',s.provider==='Wikipedia'?'Wikipedia contributors · CC BY-SA 4.0':s.provider==='Clements Checklist'?'Cornell Lab of Ornithology · 2026 taxonomic revision':'Europe PMC · article licence at source');
   }
   if([...sources.values()].some(s=>s.provider==='Wikipedia')){
    const note=add(box,'small','Wikipedia content and adaptations are CC BY-SA 4.0. ');

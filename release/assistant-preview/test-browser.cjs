@@ -9,6 +9,24 @@ async function until(check,label,ms=45000){const end=Date.now()+ms;while(Date.no
   await page.goto(process.env.PREVIEW_URL||'http://127.0.0.1:8765/');
   await until(async()=>await page.locator('#reports').textContent()==='3,032,579','baseline reports',60000);
   assert.equal(await page.locator('#statesN').textContent(),'947');
+  // Check both the fast search and selected map report view.
+  await page.locator('#searchInput').fill('Indian Pond Heron');
+  await until(()=>page.locator('#suggestions .suggestion-item').first().isVisible(),'punctuation alias search');
+  assert.doesNotMatch(await page.locator('#suggestions').textContent(),/Also called Indian Pond-Heron/);
+  await page.locator('#searchInput').fill('Grey Heron');
+  await until(()=>page.locator('#suggestions .suggestion-item').first().isVisible(),'spelling alias search');
+  assert.doesNotMatch(await page.locator('#suggestions').textContent(),/Also called Gray Heron/);
+  await page.locator('#searchInput').fill('Rock Dove');
+  await until(()=>page.locator('#suggestions .suggestion-item').first().isVisible(),'substantive alternate name');
+  assert.match(await page.locator('#suggestions').textContent(),/Also called Rock Pigeon/);
+  await page.locator('#searchInput').fill('Yellow-billed Whistling Thrush');
+  await until(()=>page.locator('#suggestions .suggestion-item').first().isVisible(),'whistling thrush search');
+  assert.match(await page.locator('#suggestions').textContent(),/Includes Blue Whistling Thrush/);
+  await page.locator('#suggestions .suggestion-item').first().click();
+  await until(async()=>await page.locator('#reports').textContent()==='15,091','composite whistling thrush view');
+  assert.match(await page.locator('#selectedTaxonomy').textContent(),/229 Yellow-billed reports.*14,862 Blue Whistling Thrush/);
+  await page.locator('#returnPlace').click();await until(async()=>await page.locator('#reports').textContent()==='3,032,579','reset baseline');
+
   await page.locator('#assistantOpen').click();
   await page.locator('#assistantCurrent').click();
   await until(async()=>/Analysis complete/.test(await page.locator('#assistantStatus').textContent()),'current selection');
