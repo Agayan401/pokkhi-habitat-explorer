@@ -2015,13 +2015,20 @@ function evidenceFor(x){
  body.replaceChildren();review.replaceChildren();
  $('evidence').open=!x.count;
  $('hint').textContent=has('reference')?'Documentary sources':extra[x.sci]?.[1].length?'Explore historical names':x.rank==='group'?'Species uncertain':!x.count?'Evidence review':!parts.length?'Total reports only':parts[1]?fmt(parts[1])+' preserved specimen records included':'View record types';
- body.append(el('h3',x.sci==='Antigone antigone'?'Historical evidence':'Included in the regional total'));
+ body.append(el('h3',x.reportIds?'Yellow-billed Whistling Thrush · original records':x.sci==='Antigone antigone'?'Historical evidence':'Included in the regional total'));
  if(parts.length){
   const list=el('ul','');
   ['Human observations','Preserved specimens','Other evidence'].forEach((label,i)=>{if(parts[i])list.append(el('li',label+' · '+fmt(parts[i])))});
   body.append(list);
  }else body.append(el('p',x.sci==='Antigone antigone'?'One preserved specimen. Excluded from all map-based statistics.':has('default')?'The public summary excludes flagged domestic and feral records.':'No accepted mapped reports in Explorer.'));
  if(x.rank==='group')body.append(el('p','Older identifications cannot reliably distinguish the species recognised today. These reports remain together in a historical group.'));
+ if(x.reportIds){
+  const [species,group]=whistlingPair();
+  body.append(el('h3','Blue Whistling Thrush (pre-split group) · original records'));
+  const list=el('ul','');['Human observations','Preserved specimens','Other evidence'].forEach((label,i)=>{const n=records[group.name][0][i];if(n)list.append(el('li',label+' · '+fmt(n)))});body.append(list);
+  body.append(el('p','Combined display: '+fmt(species.count)+' modern species reports and '+fmt(group.count)+' historical group reports. The old records keep their original taxon and GBIF links.'));
+  const citation=el('a','2026 taxonomic split · Cornell Clements Checklist');citation.href=whistlingTaxonomySource;citation.target='_blank';citation.rel='noopener';body.append(citation);
+ }
 
 
  const context={
@@ -2087,10 +2094,25 @@ const nameDisplayKey=name=>name.normalize('NFKD').toLowerCase()
 const sameDisplayName=(a,b)=>nameDisplayKey(a)===nameDisplayKey(b);
 const displayClementsAlias=x=>{
  const alias=clementsAliases[x.sci];
- return alias&&x.name!==alias?alias:'';
+ return alias&&!sameDisplayName(x.name,alias)?alias:'';
+};
+const whistlingPrimary='Myophonus flavirostris',whistlingHistorical='Myophonus caeruleus sensu lato';
+const whistlingTaxonomySource='https://www.birds.cornell.edu/clementschecklist/updates-and-corrections-october-2026/';
+const whistlingPair=()=>[d.birds.find(x=>x.sci===whistlingPrimary),d.birds.find(x=>x.sci===whistlingHistorical)];
+const whistlingView=x=>{
+ if(x.sci!==whistlingPrimary||x.reportIds)return x;
+ const [species,group]=whistlingPair();
+ if(!species||!group)return x;
+ const sum=k=>species[k].map((n,i)=>n+(group[k][i]||0));
+ return {...species,reportIds:[species.id,group.id],count:species.count+group.count,states:sum('states'),months:sum('months'),years:sum('years')};
+};
+const whistlingNote=()=>{
+ const [species,group]=whistlingPair();
+ return 'Includes '+fmt(group.count)+' Blue Whistling Thrush (pre-split group) reports alongside '+fmt(species.count)+' Yellow-billed Whistling Thrush reports (regional, all dates). The 2026 split treats the China-breeding species separately. Historical reports remain under their original identification; their inclusion is not taxonomic reassignment.';
 };
 const taxonomyNote=x=>{
  if(!x)return '';
+ if(x.sci===whistlingPrimary)return whistlingNote();
  const children=clementsIncludes[x.sci];
  if(children){
   const names=children.map(([name])=>name).filter(name=>name!==x.name);
@@ -2100,6 +2122,7 @@ const taxonomyNote=x=>{
  return alternate?'Also called '+alternate+' in eBird/Clements.':'';
 };
 const taxonomyLabel=(x,query='')=>{
+ if(x.sci===whistlingPrimary)return 'Includes Blue Whistling Thrush (pre-split group) reports';
  const children=clementsIncludes[x.sci];
  if(children){
   const names=children.filter(([name])=>name!==x.name);
@@ -2146,6 +2169,7 @@ document.querySelectorAll('.copySource').forEach(btn=>btn.onclick=async()=>{
 });
 const researchCounts={"Ardeola speciosa":{"iNaturalist":1}};
 function show(bird){
+ bird=whistlingView(bird);
  $('regionalYears').open=false;
  const supplement=researchCounts[bird.sci],note=$('researchNote');
  note.hidden=!supplement&&bird.sci!=='Antigone antigone';
@@ -2177,7 +2201,7 @@ function show(bird){
  if(b.rank==='group')$('family').textContent='Historical group';
  const historical=b.sci==='Antigone antigone';
  $('total').textContent=historical?'1':fmt(b.count);
- $('total').nextElementSibling.textContent=historical?'Historical specimen':'Regional reports';
+ $('total').nextElementSibling.textContent=b.reportIds?'Regional reports (including pre-split group)':historical?'Historical specimen':'Regional reports';
  $('detail').hidden=!b.states.length;$('notice').hidden=historical||!!b.states.length;
  $('notice').textContent='No accepted mapped reports in Explorer. This species may still occur in the region.';
  $('states').replaceChildren();$('geo').replaceChildren();$('bars').replaceChildren();
@@ -2200,9 +2224,9 @@ for(const [,links] of Object.values(extra))for(const [old,target] of links)oldNa
 function matchesBird(x,q){return [x.name,x.sci,...x.aliases,...(oldNames.get(x.sci)||[])].some(y=>fold(y).includes(q))}
 $('monthly').onclick=()=>{monthly=true;chart()};$('period').onclick=()=>{monthly=false;chart()};
 $('csv').onclick=()=>{
- const rows=[['English name','Scientific name','Breakdown','Category','Records','Source DOI','Reuse terms','Required GBIF citation'],...[
- ['Region','Northeast India (1803–2025)',b.count],...b.states.map((n,i)=>['State',d.states[i],n]),...b.months.map((n,i)=>['Month',months[i],n]),...b.years.map((n,i)=>['Period',years[i],n])
- ].map(r=>[b.name,b.sci,...r,'10.15468/dl.htsx8w','CC BY-NC 4.0 • see source credits','GBIF.org (30 December 2026) GBIF Occurrence Download https://doi.org/10.15468/dl.htsx8w'])];
+ const rows=[['English name','Scientific name','Breakdown','Category','Records','Source DOI','Reuse terms','Required GBIF citation'],...(b.reportIds?whistlingPair():[b]).flatMap(x=>[
+ ['Region','Northeast India (1803–2025)',x.count],...x.states.map((n,i)=>['State',d.states[i],n]),...x.months.map((n,i)=>['Month',months[i],n]),...x.years.map((n,i)=>['Period',years[i],n])
+ ].map(r=>[x.name,x.sci,...r,'10.15468/dl.htsx8w','CC BY-NC 4.0 • see source credits','GBIF.org (30 December 2026) GBIF Occurrence Download https://doi.org/10.15468/dl.htsx8w']))];
  const a=el('a','');a.download='Pokkhi-'+fold(b.name)+'.csv';a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 };
 for(const s of d.sources){const li=el('li',s.text+' · '),a=el('a',s.license.includes('zero')?'CC0':s.license.includes('by-nc')?'CC BY-NC 4.0':'CC BY 4.0');a.href=s.license;li.append(a);$('refs').append(li)}
@@ -2637,7 +2661,7 @@ function regionalYears(){
  loadYearIndex().then(()=>{
   if(bird!==b||!$('regionalYears').open)return;
   const sums=new Uint32Array(225),{year,amount,offsets}=yearsCache;
-  for(let j=0;j<offsets.length-1;j++)if((data.key[j]>>4)===bird.id)
+  for(let j=0;j<offsets.length-1;j++)if((bird.reportIds||[bird.id]).includes(data.key[j]>>4))
    for(let p=offsets[j];p<offsets[j+1];p++)if(year[p]<224)sums[year[p]]+=amount[p];
   if(sums.reduce((a,n)=>a+n,0)!==bird.count)throw Error();
   box.replaceChildren(el('p','Choose a year to show reports across all eight states on the map.'));
@@ -2682,7 +2706,7 @@ async function sourceList(sites,regional=false){
   let total=0;
   for(const s of sites)for(let j=s.start;j<s.end;j++){
    const key=data.key[j];
-   if((bird&&key>>4!==bird.id)||!periodOK(key&15,month))continue;
+   if((bird&&!(bird.reportIds||[bird.id]).includes(key>>4))||!periodOK(key&15,month))continue;
    for(let p=offsets[j];p<offsets[j+1];p++){
     const y=year[p]+1802;if(y>2025)continue;
     if((start!==1803||end!==2025)&&(y<start||y>end))continue;
@@ -2741,11 +2765,11 @@ function showPoint(bin){
  loadYearIndex().then(()=>{if(container.isConnected)dates.textContent='Reported years · '+datedSpan(yearCounts(bin.sites))}).catch(()=>{dates.textContent='Reported years unavailable.'});
  const statesHere=[...new Set(bin.sites.map(site=>d.states[site.st]))];
  container.append(el('small',statesHere.join(', ')+(bin.n===1?' · '+bin.anchor.lat.toFixed(2)+'° N, '+bin.anchor.lng.toFixed(2)+'° E':' · '+bin.n+' nearby location groups')));
- if(state.mode!=='bird'){
+ if(state.mode!=='bird'||b.reportIds){
   const totals=new Map(),amount=selectedCounts||data.amount;
   for(const site of bin.sites)for(let j=site.start;j<site.end;j++){
    const code=data.key[j],k=code>>4,n=amount[j];
-   if(n&&periodOK(code&15,state.month))totals.set(k,(totals.get(k)||0)+n);
+   if(n&&periodOK(code&15,state.month)&&(state.mode!=='bird'||b.reportIds.includes(k)))totals.set(k,(totals.get(k)||0)+n);
   }
   const list=el('ul','');list.className='pointBirds';
   for(const [k,n] of [...totals].sort((a,b)=>b[1]-a[1]||d.birds[a[0]].name.localeCompare(d.birds[b[0]].name))){
@@ -2841,7 +2865,7 @@ async function loadData(){
 }
 function periodOK(m,i){return i<0||m>0&&(i===m-1||i===12+Math.floor(m%12/3))}
 function aggregate(){
- const {sites,key}=data,amount=selectedCounts||data.amount,i=state.month,filter=state.mode==='bird'?b.id:-1;
+ const {sites,key}=data,amount=selectedCounts||data.amount,i=state.month,filter=state.mode==='bird'?(b.reportIds||[b.id]):null;
  const pt=state.pt,range=+radius.value*1000;
  let total=0;
  counts.fill(0);hist.fill(0);visible=[];
@@ -2852,9 +2876,9 @@ function aggregate(){
   let sum=0;
   for(let j=site.start;j<site.end;j++){
    const code=key[j],k=code>>4,m=code&15;
-   if(filter>=0&&filter!==k)continue;
+   if(filter&&!filter.includes(k))continue;
    const n=amount[j];
-   if(filter>=0&&m)hist[m-1]+=n;
+   if(filter&&m)hist[m-1]+=n;
    if(!periodOK(m,i))continue;
    counts[k]+=n;sum+=n;
   }
@@ -3161,7 +3185,7 @@ function yearCounts(sites){
  const {offsets,year,amount}=yearsCache, sums=new Uint32Array(225);
  for(const s of sites)for(let j=s.start;j<s.end;j++){
   const k=data.key[j];
-  if((state.mode==='bird'&&k>>4!==b.id)||!periodOK(k&15,state.month))continue;
+  if((state.mode==='bird'&&!(b.reportIds||[b.id]).includes(k>>4))||!periodOK(k&15,state.month))continue;
   for(let p=offsets[j];p<offsets[j+1];p++){
    const y=year[p];if(y===224)continue;
    if(!selectedCounts||(1802+y>=state.start&&1802+y<=state.end))sums[y]+=amount[p];
@@ -3232,7 +3256,7 @@ function draw(){
  const species=d.birds.filter(x=>counts[x.id]&&x.rank!=='group').length;
  const groups=d.birds.filter(x=>counts[x.id]&&x.rank==='group').length;
  const active=hasSelection()||state.month!==-1||!!selectedCounts;
- $('reports').textContent=fmt(total);$('countLabel').textContent=total===1?'Report':'Reports';
+ $('reports').textContent=fmt(total);$('countLabel').textContent=bird&&b.reportIds?'Reports incl. pre-split group':total===1?'Report':'Reports';
  $('statesN').textContent=fmt(bird?visible.length:species);
  $('secondLabel').textContent=bird?(visible.length===1?'Reported location':'Reported locations'):species===1?'Species':'Species';
  $('limited').hidden=true;
@@ -3251,6 +3275,10 @@ function draw(){
    missing?'Read the evidence':active?'Clear area and date filters':'',missing?profile:clearFilters,true);
  }
  if(bird){
+  if(b.reportIds){
+   const [species,group]=whistlingPair();
+   $('selectedTaxonomy').textContent='Selected filters: '+fmt(counts[species.id])+' Yellow-billed reports + '+fmt(counts[group.id])+' Blue Whistling Thrush (pre-split group) reports. Historical identifications remain unchanged (2026 split).';
+  }
   $('miniChart').hidden=!hist.some(Boolean);
   if(active||!total){
    $('limited').hidden=false;$('limited').textContent=scope+'All eight states · '+fmt(b.count)+(b.count===1?' mapped report':' mapped reports')+' across all dates.';
@@ -3778,7 +3806,7 @@ function entry(x,near=false){
  if(near){const num=el('span',fmt(counts[x.id]));num.className='entryKind';if(x.rank==='group')v.append(el('small','Historical group'));btn.append(num)}
  else{
   const kind=el('span',kinds(x));kind.className='entryKind';
-  if(x.count)kind.append(el('small',fmt(x.count)+(x.count===1?' report':' reports')+' · Region, all dates'));
+  if(x.count){const shown=whistlingView(x);kind.append(el('small',fmt(shown.count)+(shown.count===1?' report':' reports')+(shown.reportIds?' (incl. pre-split group)':'')+' · Region, all dates'));}
   btn.append(kind);
  }
  btn.onclick=()=>{if(near)choose(x,true);else closeDialog(()=>choose(x,false))};
@@ -3972,4 +4000,4 @@ if(['#sources','#methods','#tutorial'].includes(hash))guide(hash.slice(1));
 if(['#birds','#panel'].includes(hash))finder();
 if(['#habitat','#terrain'].includes(hash)){draw()}
 loadData();
-</script><script src="assistant-core.js?v=20261231e"></script><script src="assistant.js?v=20261231e"></script></body></html>
+</script><script src="assistant-core.js?v=20261231f"></script><script src="assistant.js?v=20261231f"></script></body></html>
