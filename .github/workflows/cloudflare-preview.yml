@@ -1,0 +1,93 @@
+name: Cloudflare assistant preview (opt-in only)
+on:
+  push:
+    branches: [assistant-preview]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pokkhi-cloudflare-assistant-preview
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.ref == 'refs/heads/assistant-preview'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify release and mock AI contract
+        run: node release/assistant-preview/test-core.cjs
+      - name: Assemble isolated staging output
+        run: python3 release/assistant-preview/cloudflare-preview.py dry-run https://pokkhi-assistant-preview.example-test.workers.dev
+      - name: Validate Wrangler configuration without authentication or deployment
+        run: npx --yes wrangler@4.176.1 deploy --dry-run --config _cloudflare_preview.wrangler.json --outdir "${RUNNER_TEMP}/pokkhi-preview-dry-run"
+      - name: Test static delegation and guarded /ask route
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import worker from './_cloudflare_preview.worker.mjs';
+          const origin='https://pokkhi-assistant-preview.example-test.workers.dev';
+          let used=0;
+          const env={ASSETS:{fetch:async()=>{used++;return new Response('static');}},ALLOWED_ORIGINS:origin,CONFIRM_WORKERS_FREE:'no',AI:{run:async()=>{throw Error('AI must not run');}}};
+          assert.equal(await (await worker.fetch(new Request(origin+'/'),env)).text(),'static');
+          assert.equal(used,1);
+          const response=await worker.fetch(new Request(origin+'/ask',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'{"question":"test"}'}),env);
+          assert.equal(response.status,503);
+          assert.equal(used,1);
+          console.log('PASS: static asset delegation and disabled AI guard.');
+          JS
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/assistant-preview' && vars.POKKHI_PREVIEW_DEPLOY_FREE == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: pokkhi-assistant-preview
+      url: ${{ vars.POKKHI_PREVIEW_ORIGIN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate and assemble approved isolated preview
+        env:
+          POKKHI_PREVIEW_ORIGIN: ${{ vars.POKKHI_PREVIEW_ORIGIN }}
+          POKKHI_PREVIEW_DEPLOY_FREE: ${{ vars.POKKHI_PREVIEW_DEPLOY_FREE }}
+        run: python3 release/assistant-preview/cloudflare-preview.py deploy "$POKKHI_PREVIEW_ORIGIN"
+      - name: Deploy existing preview Worker only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIEW_ACCESS_KEY: ${{ secrets.PREVIEW_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" || ${#PREVIEW_ACCESS_KEY} -lt 24 ]]; then
+            echo "Missing scoped Cloudflare credentials or private preview key (at least 24 characters)."
+            exit 1
+          fi
+          umask 077
+          secret_file="$(mktemp "${RUNNER_TEMP}/pokkhi-secrets.XXXXXX.json")"
+          trap 'rm -f "$secret_file"' EXIT
+          python3 - "$secret_file" <<'PY'
+          import json, os, sys
+          with open(sys.argv[1], 'w') as f:
+              json.dump({"PREVIEW_ACCESS_KEY": os.environ["PREVIEW_ACCESS_KEY"]}, f)
+          PY
+          npx --yes wrangler@4.176.1 deploy --config _cloudflare_preview.wrangler.json --secrets-file "$secret_file"
+      - name: Verify deployment, private AI access and one free-plan inference
+        env:
+          POKKHI_PREVIEW_ORIGIN: ${{ vars.POKKHI_PREVIEW_ORIGIN }}
+          PREVIEW_ACCESS_KEY: ${{ secrets.PREVIEW_ACCESS_KEY }}
+        run: python3 release/assistant-preview/cloudflare-preview.py smoke "$POKKHI_PREVIEW_ORIGIN"
+      - name: Report preview URL
+        env:
+          POKKHI_PREVIEW_ORIGIN: ${{ vars.POKKHI_PREVIEW_ORIGIN }}
+        run: |
+          printf 'Verified isolated test site: %s\n' "$POKKHI_PREVIEW_ORIGIN" >> "$GITHUB_STEP_SUMMARY"
