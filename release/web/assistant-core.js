@@ -17,6 +17,11 @@
  const format=n=>Number(n).toLocaleString('en-US');
  const dateLabel=q=>[q.start===MIN&&q.end===MAX?'1803–2025 (includes uncertain years)':q.start===q.end?String(q.start):q.start+'–'+q.end,q.month<0?'':q.month<12?MONTHS[q.month]:SEASONS[q.month-12]].filter(Boolean).join(' · ');
  const taxLabel=(q,birds)=>q.ids===null?'All birds':q.group||q.ids.map(i=>birds[i].name).join(' / ');
+ const whistlingIds=birds=>['Myophonus flavirostris','Myophonus caeruleus sensu lato'].map(s=>birds.findIndex(b=>b.sci===s)).filter(i=>i>=0);
+ const includesWhistlingHistory=(ids,birds)=>{const pair=whistlingIds(birds);return pair.length===2&&pair.every(i=>ids?.includes(i));};
+ const isWhistlingView=(ids,birds)=>ids?.length===2&&includesWhistlingHistory(ids,birds);
+ const expandWhistling=(ids,birds)=>{const pair=whistlingIds(birds);return pair.length===2&&ids?.includes(pair[0])?[...new Set([...ids,...pair])]:ids;};
+ const WHISTLING_NOTE='Yellow-billed Whistling Thrush includes related Blue Whistling Thrush (pre-split group) reports in this view. Historical report identifications remain unchanged; the Chinese species is not mapped as Yellow-billed.';
  function blank(){return {ids:null,group:'',mask:255,district:null,place:'',pt:null,radius:10,start:MIN,end:MAX,month:-1,chart:'species',top:10,habitat:false};}
  function validate(q,birds){
   if(!q||!int(q.mask,1,255)||!int(q.start,MIN,MAX)||!int(q.end,q.start,MAX)||!int(q.month,-1,15)||!int(q.radius,1,50)||!int(q.top,1,30)||!['species','year','month','state'].includes(q.chart))throw Error('Invalid filters. Use years 1803–2025 and a radius of 1–50 km.');
@@ -46,13 +51,13 @@
    if(ids.length)return {ids,group:families.join(' + ')+' (family group)'};
   }
   const exact=birds.flatMap((x,i)=>namesFor(x,aliases).includes(key)?[i]:[]);
-  if(exact.length===1)return {ids:exact,group:''};
+  if(exact.length===1)return {ids:expandWhistling(exact,birds),group:''};
   // Multiple exact names can refer to historical complexes; never select one arbitrarily.
   if(exact.length>1)throw Error('This bird name is ambiguous: '+exact.map(i=>birds[i].name).join(', ')+'. Please use its accepted or scientific name.');
   if(key.includes(' and ')||key.includes(' vs ')){
    const ids=key.split(/\s+(?:and|vs)\s+/).flatMap(t=>{
     const match=resolveTaxon(t,birds,aliases);
-    if(!match.ids||match.ids.length!==1)throw Error('For comparisons, use individual species names.');
+    if(!match.ids||(match.ids.length!==1&&!isWhistlingView(match.ids,birds)))throw Error('For comparisons, use individual species names.');
     return match.ids;
    });return {ids:[...new Set(ids)],group:''};
   }
@@ -245,7 +250,7 @@
  }
  function metadata(result,birds,states){
   const q=result.q;
-  return {title:taxLabel(q,birds),scope:scopeLabel(q,states),period:dateLabel(q),chart:q.chart,report_count:result.total,species_count:result.nSpecies,historical_groups:result.groups,locations:result.locations,unknown:result.unknown,...(q.populationProxy?{interpretation:'Report trend shown instead of a population or abundance estimate.'}:{}),citation:CITATION,limitations:LIMITS+(q.district?' '+D.attribution+' Reports assigned by mapped coordinates within the 2021 boundary and recorded state; not historical administrative units.':'')};
+  return {title:taxLabel(q,birds),scope:scopeLabel(q,states),period:dateLabel(q),chart:q.chart,report_count:result.total,species_count:result.nSpecies,historical_groups:result.groups,locations:result.locations,unknown:result.unknown,...(q.populationProxy?{interpretation:'Report trend shown instead of a population or abundance estimate.'}:{}),citation:CITATION,limitations:LIMITS+(includesWhistlingHistory(q.ids,birds)?' '+WHISTLING_NOTE:'')+(q.district?' '+D.attribution+' Reports assigned by mapped coordinates within the 2021 boundary and recorded state; not historical administrative units.':'')};
  }
  function csvCell(value){let s=String(value??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
  function csv(result,birds,states){
@@ -278,5 +283,5 @@
   const scope=m.scope.length>105?m.scope.slice(0,102)+'…':m.scope,title=m.title.length>105?m.title.slice(0,102)+'…':m.title;
   return '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img"><title>'+esc(m.title+' — reports by '+result.q.chart)+'</title><desc>'+esc(m.scope+'; '+m.period+'; '+CITATION+'; '+LIMITS)+'</desc><rect width="100%" height="100%" fill="white"/><g font-family="Arial,sans-serif" fill="#193e30"><text x="36" y="35" font-size="15" font-weight="bold">POKKHI EXPLORER · REPORTS BY '+result.q.chart.toUpperCase()+'</text><text x="36" y="69" font-size="24" font-weight="bold">'+esc(title)+'</text><text x="36" y="98" font-size="17">'+esc(scope+' · '+m.period)+'</text><text x="36" y="125" font-size="16">'+esc(format(result.total)+' mapped reports · '+format(result.nSpecies)+' species'+suffix)+'</text>'+graphics+'<line x1="36" x2="1064" y1="'+(h-82)+'" y2="'+(h-82)+'" stroke="#d6e1db"/><text x="36" y="'+(h-59)+'" font-size="13">Source: GBIF download 10.15468/dl.htsx8w (30 Dec 2026) · AviList v2026 · CC BY-NC 4.0</text><text x="36" y="'+(h-39)+'" font-size="13">Mapped reports are not individual birds. Partial eBird coverage; reporting effort varies.</text><text x="36" y="'+(h-19)+'" font-size="13">Credit Pokkhi Explorer and contributing publishers. No reports does not mean absence.</text></g></svg>';
  }
- return {MIN,MAX,MONTHS,CITATION,LIMITS,examples,norm,blank,validate,parse,analyse,metadata,csv,svg,format,faq,taxLabel,scopeLabel,dateLabel,resolveTaxon,annualSummary};
+ return {MIN,MAX,MONTHS,CITATION,LIMITS,examples,norm,blank,validate,parse,analyse,metadata,csv,svg,format,faq,taxLabel,scopeLabel,dateLabel,resolveTaxon,annualSummary,expandWhistling,includesWhistlingHistory,isWhistlingView,WHISTLING_NOTE};
 });
