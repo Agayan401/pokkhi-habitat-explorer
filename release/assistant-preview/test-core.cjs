@@ -12,6 +12,9 @@ function distance(p,[lat,lng]){const a=Math.sin(rad(lat-p.lat)/2)**2+Math.cos(ra
 const ctx={d,PokkhiDistricts:D,pako:{ungzip:x=>zlib.gunzipSync(x)},atob:x=>Buffer.from(x,'base64').toString('binary'),map:{options:{crs:{latLngToPoint:()=>({x:0,y:0})}},distance},L:{latLng:(lat,lng)=>({lat,lng})},counts:new Uint32Array(d.birds.length),hist:new Uint32Array(12),visible:[],radius:{value:10},state:{},b:null,selectedCounts:null};
 ctx.includesState=i=>!!(ctx.state.mask&(1<<i));
 vm.createContext(ctx);vm.runInContext(source+'\n'+yearSource+'\n'+aggregate,ctx);
+const aliasData=html.match(/const clementsAliases=(\{.*?\});/s)[1];
+const taxCode=html.slice(html.indexOf('const nameDisplayKey='),html.indexOf('const displaced='));
+vm.runInContext('const clementsAliases='+aliasData+'; const clementsIncludes={}; const fmt=n=>n.toLocaleString("en-US"); '+taxCode+'; this.whistlingView=whistlingView; this.displayClementsAlias=displayClementsAlias; this.taxonomyLabel=taxonomyLabel; this.taxonomyNote=taxonomyNote;',ctx);
 const parts=prefix=>Array.from({length:4},(_,i)=>fs.readFileSync(path.join(web,prefix+'-5-'+i+'.txt'),'utf8')).join('');
 ctx.data=ctx.decode(parts('points'));ctx.years=ctx.decodeYears(parts('years'));
 const birds=d.birds,states=d.states,data=ctx.data,years=ctx.years,opts={birds,states,aliases:x=>x.aliases,resolvePlace:async p=>({name:p,lat:26.6333,lng:92.8})};
@@ -52,6 +55,26 @@ function original(q){
  console.log('DISTRICT VERIFIED:',D.label(district.district),'hornbills',dr.total,'reports',dr.nSpecies,'species, all birds',ar.total,'reports',ar.nSpecies,'species');
  if(process.env.SITE_DUMP)fs.writeFileSync(process.env.SITE_DUMP,JSON.stringify(data.sites.map(s=>[s.st,s.lat,s.lng,s.start,s.end,Array.from(data.amount.slice(s.start,s.end)).reduce((a,b)=>a+b,0)])));
  
+ // Preserve records and taxon IDs; only a single selected species view aggregates
+ // the historical group for the whistling-thrush split.
+ const yellow=birds.find(x=>x.sci==='Myophonus flavirostris'),blue=birds.find(x=>x.sci==='Myophonus caeruleus sensu lato'),chinese=birds.find(x=>x.sci==='Myophonus caeruleus');
+ assert.equal(yellow.count,229);assert.equal(blue.count,14862);assert.equal(chinese.count,0);
+ const view=ctx.whistlingView(yellow);assert.equal(view.count,15091);assert.equal(view.states.reduce((a,b)=>a+b,0),15091);
+ assert.equal(yellow.count,229);assert.equal(blue.count,14862);
+ const yellowQuery=await P.parse('Reports by year for Yellow-billed Whistling Thrush',opts);
+ assert.deepEqual(yellowQuery.ids,[yellow.id,blue.id]);const yellowResult=run(yellowQuery);assert.equal(yellowResult.total,15091);assert.equal(yellowResult.nSpecies,1);assert.equal(yellowResult.groups,1);assert.equal(yellowResult.series.length,2);
+ assert.match(P.csv(yellowResult,birds,states),/Historical report identifications remain unchanged/);
+ assert.deepEqual((await P.parse('Reports by year for Blue Whistling Thrush (pre-split group)',opts)).ids,[blue.id]);
+ assert.equal(run(await P.parse('Chinese Whistling Thrush',opts)).total,0);
+ ctx.state={mode:'bird',mask:255,district:null,pt:null,month:-1};ctx.b=view;ctx.selectedCounts=null;assert.equal(ctx.aggregate(),15091);
+ assert.equal(ctx.counts[yellow.id],229);assert.equal(ctx.counts[blue.id],14862);
+ const filter=await P.parse('Reports by year for Yellow-billed Whistling Thrush in Assam from 2015 to 2025',opts);
+ assert.equal(run(filter).total,filter.ids.reduce((n,id)=>n+original({...filter,ids:[id]}),0));
+ for(const name of ['Grey Heron','Indian Pond Heron','Black-headed Shrike-babbler','Brown-flanked Bush Warbler','Golden-naped Finch']){const b=birds.find(x=>x.name===name);assert.ok(b);assert.equal(ctx.displayClementsAlias(b),'',name);}
+ assert.equal(ctx.displayClementsAlias(birds.find(x=>x.name==='Rock Dove')),'Rock Pigeon');
+ assert.match(ctx.taxonomyLabel(yellow),/pre-split group/);
+ assert.match(ctx.taxonomyNote(yellow),/14,862/);
+ console.log('PASS: historical thrush display only, original records and counts retained, redundant aliases hidden.');
  const q={...P.blank(),chart:'year'};
  const annual=run(q);assert.equal(annual.total,base.total);assert.equal(annual.unknown,970);
  // A population graph request must produce the exact available report series,
@@ -96,12 +119,26 @@ function original(q){
    return Response.json({query:{pages:[{pageid:term==='grebes'?12:34,title:term==='grebes'?'Grebe':'Heron',extract:term==='grebes'?'Grebes are aquatic diving birds. Their lobed toes and legs positioned far back assist swimming and diving.':'Herons are long-legged wading birds, often with long necks, that commonly forage in shallow water.'}]}});
   };
   const researched=await worker.fetch(request('Differences between grebes and herons'),{...env,AI:{run:async(model,args)=>{
-    const payload=JSON.parse(args.messages[1].content);assert.equal(payload.mode,'web research');assert.equal(payload.evidence.length,2);assert.equal(model,'@cf/meta/llama-3.3-70b-instruct-fp8-fast');assert.equal(args.response_format.type,'json_object');
+    const payload=JSON.parse(args.messages[1].content);assert.equal(payload.mode,'web research');assert.equal(payload.evidence.length,2);assert.equal(model,'@cf/openai/gpt-oss-120b');assert.equal(args.response_format.type,'json_object');
     return {response:JSON.stringify({research:[{text:'Grebes dive and have toes adapted to swimming.',refs:[1]},{text:'Herons usually wade in shallow water with long legs.',refs:[2]}]})};
   }}});
   assert.equal(researched.status,200);const ans=await researched.json();assert.equal(ans.research.length,2);assert.deepEqual(ans.sources.map(x=>x.url),['https://en.wikipedia.org/?curid=12','https://en.wikipedia.org/?curid=34']);assert.deepEqual(queries,['grebes','herons']);
   assert.equal(validateResearch({research:[{text:'Unsupported',refs:[3]}]},[{title:'Grebe'}]),null);
   const invalid=await worker.fetch(request('Differences between grebes and herons'),{...env,AI:{run:async()=>({response:'{"research":[{"text":"Unsupported","refs":[9]}]}'})}});const fallback=await invalid.json();assert.equal(fallback.mode,'source_excerpts');assert.deepEqual(fallback.research.map(x=>x.heading),['Grebe','Heron']);
+  global.fetch=async url=>{
+   const u=new URL(url);
+   if(u.hostname==='en.wikipedia.org')return Response.json({query:{pages:[{pageid:88,title:'Black Bulbul',extract:'The black bulbul is an Asian bird species. The article describes its habitat and distribution.'}]}});
+   assert.equal(u.hostname,'www.ebi.ac.uk');
+   assert.match(u.searchParams.get('query'),/black bulbul/i);assert.match(u.searchParams.get('query'),/population/i);
+   return Response.json({resultList:{result:[{pmcid:'PMC12345',pubYear:'2025',title:'Monitoring Black Bulbul populations',abstractText:'This fictional test abstract concerns a Black Bulbul bird population monitored over two seasons. It provides no Northeast Indian population estimate.'}]}});
+  };
+  const paper=await worker.fetch(request('Research published population trends of Black Bulbul (Hypsipetes leucocephalus)'),{...env,AI:{run:async(model,args)=>{
+   assert.equal(model,'@cf/openai/gpt-oss-120b');const evidence=JSON.parse(args.messages[1].content).evidence;assert.match(evidence[0].title,/Monitoring Black Bulbul/);
+   return {choices:[{message:{content:JSON.stringify({research:[{text:'No Northeast Indian population estimate is established by this study.',refs:[1]}]})}}]};
+  }}});assert.equal(paper.status,200);assert.equal((await paper.json()).sources[0].url,'https://europepmc.org/articles/PMC12345');
+  global.fetch=async()=>new Response('Unavailable',{status:503});
+  const split=await worker.fetch(request('Why was Blue Whistling Thrush split into two species?'),{...env,AI:{run:async(model,args)=>{const ev=JSON.parse(args.messages[1].content).evidence;assert.equal(ev.length,1);assert.match(ev[0].title,/Clements Checklist/);return {response:{research:[{text:'The 2026 split recognised two species.',refs:[1]}]}};}}});
+  assert.equal(split.status,200);assert.match((await split.json()).sources[0].url,/birds.cornell.edu/);
   global.fetch=async()=>new Response('Unavailable',{status:503});const unavailable=await worker.fetch(request('Differences between grebes and herons'),{...env,AI:{run:async()=>{throw Error('must not infer without web evidence')}}});assert.equal(unavailable.status,422);
  }finally{global.fetch=realFetch;}
  console.log('PASS: actual report totals, exports, free-tier guard, no-key access, web retrieval, citation validation and fail-closed research.');
