@@ -38,13 +38,31 @@ function original(q){
  for(const query of ['How many endangered birds in Assam','birds in Assam 2026','birds within 100 km of Tezpur','birds within -10 km of Tezpur','birds in Assam from 2025 to 2020','Fancy Mystery Bird in Assam'])await assert.rejects(()=>P.parse(query,opts),query);
  assert.equal((await P.parse('Reports in Assam since 2015',opts)).end,2025);
  assert.match(P.faq('What is AviList?'),/AviList/);
- const {default:worker}=await import('./worker.mjs');
- const env={ALLOWED_ORIGINS:'http://localhost:8765',CONFIRM_WORKERS_FREE:'yes',PREVIEW_ACCESS_KEY:'long-secret-not-for-production-123',AI:{run:async()=>({response:'{"suggestion":"Birds in Assam"}'})}};
- const request=(origin='http://localhost:8765',key=env.PREVIEW_ACCESS_KEY,question='birds')=>new Request('https://test.workers.dev/ask',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify({question})});
+ const {default:worker,searchTerms,validateResearch}=await import('./worker.mjs');
+ assert.deepEqual(searchTerms('Differences between grebes and herons'),['grebes','herons']);
+ const limiter={limit:async()=>({success:true})};
+ const env={ALLOWED_ORIGINS:'http://localhost:8765',CONFIRM_WORKERS_FREE:'yes',IP_LIMIT:limiter,SERVICE_LIMIT:limiter,AI:{run:async()=>({response:'{"suggestion":"Birds in Assam"}'})}};
+ const request=(question='Find bird reports in Assam',origin='http://localhost:8765')=>new Request('https://test.workers.dev/ask',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({question})});
  assert.equal((await worker.fetch(request(),{...env,CONFIRM_WORKERS_FREE:'no'})).status,503);
- assert.equal((await worker.fetch(request('https://evil.example'),env)).status,403);
- assert.equal((await worker.fetch(request(undefined,'wrong'),env)).status,401);
+ assert.equal((await worker.fetch(request(undefined,'https://evil.example'),env)).status,403);
+ assert.equal((await worker.fetch(request(),{...env,IP_LIMIT:null})).status,503);
+ assert.equal((await worker.fetch(request(),{...env,IP_LIMIT:{limit:async()=>({success:false})}})).status,429);
+ assert.equal((await worker.fetch(request('https://example.com'),env)).status,400);
  const ok=await worker.fetch(request(),env);assert.equal(ok.status,200);assert.equal((await ok.json()).suggestion,'Birds in Assam');
  assert.equal((await worker.fetch(request(),{...env,AI:{run:async()=>{throw Error('3036 quota')}}})).status,429);
- console.log('PASS: real data decoding, report totals, scope/date/season filters, CSV and SVG provenance, rejected unsupported queries, cloud fail-closed contract.');
+ const realFetch=global.fetch,queries=[];
+ try{
+  global.fetch=async url=>{const u=new URL(url);assert.equal(u.hostname,'en.wikipedia.org');const term=u.searchParams.get('gsrsearch');queries.push(term);
+   return Response.json({query:{pages:[{pageid:term==='grebes'?12:34,title:term==='grebes'?'Grebe':'Heron',extract:term==='grebes'?'Grebes are aquatic diving birds. Their lobed toes and legs positioned far back assist swimming and diving.':'Herons are long-legged wading birds, often with long necks, that commonly forage in shallow water.'}]}});
+  };
+  const researched=await worker.fetch(request('Differences between grebes and herons'),{...env,AI:{run:async(model,args)=>{
+    const payload=JSON.parse(args.messages[1].content);assert.equal(payload.mode,'web research');assert.equal(payload.evidence.length,2);
+    return {response:JSON.stringify({research:[{text:'Grebes dive and have toes adapted to swimming.',refs:[1]},{text:'Herons usually wade in shallow water with long legs.',refs:[2]}]})};
+  }}});
+  assert.equal(researched.status,200);const ans=await researched.json();assert.equal(ans.research.length,2);assert.deepEqual(ans.sources.map(x=>x.url),['https://en.wikipedia.org/?curid=12','https://en.wikipedia.org/?curid=34']);assert.deepEqual(queries,['grebes','herons']);
+  assert.equal(validateResearch({research:[{text:'Unsupported',refs:[3]}]},[{title:'Grebe'}]),null);
+  const invalid=await worker.fetch(request('Differences between grebes and herons'),{...env,AI:{run:async()=>({response:'{"research":[{"text":"Unsupported","refs":[9]}]}'})}});assert.equal((await invalid.json()).unavailable,true);
+  global.fetch=async()=>new Response('Unavailable',{status:503});const unavailable=await worker.fetch(request('Differences between grebes and herons'),{...env,AI:{run:async()=>{throw Error('must not infer without web evidence')}}});assert.equal(unavailable.status,422);
+ }finally{global.fetch=realFetch;}
+ console.log('PASS: actual report totals, exports, free-tier guard, no-key access, web retrieval, citation validation and fail-closed research.');
 })().catch(e=>{console.error(e);process.exit(1)});

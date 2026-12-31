@@ -33,7 +33,7 @@ jobs:
           import worker from './_cloudflare_preview.worker.mjs';
           const origin='https://pokkhi-assistant-preview.example-test.workers.dev';
           let used=0;
-          const env={ASSETS:{fetch:async()=>{used++;return new Response('static');}},ALLOWED_ORIGINS:origin+',https://agayan401.github.io',CONFIRM_WORKERS_FREE:'no',AI:{run:async()=>{throw Error('AI must not run');}}};
+          const env={ASSETS:{fetch:async()=>{used++;return new Response('static');}},ALLOWED_ORIGINS:origin+',https://agayan401.github.io,https://pokkhi.in,https://www.pokkhi.in',CONFIRM_WORKERS_FREE:'no',AI:{run:async()=>{throw Error('AI must not run');}}};
           assert.equal(await (await worker.fetch(new Request(origin+'/'),env)).text(),'static');
           assert.equal(used,1);
           const response=await worker.fetch(new Request(origin+'/ask',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'{"question":"test"}'}),env);
@@ -64,102 +64,76 @@ jobs:
           POKKHI_PREVIEW_ORIGIN: ${{ vars.POKKHI_PREVIEW_ORIGIN }}
           POKKHI_PREVIEW_DEPLOY_FREE: ${{ vars.POKKHI_PREVIEW_DEPLOY_FREE }}
         run: python3 release/assistant-preview/cloudflare-preview.py deploy "$POKKHI_PREVIEW_ORIGIN"
-      - name: Deploy existing preview Worker only
+      - name: Deploy existing Worker only (free-plan public gateway)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          PREVIEW_ACCESS_KEY: ${{ secrets.PREVIEW_ACCESS_KEY }}
         run: |
           set -euo pipefail
-          if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" || ${#PREVIEW_ACCESS_KEY} -lt 24 ]]; then
-            echo "Missing scoped Cloudflare credentials or private preview key (at least 24 characters)."
+          if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
+            echo "Missing scoped Cloudflare credentials."
             exit 1
           fi
-          umask 077
-          secret_file="$(mktemp "${RUNNER_TEMP}/pokkhi-secrets.XXXXXX.json")"
-          trap 'rm -f "$secret_file"' EXIT
-          python3 - "$secret_file" <<'PY'
-          import json, os, sys
-          with open(sys.argv[1], 'w') as f:
-              json.dump({"PREVIEW_ACCESS_KEY": os.environ["PREVIEW_ACCESS_KEY"]}, f)
-          PY
-          npx --yes wrangler@4.176.1 deploy --config _cloudflare_preview.wrangler.json --secrets-file "$secret_file"
+          npx --yes wrangler@4.176.1 deploy --config _cloudflare_preview.wrangler.json
       - name: Install browser test library
         run: npm install --no-save --ignore-scripts playwright@1.51.1
-      - name: Verify live preview, private AI access and one free-plan inference in Chrome
+      - name: Verify actual web research and key-free browser access
         env:
           POKKHI_PREVIEW_ORIGIN: ${{ vars.POKKHI_PREVIEW_ORIGIN }}
-          PREVIEW_ACCESS_KEY: ${{ secrets.PREVIEW_ACCESS_KEY }}
         run: |
           node <<'JS'
-          const assert = require('node:assert/strict');
-          const { chromium } = require('playwright');
-          const origin = (process.env.POKKHI_PREVIEW_ORIGIN || '').replace(/\/$/, '');
-          const key = process.env.PREVIEW_ACCESS_KEY || '';
-          assert.match(origin, /^https:\/\/pokkhi-assistant-preview\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.workers\.dev$/);
-          assert.ok(key.length >= 24, 'Missing preview secret');
-          const question = 'How should I interpret a bird report?';
-          const classify = (body) => ['Not allowed', 'Unauthorised', 'AI disabled', 'No supported answer', 'Advanced AI unavailable; local tools work independently'].includes(body?.error) ? body.error : 'unrecognised response';
-          (async () => {
-            const browser = await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox']});
-            try {
-              const page = await browser.newPage();
-              for (let attempt=0; attempt<13; attempt++) {
-                try {
-                  const response = await page.goto(origin+'/',{waitUntil:'domcontentloaded',timeout:20000});
-                  const matches = await page.locator('meta#assistantEndpoint').getAttribute('content',{timeout:3000}).catch(()=>null) === origin+'/ask';
-                  if (response?.status() === 200 && page.url() === origin+'/' && matches) break;
-                  console.log('Static check', attempt+1, 'HTTP',response?.status(),'endpoint matches:',matches);
-                } catch { console.log('Static check',attempt+1,'not ready'); }
-                if (attempt===12) throw Error('Preview HTML not ready');
+          const assert=require('node:assert/strict');
+          const {chromium}=require('playwright');
+          const origin=(process.env.POKKHI_PREVIEW_ORIGIN||'').replace(/\/$/,'');
+          assert.match(origin,/^https:\/\/pokkhi-assistant-preview\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.workers\.dev$/);
+          (async()=>{
+            const browser=await chromium.launch({channel:'chrome',headless:true,args:['--no-sandbox']});
+            try{
+              const page=await browser.newPage({viewport:{width:390,height:844}});
+              for(let attempt=0;attempt<13;attempt++){
+                try{
+                  const response=await page.goto(origin+'/',{waitUntil:'domcontentloaded',timeout:20000});
+                  if(response?.status()===200&&await page.locator('meta#assistantEndpoint').getAttribute('content')===origin+'/ask'&&await page.locator('#assistantCloudDetails').count()===0)break;
+                }catch{}
+                if(attempt===12)throw new Error('New preview HTML not ready');
                 await new Promise(r=>setTimeout(r,5000));
               }
-              console.log('PASS: static preview and expected endpoint');
-              // Same-origin browser POST produces the real Origin header used by the frontend.
-              const ask = async token => {
-                const result = await page.evaluate(async ({origin,question,token}) => {
-                  if(location.origin !== origin || document.querySelector('meta#assistantEndpoint')?.content !== origin+'/ask') throw Error('Unexpected preview origin');
-                  const headers = {'Content-Type':'application/json'};
-                  if (token) headers.Authorization = 'Bearer '+token;
-                  const response = await fetch(origin+'/ask',{method:'POST',headers,body:JSON.stringify({question}),redirect:'error',cache:'no-store'});
-                  let body; try {body=await response.json()} catch {body=null;}
-                  return {status: response.status,body};
-                }, {origin,question,token});
-                return result;
-              };
-              const denied = await ask(null);
-              console.log('Unauthenticated same-origin response:',denied.status,classify(denied.body));
-              assert.equal(denied.status,401,'Unauthenticated browser request must be rejected');
-              const wrong = await fetch(origin+'/ask',{method:'POST',headers:{Origin:'https://unapproved.invalid','Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify({question}),redirect:'error'});
-              let wrongBody; try {wrongBody=await wrong.json()}catch{wrongBody=null;}
-              console.log('Wrong-origin response:',wrong.status,classify(wrongBody));
-              assert.equal(wrong.status,403,'Wrong origin must be rejected');
-              // GitHub Pages is also an explicit beta origin; no new inference is needed.
-              const githubPage=await browser.newPage();
-              // Serve a harmless document at the exact Pages origin inside Chrome, without
-              // requiring the new site to have been published yet. The browser performs
-              // its own real preflight and cross-origin request to the deployed Worker.
-              await githubPage.route('https://agayan401.github.io/**',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>GitHub Pages CORS test</title>'}));
-              await githubPage.goto('https://agayan401.github.io/pokkhi-habitat-explorer/');
-              const githubDenied=await githubPage.evaluate(async origin=>{
-                const response=await fetch(origin+'/ask',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer invalid-test-key'},body:JSON.stringify({question:'test'}),redirect:'error'});
-                return {status:response.status,body:await response.json()};
-              },origin);
-              await githubPage.close();
-              assert.equal(githubDenied.status,401,'GitHub Pages cross-origin request must reach the authentication guard');
-              assert.equal(githubDenied.body?.error,'Unauthorised');
-              console.log('PASS: GitHub Pages browser origin allowed; private key still required');
-              // Exactly one authenticated inference; no automatic retry or fallback.
-              const answer = await ask(key);
-              console.log('Authenticated response:',answer.status, answer.status===200?'received':classify(answer.body));
-              assert.equal(answer.status,200,'Authenticated AI failed; local preview still works');
-              assert.ok(['suggestion','explanation'].some(k=>typeof answer.body?.[k]==='string'&&answer.body[k].trim()),'AI response contract failed');
-              console.log('PASS: live browser, auth rejection, origin restriction and one authenticated AI response');
-            } finally {await browser.close();}
-          })().catch(error=>{console.error(error.message);process.exitCode=1;});
+              const wrong=await fetch(origin+'/ask',{method:'POST',headers:{Origin:'https://unapproved.invalid','Content-Type':'application/json'},body:'{"question":"test"}',redirect:'error'});
+              assert.equal(wrong.status,403);
+              // Real cross-origin browser preflight, validated without using inference quota.
+              for(const site of ['https://agayan401.github.io','https://pokkhi.in','https://www.pokkhi.in']){
+                const probe=await browser.newPage();
+                await probe.route(site+'/**',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><title>CORS probe</title>'}));
+                await probe.goto(site+'/explorer/');
+                const result=await probe.evaluate(async origin=>{
+                  const r=await fetch(origin+'/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',redirect:'error'});
+                  return r.status;
+                },origin);
+                assert.equal(result,400,'Browser origin rejected: '+site);
+                await probe.close();
+              }
+              // One genuine inference with live upstream retrieval; no retries of inference.
+              const errors=[];page.on('pageerror',e=>errors.push(e.message));
+              await page.locator('#assistantOpen').click();
+              await page.locator('#assistantQuestion').fill('Differences between grebes and herons');
+              const pending=page.waitForResponse(r=>r.url()===origin+'/ask'&&r.request().method()==='POST',{timeout:60000});
+              await page.locator('#assistantRun').click();
+              const response=await pending,body=await response.json();
+              console.log('Live research HTTP',response.status(),'source titles:',body.sources?.map(s=>s.title),'has research:',Array.isArray(body.research),'error:',body.error);
+              assert.equal(response.status(),200);
+              assert.ok(Array.isArray(body.research)&&body.research.length>0,'No grounded answer');
+              assert.ok(body.sources?.some(s=>/grebe/i.test(s.title)));
+              assert.ok(body.sources?.some(s=>/heron/i.test(s.title)));
+              await page.locator('#assistantResults .pa-research-source a').first().waitFor({timeout:15000});
+              assert.ok(await page.locator('#assistantResults .pa-inline-source').count()>=2);
+              assert.equal(await page.locator('#assistantCloudDetails').count(),0);
+              assert.deepEqual(errors,[]);
+              console.log('PASS: live cited comparison, real browser rendering, no key, three permitted origins and rejected unapproved origin.');
+            }finally{await browser.close();}
+          })().catch(e=>{console.error(e.message);process.exitCode=1});
           JS
       - name: Report preview URL
         env:
           POKKHI_PREVIEW_ORIGIN: ${{ vars.POKKHI_PREVIEW_ORIGIN }}
         run: |
-          printf 'Verified isolated test site: %s\n' "$POKKHI_PREVIEW_ORIGIN" >> "$GITHUB_STEP_SUMMARY"
+          printf 'Verified public research chat: %s\n' "$POKKHI_PREVIEW_ORIGIN" >> "$GITHUB_STEP_SUMMARY"

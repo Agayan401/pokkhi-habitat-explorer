@@ -43,7 +43,7 @@ async function until(check,label,ms=45000){const end=Date.now()+ms;while(Date.no
   await page.locator('#assistantOpen').click();
   answer=await ask('How many endangered birds are there in Assam?');assert.match(answer,/beyond/);assert.equal(await page.locator('#assistantResults .pa-metrics').count(),0);
   answer=await ask('What is AviList?');assert.match(answer,/documented methods/);
-  assert.equal(await page.locator('#assistantCloudDetails').isVisible(),false);
+  assert.equal(await page.locator('#assistantCloudDetails').count(),0);
   await page.locator('#assistantDialog .close').click();
   await page.locator('#assistantDialog').waitFor({state:'hidden'});
   await page.setViewportSize({width:360,height:800});await page.locator('#assistantOpen').click();
@@ -59,21 +59,19 @@ async function until(check,label,ms=45000){const end=Date.now()+ms;while(Date.no
   assert.equal(await page.locator('#assistantWelcome').isVisible(),true);
   assert.match(await ask('by year'),/Ask about a bird or an area first/);
   console.log('PASS: fixed mobile composer and new chat clears conversation context');
-  // Exercise automatic routing with an intercepted, same-origin fake Worker.
-  // No external inference, no real preview key and no network request to the fake domain.
+  // Exercise public automatic routing against an intercepted fake Worker.
   const origin='https://pokkhi-assistant-preview.example-test.workers.dev';
   const source=(process.env.PREVIEW_URL||'http://127.0.0.1:8765/').replace(/\/$/,'');
   const mock=await browser.newPage({viewport:{width:360,height:800}});
-  const fakeKey='test-only-key-not-used-on-cloud-123456';
-  let calls=0, next='suggestion';
+  let calls=0,next='suggestion';
   await mock.route(origin+'/**',async route=>{
    const url=new URL(route.request().url());
    if(url.pathname==='/ask'){
-    calls++;assert.equal(route.request().headers().authorization,'Bearer '+fakeKey);
+    calls++;assert.equal(route.request().headers().authorization,undefined);
     assert.ok(route.request().postDataJSON().question);
     const body=next==='suggestion'?{suggestion:'Reports by year for Great Hornbill in Assam'}:
-     next==='explanation'?{explanation:'A report is recorded evidence, not an individual bird.'}:{error:'Advanced AI unavailable; local tools work independently'};
-    await route.fulfill({status:next==='quota'?429:next==='denied'?401:200,json:body});return;
+     next==='research'?{research:[{text:'Grebes dive and herons wade.',refs:[1,2]}],sources:[{id:1,title:'Grebe',url:'https://en.wikipedia.org/?curid=12',provider:'Wikipedia',license:'CC BY-SA 4.0'},{id:2,title:'Heron',url:'https://en.wikipedia.org/?curid=34',provider:'Wikipedia',license:'CC BY-SA 4.0'}]}:{error:'Advanced AI unavailable; local tools work independently'};
+    await route.fulfill({status:next==='quota'?429:200,json:body});return;
    }
    const response=await route.fetch({url:source+url.pathname+url.search});
    if(url.pathname==='/'){
@@ -86,32 +84,22 @@ async function until(check,label,ms=45000){const end=Date.now()+ms;while(Date.no
   await mock.locator('#assistantOpen').click();
   const submit=async q=>{await mock.locator('#assistantQuestion').fill(q);await mock.locator('#assistantRun').click();await until(()=>mock.locator('#assistantRun').isEnabled(),'automatic routing');return mock.locator('#assistantStatus').textContent()};
   assert.match(await submit('Reports by year for Great Hornbill in Assam'),/Analysis complete/);
-  assert.equal(calls,0);assert.equal(await mock.locator('#assistantCloudDetails').isVisible(),false);
-  assert.match(await submit('Great Hornbill in Assam from 1700 to 2000'),/Invalid filters/);
-  assert.equal(calls,0);
-  assert.match(await submit('Can you help me find hornbill reports?'),/Enter your private beta key/);
-  assert.equal(calls,0);assert.equal(await mock.locator('#assistantCloudDetails').isVisible(),true);
-  await mock.locator('#assistantAccess').fill(fakeKey);
-  await mock.locator('#assistantCloud').click();
-  await until(()=>mock.locator('#assistantRun').isEnabled(),'automatic AI suggestion');
-  assert.equal(calls,1);assert.match(await mock.locator('#assistantStatus').textContent(),/AI assistance received/);
-  assert.equal(await mock.locator('#assistantAccess').inputValue(),'');
-  assert.equal(await mock.locator('#assistantHistory .pa-turn').count(),3,'beta key resumes the same message');
-  assert.equal(await mock.locator('#assistantResults .pa-metrics').count(),0,'AI does not calculate or automatically run suggested filters');
+  assert.equal(calls,0);assert.equal(await mock.locator('#assistantCloudDetails').count(),0);
+  assert.match(await submit('Great Hornbill in Assam from 1700 to 2000'),/Invalid filters/);assert.equal(calls,0);
+  await submit('Can you help me find hornbill reports?');assert.equal(calls,1);
+  assert.equal(await mock.locator('#assistantResults .pa-metrics').count(),0);
   await mock.locator('#assistantResults').getByRole('button',{name:'Run suggested query'}).click();
   await until(()=>mock.locator('#assistantRun').isEnabled(),'reviewed local analysis');
   assert.equal(await mock.locator('#assistantResults .pa-metrics strong').first().textContent(),'3,901');assert.equal(calls,1);
-  next='explanation';
-  assert.match(await submit('How do reporting gaps influence conclusions?'),/AI assistance received/);
-  assert.equal(calls,2);assert.equal(await mock.locator('#assistantCloudDetails').isVisible(),false);
-  next='quota';
-  assert.match(await submit('What does this evidence really tell us?'),/quota or rate limit/);
-  assert.equal(calls,3);
+  next='research';await submit('Differences between grebes and herons');assert.equal(calls,2);
+  assert.match(await mock.locator('#assistantResults').textContent(),/Grebes dive and herons wade/);
+  assert.equal(await mock.locator('#assistantResults .pa-inline-source').count(),2);
+  assert.equal(await mock.locator('#assistantResults .pa-research-source a').count(),2);
+  assert.equal(await mock.locator('#assistantResults .pa-research-source a').first().getAttribute('href'),'https://en.wikipedia.org/?curid=12');
+  assert.equal(await mock.locator('#assistantResults .pa-metrics').count(),0);
+  next='quota';assert.match(await submit('Differences between grebes and ducks'),/quota or rate limit/);assert.equal(calls,3);
   assert.match(await submit('What is AviList?'),/documented methods/);assert.equal(calls,3);
-  next='denied';
-  assert.match(await submit('Can you interpret this evidence?'),/not accepted/);
-  assert.equal(calls,4);assert.equal(await mock.locator('#assistantCloudDetails').isVisible(),true);
-  console.log('PASS: automatic local-first routing, beta access once, AI review, quota fallback and rejection');
+  console.log('PASS: key-free local-first routing, cited research, reviewed query and quota fallback');
   await mock.close();
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

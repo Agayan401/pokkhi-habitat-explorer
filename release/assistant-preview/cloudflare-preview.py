@@ -76,8 +76,13 @@ def preparation(origin, mode):
         "preview_urls": False,
         "assets": {"directory": OUT.name, "binding": "ASSETS", "run_worker_first": ["/ask"]},
         "ai": {"binding": "AI"},
+        "ratelimits": [
+            {"name": "IP_LIMIT", "namespace_id": "40120261", "simple": {"limit": 4, "period": 60}},
+            {"name": "SERVICE_LIMIT", "namespace_id": "40120262", "simple": {"limit": 16, "period": 60}},
+        ],
+        "observability": {"enabled": False},
         "vars": {
-            "ALLOWED_ORIGINS": origin + ",https://agayan401.github.io",
+            "ALLOWED_ORIGINS": origin + ",https://agayan401.github.io,https://pokkhi.in,https://www.pokkhi.in",
             "CONFIRM_WORKERS_FREE": "yes" if mode == "deploy" else "no",
         },
     }
@@ -104,66 +109,9 @@ def request(url, *, method="GET", payload=None, headers=None):
     except urllib.error.HTTPError as error:
         return error.code, error.read(8192), dict(error.headers)
 
-def smoke(origin):
-    origin = origin_checked(origin)
-    key = os.environ.get("PREVIEW_ACCESS_KEY", "")
-    if len(key) < 24:
-        raise ValueError("PREVIEW_ACCESS_KEY must be at least 24 characters.")
-    # Static assets can take time to propagate after a successful Worker upload.
-    # Read the actual endpoint meta element rather than assuming HTML attribute order.
-    # Retry static checks only; never retry model inference.
-    class PreviewMeta(HTMLParser):
-        def __init__(self):
-            super().__init__()
-            self.endpoint = None
-        def handle_starttag(self, tag, attrs):
-            attrs = dict(attrs)
-            if tag == "meta" and attrs.get("id") == "assistantEndpoint":
-                self.endpoint = attrs.get("content")
-    for attempt in range(13):
-        try:
-            status, raw, headers = request(origin + "/", headers={
-                "Accept": "text/html", "User-Agent": "Pokkhi-Preview-Smoke/1.1",
-                "Cache-Control": "no-cache"})
-            parser = PreviewMeta()
-            parser.feed(raw.decode("utf-8", errors="replace"))
-            matched = parser.endpoint == origin + "/ask"
-            if status == 200 and matched:
-                print("PASS: static preview served with the expected AI endpoint.")
-                break
-            print(f"Static preview check {attempt+1}/13: HTTP {status}, endpoint matches: {matched}.")
-        except (urllib.error.URLError, TimeoutError) as error:
-            print(f"Static preview check {attempt+1}/13: {type(error).__name__}.")
-        if attempt == 12:
-            raise ValueError("Preview HTML is not yet served with the configured endpoint.")
-        time.sleep(5)
-    # The worker must protect inference even though static assets are public.
-    body = json.dumps({"question": "How should I interpret a bird report?"}).encode()
-    headers = {"Origin": origin, "Content-Type": "application/json"}
-    status, _, _ = request(origin + "/ask", method="POST", payload=body, headers=headers)
-    if status != 401:
-        raise ValueError(f"Unauthenticated AI request did not return 401 (HTTP {status}). Check Free plan guard and secret.")
-    status, _, _ = request(origin + "/ask", method="POST", payload=body,
-                           headers={**headers, "Origin": "https://unapproved.invalid", "Authorization": "Bearer " + key})
-    if status != 403:
-        raise ValueError("Unapproved origin was not denied.")
-    status, raw, _ = request(origin + "/ask", method="POST", payload=body,
-                             headers={**headers, "Authorization": "Bearer " + key})
-    if status == 429:
-        raise ValueError("Authenticated gateway returned a free-quota/rate-limit response. Static preview still works.")
-    if status != 200:
-        raise ValueError(f"Authenticated gateway returned HTTP {status}. Static preview works; AI requires review.")
-    answer = json.loads(raw)
-    if not isinstance(answer, dict) or not any(isinstance(answer.get(x), str) and answer[x].strip() for x in ("suggestion", "explanation")):
-        raise ValueError("AI response did not match the expected contract.")
-    print("PASS: live static preview, unauthenticated rejection, origin restriction and one authenticated Workers AI response.")
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["dry-run", "deploy", "smoke"])
+    parser.add_argument("mode", choices=["dry-run", "deploy"])
     parser.add_argument("origin")
     args = parser.parse_args()
-    if args.mode == "smoke":
-        smoke(args.origin)
-    else:
-        preparation(args.origin, args.mode)
+    preparation(args.origin, args.mode)

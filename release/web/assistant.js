@@ -3,16 +3,16 @@
  'use strict';
  const P=globalThis.PokkhiAssistant;
  const $a=id=>document.getElementById(id);
- const dialog=$a('assistantDialog'), question=$a('assistantQuestion'), runButton=$a('assistantRun'), cloudButton=$a('assistantCloud'), historyBox=$a('assistantHistory'), messages=$a('assistantMessages'), welcome=$a('assistantWelcome');
+ const dialog=$a('assistantDialog'), question=$a('assistantQuestion'), runButton=$a('assistantRun'), historyBox=$a('assistantHistory'), messages=$a('assistantMessages'), welcome=$a('assistantWelcome');
  let results=null,status=null,activeTurn=null;
  const add=(parent,tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;parent.append(node);return node;};
  const btn=(parent,label,fn,cls)=>{const n=add(parent,'button',label,cls);n.type='button';n.onclick=fn;return n;};
  const names=x=>[...relatedNames(x),...regionalFor(x).slice(0,2)];
- let revision=0,last=null,placePromise,previewKey='',busy=false,pendingQuestion='',activeAbort=null;
+ let revision=0,last=null,placePromise,busy=false,activeAbort=null;
  const current=()=>({...P.blank(),ids:state.mode==='bird'&&b?[b.id]:null,mask:state.mask,pt:state.pt?{lat:state.pt.lat,lng:state.pt.lng}:null,place:state.place||'',radius:+radius.value,start:state.start,end:state.end,month:state.month});
  function announce(message){if(status)status.textContent=message;}
  function disable(value){
-  busy=value;runButton.disabled=value;$a('assistantCurrent').disabled=value;cloudButton.disabled=value;
+  busy=value;runButton.disabled=value;$a('assistantCurrent').disabled=value;
   if(status)status.dataset.busy=String(value);
   for(const control of historyBox.querySelectorAll('button,select'))control.disabled=value;
  }
@@ -38,9 +38,9 @@
   scrollTurn();
  }
  function resetChat(){
-  ++revision;activeAbort?.abort();activeAbort=null;pendingQuestion='';disable(false);
+  ++revision;activeAbort?.abort();activeAbort=null;disable(false);
   historyBox.replaceChildren();results=null;status=null;activeTurn=null;last=null;welcome.hidden=false;
-  hideAccess();question.value='';resizeInput();messages.scrollTop=0;question.focus();
+  question.value='';resizeInput();messages.scrollTop=0;question.focus();
  }
  function followup(text){
   const t=P.norm(text).replace(/[?.!]+$/,'');
@@ -169,13 +169,13 @@
  async function execute(qOrText,{allowCloud=true,label='',reuse=false}={}){
   if(busy||!dialog.open)return;
   if(typeof qOrText==='string'&&!qOrText.trim())return;
-  pendingQuestion='';
+  
   const userText=label||(typeof qOrText==='string'?qOrText.trim():'Analyse selected map filters');
-  beginTurn(userText,reuse);question.value='';resizeInput();hideAccess();
+  beginTurn(userText,reuse);question.value='';resizeInput();
   const ticket=++revision;disable(true);announce('Checking your question…');
   try{
    let q;
-   try{q=typeof qOrText==='string'?(followup(qOrText)||await P.parse(qOrText,options())):P.validate(qOrText,d.birds);}
+   try{if(allowCloud&&endpoint&&typeof qOrText==='string'&&!P.faq(qOrText)&&naturalHistory(qOrText)){await autoCloud(qOrText.trim(),ticket,'Try a question about recorded birds or habitats.');return;}q=typeof qOrText==='string'?(followup(qOrText)||await P.parse(qOrText,options())):P.validate(qOrText,d.birds);}
    catch(e){
     if(ticket!==revision||!dialog.open)return;
     // Only unsupported wording/conceptual requests can fall back. Invalid dates, coordinates,
@@ -209,6 +209,7 @@
  const list=$a('assistantExamples');
  const starterLabels=['Hornbills in Assam','Great Hornbill by year','Birds near Tezpur','Compare two grebes','Bird reports by month','Habitat near Tezpur'];
  for(const [i,x] of P.examples.entries()){const button=btn(list,starterLabels[i]||x,()=>example(x));button.title=x;}
+ btn(list,'Grebes vs herons',()=>example('Differences between grebes and herons'));
  $a('assistantForm').onsubmit=e=>{e.preventDefault();execute(question.value);};
  question.addEventListener('input',resizeInput);
  question.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!busy){e.preventDefault();execute(question.value);}});
@@ -216,59 +217,73 @@
  $a('assistantNew').onclick=resetChat;
  $a('assistantOpen').onclick=()=>{openDialog('assistantDialog');if(activeTurn)scrollTurn();resizeInput();};
 
- const access=$a('assistantAccess'),cloudDetails=$a('assistantCloudDetails'),cloudStatus=$a('assistantCloudStatus');
- // Endpoint is inserted only in the isolated hosted preview. No key is embedded or persisted.
+ const cloudStatus=$a('assistantCloudStatus');
  const configured=$a('assistantEndpoint').content.trim();
  let endpoint=null;
  try{const url=new URL(configured);if(url.protocol==='https:'&&url.hostname.endsWith('.workers.dev')&&!url.username&&!url.password&&!url.search&&!url.hash&&url.pathname==='/ask')endpoint=url.href;}catch{}
- access.minLength=24;access.autocomplete='off';
  cloudStatus.hidden=!endpoint;
- function hideAccess(){cloudDetails.hidden=true;cloudDetails.open=false;access.value='';}
- function askForKey(message,text){
-  pendingQuestion=text;cloudDetails.hidden=false;cloudDetails.open=true;access.value='';announce(message);scrollTurn();
- }
  function eligibleForAI(error,text){
-  return text.trim().length>0&&text.trim().length<=500&&(/^(I could not identify |This needs information or methods beyond )/.test(error?.message||''));
+  return text.trim().length>0&&text.trim().length<=500&&(/^(I could not identify |This needs information or methods beyond |For comparisons, use individual species)/.test(error?.message||''));
+ }
+ function naturalHistory(text){
+  // Explicit general questions should not accidentally turn into regional counts.
+  return ( /\b(?:differences? between|distinguish(?: between)?|identification|how to identify|diet|what do .+ eat|what does .+ eat|breeding|migration|plumage|nesting|scientific evidence|peer.reviewed|research|papers)\b/i.test(text)||/^(?:what (?:is|are)|why|how (?:do|does|can|are|is))\b/i.test(text)&&!/\b(?:in|within|near|around|from)\b/i.test(text) )&&!/\b(?:reports?|sightings?|records?|chart|plot|export|count|within \d+ km)\b/i.test(text);
  }
  function offlineNote(localReason){
   add(results,'p',localReason,'pa-note');
   add(results,'p','Try an example or use the current map selection.','pa-note');
  }
- async function autoCloud(text,ticket,localReason){
-  if(!previewKey){
-   offlineNote(localReason);
-   askForKey('AI can help with this question. Enter your private beta key to continue.',text);
-   return;
-  }
-  announce('Local analysis needs help with this question. Asking AI…');
-  const control=new AbortController(),timer=setTimeout(()=>control.abort(),25000);activeAbort=control;
-  try{
-   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+previewKey},body:JSON.stringify({question:text}),signal:control.signal,credentials:'omit',cache:'no-store',redirect:'error'});
-   if(ticket!==revision||!dialog.open)return;
-   if(response.status===401){
-    previewKey='';offlineNote(localReason);
-    askForKey('The private beta key was not accepted. Please enter it again.',text);return;
+ function validSource(s){
+  if(!s||!Number.isInteger(s.id)||s.id<1||s.id>5||typeof s.title!=='string'||s.title.length>200)return false;
+  try{const u=new URL(s.url);return u.protocol==='https:'&&!u.username&&!u.password&&!u.hash&&((u.hostname==='en.wikipedia.org'&&u.pathname==='/'&&/^\?curid=\d+$/.test(u.search))||(u.hostname==='europepmc.org'&&/^\/articles\/PMC\d+$/.test(u.pathname)&&!u.search));}catch{return false;}
+ }
+ function citedResearch(payload){
+  if(!Array.isArray(payload.sources)||!payload.sources.length||!payload.sources.every(validSource))return false;
+  const sources=new Map(payload.sources.map(s=>[s.id,s]));
+  if(sources.size!==payload.sources.length)return false;
+  const sections=payload.research;
+  if(!payload.unavailable&&(!Array.isArray(sections)||!sections.length||sections.length>6||sections.some(s=>typeof s.text!=='string'||!s.text.trim()||s.text.length>700||!Array.isArray(s.refs)||!s.refs.length||s.refs.some(n=>!sources.has(n)))))return false;
+  add(results,'h3',payload.unavailable?'Relevant reading':'From web sources','pa-research-label');
+  if(payload.unavailable)add(results,'p','I found sources but could not verify a complete answer. Read them directly below.','pa-note');
+  else for(const sec of sections){
+   const p=add(results,'p',sec.text,'pa-answer pa-research-paragraph');
+   for(const id of [...new Set(sec.refs)]){
+    const a=add(p,'a',' ['+id+']','pa-inline-source');a.href=sources.get(id).url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label','Source '+id+': '+sources.get(id).title);
    }
-   if(!response.ok)throw Error(response.status===429?'AI free quota or rate limit reached. Local tools still work.':'AI assistance is unavailable. Local search and export still work.');
+  }
+  const box=add(results,'div',undefined,'pa-research-sources');add(box,'h4','Sources');
+  for(const s of sources.values()){
+   const row=add(box,'div',undefined,'pa-research-source'),a=add(row,'a','['+s.id+'] '+s.title);
+   a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';
+   add(row,'small',s.provider==='Wikipedia'?'Wikipedia contributors · CC BY-SA 4.0':'Europe PMC · article licence at source');
+  }
+  if([...sources.values()].some(s=>s.provider==='Wikipedia')){
+   const note=add(box,'small','AI summary of retrieved sources; adapted Wikipedia content is CC BY-SA 4.0. ');
+   const link=add(note,'a','Licence');link.href='https://creativecommons.org/licenses/by-sa/4.0/';link.target='_blank';link.rel='noopener noreferrer';
+  }
+  add(results,'p','External sources are separate from Explorer’s observations and may use different taxonomy. Check the linked sources for details.','pa-limits');
+  announce(payload.unavailable?'Sources found.':'');
+  return true;
+ }
+ async function autoCloud(text,ticket,localReason){
+  announce('Looking for an answer…');
+  const control=new AbortController(),timer=setTimeout(()=>control.abort(),35000);activeAbort=control;
+  try{
+   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:text}),signal:control.signal,credentials:'omit',cache:'no-store',redirect:'error'});
+   if(ticket!==revision||!dialog.open)return;
+   if(!response.ok)throw Error(response.status===429?'AI free quota or rate limit reached. Local tools still work.':response.status===422?'I could not find enough relevant evidence to answer reliably.':response.status===400?'Please ask without personal details or links.':'AI assistance is unavailable. Local search and export still work.');
    const payload=await response.json();if(ticket!==revision||!dialog.open)return;
+   if(citedResearch(payload))return;
    if(typeof payload.suggestion==='string'&&payload.suggestion.length<=500&&payload.suggestion.trim()){
     add(results,'h3','Suggested search');add(results,'p',payload.suggestion);
     add(results,'small','Check the suggested wording and filters before running it. Report counts will be calculated locally.');
     btn(results,'Run suggested query',()=>example(payload.suggestion,false),'pa-primary');
    }else if(typeof payload.explanation==='string'&&payload.explanation.length<=1500&&payload.explanation.trim()){
-    add(results,'h3','AI explanation · verify against sources');add(results,'p',payload.explanation,'pa-answer');guideLink(results,'methods','Read Data & methods');
-   }else throw Error('The AI could not provide a supported response. Try the local examples.');
-   announce('AI assistance received. Explorer numbers always come from the local index.');
+    add(results,'p',payload.explanation,'pa-answer');guideLink(results,'methods','Read Data & methods');
+   }else throw Error('I could not find enough relevant evidence to answer reliably.');
+   announce('');
   }catch(e){if(ticket===revision){announce(e.name==='AbortError'?'AI assistance timed out. Local tools still work.':e.message);offlineNote(localReason);}}
   finally{clearTimeout(timer);if(activeAbort===control)activeAbort=null;}
  }
- cloudButton.onclick=()=>{
-  if(!endpoint||!pendingQuestion)return;
-  const key=access.value.trim();
-  if(key.length<24){announce('Enter your private beta key (at least 24 characters).');return;}
-  // Keep only in this page's memory, clear the password field immediately.
-  const text=pendingQuestion;previewKey=key;hideAccess();execute(text,{reuse:true});
- };
- access.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();cloudButton.click();}});
- dialog.addEventListener('close',()=>{++revision;activeAbort?.abort();activeAbort=null;if(busy)announce('Response stopped. You can ask again.');disable(false);hideAccess();pendingQuestion='';});
+ dialog.addEventListener('close',()=>{++revision;activeAbort?.abort();activeAbort=null;if(busy)announce('Response stopped. You can ask again.');disable(false);});
 })();
