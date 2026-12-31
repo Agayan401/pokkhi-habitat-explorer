@@ -1,0 +1,50 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),zlib=require('node:zlib'),path=require('node:path');
+const web=process.env.PREVIEW_WEB||path.join(__dirname,'../web');
+const P=require(path.join(path.resolve(web),'assistant-core.js'));
+const html=fs.readFileSync(path.join(web,'index.html'),'utf8'),d=JSON.parse(html.match(/<script type="application\/json" id="data">([\s\S]*?)<\/script>/)[1]);
+d.birds.forEach((b,i)=>b.id=i);
+const source=html.slice(html.indexOf('function decode(encoded)'),html.indexOf('async function loadData()'));
+const yearSource=html.slice(html.indexOf('function decodeYears(encoded)'),html.indexOf('async function loadYearIndex()'));
+const aggregate=html.slice(html.indexOf('function periodOK(m,i)'),html.indexOf('let baseLayer;'));
+const rad=x=>x*Math.PI/180;
+function distance(p,[lat,lng]){const a=Math.sin(rad(lat-p.lat)/2)**2+Math.cos(rad(p.lat))*Math.cos(rad(lat))*Math.sin(rad(lng-p.lng)/2)**2;return 6371000*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
+const ctx={d,pako:{ungzip:x=>zlib.gunzipSync(x)},atob:x=>Buffer.from(x,'base64').toString('binary'),map:{options:{crs:{latLngToPoint:()=>({x:0,y:0})}},distance},L:{latLng:(lat,lng)=>({lat,lng})},counts:new Uint32Array(d.birds.length),hist:new Uint32Array(12),visible:[],radius:{value:10},state:{},b:null,selectedCounts:null};
+ctx.includesState=i=>!!(ctx.state.mask&(1<<i));
+vm.createContext(ctx);vm.runInContext(source+'\n'+yearSource+'\n'+aggregate,ctx);
+const parts=prefix=>Array.from({length:4},(_,i)=>fs.readFileSync(path.join(web,prefix+'-5-'+i+'.txt'),'utf8')).join('');
+ctx.data=ctx.decode(parts('points'));ctx.years=ctx.decodeYears(parts('years'));
+const birds=d.birds,states=d.states,data=ctx.data,years=ctx.years,opts={birds,states,aliases:x=>x.aliases,resolvePlace:async p=>({name:p,lat:26.6333,lng:92.8})};
+function run(q){return P.analyse(q,{birds,states,data,years,distance});}
+function original(q){
+ ctx.state={mode:q.ids?.length===1?'bird':'explore',mask:q.mask,pt:q.pt,month:q.month};ctx.b=q.ids?.length===1?birds[q.ids[0]]:null;ctx.radius.value=q.radius;
+ const full=q.start===P.MIN&&q.end===P.MAX;
+ ctx.selectedCounts=full?null:Uint32Array.from({length:years.offsets.length-1},(_,j)=>{let n=0;for(let k=years.offsets[j];k<years.offsets[j+1];k++){const y=years.year[k]+1802;if(y>=q.start&&y<=q.end)n+=years.amount[k]}return n});
+ return ctx.aggregate();
+}
+(async()=>{
+ const base=run(P.blank());assert.equal(base.total,3032579);assert.equal(base.nSpecies,947);assert.equal(base.locations,17458);assert.equal(base.total,original(P.blank()));
+ for(const question of P.examples){
+  const q=await P.parse(question,opts),r=run(q);
+  const expected=q.ids?.length>1?q.ids.reduce((n,id)=>n+original({...q,ids:[id]}),0):original(q);
+  assert.equal(r.total,expected,question);
+  assert.equal(r.rows.reduce((n,r)=>n+r.reports,0)+r.unknown,r.total);
+  assert.match(P.csv(r,birds,states),/10\.15468\/dl\.htsx8w/);
+  assert.match(P.svg(r,birds,states),/CC BY-NC 4\.0/);
+  console.log(question,'=>',r.total,'reports;',r.nSpecies,'species');
+ }
+ const q={...P.blank(),chart:'year'};
+ const annual=run(q);assert.equal(annual.total,base.total);assert.equal(annual.unknown,970);
+ for(const month of [0,5,11,12,13,14,15]){const filter={...P.blank(),month,chart:'month',start:2020,end:2025};assert.equal(run(filter).total,original(filter));}
+ for(const query of ['How many endangered birds in Assam','birds in Assam 2026','birds within 100 km of Tezpur','birds within -10 km of Tezpur','birds in Assam from 2025 to 2020','Fancy Mystery Bird in Assam'])await assert.rejects(()=>P.parse(query,opts),query);
+ assert.equal((await P.parse('Reports in Assam since 2015',opts)).end,2025);
+ assert.match(P.faq('What is AviList?'),/AviList/);
+ const {default:worker}=await import('./worker.mjs');
+ const env={ALLOWED_ORIGINS:'http://localhost:8765',CONFIRM_WORKERS_FREE:'yes',PREVIEW_ACCESS_KEY:'long-secret-not-for-production-123',AI:{run:async()=>({response:'{"suggestion":"Birds in Assam"}'})}};
+ const request=(origin='http://localhost:8765',key=env.PREVIEW_ACCESS_KEY,question='birds')=>new Request('https://test.workers.dev/ask',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify({question})});
+ assert.equal((await worker.fetch(request(),{...env,CONFIRM_WORKERS_FREE:'no'})).status,503);
+ assert.equal((await worker.fetch(request('https://evil.example'),env)).status,403);
+ assert.equal((await worker.fetch(request(undefined,'wrong'),env)).status,401);
+ const ok=await worker.fetch(request(),env);assert.equal(ok.status,200);assert.equal((await ok.json()).suggestion,'Birds in Assam');
+ assert.equal((await worker.fetch(request(),{...env,AI:{run:async()=>{throw Error('3036 quota')}}})).status,429);
+ console.log('PASS: real data decoding, report totals, scope/date/season filters, CSV and SVG provenance, rejected unsupported queries, cloud fail-closed contract.');
+})().catch(e=>{console.error(e);process.exit(1)});

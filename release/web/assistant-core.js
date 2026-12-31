@@ -1,0 +1,208 @@
+/* Pokkhi Explorer assistant — deterministic, dependency-free query and analysis engine. */
+(function(root,factory){
+ const core=factory();
+ if(typeof module==='object'&&module.exports)module.exports=core;else root.PokkhiAssistant=core;
+})(typeof globalThis!=='undefined'?globalThis:this,function(){
+ 'use strict';
+ const MIN=1803,MAX=2025;
+ const MONTHS='January February March April May June July August September October November December'.split(' ');
+ const SEASONS=['Dec–Feb','Mar–May','Jun–Aug','Sep–Nov'];
+ const periodOK=(m,i)=>i<0||m>0&&(i===m-1||i===12+Math.floor(m%12/3));
+ const CITATION='GBIF.org (30 December 2026), GBIF Occurrence Download, https://doi.org/10.15468/dl.htsx8w · Pokkhi Explorer · AviList v2026';
+ const LIMITS='Mapped reports, not individual birds or population estimates. Partial eBird coverage; reporting effort varies. No reports does not mean absence. CC BY-NC 4.0; credit contributing publishers.';
+ const GROUPS={'hornbills':'Bucerotidae','ducks and geese':'Anatidae','ducks':'Anatidae','owls':'Strigidae','woodpeckers':'Picidae','kingfishers':'Alcedinidae','pheasants':'Phasianidae','grebes':'Podicipedidae','herons':'Ardeidae','storks':'Ciconiidae','pittas':'Pittidae','parrots':'Psittaculidae'};
+ const norm=s=>String(s||'').toLowerCase().normalize('NFKC').replace(/[’‘]/g,"'").replace(/[-‐‑–—]/g,' ').replace(/\s+/g,' ').trim();
+ const esc=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[x]));
+ const int=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
+ const format=n=>Number(n).toLocaleString('en-US');
+ const dateLabel=q=>[q.start===MIN&&q.end===MAX?'1803–2025 (includes uncertain years)':q.start===q.end?String(q.start):q.start+'–'+q.end,q.month<0?'':q.month<12?MONTHS[q.month]:SEASONS[q.month-12]].filter(Boolean).join(' · ');
+ const taxLabel=(q,birds)=>q.ids===null?'All birds':q.group||q.ids.map(i=>birds[i].name).join(' / ');
+ function blank(){return {ids:null,group:'',mask:255,place:'',pt:null,radius:10,start:MIN,end:MAX,month:-1,chart:'species',top:10,habitat:false};}
+ function validate(q,birds){
+  if(!q||!int(q.mask,1,255)||!int(q.start,MIN,MAX)||!int(q.end,q.start,MAX)||!int(q.month,-1,15)||!int(q.radius,1,50)||!int(q.top,1,30)||!['species','year','month','state'].includes(q.chart))throw Error('Invalid filters. Use years 1803–2025 and a radius of 1–50 km.');
+  if(q.ids!==null&&(!Array.isArray(q.ids)||!q.ids.length||q.ids.some(i=>!int(i,0,birds.length-1))||new Set(q.ids).size!==q.ids.length))throw Error('Choose recognised bird names.');
+  if(q.pt&&(!Number.isFinite(q.pt.lat)||!Number.isFinite(q.pt.lng)||q.pt.lat<21||q.pt.lat>30||q.pt.lng<87||q.pt.lng>98))throw Error('Choose coordinates in Northeast India.');
+  return q;
+ }
+ function namesFor(x,aliases){
+  return [x.name,x.sci,...(aliases(x)||[])].flat().filter(z=>typeof z==='string').map(norm);
+ }
+ function resolveTaxon(term,birds,aliases){
+  const key=norm(term).replace(/^(all |the )+/,'').trim();
+  if(!key||/^(birds?|species|all birds|bird species|reports?|observations?|records?|sightings?)$/.test(key))return {ids:null,group:''};
+  const group=GROUPS[key]||Object.values(GROUPS).find(f=>norm(f)===key);
+  if(group){
+   // Family scope is made explicit: no informal "duck" or "owl" claim beyond these names.
+   const families=key==='owls'?['Strigidae','Tytonidae']:key==='parrots'?['Psittaculidae','Psittacidae']: [group];
+   const ids=birds.flatMap((x,i)=>families.includes(x.family)&&x.rank==='species'?[i]:[]);
+   if(ids.length)return {ids,group:families.join(' + ')+' (family group)'};
+  }
+  const exact=birds.flatMap((x,i)=>namesFor(x,aliases).includes(key)?[i]:[]);
+  if(exact.length===1)return {ids:exact,group:''};
+  // Multiple exact names can refer to historical complexes; never select one arbitrarily.
+  if(exact.length>1)throw Error('This bird name is ambiguous: '+exact.map(i=>birds[i].name).join(', ')+'. Please use its accepted or scientific name.');
+  if(key.includes(' and ')||key.includes(' vs ')){
+   const ids=key.split(/\s+(?:and|vs)\s+/).flatMap(t=>{
+    const match=resolveTaxon(t,birds,aliases);
+    if(!match.ids||match.ids.length!==1)throw Error('For comparisons, use individual species names.');
+    return match.ids;
+   });return {ids:[...new Set(ids)],group:''};
+  }
+  throw Error('I could not identify "'+term+'". Use a complete English, scientific or regional bird name.');
+ }
+ const examples=[
+  'Hornbills in Assam from 2015 to 2025',
+  'Reports by year for Great Hornbill in Assam',
+  'Top 10 birds within 10 km of Tezpur',
+  'Compare Black-necked Grebe and Little Grebe in Assam',
+  'Reports by month for birds in Sikkim from 2020 to 2025',
+  'Habitat within 10 km of Tezpur'
+ ];
+ function faq(text){
+  const t=norm(text).replace(/[?.!]+$/,'');
+  if(/^(what (is|are) (a |bird )?reports?|what (do|does) (the )?reports? mean|are reports (individual )?birds|what does no reports mean|why (are there|do i see) no reports)$/.test(t))
+   return 'A report is a recorded sighting or other evidence from GBIF, not a count of individual birds. The same bird may be reported more than once. Missing reports do not establish absence.';
+  if(/^(what (is|are) (the )?(data sources?|source|taxonomy)|where (does|did) (the )?data come from|what is avilist|which taxonomy (is used|do you use))$/.test(t))
+   return 'Explorer uses a screened GBIF occurrence download (30 December 2026) and AviList v2026 for bird names and classification. Some eBird reports are missing. See Data & methods and publisher citations for details.';
+  if(/^(can (i|we) (use|reuse) (this|the) data commercially|what is (the )?licen[cs]e|is (the )?data (commercially usable|free))$/.test(t))
+   return 'The current combined download is CC BY-NC 4.0. Individual records retain their source licences. Do not treat these exports as commercially reusable; consult the publisher citations.';
+  if(/^(what is (the )?habitat map|what (do|does) (the )?habitat colou?rs mean|how (is|are) habitat (calculated|estimates calculated))$/.test(t))
+   return 'The habitat map uses 2022 GLC_FCS30D land cover and GWL_FCS30D wetlands. Circle summaries use area-weighted 900 m cells, estimating composition separately for each source. They describe mapped habitat, not bird habitat preference.';
+  if(/^(can (i|we) (infer|estimate|calculate) (population|population trends|abundance)|are (report counts|reports) (population trends|abundance))$/.test(t))
+   return 'No. Report counts are affected by reporting effort, coverage and repeat sightings. They do not estimate abundance, probability of occurrence or population trends.';
+  return '';
+ }
+ async function parse(input,{birds,states,aliases=()=>[],resolvePlace,current}){
+  if(/(?:^|\s)-\d/.test(String(input)))throw Error('Use a positive radius and valid years.');
+  let t=norm(input).replace(/[?.!]+$/,'');
+  if(!t||t.length>500)throw Error('Enter a question of up to 500 characters.');
+  const answer=faq(t);if(answer)return {faq:answer};
+  if(/^(analyse|analyze|summarise|summarize|chart|export|show) (the |my )?(current|selected) (filters|selection|results|area|map)$/.test(t)){if(!current)throw Error('Choose a selection on the map first.');return validate({...current},birds);}
+  if(/\b(population|abundance|probability|predict|population trend|rare|rarest|endangered|migration|breeding|density|likely|best place|hotspots?|elevation|altitude|district|week|day|today|yesterday|last year|last month|recent|not|except|exclude|without|absence|percentage|percent|proportion|ratio|increase|decrease|correlation|p value|statistical significance|trend|trends)\b/.test(t))throw Error('This needs information or methods beyond the mapped report-count query. Try a named species, location and date range, or ask about data limitations.');
+  const q=blank();
+  // Only understood words are removed. Unsupported leftovers must resolve exactly to a bird or place.
+  if(/\b(?:by|per) year\b|\bannual\b/.test(t)){q.chart='year';t=t.replace(/\b(?:by|per) year\b|\bannual\b/g,' ');}
+  else if(/\b(?:by|per) month\b|\bmonthly\b/.test(t)){q.chart='month';t=t.replace(/\b(?:by|per) month\b|\bmonthly\b/g,' ');}
+  else if(/\b(?:by|per) state\b/.test(t)){q.chart='state';t=t.replace(/\b(?:by|per) state\b/g,' ');}
+  const top=t.match(/\btop\s+(\d+)\b/);if(top){q.top=+top[1];t=t.replace(top[0],' ');}
+  if(/\bhabitat\b/.test(t)){q.habitat=true;t=t.replace(/\bhabitat(?: summary| composition)?\b/g,'birds');}
+  let ranges=t.match(/\b(?:from\s+|between\s+)?(\d{4})\s*(?:to|through|and|\s)\s*(\d{4})\b/);
+  if(ranges){q.start=+ranges[1];q.end=+ranges[2];t=t.replace(ranges[0],' ');}
+  else{
+   const since=t.match(/\b(?:from|since)\s+(\d{4})\b/);
+   const y=t.match(/\b(?:in|during|for)\s+(\d{4})\b|\b(\d{4})\b$/);
+   if(since){q.start=+since[1];t=t.replace(since[0],' ');}
+   else if(y){q.start=q.end=+(y[1]||y[2]);t=t.replace(y[0],' ');}
+  }
+  if(/\b\d{4}\b/.test(t))throw Error('Use a single year or one inclusive year range.');
+  const monthRx=new RegExp('\\b(?:in|during|for)\\s+('+MONTHS.join('|')+')\\b','i');
+  const mo=t.match(monthRx);if(mo){q.month=MONTHS.findIndex(x=>norm(x)===norm(mo[1]));t=t.replace(mo[0],' ');}
+  t=t.replace(/\b(?:all dates|all years|all months)\b/g,' ').replace(/\s+/g,' ').trim();
+  const near=t.match(/\b(?:within\s+)?(\d+)\s*(?:km|kilometres?|kilometers?)\s*(?:of|around|from|near)\s+(.+)$/);
+  if(near){q.radius=+near[1];q.place=near[2].trim();t=t.slice(0,near.index).trim();}
+  else {
+   const around=t.match(/\b(?:near|around)\s+(.+)$/);
+   if(around){q.place=around[1].trim();t=t.slice(0,around.index).trim();}
+  }
+  const loc=t.match(/\b(?:in|across|at|within)\s+(.+)$/);
+  if(loc){
+   const scope=loc[1].trim();t=t.slice(0,loc.index).trim();
+   if(/^(northeast india|north east india|all northeast india|all eight states|all states)$/.test(scope))q.mask=255;
+   else {
+    const parts=scope.split(/\s*(?:,| and )\s*/);
+    const ids=parts.map(p=>states.findIndex(s=>norm(s)===p));
+    if(ids.every(i=>i>=0))q.mask=ids.reduce((m,i)=>m|1<<i,0);
+    else if(parts.length===1&&!q.place)q.place=scope;
+    else throw Error('Use recognised state names or one place with a radius.');
+   }
+  }
+  // Common request phrases, not arbitrary word deletion.
+  t=t.replace(/^(?:please\s+)?(?:show(?: me)?|find(?: me)?|list|count|compare|plot|chart|export|analyse|analyze|summarise|summarize|how many|what are|what|which are|which|give me)\s+/,'')
+   .replace(/^(?:the\s+)?(?:number of|total|most reported|reported)\s+/,'')
+   .replace(/^(?:reports?|records?|observations?|sightings?)\s+(?:of|for)\s+/,'')
+   .replace(/\s+(?:species|reports?|records?|observations?|sightings?)\s*$/,'')
+   .replace(/^for\s+/,'').trim();
+  Object.assign(q,resolveTaxon(t,birds,aliases));
+  if(q.place){
+   if(q.place==='current pin'||q.place==='my pin'){if(!current?.pt)throw Error('Pin a location on the map first.');q.pt={...current.pt};q.place=current.place||'Current pin';}
+   else {if(!resolvePlace)throw Error('Place lookup is unavailable.');const p=await resolvePlace(q.place);q.pt={lat:p.lat,lng:p.lng};q.place=p.name;}
+  }
+  if(q.habitat&&!q.pt)throw Error('Habitat composition needs a pin and radius. Try "Habitat within 10 km of Tezpur".');
+  return validate(q,birds);
+ }
+ function analyse(q,{birds,states,data,years,distance}){
+  validate(q,birds);
+  if(!data)throw Error('Report data is not ready.');
+  const full=q.start===MIN&&q.end===MAX;
+  const needsYears=!full||q.chart==='year';
+  if(needsYears&&!years)throw Error('Yearly index is not ready.');
+  const ids=q.ids===null?null:new Set(q.ids);
+  const species=new Uint32Array(birds.length),months=new Uint32Array(13),stateCounts=new Uint32Array(states.length),yearCounts=new Uint32Array(MAX-MIN+2);
+  const stateSpecies=states.map(()=>new Set());
+  let total=0,locations=0;
+  for(const site of data.sites){
+   if(!(q.mask&(1<<site.st)))continue;
+   if(q.pt&&(Math.abs(site.lat-q.pt.lat)>q.radius*1000/110000||Math.abs(site.lng-q.pt.lng)>q.radius*1000/95000||distance(q.pt,[site.lat,site.lng])>q.radius*1000))continue;
+   let siteTotal=0;
+   for(let j=site.start;j<site.end;j++){
+    const k=data.key[j]>>4,m=data.key[j]&15;
+    if(ids&&!ids.has(k)||!periodOK(m,q.month))continue;
+    let n=data.amount[j];
+    if(needsYears){
+     n=0;
+     for(let p=years.offsets[j];p<years.offsets[j+1];p++){
+      const y=years.year[p],a=years.amount[p],actual=y+1802;
+      if(y>223||(!full&&(actual<q.start||actual>q.end)))continue;
+      n+=a;yearCounts[y]+=a;
+     }
+     if(full&&n!==data.amount[j])throw Error('Annual and mapped counts disagree. No figure was generated.');
+    }
+    if(!n)continue;
+    species[k]+=n;months[m]+=n;stateCounts[site.st]+=n;siteTotal+=n;
+    if(birds[k].rank==='species')stateSpecies[site.st].add(k);
+   }
+   if(siteTotal){locations++;total+=siteTotal;}
+  }
+  const entries=birds.flatMap((x,i)=>species[i]||(ids&&ids.has(i))?[{id:i,label:x.name,sci:x.sci,rank:x.rank,reports:species[i]}]:[]).sort((a,b)=>b.reports-a.reports||a.label.localeCompare(b.label));
+  const nSpecies=entries.filter(x=>x.rank==='species'&&x.reports>0).length,groups=entries.filter(x=>x.rank==='group'&&x.reports>0).length;
+  const rows=q.chart==='year'?Array.from({length:q.end-q.start+1},(_,i)=>({label:String(q.start+i),reports:yearCounts[q.start+i-1802]})):
+   q.chart==='month'?MONTHS.map((label,i)=>({label,reports:months[i+1]})).filter((x,i)=>periodOK(i+1,q.month)):
+   q.chart==='state'?states.flatMap((label,i)=>q.mask&(1<<i)?[{label,reports:stateCounts[i],species:stateSpecies[i].size}]:[]):
+   entries;
+  const unknown=q.chart==='year'?yearCounts[0]:q.chart==='month'?months[0]:0;
+  // Invariant: chart and accompanying table must reconcile to report total.
+  if(rows.reduce((a,x)=>a+x.reports,0)+unknown!==total)throw Error('Result totals disagree. No figure was generated.');
+  return {total,nSpecies,groups,locations,entries,rows,unknown,q};
+ }
+ function scopeLabel(q,states){
+  const region=q.mask===255?'Northeast India':states.filter((_,i)=>q.mask&(1<<i)).join(', ');
+  return q.pt?q.radius+' km around '+(q.place||'selected pin')+' · '+region:region;
+ }
+ function metadata(result,birds,states){
+  const q=result.q;
+  return {title:taxLabel(q,birds),scope:scopeLabel(q,states),period:dateLabel(q),chart:q.chart,report_count:result.total,species_count:result.nSpecies,historical_groups:result.groups,locations:result.locations,unknown:result.unknown,citation:CITATION,limitations:LIMITS};
+ }
+ function csvCell(value){let s=String(value??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
+ function csv(result,birds,states){
+  const m=metadata(result,birds,states), lines=[['Pokkhi Explorer — report summary'],...Object.entries(m),['Publisher citations','https://pokkhi.in/explorer/gbif-citations.txt'],[],['Category','Scientific name','Taxonomic rank','Reports','Species (state breakdown only)']];
+  for(const r of result.rows)lines.push([r.label,r.sci||'',r.rank||'',r.reports,r.species??'']);
+  if(result.unknown)lines.push(['Date uncertain','','',result.unknown,'']);
+  return '\uFEFF'+lines.map(r=>r.map(csvCell).join(',')).join('\r\n');
+ }
+ function svg(result,birds,states){
+  const m=metadata(result,birds,states),year=result.q.chart==='year',rows=result.q.chart==='species'?result.rows.slice(0,result.q.top):result.rows;
+  const peak=Math.max(1,...rows.map(r=>r.reports)),w=1100,plotLeft=year?90:325,plotWidth=year?940:610,top=146,barHeight=32,plotHeight=year?325:Math.max(60,rows.length*barHeight),h=top+plotHeight+150;
+  let graphics='';
+  if(year){
+   const bw=plotWidth/Math.max(1,rows.length),base=top+plotHeight;
+   for(let i=0;i<=4;i++){const y=base-i*plotHeight/4;graphics+='<line x1="'+plotLeft+'" y1="'+y+'" x2="'+(plotLeft+plotWidth)+'" y2="'+y+'" stroke="#d6e1db"/><text x="'+(plotLeft-10)+'" y="'+(y+5)+'" text-anchor="end" font-size="14">'+format(Math.round(peak*i/4))+'</text>';}
+   rows.forEach((r,i)=>{const bh=plotHeight*r.reports/peak,x=plotLeft+i*bw;graphics+='<rect x="'+x+'" y="'+(base-bh)+'" width="'+Math.max(.5,bw*.88)+'" height="'+bh+'" fill="#205b43"><title>'+esc(r.label)+': '+r.reports+'</title></rect>';if(i===0||i===rows.length-1||i%Math.ceil(rows.length/10)===0&&i<rows.length-3)graphics+='<text x="'+(x+bw/2)+'" y="'+(base+21)+'" font-size="13" text-anchor="middle">'+r.label+'</text>';});
+  } else {
+   rows.forEach((r,i)=>{const y=top+i*barHeight;graphics+='<text x="'+(plotLeft-12)+'" y="'+(y+19)+'" text-anchor="end" font-size="16">'+esc(r.label.length>34?r.label.slice(0,32)+'…':r.label)+'</text><rect x="'+plotLeft+'" y="'+(y+4)+'" width="'+(plotWidth*r.reports/peak)+'" height="22" rx="3" fill="#205b43"><title>'+esc(r.label)+': '+r.reports+'</title></rect><text x="'+(plotLeft+plotWidth*r.reports/peak+9)+'" y="'+(y+20)+'" font-size="15">'+format(r.reports)+'</text>';});
+  }
+  const suffix=(result.q.chart==='species'&&result.rows.length>rows.length?' · Top '+rows.length+' by report count':'')+(result.unknown?' · '+format(result.unknown)+' with uncertain date not plotted':'');
+  const scope=m.scope.length>105?m.scope.slice(0,102)+'…':m.scope,title=m.title.length>105?m.title.slice(0,102)+'…':m.title;
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img"><title>'+esc(m.title+' — reports by '+result.q.chart)+'</title><desc>'+esc(m.scope+'; '+m.period+'; '+CITATION+'; '+LIMITS)+'</desc><rect width="100%" height="100%" fill="white"/><g font-family="Arial,sans-serif" fill="#193e30"><text x="36" y="35" font-size="15" font-weight="bold">POKKHI EXPLORER · REPORTS BY '+result.q.chart.toUpperCase()+'</text><text x="36" y="69" font-size="24" font-weight="bold">'+esc(title)+'</text><text x="36" y="98" font-size="17">'+esc(scope+' · '+m.period)+'</text><text x="36" y="125" font-size="16">'+esc(format(result.total)+' mapped reports · '+format(result.nSpecies)+' species'+suffix)+'</text>'+graphics+'<line x1="36" x2="1064" y1="'+(h-82)+'" y2="'+(h-82)+'" stroke="#d6e1db"/><text x="36" y="'+(h-59)+'" font-size="13">Source: GBIF download 10.15468/dl.htsx8w (30 Dec 2026) · AviList v2026 · CC BY-NC 4.0</text><text x="36" y="'+(h-39)+'" font-size="13">Mapped reports are not individual birds. Partial eBird coverage; reporting effort varies.</text><text x="36" y="'+(h-19)+'" font-size="13">Credit Pokkhi Explorer and contributing publishers. No reports does not mean absence.</text></g></svg>';
+ }
+ return {MIN,MAX,MONTHS,CITATION,LIMITS,examples,norm,blank,validate,parse,analyse,metadata,csv,svg,format,faq,taxLabel,scopeLabel,dateLabel};
+});

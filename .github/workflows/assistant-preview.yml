@@ -1,0 +1,40 @@
+name: Assistant preview (no deployment)
+on:
+  push:
+    branches: [assistant-preview]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/assistant-preview'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble audited preview
+        run: python3 release/assemble.py _preview
+      - name: Verify mapped data, parser, exports and private AI contract
+        run: node release/assistant-preview/test-core.cjs
+      - name: Upload isolated preview for local testing
+        uses: actions/upload-artifact@v4
+        with:
+          name: pokkhi-assistant-preview
+          path: _preview/
+          retention-days: 14
+      - name: Install browser test library
+        run: npm install --no-save --ignore-scripts playwright@1.51.1
+      - name: Test desktop and mobile layouts, actual exports and map handoff
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory _preview >/tmp/assistant-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          sleep 2
+          node release/assistant-preview/test-browser.cjs
+      - name: Upload mobile test screenshot
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: assistant-mobile-smoke-test
+          path: assistant-mobile-preview.png
+          retention-days: 14

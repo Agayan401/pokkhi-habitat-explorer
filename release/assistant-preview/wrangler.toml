@@ -1,0 +1,10 @@
+name = "pokkhi-assistant-preview"
+main = "worker.mjs"
+compatibility_date = "2026-12-30"
+workers_dev = true
+[ai]
+binding = "AI"
+[vars]
+# Explicitly disabled until the owner verifies the account remains on Workers Free.
+CONFIRM_WORKERS_FREE = "no"
+ALLOWED_ORIGINS = "http://localhost:8765,http://127.0.0.1:8765"
