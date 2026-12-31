@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://gibs.earthdata.nasa.gov; connect-src 'self' https://photon.komoot.io; base-uri 'none'">
-<title>Pokkhi EcoExplorer · Birds of Northeast India</title>
-<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><meta name="theme-color" content="#205b3b"><meta name="description" content="Explore birds, seasonal reporting and habitats across Northeast India with Pokkhi EcoExplorer."><link rel="icon" href="logo.webp"><style>:root{--ink:#163933;--teal:#096653;--dim:#536b67;--line:#dce5df;--pale:#eaf5ee;--paper:#fbfcf9;--blue:#235aae;--shadow:0 2px 6px #10393112,0 7px 18px #1039310b;--head:72px;--pad:clamp(20px,2.1vw,36px);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--paper)}
+<title>Pokkhi Explorer · Birds of Northeast India</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css"><meta name="theme-color" content="#205b3b"><meta name="description" content="Explore birds, seasonal reporting and habitats across Northeast India with Pokkhi Explorer."><link rel="icon" href="logo.webp"><style>:root{--ink:#163933;--teal:#096653;--dim:#536b67;--line:#dce5df;--pale:#eaf5ee;--paper:#fbfcf9;--blue:#235aae;--shadow:0 2px 6px #10393112,0 7px 18px #1039310b;--head:72px;--pad:clamp(20px,2.1vw,36px);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--paper)}
 *{box-sizing:border-box}body,h1,h2,h3,p{margin:0}body{min-width:280px}button,input,select,dialog{color:inherit;font:inherit}button,select,summary{cursor:pointer;touch-action:manipulation}button,select,.look,#coords{border:1px solid var(--line);background:white;border-radius:11px;min-height:44px;padding:0 14px;max-width:100%;font-size:14px;font-weight:600}button,.look,.link,.timeFilter,.regionTitle,.foot,.row,.wordmark,nav,.utility,.mapbar,.dialogHead,#layer,.lookup,.legend{display:flex;align-items:center;gap:9px}button{justify-content:center;line-height:1.3;transition:background .15s,color .15s,box-shadow .15s}button:hover,select:hover,summary:hover{background:var(--pale)}button:active{background:#dbede3}button:disabled{opacity:.45;cursor:default}button:focus-visible,summary:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,#atlas:focus-visible,.look:focus-within{outline:3px solid #226acc;outline-offset:2px}input{min-width:0;max-width:100%}select{appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23275347' stroke-width='1.8'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");background-size:18px;background-position:calc(100% - 9px) center;background-repeat:no-repeat}select:hover{background-color:var(--pale);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23275347' stroke-width='1.8'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E")}a,.link{color:var(--teal);font-weight:600;text-underline-offset:3px}.link,.quiet{background:none;border:0;padding:0;min-height:40px;font-size:14px;gap:6px}.link:hover,.quiet:hover{background:transparent;text-decoration:underline;text-underline-offset:4px}.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.link .ic{width:17px;height:17px}
 h1,.wordmark,h2,.stats strong,.num{font-family:Georgia,"Times New Roman",serif;line-height:1.12;letter-spacing:-.035em}h1{font-size:clamp(30px,2.45vw,40px);overflow-wrap:anywhere;margin:9px 0 5px}h2{font-size:25px}h3{font-size:16px;line-height:1.35}em{color:#3f645c}p,small,.sub,#point,#insight,.foot{color:var(--dim);line-height:1.5}p,.sub{font-size:14px;margin:9px 0 14px}small{font-size:13px}strong,b{font-weight:650}.eyebrow,.tag,.scope{font:700 11px/1.4 Arial,sans-serif;letter-spacing:1.55px;text-transform:uppercase;color:var(--teal)}.row,.dialogHead,.foot{justify-content:space-between}.primary{border:0;background:#096451;color:#fff;font-size:15px;min-height:48px;width:100%}.primary:hover{background:#084c40}.primary .ic{margin-left:4px}kbd{display:inline-grid;place-items:center;font:14px Arial,sans-serif;border:1px solid var(--line);border-radius:5px;height:24px;min-width:23px;background:var(--paper);color:#617770}
 header{height:var(--head);background:white;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 var(--pad)}.wordmark{font-size:28px;font-weight:bold;white-space:nowrap;gap:10px;letter-spacing:-1.1px}.wordmark b{font:500 18px/1 Arial,sans-serif;letter-spacing:-.6px;color:var(--teal)}#icon{width:46px;color:var(--teal)}nav{height:100%;gap:clamp(4px,1vw,22px)}nav button{height:100%;border:0;background:transparent;position:relative;border-radius:0;padding:0 17px;color:var(--dim);font-size:15px}nav button[aria-pressed=true]{color:var(--teal)}nav button[aria-pressed=true]::after{content:'';position:absolute;inset:auto 6px -1px;background:var(--teal);height:4px;border-radius:3px 3px 0 0}.utility{justify-self:end;gap:24px}.utility button{color:#2d544b}.utility #guideLink{background:#f6f9f6;border-color:#dae6de}#guideLink:hover{background:var(--pale)}
@@ -1586,6 +1586,45 @@ details.learn summary,#regionalYears summary{cursor:pointer;font-weight:600;colo
 .facts li::marker{color:#25805a}
 @media(max-width:355px){#readout #resultStats.homeStats strong{font-size:14px}#readout #resultStats.homeStats #periodName{font-size:13px}}
 @media(max-width:355px){#readout #dataHint{font-size:11px;gap:4px;padding-inline:3px}}
+#annualRows .yearPick,#regionalYearsBody .yearPick{
+ grid-template-columns:58px 1fr auto 9px;gap:9px;padding:6px 9px 6px 6px;min-height:46px;
+ background:#fff;border:1px solid #cedfd6;border-radius:10px;margin:3px 0 6px;box-shadow:0 2px 0 #1639230d;cursor:pointer
+}
+.yearPick:after,.recordsAction:after,#dataHint:after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-top:2px solid currentColor;transform:rotate(45deg);flex:none}
+#annualRows .yearPick b,#regionalYearsBody .yearPick b{min-width:0;font-variant-numeric:tabular-nums}
+#annualRows .yearPick span,#regionalYearsBody .yearPick span{border-radius:7px;padding:7px 0;color:white;background:#176444;text-decoration:none}
+#annualRows .yearPick[aria-pressed=true]{background:#deefe6;border-color:#20754f}
+#readout #dateStat{border:1px solid #a5c9b5;border-radius:9px;background:white;box-shadow:0 2px 0 #c4ddcd;padding:5px 0}
+#readout #dataHint{width:100%;border:1px solid #efdcae;min-height:42px;cursor:pointer;font-weight:500;white-space:normal}
+#readout #dataHint:after{width:5px;height:5px;margin-left:2px}
+#readout #dataHint:hover{background:#ffedbe}
+#mapRefs.recordsAction,#profileRefs.recordsAction,.reportPopup .recordsAction{
+ display:flex;align-items:center;gap:9px;width:100%;min-height:46px;
+ padding:10px 15px;background:white;border:1px solid #74a48b;box-shadow:0 2px 0 #d5e6dc;
+ font-weight:650;text-decoration:none;color:#17563a;border-radius:11px;cursor:pointer
+}
+.recordsAction:after{margin-left:auto}
+#mapRefs[hidden]{display:none!important}
+#spark,#bars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:12px 0;height:auto;gap:6px;align-items:stretch}
+#bars:has(div:nth-child(5):last-child){grid-template-columns:repeat(5,minmax(0,1fr))}
+#spark button,#bars div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:5px 0 0;gap:4px;border-radius:9px;background:white;border:1px solid #a1c4b1;box-shadow:0 2px 0 #c7dace;overflow:hidden}
+#spark button{height:103px}
+#spark button span,#bars div span{display:grid;place-items:center;min-height:30px;width:100%;background:#e3f2e9;border-top:1px solid #c5dfce;text-decoration:none;color:#124b32;font-size:12px;font-weight:650}
+#bars div span{font-size:clamp(10px,2.9vw,13px);line-height:1.2;overflow-wrap:anywhere;min-height:34px}
+#bars div b{font-size:12px}
+#spark button[aria-pressed=true] span,#bars div:hover span,#spark button:hover span{background:#175b3e;color:white}
+#spark button[aria-pressed=true] i{background:#175b3e}
+#spark button[aria-pressed=true]{border-color:#175b3e;background:#e5f5ec}
+#annualRows .yearPick:hover,#regionalYearsBody .yearPick:hover,#mapRefs.recordsAction:hover,#profileRefs.recordsAction:hover,.reportPopup .recordsAction:hover{background:#e6f4eb;border-color:#19704c}
+#spark button:active,#bars div:active,.yearPick:active,.recordsAction:active{transform:translateY(2px)}
+#spark button:focus-visible,#bars div:focus-visible,.yearPick:focus-visible{outline:3px solid #b77616;outline-offset:-3px}
+#coverage{max-width:min(460px,96vw)}
+.citeBox{padding:12px 14px;background:#f0f7f3;border:1px solid #d0e4d8;border-radius:12px;margin:14px 0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.citeBox summary{cursor:pointer;font-weight:650;color:#165638}
+.citeBox p{margin:8px 0}
+.citeBox button{font-size:14px;background:white;border:1px solid #8eb49d}
+@media(min-width:810px){#bars:has(div:nth-child(12)){grid-template-columns:repeat(12,minmax(0,1fr))}}
+@media(max-width:355px){#readout #dataHint{padding-inline:4px;gap:4px}#readout #resultStats.homeStats #periodName{font-size:12px}}
 </style><body><nav class="navbar" id="pokkhiNavbar" aria-label="Pokkhi navigation">
         <div class="logo">
             <a href="https://pokkhi.in/">
@@ -1607,14 +1646,14 @@ details.learn summary,#regionalYears summary{cursor:pointer;font-weight:600;colo
             <li><a href="https://pokkhi.in/anatomy.html">ID Guide</a></li>
         </ul>
     </nav>
-<div id="explorerBar"><strong>EcoExplorer</strong><button type="button" data-home class="explorerHome"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10h-6v-7H9v7H3Z"/></svg> Explorer home</button></div>
+<div id="explorerBar"><strong>Explorer</strong><button type="button" data-home class="explorerHome"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10h-6v-7H9v7H3Z"/></svg> Explorer home</button></div>
 <main id="shell" data-view="explore">
 <section id="controls" aria-label="Explore by bird or area">
 <div class="identity" id="intro">
 <div class="eyebrow" id="group">Birds of Northeast India</div>
 <button id="returnPlace" class="link" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7 7-7-7 7-7"/></svg> All birds</button>
 <button class="link" id="quickProfile" hidden>Profile <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
-<h1 id="focusBird">Explore birds and habitats</h1><p id="welcome">Welcome to Pokkhi EcoExplorer. Search for a bird or choose a place to explore birds and habitats across Northeast India.</p><em id="latin" hidden></em><p id="selectedRegional" class="regionalName" lang="as" hidden></p><p id="selectedTaxonomy" hidden></p>
+<h1 id="focusBird">Explore birds and habitats</h1><p id="welcome">Welcome to Pokkhi Explorer. Search for a bird or choose a place to explore birds and habitats across Northeast India.</p><em id="latin" hidden></em><p id="selectedRegional" class="regionalName" lang="as" hidden></p><p id="selectedTaxonomy" hidden></p>
 <svg class="scene" viewBox="0 0 460 120" aria-hidden="true" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
 <defs>
 <linearGradient id="back" x2="0" y2="1"><stop stop-color="#9fc8b6"/><stop offset="1" stop-color="#e4efdc"/></linearGradient>
@@ -1695,9 +1734,9 @@ details.learn summary,#regionalYears summary{cursor:pointer;font-weight:600;colo
 <div id="allStats">
 <div class="row" id="resultContext" hidden><h2 id="resultTitle" hidden></h2></div>
 <div class="stats homeStats" id="resultStats"><div><strong id="reports">…</strong><span id="countLabel">Reports</span></div><div><strong id="statesN">…</strong><span id="secondLabel">Species</span></div><div id="coverageStat"><button id="dateStat" aria-label="Change date filter"><strong id="periodName">1803–2025</strong><span>Date filter ▾</span></button></div></div>
-<p id="dataHint"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 5v2"/></svg><span>Partial eBird coverage · More reports coming soon</span></p>
+<button type="button" id="dataHint" aria-haspopup="dialog" aria-controls="coverage"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 5v2"/></svg><span>Partial eBird coverage · More reports soon</span></button>
 <details id="annual" hidden><summary>Reports by year</summary><div id="annualBody"></div></details>
-<button class="link" id="mapRefs" hidden>View GBIF records for these results ↗</button><p id="limited" hidden></p><details hidden class="displaced" id="extraDisplaced"></details>
+<button class="recordsAction" id="mapRefs" aria-haspopup="dialog" hidden><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/></svg>View GBIF records</button><p id="limited" hidden></p><details hidden class="displaced" id="extraDisplaced"></details>
 <div class="birdOnly">
 <button id="viewReport" class="primary">Regional bird profile <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button><p class="profileNote">All eight states · All dates</p>
 <div id="miniChart">
@@ -1721,7 +1760,7 @@ details.learn summary,#regionalYears summary{cursor:pointer;font-weight:600;colo
 <button class="link" id="habSources">How we estimate habitat</button>
 </section>
 </section></main>
-<section id="explorerInfo" aria-labelledby="infoTitle"><div class="infoInner"><div class="infoHeading"><h2 id="infoTitle">About EcoExplorer</h2></div><div class="explorerInfoLinks">
+<section id="explorerInfo" aria-labelledby="infoTitle"><div class="infoInner"><div class="infoHeading"><h2 id="infoTitle">About Explorer</h2></div><div class="explorerInfoLinks">
 <button id="guideLink"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20c-3-2-6-3-10-2V4c4-1 7 0 10 2 3-2 6-3 10-2v14c-4-1-7 0-10 2V6"/></svg> How to use</button>
 <button id="methodsLink"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10h3v10Zm7 0V4h3v16Zm7 0v-7h3v7Z"/></svg> Data &amp; methods</button>
 <button id="sourcesLink"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 11v5m0-9h.01"/></svg> Credits</button>
@@ -1839,8 +1878,9 @@ details.learn summary,#regionalYears summary{cursor:pointer;font-weight:600;colo
 </div>
 <div id="list"></div>
 </dialog>
+<dialog id="coverage" aria-labelledby="coverageTitle"><div class="dialogHead"><h2 id="coverageTitle">eBird coverage</h2><button class="close link">Close</button></div><div class="scroll"><ul class="facts"><li>Explorer uses bird records from GBIF through 2025. Some eBird checklists and individual sightings are missing from this collection.</li><li>Pokkhi has requested access to the more detailed eBird Basic Dataset. Additional records will be checked for duplicates, identification and location accuracy before publication, subject to permission.</li><li>A blank result means no matching report is available in Explorer. The bird may still occur there.</li></ul><button class="link" id="coverageMore">Data &amp; methods →</button></div></dialog>
 <dialog id="originals" aria-labelledby="sourceHeading"><div class="dialogHead"><button class="link close">Back</button><b id="sourceHeading">GBIF records</b><button data-home class="link">Home</button></div>
-<div class="scroll"><p id="sourceLabel"></p><p class="tapHint">Select a record to open its original GBIF page in a new tab. Names and locations may differ from the map. GBIF may update records after a download.</p><div id="sourceNav" hidden><button id="sourcePrev">Previous</button><span id="sourceRange"></span><button id="sourceNext">Next</button></div><div id="sourceRows" aria-live="polite"></div></div></dialog>
+<div class="scroll"><p id="sourceLabel"></p><p class="tapHint">Select a record to open its original GBIF page in a new tab. Names and locations may differ from the map. GBIF may update records after a download.</p><details class="citeBox"><summary>How to cite these records</summary><p>For maps, tables or publications based on Explorer, cite the GBIF download and credit the contributing publishers.</p><p class="citation">GBIF.org (30 December 2026) GBIF Occurrence Download <a target="_blank" rel="noopener" href="https://doi.org/10.15468/dl.htsx8w">https://doi.org/10.15468/dl.htsx8w</a></p><button type="button" class="copySource">Copy citation</button><p><a download href="gbif-citations.txt">Download publisher citations</a></p><small>Credit Pokkhi Explorer for the summaries. Use is non-commercial. Check each source licence before reuse.</small></details><div id="sourceNav" hidden><button id="sourcePrev">Previous</button><span id="sourceRange"></span><button id="sourceNext">Next</button></div><div id="sourceRows" aria-live="polite"></div></div></dialog>
 <dialog id="profile" aria-labelledby="profileHeading">
 <div class="dialogHead"><button class="link close" aria-label="Back to map"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7 7-7-7 7-7"/></svg> Map</button><b id="profileHeading">Profile</b><button data-home class="dialogHome" aria-label="Return to Explorer home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10h-6v-7H9v7H3Z"/></svg> <span>Explorer</span></button><button class="close" aria-label="Close profile"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
 <div class="scroll" id="panel">
@@ -1849,11 +1889,11 @@ details.learn summary,#regionalYears summary{cursor:pointer;font-weight:600;colo
 <div class="row"><div aria-live="polite"><span class="tag" id="family"></span><h2 id="name"></h2><em id="sci"></em><p id="profileRegional" class="regionalName" hidden></p><p id="profileTaxonomy" hidden></p></div><div><div class="num" id="total"></div><small>Regional reports</small></div></div>
 <details hidden class="displaced" id="birdDisplaced"></details><div id="researchNote" hidden style="padding:12px;background:#eff6f1;border-radius:10px;font-size:14px"></div><p id="notice" hidden></p>
 <details id="evidence"><summary>Identification and sources <small id="hint"></small></summary><details class="learn"><summary>Learn more about names and evidence</summary><ul class="facts"><li><b>Also called</b> · Other names for the same bird.</li><li><b>Also includes</b> · Names grouped under one species in AviList.</li><li><b>Historical group</b> · Older reports that cannot distinguish species recognised today.</li><li><b>Specimen</b> · A preserved bird or part of one.</li></ul></details><div id="recordTypes"></div><div id="review"></div><p class="sub">Only mapped reports count toward charts and CSV totals.</p><a href="#sources" id="credits">View data credits</a></details>
-<div id="detail"><button id="profileRefs" class="link">View regional GBIF records ↗</button><div class="grid"><div id="map"><svg id="geo" role="img" aria-label="Reports by state, listed alongside the map"></svg><div class="legend">Fewer <i></i> More reports · grey means zero</div></div>
+<div id="detail"><button id="profileRefs" class="recordsAction" aria-haspopup="dialog"><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/></svg>Regional GBIF records</button><div class="grid"><div id="map"><svg id="geo" role="img" aria-label="Reports by state, listed alongside the map"></svg><div class="legend">Fewer <i></i> More reports · grey means zero</div></div>
 <div><h2>Reports by state</h2><div id="states"></div><p class="sub">Darker states have more reports, not necessarily more birds. The amount of birdwatching varies by state.</p></div></div>
 <div class="row"><h2 id="chartTitle">Month of observation</h2><div><button id="monthly" aria-pressed="true">Month</button> <button id="period" aria-pressed="false">Year groups</button></div></div>
 <p class="tapHint">Choose a month or time period to see it on the map. This resets the area to all eight states.</p><div id="trend"><div class="chart" id="bars"></div></div><p class="sub" id="chartNote"></p><details id="regionalYears"><summary>Reports by year</summary><div id="regionalYearsBody"></div></details></div>
-<div class="row"><small>The same bird may have been reported more than once.</small><button id="csv"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> Download CSV</button></div>
+<div class="row"><small>The same bird may have been reported more than once.</small><button id="csv"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> Download CSV</button></div><details class="citeBox"><summary>How to cite these records</summary><p>For maps, tables or publications based on Explorer, cite the GBIF download and credit the contributing publishers.</p><p class="citation">GBIF.org (30 December 2026) GBIF Occurrence Download <a target="_blank" rel="noopener" href="https://doi.org/10.15468/dl.htsx8w">https://doi.org/10.15468/dl.htsx8w</a></p><button type="button" class="copySource">Copy citation</button><p><a download href="gbif-citations.txt">Download publisher citations</a></p><small>Credit Pokkhi Explorer for the summaries. Use is non-commercial. Check each source licence before reuse.</small></details>
 </div>
 </dialog>
 <dialog id="guide" aria-labelledby="helpHeading">
@@ -1877,28 +1917,28 @@ details.learn summary,#regionalYears summary{cursor:pointer;font-weight:600;colo
 <h2>About the data</h2>
 <h3>Coverage</h3>
 <ul class="facts"><li><b>1803–2025</b> · Eight states of Northeast India.</li><li><b>3,032,579 mapped reports</b> at 17,458 approximate locations.</li><li><b>947 species</b> with mapped reports, out of 990 in the catalogue. Two historical groups are counted separately.</li><li>Source · <a href="https://doi.org/10.15468/dl.htsx8w">Global Biodiversity Information Facility (GBIF)</a>. Some eBird reports are missing.</li></ul>
-<h3>What counts as a report?</h3>
+<details class="citeBox"><summary>How to cite these records</summary><p>For maps, tables or publications based on Explorer, cite the GBIF download and credit the contributing publishers.</p><p class="citation">GBIF.org (30 December 2026) GBIF Occurrence Download <a target="_blank" rel="noopener" href="https://doi.org/10.15468/dl.htsx8w">https://doi.org/10.15468/dl.htsx8w</a></p><button type="button" class="copySource">Copy citation</button><p><a download href="gbif-citations.txt">Download publisher citations</a></p><small>Credit Pokkhi Explorer for the summaries. Use is non-commercial. Check each source licence before reuse.</small></details><h3>What counts as a report?</h3>
 <ul class="facts"><li>One report may describe several birds, a recording or a museum specimen.</li><li>Different observers may report the same individual.</li><li>More reports can reflect more birdwatching. Report counts alone cannot establish population trends.</li><li>A blank area means no matching mapped reports. Birds may still occur there.</li></ul>
 <h3>Dates and locations</h3>
-<ul class="facts"><li>Locations are rounded to 0.01° (about 1 km). Actual uncertainty can be greater. Points near boundaries may fall on either side of a search circle.</li><li>All years includes 970 reports without a single known year. Shorter ranges exclude them.</li><li>Month and season filters require a known month. Monthly charts compare all months within the selected years.</li><li>Separate evidence includes 70 reports with deliberately shifted locations and one historical Sarus Crane specimen without a reliable position.</li></ul>
+<ul class="facts"><li>Locations are rounded to 0.01° (about 1 km). Actual uncertainty can be greater. Points near boundaries may fall on either side of a search circle.</li><li>All years includes 970 reports without a single known year. Shorter ranges exclude them.</li><li>Month and season filters require a known month. Monthly charts compare all months within the selected years.</li><li>Separate evidence includes 70 reports with deliberately shifted locations and one historical specimen without a reliable position.</li></ul>
 <details hidden class="displaced" id="allDisplaced"></details>
 <h3>Bird names</h3><ul class="facts"><li>Classification follows <a href="https://www.avilist.org/checklist/v2026/">AviList v2026</a>. Search also supports Assamese and alternative English names.</li><li><b>Also called</b> lists other names. <b>Also includes</b> identifies birds treated together here.</li><li>Historical groups retain reports that cannot be assigned confidently after a species split.</li></ul>
 <h3 id="habGuide">Habitat</h3><ul class="facts"><li>2022 land cover and wetland maps are summarised in 900 m cells. Wetlands take priority on the habitat layer.</li><li>Each chart uses its own mapped area. The two maps overlap, so their percentages cannot be added.</li><li>The map shows the landscape in 2022, which may differ from the habitat at the time of a sighting.</li></ul>
 <details class="learn"><summary>Methods and data quality</summary><ul class="facts"><li>GBIF search · Birds in India within the study area, with coordinates and no GBIF geospatial issue. All source licences were considered.</li><li>Screening covers identification, evidence type, date, duplicate reports, coordinate quality and state boundaries. Unresolved records stay outside mapped totals.</li><li>State assignment precedes coordinate rounding. Radius searches use rounded positions.</li><li>Habitat estimates weight each grid cell by the area inside the circle and assume even distribution within the cell.</li><li>Free for non-commercial research under the applicable source terms. Cite the GBIF download and contributing publishers.</li></ul></details>
 <div class="dataReview">
 <label for="reviewFilter">Browse by evidence type</label>
-<div class="dataReviewControls"><select id="reviewFilter"><option value="recovered">Reports matched through name checks</option><option value="historical">Accepted historical evidence · Sarus Crane</option><option value="all">All species &amp; historical groups</option><option value="mapped">With reports</option><option value="single">Single report</option><option value="none">No mapped reports</option><option value="docs">Documentary sources</option><option value="group">Historical groups</option></select><button id="reviewCatalogue" type="button">View birds</button></div>
+<div class="dataReviewControls"><select id="reviewFilter"><option value="recovered">Reports matched through name checks</option><option value="historical">Unmapped specimens</option><option value="all" selected>All species &amp; historical groups</option><option value="mapped">With reports</option><option value="single">Single report</option><option value="none">No mapped reports</option><option value="docs">Documentary sources</option><option value="group">Historical groups</option></select><button id="reviewCatalogue" type="button">View birds</button></div>
 </div>
 <button class="link" data-read="sources">Credits and source citations</button>
 </section>
 <section id="sources" hidden>
 <h2>Acknowledgements &amp; credits</h2>
-<p>With thanks to the observers, collections, data publishers and mapping communities behind EcoExplorer.</p>
-<h3>Bird records, taxonomy and boundaries</h3>
-<ul class="facts"><li>GBIF.org (30 December 2026), GBIF Occurrence Download <a href="https://doi.org/10.15468/dl.htsx8w">10.15468/dl.htsx8w</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.</li><li>Cite the download and contributing publishers.</li><li>Individual records retain their source licences.</li></ul>
-<ul class="facts"><li>AviList Core Team (2026). <a href="https://doi.org/10.2173/avilist.v2026">AviList v2026</a>, CC BY 4.0.</li><li>Names adapted for the regional catalogue.</li><li>Alternative English names use the Clements crosswalk in the AviList v2026 extended checklist; differing species limits were checked against the <a href="https://avibase.bsc-eoc.org/checklist.jsp?list=clements&amp;region=ASI">Avibase Clements checklist</a>.</li><li>Assamese names and phonetic spellings come from <a href="https://pokkhi.in/#directory">Pokkhi’s bird directory</a> and are linked to the EcoExplorer catalogue.</li><li>Regional names are search aids, not additional occurrence evidence.</li><li>Boundaries simplified and reprojected from DataMeet India community via <a href="https://www.geoboundaries.org/">geoBoundaries gbOpen IND ADM1</a>, 2011, build 6 November 2026, <a href="https://creativecommons.org/licenses/by/2.5/in/">CC BY 2.5 India</a>.</li><li>Schematic map for biodiversity summaries.</li></ul>
+<p>With thanks to the observers, collections, data publishers and mapping communities behind Explorer.</p>
+<details open class="citeBox"><summary>How to cite these records</summary><p>For maps, tables or publications based on Explorer, cite the GBIF download and credit the contributing publishers.</p><p class="citation">GBIF.org (30 December 2026) GBIF Occurrence Download <a target="_blank" rel="noopener" href="https://doi.org/10.15468/dl.htsx8w">https://doi.org/10.15468/dl.htsx8w</a></p><button type="button" class="copySource">Copy citation</button><p><a download href="gbif-citations.txt">Download publisher citations</a></p><small>Credit Pokkhi Explorer for the summaries. Use is non-commercial. Check each source licence before reuse.</small></details><h3>Bird records, taxonomy and boundaries</h3>
+<ul class="facts"><li>GBIF download licence · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.</li><li>Cite the download and contributing publishers.</li><li>Individual records retain their source licences.</li></ul>
+<ul class="facts"><li>AviList Core Team (2026). <a href="https://doi.org/10.2173/avilist.v2026">AviList v2026</a>, CC BY 4.0.</li><li>Names adapted for the regional catalogue.</li><li>Alternative English names use the Clements crosswalk in the AviList v2026 extended checklist; differing species limits were checked against the <a href="https://avibase.bsc-eoc.org/checklist.jsp?list=clements&amp;region=ASI">Avibase Clements checklist</a>.</li><li>Assamese names and phonetic spellings come from <a href="https://pokkhi.in/#directory">Pokkhi’s bird directory</a> and are linked to the Explorer catalogue.</li><li>Regional names are search aids, not additional occurrence evidence.</li><li>Boundaries simplified and reprojected from DataMeet India community via <a href="https://www.geoboundaries.org/">geoBoundaries gbOpen IND ADM1</a>, 2011, build 6 November 2026, <a href="https://creativecommons.org/licenses/by/2.5/in/">CC BY 2.5 India</a>.</li><li>Schematic map for biodiversity summaries.</li></ul>
 
-<p><a href="gbif-citations.txt" download>Download the dataset citations</a></p>
+
 <h3>Habitat maps</h3>
 <ul class="facts"><li>Adapted from <a href="https://doi.org/10.5281/zenodo.15063683">GLC_FCS30D</a> by Liangyun Liu, Xiao Zhang and Zhehua Li and <a href="https://doi.org/10.5281/zenodo.10068479">GWL_FCS30D</a> by Liangyun Liu and Xiao Zhang, Aerospace Information Research Institute, Chinese Academy of Sciences.</li><li>Both <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li><li>Portolan Mirrors tiles clipped, projected to Albers and aggregated by Pokkhi.</li></ul>
 <h3>Satellite imagery</h3>
@@ -1949,7 +1989,7 @@ function evidenceFor(x){
   const list=el('ul','');
   ['Human observations','Preserved specimens','Other evidence'].forEach((label,i)=>{if(parts[i])list.append(el('li',label+' · '+fmt(parts[i])))});
   body.append(list);
- }else body.append(el('p',x.sci==='Antigone antigone'?'One preserved specimen. Excluded from all map-based statistics.':has('default')?'The public summary excludes flagged domestic and feral records.':'No accepted mapped reports in EcoExplorer.'));
+ }else body.append(el('p',x.sci==='Antigone antigone'?'One preserved specimen. Excluded from all map-based statistics.':has('default')?'The public summary excludes flagged domestic and feral records.':'No accepted mapped reports in Explorer.'));
  if(x.rank==='group')body.append(el('p','Older identifications cannot reliably distinguish the species recognised today. These reports remain together in a historical group.'));
 
 
@@ -2023,7 +2063,7 @@ const taxonomyNote=x=>{
  const children=clementsIncludes[x.sci];
  if(children){
   const names=children.map(([name])=>name).filter(name=>name!==x.name);
-  return 'Also includes '+names.join(', ')+'. eBird/Clements treats these as separate species; EcoExplorer uses the broader AviList classification. Reports are combined and do not establish the presence of every listed form in Northeast India.';
+  return 'Also includes '+names.join(', ')+'. eBird/Clements treats these as separate species; Explorer uses the broader AviList classification. Reports are combined and do not establish the presence of every listed form in Northeast India.';
  }
  const alternate=displayClementsAlias(x);
  return alternate?'Also called '+alternate+' in eBird/Clements.':'';
@@ -2055,16 +2095,24 @@ function evidenceList(id,taxon,filtered){
   const link=add('a',source,row);link.href='https://doi.org/'+doi;link.target='_blank';link.rel='noopener';
   const original=add('a',' · GBIF '+gbid+' ↗',row);original.href='https://www.gbif.org/occurrence/'+gbid;original.target='_blank';original.rel='noopener';
   if(!inside)add('small','Published point outside the eight-state boundary',row);
-  all.push([name,sci,date,doi,inside?'Inside':'Outside','5-25 km','CC BY 4.0']);
+  all.push([name,sci,date,doi,inside?'Inside':'Outside','5-25 km','CC BY 4.0',gbid,'GBIF.org (30 December 2026) GBIF Occurrence Download https://doi.org/10.15468/dl.htsx8w']);
  }
  add('p','GBIF flagged the identification date and taxon ID on these records. Dates above refer to observations. Names follow GBIF interpretations. Multiple reports may describe the same bird.');
- const save=add('button','Download these reports (CSV)');
+ add('small','Cite the download and publishers listed in Credits.');const save=add('button','Download these reports (CSV)');
  save.onclick=()=>{
- const csv=['Bird,GBIF species,Observation month,Source DOI,Published point vs boundary,Location displacement,Licence',...all.map(r=>r.map(v=>JSON.stringify(v)).join(','))].join('\r\n');
+ const csv=['Bird,GBIF species,Observation month,Source DOI,Published point vs boundary,Location displacement,Licence,GBIF ID,Required GBIF citation',...all.map(r=>r.map(v=>JSON.stringify(v)).join(','))].join('\r\n');
  const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));link.download='Pokkhi-obscured-reports.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),10000);
  };
 }
 evidenceList('allDisplaced',null,false);
+$('dataHint').onclick=()=>openDialog('coverage');
+$('coverageMore').onclick=()=>closeDialog(()=>guide('methods'));
+document.querySelectorAll('.copySource').forEach(btn=>btn.onclick=async()=>{
+ const p=btn.previousElementSibling;
+ try{await navigator.clipboard.writeText(p.textContent);btn.textContent='Citation copied'}
+ catch{const r=document.createRange();r.selectNodeContents(p);getSelection().removeAllRanges();getSelection().addRange(r);btn.textContent='Select Copy to finish'}
+ setTimeout(()=>btn.textContent='Copy citation',3000)
+});
 const researchCounts={"Ardeola speciosa":{"iNaturalist":1}};
 function show(bird){
  $('regionalYears').open=false;
@@ -2100,7 +2148,7 @@ function show(bird){
  $('total').textContent=historical?'1':fmt(b.count);
  $('total').nextElementSibling.textContent=historical?'Historical specimen':'Regional reports';
  $('detail').hidden=!b.states.length;$('notice').hidden=historical||!!b.states.length;
- $('notice').textContent='No accepted mapped reports in EcoExplorer. This species may still occur in the region.';
+ $('notice').textContent='No accepted mapped reports in Explorer. This species may still occur in the region.';
  $('states').replaceChildren();$('geo').replaceChildren();$('bars').replaceChildren();
  if(!b.states.length)return;
  const top=Math.max(...b.states),paths=[];
@@ -2121,9 +2169,9 @@ for(const [,links] of Object.values(extra))for(const [old,target] of links)oldNa
 function matchesBird(x,q){return [x.name,x.sci,...x.aliases,...(oldNames.get(x.sci)||[])].some(y=>fold(y).includes(q))}
 $('monthly').onclick=()=>{monthly=true;chart()};$('period').onclick=()=>{monthly=false;chart()};
 $('csv').onclick=()=>{
- const rows=[['English name','Scientific name','Breakdown','Category','Records','Source DOI','Reuse terms'],...[
+ const rows=[['English name','Scientific name','Breakdown','Category','Records','Source DOI','Reuse terms','Required GBIF citation'],...[
  ['Region','Northeast India (1803–2025)',b.count],...b.states.map((n,i)=>['State',d.states[i],n]),...b.months.map((n,i)=>['Month',months[i],n]),...b.years.map((n,i)=>['Period',years[i],n])
- ].map(r=>[b.name,b.sci,...r,'10.15468/dl.htsx8w','CC BY-NC 4.0 • see source credits'])];
+ ].map(r=>[b.name,b.sci,...r,'10.15468/dl.htsx8w','CC BY-NC 4.0 • see source credits','GBIF.org (30 December 2026) GBIF Occurrence Download https://doi.org/10.15468/dl.htsx8w'])];
  const a=el('a','');a.download='Pokkhi-'+fold(b.name)+'.csv';a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 };
 for(const s of d.sources){const li=el('li',s.text+' · '),a=el('a',s.license.includes('zero')?'CC0':s.license.includes('by-nc')?'CC BY-NC 4.0':'CC BY 4.0');a.href=s.license;li.append(a);$('refs').append(li)}
@@ -2546,7 +2594,7 @@ async function pickDates(start,end,month,regional,btn){
  finally{btn.disabled=false;if(msg.textContent==='Updating map…')msg.remove()}
 }
 function selectYearButton(y,regional){
- const btn=el('button','');btn.type='button';btn.className='yearPick';
+ const btn=el('button','');btn.type='button';btn.className='yearPick';btn.setAttribute('aria-label','Filter map by year '+y);if(!regional)btn.setAttribute('aria-pressed',String(state.start===y&&state.end===y));
  btn.onclick=()=>pickDates(y,y,regional?-1:state.month,regional,btn);
  return btn;
 }
@@ -2676,7 +2724,7 @@ function showPoint(bin){
   container.append(el('p',fmt(speciesCount)+' species reported'+(groupCount?' · '+groupCount+' historical '+(groupCount===1?'group':'groups'):'')),list);
  }
  container.append(el('small',bin.n>1?'Grouped for display. Zoom in to separate locations. Positions are approximate (about 1 km).':'Approximate location (rounded to 0.01°). Reports are not individual bird counts.'));
- const refs=el('button','View GBIF records here ↗');refs.onclick=()=>sourceList(bin.sites);container.append(refs);
+ const refs=el('button','GBIF records here');refs.className='recordsAction';refs.onclick=()=>sourceList(bin.sites);container.append(refs);
  L.popup({maxWidth:275,autoPan:true,closeButton:true}).setLatLng([bin.anchor.lat,bin.anchor.lng]).setContent(container).openOn(map);
 }
 on('region',overview);on('centre',centreArea);
@@ -3162,7 +3210,7 @@ function draw(){
   legend(fmt(visible.length)+' reported '+(visible.length===1?'location':'locations')+(pt?' within '+radius.value+' km':''),'Tap a '+light.toLowerCase()+' dot for details. Locations are approximate (about 1 km); zoom in to separate nearby dots.');
  }else{
   const missing=bird&&!b.count;
-  legend(missing&&b.sci==='Antigone antigone'?'One historical specimen · location uncertain':missing?'No mapped reports in EcoExplorer':'No matching GBIF reports here',missing?'See the species profile for other sources and identification notes.':'Try another area or period. No reports does not mean the bird is absent.',
+  legend(missing&&b.sci==='Antigone antigone'?'One historical specimen · location uncertain':missing?'No mapped reports in Explorer':'No matching GBIF reports here',missing?'See the species profile for other sources and identification notes.':'Try another area or period. No reports does not mean the bird is absent.',
    missing?'Read the evidence':active?'Clear area and date filters':'',missing?profile:clearFilters,true);
  }
  if(bird){
@@ -3683,7 +3731,7 @@ function localList(){
 $('findLocal').oninput=$('sort').onchange=()=>{limit=10;localList()};
 on('moreBirds',()=>{limit+=50;localList()});
 const recovered={"Myophonus flavirostris":202,"Monticola cinclorhyncha":35,"Schoeniclus spodocephalus":30,"Ficedula hodgsoni":56,"Enicurus sinensis":5,"Schoeniclus pusillus":75,"Botaurus sinensis":3,"Scolopax rusticola":31,"Chrysocolaptes guttacristatus":27,"Delichon nipalense":126,"Riparia chinensis":23,"Pericrocotus flammeus":81,"Cecropis daurica":22,"Coracina javensis":37,"Lalage melaschistos":28,"Trochalopteron chrysopterum":44,"Passer cinnamomeus":37,"Brachypteryx cruralis":42,"Chloropsis hardwickii":84,"Calliope calliope":63,"Actinodura strigula":29,"Phylloscopus reguloides":145,"Phylloscopus claudiae":11,"Phylloscopus castaniceps":76,"Phylloscopus xanthoschistos":163,"Tachyspiza virgata":22,"Lophospiza trivirgata":16,"Psilopogon cyanotis":17,"Serilophus rubropygius":30,"Stachyris roberti":10,"Cyanoderma rufifrons":80,"Paradoxornis gularis":10,"Paradoxornis bakeri":11,"Erythrogenys mcclellandi":59,"Suthora atrosuperciliaris":7,"Dicaeum minullum":54,"Phoenicurus fuliginosus":33,"Prinia khasiana":82,"Graminicola bengalensis":14,"Cettia castaneocoronata":23,"Phylloscopus pulcher":80,"Ictinaetus malaiensis":8,"Hierococcyx sparverioides":27,"Pterorhinus caerulatus":33,"Gampsorhynchus rufulus":26,"Phylloscopus humei":24,"Phylloscopus trochiloides":65,"Phylloscopus poliogenys":54,"Botaurus flavicollis":8,"Thinornis dubius":15,"Urocissa erythroryncha":12,"Phoenicurus leucocephalus":54,"Actinodura waldeni":6,"Staphida castaniceps":41,"Niltava macgrigoriae":50,"Surniculus dicruroides":13,"Pomatorhinus phayrei":27,"Napothera malacoptila":7,"Ianthocincla cineracea":22,"Melophus lathami":31,"Phylloscopus cantator":16,"Porphyrio porphyrio":2,"Ketupa coromanda":4,"Caprimulgus jotaka":12,"Treron phayrei":13,"Argya longirostris":10,"Schoeniclus aureolus":4,"Coracias affinis":15,"Dryobates cathpharius":14,"Arundinax aedon":23,"Paradoxornis ruficeps":8,"Schoeniclus rutilus":20,"Streptopelia decaocto":9,"Apus acuticauda":11,"Pterorhinus gularis":8,"Actinodura cyanouroptera":21,"Sitta cinnamoventris":20,"Pellorneum tickelli":17,"Fulvetta manipurensis":4,"Terpsiphone affinis":13,"Phylloscopus magnirostris":6,"Tachyspiza badia":18,"Argya striata":10,"Butorides atricapilla":9,"Botaurus cinnamomeus":9,"Pterorhinus woodi":6,"Rostratula benghalensis":6,"Microhierax melanoleucos":5,"Plocealauda assamica":13,"Saxicola maurus":10,"Apus pacificus":5,"Otus lettia":5,"Carpodacus sipahi":6,"Corvus macrorhynchos":13,"Muscicapa dauurica":1,"Dicrurus annectens":2,"Niltava oatesi":4,"Paradoxornis unicolor":5,"Icthyophaga ichthyaetus":4,"Nucifraga hemispila":5,"Microtarsus melanocephalos":3,"Pachyglossa chrysorrhea":14,"Ardea coromanda":1,"Pachyglossa agilis":11,"Phylloscopus burkii":4,"Saroglossa spilopterus":1,"Phylloscopus intermedius":1};
-const reviewLabels={recovered:'Reports matched through name checks',historical:'Accepted historical evidence',all:'All species & historical groups',mapped:'With reports',single:'Single report',none:'No mapped reports',docs:'Documentary sources',group:'Historical groups'};
+const reviewLabels={recovered:'Reports matched through name checks',historical:'Unmapped specimens',all:'All species & historical groups',mapped:'With reports',single:'Single report',none:'No mapped reports',docs:'Documentary sources',group:'Historical groups'};
 let finderFilter='all',reviewMode=false;
 function search(){
  const q=$('q').value,f=finderFilter,list=$('list'),frag=document.createDocumentFragment();
