@@ -1550,8 +1550,6 @@ p:not(.taxonomySource){text-align:justify!important;text-justify:inter-word}
 #annualBody small{display:block;font-size:13px}
 #resultContext{flex-wrap:wrap}
 #readout #resultContext:not([hidden]){justify-content:flex-start;align-items:baseline;gap:4px 10px;margin:8px 0}
-#resultContext #periodName{background:none;padding:0;font-size:14px;color:#34584b;font-weight:500;white-space:normal}
-#periodName:before{content:"Date filter · ";font-weight:650}
 #annual,#regionalYears{font-size:15px}
 #regionalYears{border-top:1px solid #d7e5de;padding:14px 0}
 #regionalYearsBody{max-height:280px;overflow:auto}
@@ -1575,10 +1573,7 @@ details.learn summary,#regionalYears summary{cursor:pointer;font-weight:600;colo
 #readout #resultStats.homeStats>div{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;align-self:stretch;min-width:0}
 #readout #resultStats.homeStats strong{font-size:clamp(15px,4.65vw,20px);font-variant-numeric:tabular-nums}
 #readout #resultStats.homeStats span{font-size:clamp(10px,2.9vw,12px);white-space:normal;line-height:1.25}
-#readout #dateStat{display:flex;align-items:center;flex-direction:column;gap:4px;border:none;background:none;color:#13634b;padding:0;width:100%;font:inherit;cursor:pointer}
-#readout #resultStats.homeStats #periodName{max-width:none;white-space:nowrap;color:#13634b;font-size:clamp(14px,4.05vw,18px)}
-#periodName:before{content:none}
-#readout #dateStat:hover{background:#e1f1e8}
+#readout #resultStats.homeStats #periodName{max-width:none;white-space:nowrap}
 #readout #dataHint{display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 8px;border-radius:8px;background:#fff7e6;color:#694f20;font-size:12px;line-height:1.38;margin:9px 0;text-wrap:balance}
 #dataHint svg{flex-shrink:0}
 .facts{padding-inline-start:1.25em;line-height:1.5;margin:8px 0 16px}
@@ -1594,7 +1589,6 @@ details.learn summary,#regionalYears summary{cursor:pointer;font-weight:600;colo
 #annualRows .yearPick b,#regionalYearsBody .yearPick b{min-width:0;font-variant-numeric:tabular-nums}
 #annualRows .yearPick span,#regionalYearsBody .yearPick span{border-radius:7px;padding:7px 0;color:white;background:#176444;text-decoration:none}
 #annualRows .yearPick[aria-pressed=true]{background:#deefe6;border-color:#20754f}
-#readout #dateStat{border:1px solid #a5c9b5;border-radius:9px;background:white;box-shadow:0 2px 0 #c4ddcd;padding:5px 0}
 #readout #dataHint{width:100%;border:1px solid #efdcae;min-height:42px;cursor:pointer;font-weight:500;white-space:normal}
 #readout #dataHint:after{width:5px;height:5px;margin-left:2px}
 #readout #dataHint:hover{background:#ffedbe}
@@ -1624,7 +1618,7 @@ details.learn summary,#regionalYears summary{cursor:pointer;font-weight:600;colo
 .citeBox p{margin:8px 0}
 .citeBox button{font-size:14px;background:white;border:1px solid #8eb49d}
 @media(min-width:810px){#bars:has(div:nth-child(12)){grid-template-columns:repeat(12,minmax(0,1fr))}}
-@media(max-width:355px){#readout #dataHint{padding-inline:4px;gap:4px}#readout #resultStats.homeStats #periodName{font-size:12px}}
+@media(max-width:355px){#readout #dataHint{padding-inline:4px;gap:4px}}
 </style><body><nav class="navbar" id="pokkhiNavbar" aria-label="Pokkhi navigation">
         <div class="logo">
             <a href="https://pokkhi.in/">
@@ -1733,7 +1727,7 @@ details.learn summary,#regionalYears summary{cursor:pointer;font-weight:600;colo
 </div>
 <div id="allStats">
 <div class="row" id="resultContext" hidden><h2 id="resultTitle" hidden></h2></div>
-<div class="stats homeStats" id="resultStats"><div><strong id="reports">…</strong><span id="countLabel">Reports</span></div><div><strong id="statesN">…</strong><span id="secondLabel">Species</span></div><div id="coverageStat"><button id="dateStat" aria-label="Change date filter"><strong id="periodName">1803–2025</strong><span>Date filter ▾</span></button></div></div>
+<div class="stats homeStats" id="resultStats"><div><strong id="reports">…</strong><span id="countLabel">Reports</span></div><div><strong id="statesN">…</strong><span id="secondLabel">Species</span></div><div id="coverageStat"><strong id="periodName">1803–2025</strong><span id="periodLabel">Date range</span></div></div>
 <button type="button" id="dataHint" aria-haspopup="dialog" aria-controls="coverage"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 5v2"/></svg><span>Partial eBird coverage · More reports soon</span></button>
 <details id="annual" hidden><summary>Reports by year</summary><div id="annualBody"></div></details>
 <button class="recordsAction" id="mapRefs" aria-haspopup="dialog" hidden><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/></svg>View GBIF records</button><p id="limited" hidden></p><details hidden class="displaced" id="extraDisplaced"></details>
@@ -1911,7 +1905,7 @@ details.learn summary,#regionalYears summary{cursor:pointer;font-weight:600;colo
 </div>
 <h3 id="mapGuide">Explore the map</h3>
 <ul class="facts"><li><b>Pin on map</b> selects a place. Adjust the radius to change the search area.</li><li><b>Move pin</b> changes the centre. <b>Remove pin</b> clears the circle.</li><li>Choose one map layer. Habitat shows land cover, Satellite shows imagery and Street shows roads and place names.</li><li>Tap a dot for reports and links to the original GBIF records. Zoom in to separate nearby dots.</li></ul>
-<h3>Read the results</h3><ul class="facts"><li>Choose a bird to see its reports. <b>All birds</b> returns to the checklist.</li><li>Choose <b>Habitat summary</b> for land cover inside the circle.</li><li>Tap <b>Date filter</b> for a range, or select a month or year in a chart.</li><li>The regional profile and its CSV cover all eight states and all dates. Selecting a profile chart resets the map area.</li><li><b>Explorer home</b> clears filters. <b>Home</b> opens Pokkhi.</li></ul>
+<h3>Read the results</h3><ul class="facts"><li>Choose a bird to see its reports. <b>All birds</b> returns to the checklist.</li><li>Choose <b>Habitat summary</b> for land cover inside the circle.</li><li>Use the date selector above the map to choose a range, or select a month or year in a chart.</li><li>The regional profile and its CSV cover all eight states and all dates. Selecting a profile chart resets the map area.</li><li><b>Explorer home</b> clears filters. <b>Home</b> opens Pokkhi.</li></ul>
 </section>
 <section id="methods" hidden>
 <h2>About the data</h2>
@@ -3012,7 +3006,7 @@ function openTime(){
  ++timeTicket;draftDates(state.start,state.end,state.month);
  $('applyTime').disabled=false;openDialog('timeDialog');
 }
-on('openTime',openTime);on('dateStat',openTime);
+on('openTime',openTime);
 on('resetPeriod',()=>draftDates(1803,2025,-1));
 all('[data-year]').forEach(btn=>btn.onclick=()=>draftDates(+btn.dataset.year||1803,2025,season.value));
 $('timeDialog').addEventListener('close',()=>{++timeTicket});
@@ -3082,8 +3076,7 @@ function syncResultContext(){
  $('resultTitle').hidden=!title;
  $('resultContext').hidden=!title;
  $('periodName').textContent=selectedCounts?yearsLabel():'1803–2025';
- $('dateStat').lastElementChild.textContent=(state.month<0?'Date filter':whenLabel().split(' · ')[0])+' ▾';
- $('dateStat').setAttribute('aria-label','Change date filter · '+periodText());
+ $('periodLabel').textContent=state.month<0?'Date range':whenLabel().split(' · ')[0]+' only';
 }
 function sync(){
  const area=regionName(),pt=state.pt;
