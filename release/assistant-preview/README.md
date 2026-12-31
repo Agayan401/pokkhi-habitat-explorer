@@ -22,6 +22,8 @@ The local mode supports complete English, scientific, alternate and available As
 
 ## Online preview (Cloudflare Workers Free; opt-in only)
 
+The designated test URL is [pokkhi-assistant-preview.agayan401.workers.dev](https://pokkhi-assistant-preview.agayan401.workers.dev/). The deployment workflow must pass before this URL serves Explorer.
+
 The new workflow **Cloudflare assistant preview (opt-in only)** deploys a single isolated Worker with static assets and the private AI route. It cannot deploy from main and it does not change Cloudflare DNS, any custom domain, either live site, or the production GitHub Pages deployment. It builds only from the audited public release, leaves the original manifest and records untouched, and adds no-index headers to the preview. The static preview URL is unlisted but public; only the AI endpoint requires the preview access key. Do not use it for confidential content.
 
 ### One-time owner setup
