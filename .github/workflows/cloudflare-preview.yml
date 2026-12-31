@@ -33,13 +33,16 @@ jobs:
           import worker from './_cloudflare_preview.worker.mjs';
           const origin='https://pokkhi-assistant-preview.example-test.workers.dev';
           let used=0;
-          const env={ASSETS:{fetch:async()=>{used++;return new Response('static');}},ALLOWED_ORIGINS:origin,CONFIRM_WORKERS_FREE:'no',AI:{run:async()=>{throw Error('AI must not run');}}};
+          const env={ASSETS:{fetch:async()=>{used++;return new Response('static');}},ALLOWED_ORIGINS:origin+',https://agayan401.github.io',CONFIRM_WORKERS_FREE:'no',AI:{run:async()=>{throw Error('AI must not run');}}};
           assert.equal(await (await worker.fetch(new Request(origin+'/'),env)).text(),'static');
           assert.equal(used,1);
           const response=await worker.fetch(new Request(origin+'/ask',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'{"question":"test"}'}),env);
           assert.equal(response.status,503);
           assert.equal(used,1);
-          console.log('PASS: static asset delegation and disabled AI guard.');
+          const preflight=await worker.fetch(new Request(origin+'/ask',{method:'OPTIONS',headers:{Origin:'https://agayan401.github.io','Access-Control-Request-Method':'POST'}}),env);
+          assert.equal(preflight.status,204);
+          assert.equal(preflight.headers.get('Access-Control-Allow-Origin'),'https://agayan401.github.io');
+          console.log('PASS: static asset delegation, exact GitHub Pages CORS and disabled AI guard.');
           JS
   deploy:
     needs: check
@@ -132,10 +135,20 @@ jobs:
               console.log('Wrong-origin response:',wrong.status,classify(wrongBody));
               assert.equal(wrong.status,403,'Wrong origin must be rejected');
               // GitHub Pages is also an explicit beta origin; no new inference is needed.
-              const githubPreflight=await fetch(origin+'/ask',{method:'OPTIONS',headers:{Origin:'https://agayan401.github.io','Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'authorization,content-type'},redirect:'error'});
-              assert.equal(githubPreflight.status,204,'GitHub Pages preflight failed');
-              assert.equal(githubPreflight.headers.get('access-control-allow-origin'),'https://agayan401.github.io');
-              console.log('PASS: GitHub Pages beta origin allowed');
+              const githubPage=await browser.newPage();
+              // Serve a harmless document at the exact Pages origin inside Chrome, without
+              // requiring the new site to have been published yet. The browser performs
+              // its own real preflight and cross-origin request to the deployed Worker.
+              await githubPage.route('https://agayan401.github.io/**',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>GitHub Pages CORS test</title>'}));
+              await githubPage.goto('https://agayan401.github.io/pokkhi-habitat-explorer/');
+              const githubDenied=await githubPage.evaluate(async origin=>{
+                const response=await fetch(origin+'/ask',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer invalid-test-key'},body:JSON.stringify({question:'test'}),redirect:'error'});
+                return {status:response.status,body:await response.json()};
+              },origin);
+              await githubPage.close();
+              assert.equal(githubDenied.status,401,'GitHub Pages cross-origin request must reach the authentication guard');
+              assert.equal(githubDenied.body?.error,'Unauthorised');
+              console.log('PASS: GitHub Pages browser origin allowed; private key still required');
               // Exactly one authenticated inference; no automatic retry or fallback.
               const answer = await ask(key);
               console.log('Authenticated response:',answer.status, answer.status===200?'received':classify(answer.body));
