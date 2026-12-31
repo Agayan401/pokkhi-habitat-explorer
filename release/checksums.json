@@ -1,7 +1,7 @@
 {
-  "assistant-core.js": "0f477eea0b5f9eb795fee8f180f9dc0851f2be21e38e0cf72f0e2e8db4281e5d",
+  "assistant-core.js": "de2e5333c1eb0515e1bc1f1bc01d7ccfd346eecf59db510474ad2dc7384f9f04",
   "assistant.css": "7040b9f6d7d9cbdea6ca5ec670050f457bebea743de3df421b99ac41f4edb3d4",
-  "assistant.js": "44b02e8f8985a91ce6c55259f6c1f11bd35580a229c471fd02679d2c58592b80",
+  "assistant.js": "e7264118e14fc8022a92af6d52745917c6bcd18a7242e2c5e27b6a543a2d9248",
   "data/habitat_900m_v1/README.md": "2b86cf2bee9aa42d7ff6970e1656a5e9db881a2b19a7f37b96633906878dd7ba",
   "data/habitat_900m_v1/block_0_22.json.gz": "6459dec8cf6e66052b1577866d87d3a9b5e488f1ce4457eac11a4f845add8536",
   "data/habitat_900m_v1/block_0_23.json.gz": "a4b4e20af2dcf6563a7a4ff284eece4aee149e212ca0ea3171d383cb9c126abf",
@@ -1385,7 +1385,7 @@
   "gazetteer.json": "628ef52803a535bb8949aa4e383c7fa513c6d257dbc3a0d50e85da2367662674",
   "gbif-citations.txt": "1f05d8903bf92f782a055e7339a072fd611f293a1932d4b0f95677d644222b83",
   "habitat.html": "ee847f602896bb17d394590166e484407317de93edeee814c994e0a825b1e743",
-  "index.html": "fbfb43e61985f0c3c0095c338fcb67045dbedf4bfa9f938d0083c22927a01025",
+  "index.html": "0a6e9582281d23baeba020b1bfa2f38363ab7df98f5910a342eec264364cafbd",
   "logo.webp": "2a30feb518fa832f5cde0ed02ea3edb80a35267aa8b03aff320a03b5d2db3542",
   "points-5-0.txt": "0ee212410ef74d33c2b3d080465f1327436dc00a0b01834a5295c65a4f2efe21",
   "points-5-1.txt": "7be84049d5c23295a09502b9a684321d627e29627175a9d436b8e60530382dc4",
