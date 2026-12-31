@@ -125,6 +125,15 @@ async function until(check,label,ms=45000){const end=Date.now()+ms;while(Date.no
   assert.doesNotMatch(await mock.locator('#assistantResults').textContent(),/AI could not complete a summary/);
   assert.equal(await mock.locator('#assistantResults .pa-research-source a').first().getAttribute('href'),'https://en.wikipedia.org/?curid=12');
   assert.equal(await mock.locator('#assistantResults .pa-metrics').count(),0);
+  assert.match(await submit('Explain the population trend of whiskered bulbul in Sonitpur'),/Analysis complete/);
+  assert.equal(calls,2);
+  assert.match(await mock.locator('#assistantResults .pa-resulthead').textContent(),/Red-whiskered Bulbul.*Sonitpur district, Assam/s);
+  assert.match(await mock.locator('#assistantResults .pa-resulthead').textContent(),/unique catalogue match/);
+  assert.equal(await mock.locator('#assistantResults .pa-metrics strong').first().textContent(),'1,011');
+  assert.match(await mock.locator('#assistantResults .pa-trend-summary').textContent(),/269.*544/s);
+  assert.equal(await mock.locator('#assistantResults .pa-figure polyline').count(),1);
+  assert.equal(await mock.locator('#assistantResults .pa-research-source').count(),0);
+  assert.match(await submit('Explain the population trend of palm swift in Sonitpur'),/ambiguous/);assert.equal(calls,2);
   await submit('Hornbill records in Sonitpur, Assam');assert.equal(calls,2);
   assert.match(await mock.locator('#assistantResults').textContent(),/Sonitpur district, Assam/);
   assert.equal(await mock.locator('#assistantResults .pa-metrics strong').first().textContent(),'1,619');

@@ -78,7 +78,7 @@
   }
   if(district){q.district=district.id;q.mask=1<<district.state;q.pt=null;q.place='';q.habitat=false;}
   if(taxon){
-   if(comparison){if(!q.ids||(q.ids.length!==1&&!P.isWhistlingView(q.ids,d.birds))||(taxon.ids.length!==1&&!P.isWhistlingView(taxon.ids,d.birds)))throw Error('Choose two individual birds to compare.');q.ids=[...new Set([...q.ids,...taxon.ids])];q.group='';}
+   if(comparison){if(!q.ids||(q.ids.length!==1&&!P.isWhistlingView(q.ids,d.birds))||(taxon.ids.length!==1&&!P.isWhistlingView(taxon.ids,d.birds)))throw Error('Choose two individual birds to compare.');q.ids=[...new Set([...q.ids,...taxon.ids])];q.group='';q.inferredNames=[...(q.inferredNames||[]),...(taxon.inferredNames||[])];}
    else Object.assign(q,taxon);
   }
   if(top){q.chart='species';q.top=+top[1];}
@@ -165,6 +165,7 @@
   if(r.q.populationProxy){const note=add(results,'div',undefined,'pa-interpretation');add(note,'strong','Here is the reporting trend, not a population estimate.');add(note,'p','Pokkhi can chart recorded bird reports over time. Report frequency depends on observation effort, coverage and repeat sightings, so it cannot tell us whether the actual population is rising or falling.');}
   const meta=P.metadata(r,d.birds,d.states),head=add(results,'div',undefined,'pa-resulthead');
   add(head,'h3',meta.title);
+  for(const match of r.q.inferredNames||[])add(head,'small','Interpreted “'+match.input+'” as '+match.name+' (unique catalogue match).');
   add(head,'p',meta.scope+' · '+meta.period);
   if(r.q.relativeYears)add(head,'small','Latest '+r.q.relativeYears+' years available in Explorer, ending '+P.MAX+'.');
   if(r.q.district)add(head,'small','2021 district boundary · report locations are approximate. Newer district changes are not represented.');
@@ -186,13 +187,20 @@
   if(annual){
    const summary=add(results,'div',undefined,'pa-trend-summary');
    add(summary,'p','Reports were recorded in '+annual.yearsWithReports+' '+(annual.yearsWithReports===1?'year':'years')+' from '+annual.first.label+' to '+annual.last.label+'. Peak reporting year: '+annual.peak.label+' ('+P.format(annual.peak.reports)+' reports).');
+   if(annual.comparison){
+    const {earlier,later}=annual.comparison,delta=later.reports-earlier.reports;
+    add(summary,'p','Recorded reports: '+earlier.start+'–'+earlier.end+': '+P.format(earlier.reports)+'; '+later.start+'–'+later.end+': '+P.format(later.reports)+'. '+(delta===0?'The totals were equal.':P.format(Math.abs(delta))+' '+(delta>0?'more':'fewer')+' reports were recorded in the later five-year period.')+' This reflects reporting frequency, not a measured change in bird population.');
+   }
    if(r.q.ids?.length>1&&!r.q.group&&!r.series?.length)add(summary,'small','This figure combines the selected birds. Compare up to six individual species to see separate lines.');
    if(r.unknown)add(summary,'small',P.format(r.unknown)+' reports have no known single year.');
   }
   const actions=add(results,'div',undefined,'pa-actions');
   if(endpoint&&r.q.populationProxy&&(r.q.ids?.length===1||P.isWhistlingView(r.q.ids,d.birds))){
    const bird=d.birds[r.q.ids.find(id=>d.birds[id].rank==='species')];
-   if(bird)btn(actions,'Research published population evidence',()=>execute('Research published population trends of '+bird.name+' ('+bird.sci+')'),'pa-secondary');
+   if(bird){
+    const scope=r.q.district?PokkhiDistricts.label(r.q.district).replace(/ · .+$/,''):!r.q.pt&&r.q.mask!==255?d.states.filter((_,i)=>r.q.mask&(1<<i)).join(', '):'';
+    btn(actions,scope?'Research published evidence for '+scope:'Research published population evidence (broader scope)',()=>execute('Research published population trends of '+bird.name+' ('+bird.sci+')'+(scope?' in '+scope:'')),'pa-secondary');
+   }
   }
   if(r.q.ids===null||r.q.ids.length===1||P.isWhistlingView(r.q.ids,d.birds))btn(actions,'Show on map',()=>applyMap(r.q),'pa-primary');
   else if(r.total)add(actions,'small','Choose an individual bird from the checklist to map its reports.');
@@ -286,7 +294,7 @@
     try{const h=await queryNeighbourhood(q.pt.lat,q.pt.lng,q.radius);if(ticket!==revision||!dialog.open)return;body.innerHTML=h.found.length?['Land cover','Wetlands'].map((label,i)=>renderHabitatSource(label,i,h.found)).join(''):'No habitat coverage for this circle.';}
     catch(e){if(ticket===revision)body.textContent='Habitat estimates could not load. Try the map’s habitat summary.';}
    }
-  }catch(e){if(ticket===revision){announce(e.message||'Unable to analyse this question. Try a more specific request.');if(typeof qOrText!=='string'||!verifiedAlternatives(qOrText))add(results,'p','Specify a bird, state, district or place with a radius, or use the map selection.','pa-note');}}
+  }catch(e){if(ticket===revision){announce(e.message||'Unable to analyse this question. Try a more specific request.');if(typeof qOrText!=='string'||P.isLocalTrend(qOrText)||!verifiedAlternatives(qOrText))add(results,'p','Specify a bird, state, district or place with a radius, or use the map selection.','pa-note');}}
   finally{if(ticket===revision)disable(false);}
  }
  function example(text,allowCloud=true){execute(text,{allowCloud});}
@@ -308,12 +316,13 @@
  try{const url=new URL(configured);if(url.protocol==='https:'&&url.hostname.endsWith('.workers.dev')&&!url.username&&!url.password&&!url.search&&!url.hash&&url.pathname==='/ask')endpoint=url.href;}catch{}
  cloudStatus.hidden=!endpoint;
  function eligibleForAI(error,text){
-  return text.trim().length>0&&text.trim().length<=500&&!/\b(?:radius|within\s+\d+\s*(?:km|kilomet)|district)\b/i.test(text)&&(/^(I could not identify |This needs information or methods beyond |For comparisons, use individual species)/.test(error?.message||''));
+  return !P.isLocalTrend(text)&&text.trim().length>0&&text.trim().length<=500&&!/\b(?:radius|within\s+\d+\s*(?:km|kilomet)|district)\b/i.test(text)&&(/^(I could not identify |This needs information or methods beyond |For comparisons, use individual species)/.test(error?.message||''));
  }
  function naturalHistory(text){
   // Explicit scientific literature requests are research even when the topic is
   // population trends. Ordinary graph/report queries remain deterministic/local.
   if(/\b(?:research|published|papers?|peer.reviewed|scientific (?:literature|evidence)|studies)\b/i.test(text)&&!/\b(?:graph|plot|chart|export)\b/i.test(text))return true;
+  if(P.isLocalTrend(text))return false;
   return ( /\b(?:differences? between|distinguish(?: between)?|identification|how to identify|diet|what do .+ eat|what does .+ eat|breeding|migration|plumage|nesting|scientific evidence|peer.reviewed|research|papers)\b/i.test(text)||/^(?:what (?:is|are)|why|how (?:do|does|can|are|is))\b/i.test(text)&&!/\b(?:in|within|near|around|from)\b/i.test(text) )&&!/\b(?:reports?|sightings?|records?|chart|graph|plot|trend|trends|over time|annual|yearly|export|count|within \d+ km)\b/i.test(text);
  }
  // Enrich named research subjects with the catalogue's scientific names, never
@@ -345,6 +354,8 @@
   }catch{return false;}
  }
  const unavailableReasons={
+  local_report_query:'For a regional reporting trend, use the Explorer records. Enter the full bird name and district or state.',
+  no_relevant_local_literature:'I found no journal abstract directly matching the requested location. This does not prove no studies exist. Local Explorer reports are not population estimates.',
   no_relevant_literature:'I found no directly relevant journal abstract in the scholarly sources searched. This does not prove that no studies exist. A scientific conclusion cannot be established from the available evidence.',
   literature_search_incomplete:'The scholarly search was incomplete because at least one literature provider did not respond. I could not verify a relevant journal abstract; please try again later.',
   no_relevant_evidence:'I could not find a source that directly addresses this question. Try the full common or scientific name, or rephrase the question.',
@@ -367,7 +378,7 @@
    }
   }
   if(!sources.size){announce('');return true;}
-  const box=add(results,'div',undefined,'pa-research-sources');add(box,'h4',payload.unavailable&&['no_relevant_literature','literature_search_incomplete'].includes(payload.reason)?'Species background · not journal evidence':'Sources');
+  const box=add(results,'div',undefined,'pa-research-sources');add(box,'h4',payload.unavailable&&['no_relevant_literature','no_relevant_local_literature','literature_search_incomplete'].includes(payload.reason)?'Species background · not journal evidence':'Sources');
   for(const s of sources.values()){
    const row=add(box,'div',undefined,'pa-research-source'),a=add(row,'a','['+numbers.get(s.id)+'] '+s.title);
    a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';
