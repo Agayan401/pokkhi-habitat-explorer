@@ -101,6 +101,17 @@ function original(q){
  for(const query of ['How many endangered birds in Assam','birds in Assam 2026','birds within 100 km of Tezpur','birds within -10 km of Tezpur','birds in Assam from 2025 to 2020','Fancy Mystery Bird in Assam'])await assert.rejects(()=>P.parse(query,opts),query);
  assert.equal((await P.parse('Reports in Assam since 2015',opts)).end,2025);
  assert.match(P.faq('What is AviList?'),/AviList/);
+ const assistantSource=fs.readFileSync(path.join(web,'assistant.js'),'utf8');
+ const uiCtx=vm.createContext({d:{birds},URL});
+ vm.runInContext(assistantSource.slice(assistantSource.indexOf(' function naturalHistory('),assistantSource.indexOf(' function offlineNote('))+'\n'+assistantSource.slice(assistantSource.indexOf(' function validSource('),assistantSource.indexOf(' const unavailableReasons=')),uiCtx);
+ assert.deepEqual(JSON.parse(JSON.stringify(uiCtx.researchTaxa('Research population trends of Black Bulbul in Assam'))),[{name:'Black Bulbul',sci:'Hypsipetes leucocephalus'}]);
+ assert.deepEqual(JSON.parse(JSON.stringify(uiCtx.researchTaxa('What is the difference between Black Bulbul and Red-vented Bulbul?'))).map(x=>x.name),['Black Bulbul','Red-vented Bulbul']);
+ assert.equal(uiCtx.naturalHistory('Find published studies on Black Bulbul population trends in Assam'),true);
+ assert.equal(uiCtx.naturalHistory('Provide a graph of population trend of Black Bulbul'),false);
+ assert.equal(uiCtx.validSource({id:1,title:'Test',provider:'Crossref',url:'https://doi.org/10.1234/example.2'}),true);
+ assert.equal(uiCtx.validSource({id:1,title:'Test',provider:'Europe PMC',url:'https://europepmc.org/article/MED/987654'}),true);
+ assert.equal(uiCtx.validSource({id:1,title:'Test',provider:'Crossref',url:'https://evil.example/10.1234/example.2'}),false);
+ assert.equal(uiCtx.validSource({id:1,title:'Test',provider:'Wikipedia',url:'https://doi.org/10.1234/example.2'}),false);
  const {default:worker,searchTerms,validateResearch}=await import('./worker.mjs');
  assert.deepEqual(searchTerms('Differences between grebes and herons'),['grebes','herons']);
  const limiter={limit:async()=>({success:true})};
@@ -136,6 +147,66 @@ function original(q){
    assert.equal(model,'@cf/openai/gpt-oss-120b');const evidence=JSON.parse(args.messages[1].content).evidence;assert.match(evidence[0].title,/Monitoring Black Bulbul/);
    return {choices:[{message:{content:JSON.stringify({research:[{text:'No Northeast Indian population estimate is established by this study.',refs:[1]}]})}}]};
   }}});assert.equal(paper.status,200);assert.equal((await paper.json()).sources[0].url,'https://europepmc.org/articles/PMC12345');
+  // Modern literature searches use a catalogue binomial, exact subject matching,
+  // two scholarly indexes, de-duplication, and honest no-evidence responses.
+  const blackTaxa=[{name:'Black Bulbul',sci:'Hypsipetes leucocephalus'}];
+  const modernRequest=(question,taxa=blackTaxa)=>new Request('https://test.workers.dev/ask',{method:'POST',headers:{Origin:'http://localhost:8765','Content-Type':'application/json'},body:JSON.stringify({question,taxa})});
+  const literatureQ='Research published population trends of Black Bulbul';
+  const wikiFixture={query:{pages:[
+   {pageid:88,title:'Black Bulbul',extract:'The black bulbul (Hypsipetes leucocephalus) is a bird species in Asia. It occurs in wooded areas and forests.'},
+   {pageid:89,title:'Grande Comore Bulbul',extract:'The Grande Comore bulbul is a bird species. Its declining population is threatened by habitat loss.'},
+   {pageid:90,title:'Red-vented Bulbul',extract:'The red-vented bulbul is a bird species of South Asia and its population is increasing.'}
+  ]}};
+  const usedQueries=[];
+  global.fetch=async url=>{
+   const u=new URL(url);usedQueries.push(u.hostname);
+   if(u.hostname==='en.wikipedia.org')return Response.json(wikiFixture);
+   if(u.hostname==='www.ebi.ac.uk'){
+    assert.match(u.searchParams.get('query'),/TITLE_ABS:"Hypsipetes leucocephalus"/);
+    assert.match(u.searchParams.get('query'),/HAS_ABSTRACT:Y/);assert.doesNotMatch(u.searchParams.get('query'),/OPEN_ACCESS:Y/);
+    return Response.json({resultList:{result:[
+     {source:'MED',id:'987654',doi:'10.1234/example.1',pubYear:'2024',title:'Seasonal monitoring of Hypsipetes leucocephalus',abstractText:'This fictional test abstract reports monitoring of Black Bulbul populations; it describes bird surveys in an area outside Northeast India.'},
+     {source:'MED',id:'987655',pubYear:'2025',title:'Declines in Grande Comore Bulbul',abstractText:'This fictional test abstract discusses monitoring, trends, and declining abundance of another bird species, the Grande Comore Bulbul.'},
+     {source:'MED',id:'987656',pubYear:'2025',title:'Black Bulbul feather colour',abstractText:'This fictional test abstract describes the feather colour of Black Bulbul and variation in feather colour between one population and another, focusing on ornamental feathers.'}
+    ]}});
+   }
+   assert.equal(u.hostname,'api.crossref.org');assert.match(u.searchParams.get('query'),/Hypsipetes leucocephalus/);assert.match(u.searchParams.get('filter'),/has-abstract:true/);
+   return Response.json({message:{items:[
+    {DOI:'10.1234/EXAMPLE.1',type:'journal-article',title:['Seasonal monitoring of Hypsipetes leucocephalus'],abstract:'This fictional test abstract reports monitoring of Black Bulbul populations and bird surveys outside Northeast India.'},
+    {DOI:'10.1234/example.2',type:'journal-article',title:['Black Bulbul abundance'],abstract:'This fictional test abstract discusses Black Bulbul abundance from regional bird surveys, but cannot establish abundance in Assam.','container-title':['Fictional test journal'],published:{'date-parts':[[2023]]}},
+    {DOI:'10.1234/example.3',type:'journal-article',title:['Grande Comore Bulbul abundance'],abstract:'This fictional test abstract covers the population of the Grande Comore Bulbul bird species in the Indian Ocean.'},
+    {DOI:'10.1234/example.4',type:'journal-article',title:['Black Bulbul population trend'],abstract:'Short abstract.'},
+    {DOI:'10.1234/example.5',type:'journal-article',title:['Retraction of Black Bulbul population trend'],abstract:'This fictional test abstract refers to a retracted article about population trends in a bird. It should not pass.'}
+   ]}});
+  };
+  const modern=await worker.fetch(modernRequest(literatureQ),{...env,AI:{run:async(model,args)=>{
+   const evidence=JSON.parse(args.messages[1].content).evidence;
+   assert.equal(model,'@cf/openai/gpt-oss-120b');
+   assert.deepEqual(evidence.map(s=>s.provider),['Europe PMC','Crossref']);
+   assert.ok(evidence.every(s=>s.kind==='article abstract'&&/Black Bulbul|Hypsipetes leucocephalus/i.test(s.title)));
+   return {response:{research:[{text:'Test monitoring outside Northeast India cannot establish a local trend.',refs:[1,2]}]}};
+  }}});
+  assert.equal(modern.status,200);const modernAnswer=await modern.json();
+  assert.deepEqual(modernAnswer.sources.map(s=>s.url),['https://europepmc.org/article/MED/987654','https://doi.org/10.1234/example.2']);
+  assert.equal(modernAnswer.sources[1].journal,'Fictional test journal');assert.equal(usedQueries.length,3);
+  const noInference={...env,AI:{run:async()=>{assert.fail('must not infer a published trend from unrelated or background evidence');}}};
+  // A source about a different bird with population in the abstract must never
+  // appear; a Wikipedia species background link is not scientific trend evidence.
+  global.fetch=async url=>{const u=new URL(url);return u.hostname==='en.wikipedia.org'?Response.json(wikiFixture):u.hostname==='www.ebi.ac.uk'?Response.json({resultList:{result:[{pmcid:'PMC45678',title:'Grande Comore Bulbul decline',abstractText:'This fictional test abstract describes a population of an unrelated bird species and its decline in the Comoros.'}]}}):Response.json({message:{items:[]}});};
+  const noEvidence=await worker.fetch(modernRequest(literatureQ),noInference);assert.equal(noEvidence.status,200);const gap=await noEvidence.json();
+  assert.equal(gap.reason,'no_relevant_literature');assert.equal(gap.unavailable,true);assert.deepEqual(gap.sources.map(x=>x.title),['Black Bulbul']);
+  assert.equal((await worker.fetch(modernRequest(literatureQ,[{name:'Wrong bird',sci:'Wrongus birdus'}]),noInference)).status,400);
+  global.fetch=async url=>{const host=new URL(url).hostname;return host==='en.wikipedia.org'?Response.json(wikiFixture):host==='www.ebi.ac.uk'?Response.json({resultList:{result:[]}}):new Response('Unavailable',{status:503});};
+  const incomplete=await worker.fetch(modernRequest(literatureQ),noInference);assert.equal((await incomplete.json()).reason,'literature_search_incomplete');
+  global.fetch=async url=>new URL(url).hostname==='en.wikipedia.org'?Response.json({query:{pages:[wikiFixture.query.pages[1]]}}):Response.json({resultList:{result:[]},message:{items:[]}});
+  const none=await worker.fetch(modernRequest(literatureQ),noInference);assert.deepEqual((await none.json()).sources,[]);
+  // General natural history retains only exact species background, including
+  // scientific-name questions, while the mixed comparison retains both groups.
+  global.fetch=async url=>{const u=new URL(url);if(u.hostname==='en.wikipedia.org')return Response.json(wikiFixture);return Response.json({resultList:{result:[]},message:{items:[]}});};
+  const diet=await worker.fetch(modernRequest('What is the diet of Black Bulbul?'),{...env,AI:{run:async(model,args)=>{
+   const ev=JSON.parse(args.messages[1].content).evidence;assert.deepEqual(ev.map(x=>x.title),['Black Bulbul']);return {response:{research:[]}};
+  }}});assert.equal((await diet.json()).reason,'insufficient_evidence');
+  console.log('PASS: precise taxon matching, wrong-bird exclusion, parallel scholarly retrieval, DOI de-duplication, explicit evidence gaps and invalid-hint rejection.');
   global.fetch=async()=>new Response('Unavailable',{status:503});
   const split=await worker.fetch(request('Why was Blue Whistling Thrush split into two species?'),{...env,AI:{run:async(model,args)=>{const ev=JSON.parse(args.messages[1].content).evidence;assert.equal(ev.length,1);assert.match(ev[0].title,/Clements Checklist/);return {response:{research:[{text:'The 2026 split recognised two species.',refs:[1]}]}};}}});
   assert.equal(split.status,200);assert.match((await split.json()).sources[0].url,/birds.cornell.edu/);
