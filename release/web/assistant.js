@@ -311,9 +311,23 @@
   return text.trim().length>0&&text.trim().length<=500&&!/\b(?:radius|within\s+\d+\s*(?:km|kilomet)|district)\b/i.test(text)&&(/^(I could not identify |This needs information or methods beyond |For comparisons, use individual species)/.test(error?.message||''));
  }
  function naturalHistory(text){
-  if(/^research published population trends of /i.test(text))return true;
-  // Explicit general questions should not accidentally turn into regional counts.
+  // Explicit scientific literature requests are research even when the topic is
+  // population trends. Ordinary graph/report queries remain deterministic/local.
+  if(/\b(?:research|published|papers?|peer.reviewed|scientific (?:literature|evidence)|studies)\b/i.test(text)&&!/\b(?:graph|plot|chart|export)\b/i.test(text))return true;
   return ( /\b(?:differences? between|distinguish(?: between)?|identification|how to identify|diet|what do .+ eat|what does .+ eat|breeding|migration|plumage|nesting|scientific evidence|peer.reviewed|research|papers)\b/i.test(text)||/^(?:what (?:is|are)|why|how (?:do|does|can|are|is))\b/i.test(text)&&!/\b(?:in|within|near|around|from)\b/i.test(text) )&&!/\b(?:reports?|sightings?|records?|chart|graph|plot|trend|trends|over time|annual|yearly|export|count|within \d+ km)\b/i.test(text);
+ }
+ // Enrich named research subjects with the catalogue's scientific names, never
+ // with report counts, locations, previous messages, or an inferred identification.
+ function researchTaxa(text){
+  const normalized=s=>String(s||'').normalize('NFKD').toLowerCase().replace(/\p{M}/gu,'').replace(/[’']/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const question=' '+normalized(text)+' ';
+  const matches=d.birds.flatMap(bird=>{
+   if(bird.rank!=='species'||!(/^[A-Z][a-z]+ [a-z]+$/).test(bird.sci)||!(/^[\p{L} ’'\-‐‑–]+$/u).test(bird.name))return [];
+   return [bird.name,bird.sci].map(normalized).filter(n=>n.length>3&&question.includes(' '+n+' ')).map(n=>({bird,n}));
+  });
+  const longest=matches.filter(x=>!matches.some(y=>y.bird!==x.bird&&y.n.length>x.n.length&&(' '+y.n+' ').includes(' '+x.n+' ')));
+  const birds=[...new Set(longest.map(x=>x.bird))];
+  return birds.length<=2?birds.map(b=>({name:b.name,sci:b.sci})):[];
  }
  function offlineNote(localReason,text){
   add(results,'p',localReason,'pa-note');
@@ -321,16 +335,29 @@
  }
  function validSource(s){
   if(!s||!Number.isInteger(s.id)||s.id<1||s.id>5||typeof s.title!=='string'||s.title.length>200)return false;
-  try{const u=new URL(s.url);return u.protocol==='https:'&&!u.username&&!u.password&&!u.hash&&((u.hostname==='en.wikipedia.org'&&u.pathname==='/'&&/^\?curid=\d+$/.test(u.search))||(u.hostname==='europepmc.org'&&/^\/articles\/PMC\d+$/.test(u.pathname)&&!u.search)||(u.hostname==='www.birds.cornell.edu'&&u.pathname==='/clementschecklist/updates-and-corrections-october-2026/'&&!u.search));}catch{return false;}
+  try{
+   const u=new URL(s.url);
+   if(u.protocol!=='https:'||u.username||u.password||u.hash||u.port)return false;
+   return (s.provider==='Wikipedia'&&u.hostname==='en.wikipedia.org'&&u.pathname==='/'&&/^\?curid=\d+$/.test(u.search))||
+    (String(s.provider).startsWith('Europe PMC')&&u.hostname==='europepmc.org'&&/^\/(?:articles\/PMC\d+|article\/MED\/\d+)$/.test(u.pathname)&&!u.search)||
+    ((s.provider==='Crossref'||s.provider==='Europe PMC')&&u.hostname==='doi.org'&&/^\/10\.\d{4,9}\/[A-Za-z0-9._;()/:+\-]+$/.test(u.pathname)&&!u.search)||
+    (s.provider==='Clements Checklist'&&u.hostname==='www.birds.cornell.edu'&&u.pathname==='/clementschecklist/updates-and-corrections-october-2026/'&&!u.search);
+  }catch{return false;}
  }
+ const unavailableReasons={
+  no_relevant_literature:'I found no directly relevant journal abstract in the scholarly sources searched. This does not prove that no studies exist. A scientific conclusion cannot be established from the available evidence.',
+  literature_search_incomplete:'The scholarly search was incomplete because at least one literature provider did not respond. I could not verify a relevant journal abstract; please try again later.',
+  no_relevant_evidence:'I could not find a source that directly addresses this question. Try the full common or scientific name, or rephrase the question.',
+  insufficient_evidence:'The relevant sources do not establish a reliable answer to this question.'
+ };
  function citedResearch(payload){
-  if(!Array.isArray(payload.sources)||!payload.sources.length||!payload.sources.every(validSource))return false;
+  if(!Array.isArray(payload.sources)||(!payload.unavailable&&!payload.sources.length)||!payload.sources.every(validSource))return false;
   const sources=new Map(payload.sources.map(s=>[s.id,s]));
   if(sources.size!==payload.sources.length)return false;
   const numbers=new Map([...sources.keys()].map((id,i)=>[id,i+1]));
   const sections=payload.research;
   if(!payload.unavailable&&(!Array.isArray(sections)||!sections.length||sections.length>6||sections.some(s=>typeof s.text!=='string'||!s.text.trim()||s.text.length>700||!Array.isArray(s.refs)||!s.refs.length||s.refs.some(n=>!sources.has(n)))))return false;
-  if(payload.unavailable)add(results,'p','I couldn’t verify a complete answer. These references may help.','pa-note');
+  if(payload.unavailable)add(results,'p',Object.hasOwn(unavailableReasons,payload.reason)?unavailableReasons[payload.reason]:'I couldn’t verify a complete answer. These references may help.','pa-note');
   else if(payload.mode==='source_excerpts')add(results,'h3','From the sources','pa-research-label');
   if(!payload.unavailable)for(const sec of sections){
    if(typeof sec.heading==='string'&&sec.heading.length<=180)add(results,'h4',sec.heading,'pa-research-topic');
@@ -339,11 +366,12 @@
     const a=add(p,'a',' ['+numbers.get(id)+']','pa-inline-source');a.href=sources.get(id).url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label','Source '+numbers.get(id)+': '+sources.get(id).title);
    }
   }
-  const box=add(results,'div',undefined,'pa-research-sources');add(box,'h4','Sources');
+  if(!sources.size){announce('');return true;}
+  const box=add(results,'div',undefined,'pa-research-sources');add(box,'h4',payload.unavailable&&['no_relevant_literature','literature_search_incomplete'].includes(payload.reason)?'Species background · not journal evidence':'Sources');
   for(const s of sources.values()){
    const row=add(box,'div',undefined,'pa-research-source'),a=add(row,'a','['+numbers.get(s.id)+'] '+s.title);
    a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';
-   add(row,'small',s.provider==='Wikipedia'?'Wikipedia contributors · CC BY-SA 4.0':s.provider==='Clements Checklist'?'Cornell Lab of Ornithology · 2026 taxonomic revision':'Europe PMC · article licence at source');
+   add(row,'small',s.provider==='Wikipedia'?'Wikipedia contributors · CC BY-SA 4.0':s.provider==='Clements Checklist'?'Cornell Lab of Ornithology · 2026 taxonomic revision':(s.provider==='Crossref'?'Crossref':'Europe PMC')+' · journal abstract'+(typeof s.journal==='string'&&s.journal.length<=100?' · '+s.journal:'')+' · licence at source');
   }
   if([...sources.values()].some(s=>s.provider==='Wikipedia')){
    const note=add(box,'small','Wikipedia content and adaptations are CC BY-SA 4.0. ');
@@ -357,7 +385,7 @@
   announce('Looking for an answer…');
   const control=new AbortController(),timer=setTimeout(()=>control.abort(),45000);activeAbort=control;
   try{
-   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:text}),signal:control.signal,credentials:'omit',cache:'no-store',redirect:'error'});
+   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:text,taxa:researchTaxa(text)}),signal:control.signal,credentials:'omit',cache:'no-store',redirect:'error'});
    if(ticket!==revision||!dialog.open)return;
    if(!response.ok)throw Error(response.status===429?'AI free quota or rate limit reached. Local tools still work.':response.status===422?'I could not find enough relevant evidence to answer reliably.':response.status===400?'Please ask without personal details or links.':'AI assistance is unavailable. Local search and export still work.');
    const payload=await response.json();if(ticket!==revision||!dialog.open)return;
