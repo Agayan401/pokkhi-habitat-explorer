@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://gibs.earthdata.nasa.gov; connect-src 'self' https://photon.komoot.io https://*.workers.dev; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://gibs.earthdata.nasa.gov https://tiles.maps.eox.at; connect-src 'self' https://photon.komoot.io https://*.workers.dev; base-uri 'none'">
 <meta id="assistantEndpoint" content=""><link rel="stylesheet" href="assistant.css?v=20261231e"><style>
 #areas .areaModes{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;border-radius:12px;background:#edf4ef;margin:0 0 14px}
 #areas .areaModes button{border:0;border-radius:9px;padding:11px 12px;font-weight:650;color:#23533d;background:transparent}
@@ -143,7 +143,7 @@ body:has(dialog[open]){overflow:hidden}dialog{width:min(610px,95vw);border:0;bor
 #styles button[data-base] .ic:last-child{visibility:hidden}
 #styles button[data-base][aria-pressed=true]{background:var(--pale);border-color:var(--teal)}
 #styles button[data-base][aria-pressed=true] .ic:last-child{visibility:visible}
-#imageOptions label,#acquired{font-size:15px}
+#imageOptions label,#acquired,#satelliteSource{font-size:15px}#satelliteSource{display:block;width:100%;margin:6px 0 14px;padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:#173f30}#dailyImageDate{margin-top:10px}
 #acquired{margin-left:8px;border-radius:8px;border:1px solid var(--line);padding:7px 9px}
 #placeFinder .look{min-height:50px}
 #placeFinder small{font-size:13px}
@@ -1642,7 +1642,7 @@ details.learn summary,#regionalYears summary{cursor:pointer;font-weight:600;colo
             <li><a href="https://pokkhi.in/anatomy.html">ID Guide</a></li>
         </ul>
     </nav>
-<div id="explorerBar"><strong>Explorer</strong><button type="button" data-home class="explorerHome"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10h-6v-7H9v7H3Z"/></svg> Explorer home</button></div>
+<div id="explorerBar"><strong>Pokkhi Explorer</strong><button type="button" data-home class="explorerHome"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10h-6v-7H9v7H3Z"/></svg> Explorer home</button></div>
 <main id="shell" data-view="explore">
 <section id="controls" aria-label="Explore by bird or area">
 <div class="identity" id="intro">
@@ -1706,7 +1706,7 @@ details.learn summary,#regionalYears summary{cursor:pointer;font-weight:600;colo
 </div>
 
 <div id="tileError" role="status" hidden>Habitat unavailable. Boundaries shown. <button class="link" id="retryTiles">Retry</button></div>
-<div id="baseError" role="status" hidden>Parts of the map did not load. <button class="link" id="retryBase">Retry</button><button class="link" id="defaultStyle">Habitat</button></div>
+<div id="baseError" role="status" hidden>Parts of the map did not load. <button class="link" id="retryBase">Retry</button><button class="link" id="fallbackStyle" hidden>Landsat 2000</button><button class="link" id="defaultStyle">Habitat</button></div>
 <div id="pickHint" role="status" hidden>Tap the map to place the pin</div><div id="centreTarget" aria-hidden="true" hidden></div><div id="mapAction"><button id="cancelPick" hidden>Cancel</button><button id="atCentre" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM12 2v5m0 10v5M2 12h5m10 0h5m-10 0h.1"/></svg> <span>Use map centre</span></button></div>
 </div>
 </div>
@@ -1893,10 +1893,14 @@ details.learn summary,#regionalYears summary{cursor:pointer;font-weight:600;colo
 </dialog>
 <dialog id="styles" aria-labelledby="styleTitle">
 <div class="dialogHead"><h2 id="styleTitle">Satellite imagery</h2><button data-home class="dialogHome" aria-label="Return to Explorer home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10h-6v-7H9v7H3Z"/></svg> <span>Explorer</span></button><button class="close" aria-label="Close satellite settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
-<div class="scroll"><p>NASA Terra satellite imagery (250 m). Choosing an image date does not change bird reports or the 2022 habitat map.</p>
-<div id="imageOptions"><label for="acquired">Satellite date</label><input type="date" value="2025-11-15" min="2000-02-24" id="acquired" required>
-<p>Images may show clouds or gaps. For older, finer imagery (30 m), choose Landsat below.</p>
-<label class="checkrow"><input type="checkbox" id="landsat">Landsat annual mosaic · 2000</label></div>
+<div class="scroll"><p>Choose imagery for orientation. Satellite selection does not change the bird reports or the 2022 habitat map.</p>
+<div id="imageOptions"><label for="satelliteSource">Imagery source</label><select id="satelliteSource">
+<option value="sentinel">Sentinel-2 cloudless · 2016 (10 m)</option>
+<option value="terra">NASA Terra daily (250 m)</option>
+<option value="landsat">NASA Landsat mosaic · 2000 (30 m)</option>
+</select>
+<p id="imageryDescription">High-detail true-colour mosaic from 2016–2017, with cloud reduction. It is not a current or live image.</p>
+<div id="dailyImageDate" hidden><label for="acquired">Satellite date</label><input type="date" value="2025-11-15" min="2000-02-24" id="acquired" required disabled></div></div>
 <p>Street and satellite views request tiles for the visible area from external providers. The bird data stays on this site.</p>
 <button class="primary" id="applyStyle">Show map</button>
 </div></dialog>
@@ -1973,7 +1977,7 @@ details.learn summary,#regionalYears summary{cursor:pointer;font-weight:600;colo
 <h3>Habitat maps</h3>
 <ul class="facts"><li>Adapted from <a href="https://doi.org/10.5281/zenodo.15063683">GLC_FCS30D</a> by Liangyun Liu, Xiao Zhang and Zhehua Li and <a href="https://doi.org/10.5281/zenodo.10068479">GWL_FCS30D</a> by Liangyun Liu and Xiao Zhang, Aerospace Information Research Institute, Chinese Academy of Sciences.</li><li>Both <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li><li>Portolan Mirrors tiles clipped, projected to Albers and aggregated by Pokkhi.</li></ul>
 <h3>Satellite imagery</h3>
-<ul class="facts"><li>Satellite imagery from <a href="https://nasa-gibs.github.io/gibs-api-docs/">NASA’s Global Imagery Browse Services (GIBS)</a>, part of NASA’s Earth Science Data and Information System (ESDIS).</li><li>The options use MODIS Terra daily corrected reflectance and the Landsat WELD 2000 annual mosaic.</li><li>Imagery is for orientation only.</li><li>NASA does not endorse Pokkhi.</li></ul>
+<ul class="facts"><li>Default: <a href="https://cloudless.eox.at/">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 &amp; 2017), 10 m cloud-reduced true-colour mosaic, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li><li>Alternative imagery from <a href="https://nasa-gibs.github.io/gibs-api-docs/">NASA’s Global Imagery Browse Services (GIBS)</a>: MODIS Terra daily corrected reflectance (250 m) and Landsat WELD 2000 annual mosaic (30 m).</li><li>Imagery is for orientation only. Sentinel-2 and Landsat are historical mosaics; zooming beyond their native resolution enlarges pixels rather than creating detail.</li><li>NASA does not endorse Pokkhi.</li></ul>
 <h3>Street map and place names</h3>
 <ul class="facts"><li>Street tiles and online place results © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</li><li>Map data is available under the ODbL.</li><li>Interactive requests follow the <a href="https://operations.osmfoundation.org/policies/tiles/">tile usage policy</a>.</li><li>Online searches use <a href="https://photon.komoot.io/">Photon by komoot</a>.</li><li>Rounded place coordinates from <a href="https://download.geonames.org/export/dump/">GeoNames India</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li></ul>
 <h3>Software and privacy</h3>
@@ -2478,7 +2482,7 @@ const longMonths='January February March April May June July August September Oc
 longMonths.forEach((n,i)=>$('monthChoices').append(new Option(n,i)));
 const all=s=>[...document.querySelectorAll(s)],on=(id,fn)=>$(id).onclick=fn;
 const periodText=()=> (state.month<0?'':whenLabel().split(' · ')[0]+' · ')+(selectedCounts?yearsLabel():'1803–2025'),formatPoint=pt=>pt.lat.toFixed(4)+'° N · '+pt.lng.toFixed(4)+'° E';
-const state={mode:'explore',mask:255,district:null,areaChosen:false,pt:null,place:'',base:'habitat',dots:true,start:1803,end:2025,month:-1,landsat:false,day:'2025-11-15'};
+const state={mode:'explore',mask:255,district:null,areaChosen:false,pt:null,place:'',base:'habitat',dots:true,start:1803,end:2025,month:-1,satellite:'sentinel',day:'2025-11-15'};
 let data,failed=false,local=[],recent=[],run=0,visible=[],found=[],recentView,resetView=false;
 const mapped=new Set(d.birds.filter(x=>x.count).map(x=>x.name));
 d.birds.forEach((x,i)=>x.id=i);
@@ -2887,6 +2891,16 @@ function aggregate(){
  return total;
 }
 let baseLayer;
+const satelliteSources={
+ sentinel:{label:'Sentinel-2 · 2016 · 10 m',url:'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg',native:14,attribution:'<a href="https://cloudless.eox.at/">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 &amp; 2017) · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>',description:'High-detail true-colour mosaic from 2016–2017, with cloud reduction. It is not a current or live image.'},
+ landsat:{label:'Landsat · 2000 · 30 m',url:'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual/default/2000-12-01/GoogleMapsCompatible_Level12/{z}/{y}/{x}.jpg',native:12,attribution:'<a href="https://www.earthdata.nasa.gov/gibs">NASA GIBS</a> · Landsat 2000',description:'Historical Landsat annual mosaic from 2000. Coverage and availability may vary.'},
+ terra:{label:'Terra · 250 m',native:9,attribution:'<a href="https://www.earthdata.nasa.gov/gibs">NASA GIBS</a> · Terra',description:'Daily NASA Terra imagery. Choose an acquisition date; clouds or gaps may obscure the ground.'}
+};
+function satelliteConfig(source,day){
+ const config=satelliteSources[source]||satelliteSources.sentinel;
+ if(source!=='terra')return config;
+ return {...config,label:'Terra · '+day,url:'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_CorrectedReflectance_TrueColor/default/'+day+'/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg',attribution:config.attribution+' '+day};
+}
 function setBase(){
  if(baseLayer){baseLayer.remove();baseLayer=null}
  $('baseError').hidden=true;
@@ -2894,15 +2908,16 @@ function setBase(){
  $('shell').dataset.base=base;
  all('[data-layer]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.layer===base)));
  $('satOptions').hidden=base!=='satellite';
- $('imageDate').textContent=state.landsat?'Landsat 2000':state.day;
+ const satellite=satelliteConfig(state.satellite,state.day);
+ $('imageDate').textContent=satellite.label;
+ $('fallbackStyle').hidden=base!=='satellite'||state.satellite!=='sentinel';
  syncMapKey();
  if(showHabitat())regionMask.remove();else regionMask.addTo(map);
  applyLayer();
- const nasa=state.landsat?'Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual/default/2000-12-01/GoogleMapsCompatible_Level12':'MODIS_Terra_CorrectedReflectance_TrueColor/default/'+state.day+'/GoogleMapsCompatible_Level9';
  if(!showHabitat()){
-  const street=base==='street',url=street?'https://tile.openstreetmap.org/{z}/{x}/{y}.png':'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/'+nasa+'/{z}/{y}/{x}.jpg';
-  const attribution=street?'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>':'<a href="https://www.earthdata.nasa.gov/gibs">NASA GIBS</a> · '+(state.landsat?'Landsat 2000':'Terra '+state.day);
-  const layer=L.tileLayer(url,{noWrap:true,bounds:mapBounds,maxZoom:17,maxNativeZoom:street?17:state.landsat?12:9,attribution,referrerPolicy:'strict-origin-when-cross-origin',updateWhenIdle:true});
+  const street=base==='street',url=street?'https://tile.openstreetmap.org/{z}/{x}/{y}.png':satellite.url;
+  const attribution=street?'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>':satellite.attribution;
+  const layer=L.tileLayer(url,{noWrap:true,bounds:mapBounds,maxZoom:17,maxNativeZoom:street?17:satellite.native,attribution,referrerPolicy:'strict-origin-when-cross-origin',updateWhenIdle:true,keepBuffer:2});
   baseLayer=layer;layer.on('tileerror',()=>{if(layer===baseLayer)$('baseError').hidden=false});layer.addTo(map);
  }
  paintStates();paint();
@@ -2918,19 +2933,26 @@ on('mapKey',()=>openDialog('keyPanel'));
 const desktopLegend=$('desktopKey');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&desktopLegend.open&&innerWidth>800){desktopLegend.open=false;desktopLegend.querySelector('summary').focus({preventScroll:true})}});
 document.addEventListener('pointerdown',e=>{if(desktopLegend.open&&!desktopLegend.contains(e.target))desktopLegend.open=false});
+function syncSatelliteSettings(){
+ const source=$('satelliteSource').value,daily=source==='terra';
+ $('dailyImageDate').hidden=!daily;$('acquired').disabled=!daily;
+ $('imageryDescription').textContent=satelliteSources[source].description;
+}
 function settings(){
  $('acquired').max=new Date(Date.now()-86400000).toISOString().slice(0,10);
- $('acquired').value=state.day;$('landsat').checked=state.landsat;$('acquired').disabled=state.landsat;
+ $('acquired').value=state.day;$('satelliteSource').value=state.satellite;syncSatelliteSettings();
  openDialog('styles');
 }
 on('satOptions',settings);
-$('landsat').onchange=()=>$('acquired').disabled=$('landsat').checked;
+$('satelliteSource').onchange=syncSatelliteSettings;
 on('applyStyle',()=>{
- if(!$('landsat').checked&&!$('acquired').reportValidity())return;
- state.landsat=$('landsat').checked;
- if(!state.landsat)state.day=$('acquired').value;
+ const source=$('satelliteSource').value;if(!Object.hasOwn(satelliteSources,source))return;
+ if(source==='terra'&&!$('acquired').reportValidity())return;
+ state.satellite=source;
+ if(source==='terra')state.day=$('acquired').value;
  closeDialog(()=>{setBase();draw()});
 });
+on('fallbackStyle',()=>{state.satellite='landsat';setBase();draw()});
 on('retryBase',setBase);
 on('defaultStyle',()=>switchMap('habitat'));
 let tiles,loadingTiles=false;
@@ -3951,7 +3973,7 @@ function go(mode,remember=true){
 }
 function home(){
  const reset=()=>{
-  state.base='habitat';state.landsat=false;state.day='2025-11-15';desktopLegend.open=false;
+  state.base='habitat';state.satellite='sentinel';state.day='2025-11-15';desktopLegend.open=false;
   $('q').value='';clearBirdSearch();placeInput.value='';
   resetFilters();history.replaceState({mode:'explore'},'',location.pathname+location.search);
   $('searchInput').focus({preventScroll:true});
