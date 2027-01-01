@@ -130,8 +130,8 @@
    .replace(/\s*[,;]?\s+please$/,'').trim();
   const original=t;
   t=t.replace(/^(?:what|which) (?:can (?:i|we)|(?:i|we) can) (?:see|find|spot|observe) (?=(?:in|near|around|within|at|across)\b)/,'list birds ').replace(/^(?:(?:the|a)\s+)?(?:bird|species)\s+(?:names?|checklist|list)\s+(?=(?:in|of|for|from|near|around|within)\b)/,'list birds ').replace(/^list birds (?:of|for|from)\s+/,'list birds in ');
-  const listPrefix=/^(?:(?:give|tell|show|provide|share|send|find|list)\s+(?:me\s+|us\s+)?|(?:what|which)\s+(?:(?:are|is)\s+)?)?(?:(?:a|the|all(?: the)?|some)\s+)?(?:names?|lists?|checklists?|types?|kinds?)\s+(?:of|for)\s+/;
-  const listCommand=/^(?:give|tell|show|provide|share|send|find|list)\s+(?:me\s+|us\s+)?(?:all\s+)?(?=(?:the\s+)?(?:birds?|species)\b)/;
+  const listPrefix=/^(?:(?:give|tell|show|provide|share|send|find|list|name|enumerate|mention|specify)\s+(?:me\s+|us\s+)?|(?:what|which)\s+(?:(?:are|is)\s+)?)?(?:(?:a|the|all(?: the)?|some)\s+)?(?:names?|lists?|checklists?|types?|kinds?)\s+(?:of|for)\s+/;
+  const listCommand=/^(?:(?:name|enumerate|mention|specify|list)\s+(?:me\s+|us\s+)?(?:all\s+)?|(?:give|tell|show|provide|share|send|find)\s+(?:me\s+|us\s+)?(?:all\s+)?(?=(?:the\s+)?(?:birds?|species)\b))/;
   const listRequest=listPrefix.test(t)||listCommand.test(t)||/^(?:which|what (?:are|birds)|list)\b/.test(t)&&!/^what (?:is|are) (?:a |an )/.test(t);
   const trailingNames=/\s*[,;.!]?\s+(?:and\s+)?(?:please\s+)?(?:give|tell|show|list|provide|share) (?:me |us )?(?:the |their |all (?:the )?)?names?(?: of (?:them|these birds|these species))?\s*$/;
   const listNames=listRequest||trailingNames.test(t)||/\b(?:give|tell|show|list|provide|share) (?:me |us )?(?:the |their |all (?:the )?)?names?\b/.test(t);
@@ -206,7 +206,7 @@
   if(/^(?:in|across|within|at|near|around|from)\s+/.test(t)&&timeIntent)t='reports '+t;
   return {text:t,timeIntent,populationProxy,relativeYears};
  }
- async function parse(input,{birds,states,aliases=()=>[],resolvePlace,current}){
+ async function parseCanonical(input,{birds,states,aliases=()=>[],resolvePlace,current}){
   if(/(?:^|\s)-\d/.test(String(input)))throw Error('Use a positive radius and valid years.');
   let t=norm(input).replace(/[?.!]+$/,'');
   if(!t||t.length>500)throw Error('Enter a question of up to 500 characters.');
@@ -289,6 +289,94 @@
   }
   if(q.habitat&&!q.pt)throw Error(q.district?'District habitat totals are not available yet. Pin a location to see habitat within a circle.':'Habitat composition needs a pin and radius. Try "Habitat within 10 km of Tezpur".');
   return validate(q,birds);
+ }
+ // Second, independent local interpretation path. Instead of requiring a
+ // sentence to start with a particular command, separate known geography,
+ // presentation/occurrence intent and the exact remaining taxon. This is not
+ // a generic bag-of-words search: residual conditions must be understood and
+ // unknown entities, research claims, exclusions and multiple scopes fail shut.
+ const CHECKLIST_INTENT=/\b(?:name|names|list|lists|listing|checklist|checklists|enumerate|mention|which|what|tell|show|provide|share|give|find|known|recorded|reported|seen|found|spotted|observed|encountered|occur|occurs|live|inhabit|inhabits|reside|present|birdlife)\b/;
+ const CHECKLIST_UNSUPPORTED=/\b(?:why|how many|how much|how often|how long|research|published|papers?|scientific literature|evidence|studies|population|abundance|density|trends?|predict|likely|probability|endemic|endemism|native|exclusive(?:ly)?|unique|rare|rarest|rarity|threatened|endangered|vulnerable|conservation|winter|summer|migration|migrant|migratory|resident|breeding|nesting|diet|food|eat|feeding|insect|insectivorous|forest|wetland|grassland|habitat|plumage|appearance|identification|identify|photographs?|photos?|images?|sounds?|calls?|compare|difference|not|never|except|exclude|without|absence|only|versus|vs|today|yesterday|recent|latest|this year|last year|last month|current|percentage|percent|proportion|graph|chart|plot|export|by year|by month|by state|per year|per month|count|number|top)\b/;
+ // Neutral words are removable only within an explicit checklist request, and
+ // only AFTER geographic/date spans are resolved. The remaining taxon must
+ // resolve in full, not simply contain a word such as "bird".
+ const CHECKLIST_WORDS=new Set(('a an the all every some each any complete full comprehensive entire of for to in from at across by on and or that which what who there here can could may might will would should do does did is are was were be been being have has had i we you me us my our your them their please kindly thanks thank want need like love know learn get give gimme provide share send tell show showme find findout see name names naming list lists listing checklist checklists enumerate mention specify include tellme sort sorts type types kind kinds species birdlife avifauna recorded record records reported report reports observed observations sighting sightings sighted seen found spotted spot encounter encountered occur occurs occurring occurrence occurrences inhabit inhabits inhabiting live lives living reside resides residing present known exist exists existing discover documented documented available visiting visit commonly frequently often generally particularly especially mainly mostly typically usually').split(' '));
+ function checklistSubject(words,{birds,aliases}){
+  // "Bird species" and "species of birds" mean the entire bird catalogue.
+  // Keep species if it is the only explicit taxon; do not delete real taxon
+  // words such as Black, Common or Oriental from a name.
+  const explicitBird=words.some(x=>/^(?:birds?|species|birdlife|avifauna|checklists?)$/.test(x));
+  const clearList=words.some(x=>/^checklists?$/.test(x))||words.some(x=>/^(?:what|which)$/.test(x))&&words.some(x=>/^(?:see|find|spot|observe|occur|occurs)$/.test(x));
+  let terms=words.filter(x=>!CHECKLIST_WORDS.has(x)).join(' ').trim();
+  if(!terms){if(!explicitBird&&!clearList)return null;terms='birds';}
+  else if(/^(?:birds?|bird species)$/.test(terms))terms='birds';
+  else terms=terms.replace(/^birds? (?=.+)/,'').replace(/\s+birds?$/,'');
+  if(!terms)return null;
+  let tax;
+  // Resolve the whole surviving phrase. No partial-name inference or selecting
+  // a neighbouring species when an unknown condition or qualifier remains.
+  try{tax=resolveTaxon(terms,birds,aliases);}catch{return null;}
+  if(tax.inferredNames?.length)return null;
+  return {terms,tax};
+ }
+ function checklistGeographies(tokens,states){
+  const found=[];
+  for(let i=0;i<tokens.length;i++)for(let end=Math.min(tokens.length,i+8);end>i;end--){
+   const key=tokens.slice(i,end).join(' ');
+   const isRegion=/^(?:all )?(?:north east|northeast|north eastern) india$/.test(key);
+   const state=states.findIndex(n=>norm(n)===key);
+   let d=null;if(!isRegion&&state<0){try{d=D?.resolve(key);}catch{continue;}}
+   if(isRegion||state>=0||d){found.push({i,end,key,scope:d?D.label(d.id):state>=0?states[state]:'Northeast India'});break;}
+  }
+  // Prefer the longest single exact geographical expression, e.g. Sonitpur
+  // district Assam rather than the two component names. Do not collapse two
+  // different requested areas into one.
+  found.sort((a,b)=>(b.end-b.i)-(a.end-a.i)||a.i-b.i);
+  const best=found[0];
+  if(!best||found.some(x=>x.end<=best.i||x.i>=best.end))return null;
+  return best;
+ }
+ async function recoverChecklist(input,opts){
+  const raw=norm(input).replace(/[?.!]+$/,'');
+  if(!raw||raw.length>500||!CHECKLIST_INTENT.test(raw)||CHECKLIST_UNSUPPORTED.test(raw))return null;
+  // Do not reduce a place-radius question to the whole state or district:
+  // those have their own strict parser and are otherwise for the model.
+  if(/\b(?:near|around|within|km|kilometres?|kilometers?)\b/.test(raw))return null;
+  // Reuse the canonical date parser. Extract at most one year range or year
+  // and one month with an explicit date introducer; all other numbers and
+  // unresolved month words remain in the residual and prevent recovery.
+  let t=raw,dates=[];
+  const year=t.match(/\b(?:from\s+|between\s+)?\d{4}\s*(?:to|through|and|\s)\s*\d{4}\b|\b(?:from|since|in|during|for)\s+\d{4}\b|\b\d{4}\b$/);
+  if(year){dates.push(year[0]);t=t.replace(year[0],' ');}
+  const month=t.match(new RegExp('\\b(?:in|during|for)\\s+(?:'+MONTHS.join('|')+')\\b','i'));
+  if(month){dates.push(month[0]);t=t.replace(month[0],' ');}
+  if(/\d/.test(t))return null;
+  // Name format is presentation, not biological content. Both common and
+  // scientific names are already returned in the checklist.
+  t=t.replace(/\b(?:most (?:common|frequent|reported|recorded|often)|commonest)\b/g,' ').replace(/\b(?:english|common|scientific|assamese) names?\b/g,'names').replace(/\bi'd\b/g,'i would').replace(/\b(?:you're|we're)\b/g,'you are');
+  const tokens=t.replace(/[,;:?!\.()[\]]/g,' ').split(/\s+/).filter(Boolean);
+  const scope=checklistGeographies(tokens,opts.states);
+  if(!scope)return null;
+  const subject=checklistSubject([...tokens.slice(0,scope.i),...tokens.slice(scope.end)],opts);
+  if(!subject)return null;
+  const ranked=/\b(?:most (?:common|frequent|reported|recorded|often)|(?:especially|commonly|frequently|typically|usually|mainly|mostly|particularly) (?:found|seen|reported|recorded|observed|encountered|spotted|occur|occurs))\b/.test(raw);
+  const query='list '+subject.terms+' in '+scope.scope+(dates.length?' '+dates.join(' '):'');
+  // The final query goes through the same validation, district data and date
+  // limits as every normal Explorer query. No invented coordinates or counts.
+  let q;try{q=await parseCanonical(query,opts);}catch{return null;}
+  if(q.faq||q.pt||JSON.stringify(q.ids)!==JSON.stringify(subject.tax.ids))return null;
+  q.listNames=true;q.ranked=ranked;q.interpretedQuery=query;
+  return validate(q,opts.birds);
+ }
+ async function parse(input,opts){
+  // Exclude invalid raw inputs before either interpretation path.
+  if(/(?:^|\s)-\d/.test(String(input)))return parseCanonical(input,opts);
+  // Exact, fully explained entity recovery takes precedence for ordinary
+  // checklist requests. In particular it cannot misread a trailing "name
+  // them" as part of the place, or let a permissive place resolver broaden it.
+  const recovered=await recoverChecklist(input,opts);
+  if(recovered)return recovered;
+  return parseCanonical(input,opts);
  }
  function analyse(q,{birds,states,data,years,distance}){
   validate(q,birds);
@@ -388,5 +476,5 @@
   const scope=m.scope.length>105?m.scope.slice(0,102)+'…':m.scope,title=m.title.length>105?m.title.slice(0,102)+'…':m.title;
   return '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img"><title>'+esc(m.title+' — reports by '+result.q.chart)+'</title><desc>'+esc(m.scope+'; '+m.period+'; '+CITATION+'; '+LIMITS)+'</desc><rect width="100%" height="100%" fill="white"/><g font-family="Arial,sans-serif" fill="#193e30"><text x="36" y="35" font-size="15" font-weight="bold">POKKHI EXPLORER · REPORTS BY '+result.q.chart.toUpperCase()+'</text><text x="36" y="69" font-size="24" font-weight="bold">'+esc(title)+'</text><text x="36" y="98" font-size="17">'+esc(scope+' · '+m.period)+'</text><text x="36" y="125" font-size="16">'+esc(format(result.total)+' mapped reports · '+format(result.nSpecies)+' species'+suffix)+'</text>'+graphics+'<line x1="36" x2="1064" y1="'+(h-82)+'" y2="'+(h-82)+'" stroke="#d6e1db"/><text x="36" y="'+(h-59)+'" font-size="13">Source: GBIF download 10.15468/dl.htsx8w (30 Dec 2026) · AviList v2026 · CC BY-NC 4.0</text><text x="36" y="'+(h-39)+'" font-size="13">Mapped reports are not individual birds. Partial eBird coverage; reporting effort varies.</text><text x="36" y="'+(h-19)+'" font-size="13">Credit Pokkhi Explorer and contributing publishers. No reports does not mean absence.</text></g></svg>';
  }
-  return {MIN,MAX,MONTHS,CITATION,LIMITS,examples,norm,blank,validate,parse,analyse,metadata,csv,svg,format,faq,taxLabel,scopeLabel,dateLabel,resolveTaxon,annualSummary,isLocalTrend,catalogueWording,contextualCatalogue,expandWhistling,includesWhistlingHistory,isWhistlingView,WHISTLING_NOTE};
+  return {MIN,MAX,MONTHS,CITATION,LIMITS,examples,norm,blank,validate,parse,analyse,metadata,csv,svg,format,faq,taxLabel,scopeLabel,dateLabel,resolveTaxon,annualSummary,isLocalTrend,catalogueWording,contextualCatalogue,recoverChecklist,expandWhistling,includesWhistlingHistory,isWhistlingView,WHISTLING_NOTE};
 });
