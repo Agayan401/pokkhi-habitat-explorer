@@ -39,7 +39,7 @@
  }
  function resetChat(){
   ++revision;activeAbort?.abort();activeAbort=null;disable(false);
-  historyBox.replaceChildren();results=null;status=null;activeTurn=null;last=null;chatMemory=[];welcome.hidden=false;
+  historyBox.replaceChildren();results=null;status=null;activeTurn=null;last=null;chatMemory=[];planCache.clear();welcome.hidden=false;
   question.value='';resizeInput();messages.scrollTop=0;question.focus();
  }
  function followup(text){
@@ -193,15 +193,16 @@
   const reported=r.entries.filter(item=>item.rank==='species'&&item.reports>0);
   if(reported.length&&r.q.chart==='species'&&(r.q.listNames||r.q.ranked)){
    const answer=add(results,'div',undefined,'pa-answer');
-   add(answer,'p','Explorer has mapped reports of '+P.format(reported.length)+' matching '+'species'+' in '+meta.scope+'.');
+   if(!r.q.ranked)add(answer,'p','Explorer has mapped reports of '+P.format(reported.length)+' matching species in '+meta.scope+'.');
    if(r.q.ranked){
-    const top=reported.slice(0,r.q.top);
-    add(answer,'p','The '+top.length+' most frequently reported '+(top.length===1?'species is':'species are')+':');
+    const ranked=r.q.rankingOrder==='asc'?[...reported].sort((a,b)=>a.reports-b.reports||a.label.localeCompare(b.label)):reported;
+    const top=ranked.slice(0,r.q.top);
+    add(answer,'p',top.length===1?top[0].label+' is the '+(r.q.rankingOrder==='asc'?'least':'most')+' frequently reported matching species in '+meta.scope+'.': 'The '+top.length+' '+(r.q.rankingOrder==='asc'?'least':'most')+' frequently reported species are:');
     const list=add(answer,'ol',undefined,'pa-ranked-list');
     for(const item of top){const row=add(list,'li');add(row,'strong',item.label);add(row,'span',' — '+P.format(item.reports)+' reports');}
     add(answer,'p','These are rankings of recorded reports, not of true abundance or how restricted a bird is to this area. Reporting effort varies.');
    }else{
-    if(r.q.knowledge&&reported.length<=12)add(answer,'p',reported.map(x=>x.label).join('; ')+'.');
+    if(reported.length<=15)add(answer,'p',reported.map(x=>x.label).join('; ')+'.');
     add(answer,'p','The matching bird names and report counts are in the open checklist below.');
    }
   }
@@ -351,6 +352,25 @@
   }
   return P.validate(q,d.birds);
  }
+ // Resolve the model's native function arguments against the local catalogue.
+ async function typedQuery(args,original){
+  const q=await P.resolveTool(args,options(),original,last?.q);
+  if(args.operation==='traits'){
+   if(!K?.validFilters(args.filters))throw Error('The AI proposed an unsupported biological classification.');
+   const filters=args.use_previous&&last?.q?.knowledge?[...new Map([...last.q.knowledge.filters,...args.filters].map(f=>[f.field+':'+f.value,f])).values()]:args.filters;
+   if(!K.validFilters(filters))throw Error('Choose up to three supported biological categories.');
+   const selected=K.selection(d.birds,q.ids,filters);
+   if(!selected.ids.length)return {knowledgeEmpty:true,filters,unmatched:selected.unmatched};
+   q.ids=selected.ids;q.group=filters.map(f=>K.labels[f.value]).join(' + ');q.listNames=true;q.ranked=false;q.knowledge={filters,known:selected.known,unmatched:selected.unmatched};
+  }else if(args.operation==='profile'){
+   if(!K||!q.ids||q.ids.filter(i=>d.birds[i].rank==='species').length!==1)throw Error('A trait profile requires one recognised species.');
+   q.traitProfile=true;
+  }
+  return P.validate(q,d.birds);
+ }
+ // Exact same question/context within a chat can be answered without another
+ // inference call. Never persist messages or cache across browser sessions.
+ const planCache=new Map();
  async function execute(qOrText,{allowCloud=true,label='',reuse=false}={}){
   if(busy||!dialog.open)return;
   if(typeof qOrText==='string'&&!qOrText.trim())return;
@@ -362,18 +382,14 @@
    let q;
    try{
     if(typeof qOrText!=='string')q=P.validate(qOrText,d.birds);
-    else{
+    else if(P.faq(qOrText))q={faq:P.faq(qOrText)};
+    else if(allowCloud&&endpoint){
+     q=await autoCloud(qOrText.trim(),ticket,'The free AI could not complete this question.');if(!q)return;
+    }else{
      const direct=contextualTraitPlan(qOrText)||K?.interpret(qOrText,P,d.states);
-     if(direct)q=await plannedQuery(direct,qOrText);
-     else if(allowCloud&&endpoint&&!P.faq(qOrText)&&(naturalHistory(qOrText)||lastWasConversation()&&!P.isLocalTrend(qOrText)&&!P.catalogueWording(qOrText).local)){q=await autoCloud(qOrText.trim(),ticket,'The AI could not complete the answer.');if(!q)return;}
-     else q=await P.contextualCatalogue(qOrText,last?.q,options())||followup(qOrText)||await P.parse(qOrText,options());
+     q=direct?await plannedQuery(direct,qOrText):await P.contextualCatalogue(qOrText,last?.q,options())||followup(qOrText)||await P.parse(qOrText,options());
     }
-   }catch(e){
-    if(ticket!==revision||!dialog.open)return;
-    if(allowCloud&&endpoint&&typeof qOrText==='string'&&(eligibleForAI(e,qOrText)||conversationCandidate(e,qOrText))){
-     q=await autoCloud(qOrText.trim(),ticket,e.message);if(!q)return;
-    }else throw e;
-   }
+   }catch(e){throw e;}
    if(ticket!==revision||!dialog.open)return;
    if(q.knowledgeEmpty){add(results,'p','No species in the selected catalogue match the requested classification in the dated reference. This is not evidence of absence or a complete global assessment.','pa-note');add(results,'p',K.note(q.filters),'pa-note');const a=add(results,'a','State of India’s Birds, 2023');a.href=K.SOURCE.url;a.target='_blank';a.rel='noopener noreferrer';announce('');return;}
    if(q.faq){add(results,'p',q.faq,'pa-answer');guideLink(results,'methods','Read Data & methods');announce('Answer from Explorer’s documented methods.');return;}
@@ -577,11 +593,34 @@
   announce('Thinking about your question…');
   const control=new AbortController(),timer=setTimeout(()=>control.abort(),65000);activeAbort=control;
   try{
-   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:text,taxa:researchTaxa(text),mode:'chat',history:chatMemory,catalogue:catalogueHints(text),...(contextFor(text)?{context:contextFor(text)}:{})}),signal:control.signal,credentials:'omit',cache:'no-store',redirect:'error'});
-   if(ticket!==revision||!dialog.open)return;
-   if(!response.ok)throw Error(response.status===429?'AI free quota or rate limit reached. Local tools still work.':response.status===422?'I could not find enough relevant evidence to answer reliably.':response.status===400?'Please ask without personal details or links.':'AI assistance is unavailable. Local search and export still work.');
-   const payload=await response.json();if(ticket!==revision||!dialog.open)return;
-   if(payload.plan)return await plannedQuery(payload.plan,text,true);
+   const hints=catalogueHints(text),context=contextFor(text);
+   const requestBody={question:text,taxa:researchTaxa(text),mode:'agent',history:chatMemory,catalogue:hints,...(context?{context}:{})};
+   const cacheKey=JSON.stringify([text,context,chatMemory]);
+   let payload=planCache.get(cacheKey);
+   if(!payload){
+    const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(requestBody),signal:control.signal,credentials:'omit',cache:'no-store',redirect:'error'});
+    if(ticket!==revision||!dialog.open)return;
+    if(!response.ok)throw Error(response.status===429?'AI free quota or rate limit reached. Local tools still work.':response.status===400?'Please ask without personal details or links.':'AI assistance is unavailable. Local search and export still work.');
+    payload=await response.json();if(ticket!==revision||!dialog.open)return;
+   }
+   if(payload.tool?.name==='query_records'){
+    try{
+     const q=await typedQuery(payload.tool.args,text);
+     if(planCache.size>=30)planCache.delete(planCache.keys().next().value);
+     planCache.set(cacheKey,payload);return q;
+    }catch(e){
+     // Let the alternative native model repair an invalid selection. The
+     // same original question is preserved, never converted to a sentence.
+     announce('Checking the proposed filters…');
+     const repaired=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...requestBody,mode:'agent-repair',context:(context+' Validation: '+e.message).slice(0,300)}),signal:control.signal,credentials:'omit',cache:'no-store',redirect:'error'});
+     if(ticket!==revision||!dialog.open)return;
+     if(repaired.ok){const value=await repaired.json();if(value.tool?.name==='query_records')return typedQuery(value.tool.args,text);}
+     throw e;
+    }
+   }
+   // Old preview worker is detected rather than accidentally reintroducing
+   // the text-rewriting pathway during deployment.
+   if(payload.plan)throw Error('The AI service is updating. Try again shortly.');
    if(payload.chatError&&safeChatText(payload.chatError,300)){add(results,'p',payload.chatError,'pa-answer');announce('');return null;}
    if(payload.chatAnswer){
     if(payload.research&&!citedResearch(payload))throw Error('The AI returned invalid source references.');
@@ -599,7 +638,17 @@
     add(results,'p',payload.explanation,'pa-answer');guideLink(results,'methods','Read Data & methods');
    }else throw Error('I could not find enough relevant evidence to answer reliably.');
    announce('');
-  }catch(e){if(ticket===revision){announce(e.name==='AbortError'?'AI assistance timed out. Local tools still work.':e.message);offlineNote(localReason,text);}}
+  }catch(e){if(ticket===revision){
+    // On quota/connection/tool failures, retain only safe, independently
+    // validated local calculations. Never use an all-birds result if a group
+    // or species was lost. Scientific explanation stays separate.
+    try{if(!naturalHistory(text)){
+     const q=await P.contextualCatalogue(text,last?.q,options())||followup(text)||await P.parse(text,options());
+     if(q&&!q.faq){P.guardTool(q,text,options());add(results,'small','Free AI unavailable · calculated using local Explorer tools.','pa-note');return q;}
+    }}catch{}
+    announce(e.name==='AbortError'?'AI assistance timed out. Local tools still work.':e.message);
+    offlineNote('The AI did not complete a validated answer. Your wording is not the problem.',text);
+   }}
   finally{clearTimeout(timer);if(activeAbort===control)activeAbort=null;}
  }
  dialog.addEventListener('close',()=>{++revision;activeAbort?.abort();activeAbort=null;if(busy)announce('Response stopped. You can ask again.');disable(false);});

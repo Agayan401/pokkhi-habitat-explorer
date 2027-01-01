@@ -476,5 +476,101 @@
   const scope=m.scope.length>105?m.scope.slice(0,102)+'…':m.scope,title=m.title.length>105?m.title.slice(0,102)+'…':m.title;
   return '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img"><title>'+esc(m.title+' — reports by '+result.q.chart)+'</title><desc>'+esc(m.scope+'; '+m.period+'; '+CITATION+'; '+LIMITS)+'</desc><rect width="100%" height="100%" fill="white"/><g font-family="Arial,sans-serif" fill="#193e30"><text x="36" y="35" font-size="15" font-weight="bold">POKKHI EXPLORER · REPORTS BY '+result.q.chart.toUpperCase()+'</text><text x="36" y="69" font-size="24" font-weight="bold">'+esc(title)+'</text><text x="36" y="98" font-size="17">'+esc(scope+' · '+m.period)+'</text><text x="36" y="125" font-size="16">'+esc(format(result.total)+' mapped reports · '+format(result.nSpecies)+' species'+suffix)+'</text>'+graphics+'<line x1="36" x2="1064" y1="'+(h-82)+'" y2="'+(h-82)+'" stroke="#d6e1db"/><text x="36" y="'+(h-59)+'" font-size="13">Source: GBIF download 10.15468/dl.htsx8w (30 Dec 2026) · AviList v2026 · CC BY-NC 4.0</text><text x="36" y="'+(h-39)+'" font-size="13">Mapped reports are not individual birds. Partial eBird coverage; reporting effort varies.</text><text x="36" y="'+(h-19)+'" font-size="13">Credit Pokkhi Explorer and contributing publishers. No reports does not mean absence.</text></g></svg>';
  }
-  return {MIN,MAX,MONTHS,CITATION,LIMITS,examples,norm,blank,validate,parse,analyse,metadata,csv,svg,format,faq,taxLabel,scopeLabel,dateLabel,resolveTaxon,annualSummary,isLocalTrend,catalogueWording,contextualCatalogue,recoverChecklist,expandWhistling,includesWhistlingHistory,isWhistlingView,WHISTLING_NOTE};
+ // Typed tool boundary. Natural language is interpreted by the model; these
+ // functions resolve identifiers against authoritative local catalogues, not
+ // by translating a model-written sentence through the old query parser.
+ const toolOps=['list','rank','count','trend','compare','habitat','traits','profile'];
+ const toolKeys=['operation','taxa','area_type','area','states','from_year','to_year','month','radius_km','group_by','limit','order','use_previous','filters','population_proxy'];
+ function toolTaxon(term,birds,aliases){
+  try{return resolveTaxon(term,birds,aliases);}catch(e){
+   if(/^[a-z]{4,}$/i.test(term)&&!term.endsWith('s'))return resolveTaxon(term+'s',birds,aliases);
+   throw e;
+  }
+ }
+ // Exact entity protection, independent of model choice. Use longest matching
+ // names first so a species is not broadened to its family by the guard.
+ function namedConstraints(text,birds,aliases){
+  const clean=s=>' '+norm(s).replace(/[^\p{L}\p{N}']+/gu,' ').trim()+' ';
+  const phrase=clean(text),hits=[];
+  const addHit=(term,ids)=>{if(ids?.length&&phrase.includes(clean(term)))hits.push({term:clean(term),ids});};
+  for(const [i,b] of birds.entries())for(const n of namesFor(b,aliases))if(n.length>=5)addHit(n,expandWhistling([i],birds));
+  const terms=new Set([...Object.keys(GROUPS),...Object.keys(GROUPS).map(s=>s.replace(/s$/,'')),'warbler','warblers']);
+  for(const b of birds)if(b.rank==='species'){
+   const tail=norm(b.name).split(' ').at(-1);
+   if(tail.length>=4&&!['bird','common','eastern','western','northern','southern'].includes(tail)){
+    terms.add(tail);terms.add(tail+'s');
+   }
+   if(b.family)terms.add(norm(b.family));
+  }
+  for(const term of terms)if(phrase.includes(clean(term))){
+   try{addHit(term,toolTaxon(term,birds,aliases).ids);}catch{}
+  }
+  return hits.filter(x=>!hits.some(y=>y.term.length>x.term.length&&y.term.includes(x.term)));
+ }
+ function guardTool(q,text,opts){
+  const {birds,states,aliases}=opts,phrase=' '+norm(text).replace(/[^\p{L}\p{N}']+/gu,' ').trim()+' ';
+  const hits=namedConstraints(text,birds,aliases);
+  if(hits.length&&(!q.ids||hits.some(h=>!h.ids.every(id=>q.ids.includes(id)))))throw Error('The proposed query dropped a named bird or bird group.');
+  const explicitDistricts=D.catalogue.filter(x=>phrase.includes(' '+norm(x.name)+' '));
+  if(explicitDistricts.length===1&&!q.pt&&q.district!==explicitDistricts[0].id)throw Error('The proposed query dropped the requested district.');
+  const stateIds=states.flatMap((s,i)=>phrase.includes(' '+norm(s)+' ')?[i]:[]);
+  if(stateIds.length&&!q.pt&&q.mask!==stateIds.reduce((m,i)=>m|1<<i,0))throw Error('The proposed query dropped or broadened the requested state.');
+  const years=[...String(text).matchAll(/\b(\d{4})\b/g)].map(m=>+m[1]).filter(y=>y>=MIN&&y<=MAX);
+  if(years.length&&(years.some(y=>y<q.start||y>q.end)||(q.start===MIN&&q.end===MAX&&years.length===1)))throw Error('The proposed query dropped the requested year.');
+  const km=String(text).match(/\b(\d+)\s*(?:km|kilometres?|kilometers?)\b/i);if(km&&(!q.pt||q.radius!==+km[1]))throw Error('The proposed query dropped the requested distance.');
+  const ranked=/\b(?:most|least|highest|lowest|top\s+\d+|commonest|maximum|minimum)\b/i.test(text);
+  if(ranked&&q.chart==='species'&&!q.ranked&&q.operation!=='traits'&&q.operation!=='profile')throw Error('The proposed query lost the requested ranking.');
+  return q;
+ }
+ async function resolveTool(args,opts,text='',previous=null){
+  const {birds,states,aliases,resolvePlace}=opts;
+  if(!args||typeof args!=='object'||Array.isArray(args)||Object.keys(args).some(k=>!toolKeys.includes(k))||!toolOps.includes(args.operation))throw Error('Unsupported data tool arguments.');
+  if(args.use_previous!==undefined&&typeof args.use_previous!=='boolean')throw Error('Invalid conversation reference.');
+  if(args.use_previous&&!previous)throw Error('There is no previous data selection to refine.');
+  const q=args.use_previous?{...previous,ids:previous.ids?.slice()??null,pt:previous.pt?{...previous.pt}:null}:{...blank()};
+  q.operation=args.operation;
+  delete q.interpretedQuery;delete q.relativeYears;delete q.knowledge;delete q.traitProfile;
+  q.listNames=['list','rank','traits'].includes(args.operation);
+  q.ranked=args.operation==='rank';q.rankingOrder=args.order||'desc';q.habitat=args.operation==='habitat';
+  if(!['asc','desc'].includes(q.rankingOrder))throw Error('Choose a valid ranking direction.');
+  if(args.taxa!==undefined){
+   if(!Array.isArray(args.taxa)||args.taxa.length>15||args.taxa.some(t=>typeof t!=='string'||!t.trim()||t.length>120))throw Error('Invalid bird names.');
+   const resolved=args.taxa.map(t=>toolTaxon(t,birds,aliases));
+   if(resolved.some(r=>r.ids===null)&&resolved.length>1)throw Error('A named bird group cannot be combined with all birds.');
+   q.ids=resolved.length&&resolved[0].ids!==null?[...new Set(resolved.flatMap(r=>r.ids))]:null;
+   q.group=resolved.length===1?resolved[0].group:'';q.inferredNames=resolved.flatMap(r=>r.inferredNames||[]);
+  }
+  if(args.area_type!==undefined){
+   if(!['region','state','district','place','map'].includes(args.area_type))throw Error('Unsupported geographical scope.');
+   if(args.area!==undefined&&(typeof args.area!=='string'||args.area.length>120))throw Error('Invalid area.');
+   q.mask=255;q.district=null;q.pt=null;q.place='';
+   const stateMask=values=>{
+    if(!Array.isArray(values)||!values.length||values.length>8)throw Error('Choose recognised Northeast Indian states.');
+    let mask=0;for(const name of values){const i=states.findIndex(s=>norm(s)===norm(name));if(i<0)throw Error('Outside the Explorer study area: '+name);mask|=1<<i;}return mask;
+   };
+   if(args.area_type==='state')q.mask=stateMask(args.states?.length?args.states:[args.area]);
+   else if(args.area_type==='district'){
+    const district=D.resolve(args.area||'');
+    if(!district)throw Error('Choose a recognised district.');
+    q.district=district.id;q.mask=1<<D.info(district.id).state;
+   }else if(args.area_type==='place'){
+    const loc=await resolvePlace(args.area||'');
+    q.pt={lat:loc.lat,lng:loc.lng};q.place=loc.name;
+    if(loc.stateExplicit&&loc.stateIndex>=0)q.mask=1<<loc.stateIndex;
+   }else if(args.area_type==='map'){
+    if(!opts.current)throw Error('No map selection available.');
+    for(const key of ['mask','district','pt','place','radius'])q[key]=opts.current[key];
+   }else if(args.area&&!/^(?:all |entire )?(?:northeast india|north east india|ner|region|all)$/i.test(norm(args.area)))throw Error('Explorer covers Northeast India, not the entire country.');
+  }
+  for(const [key,target] of [['from_year','start'],['to_year','end'],['radius_km','radius'],['limit','top']])if(args[key]!==undefined)q[target]=args[key];
+  if(args.month!==undefined){if(!int(args.month,0,12))throw Error('Choose a month from 1 to 12 (0 for all).');q.month=args.month-1;}
+  q.chart=args.group_by||(['trend'].includes(q.operation)?'year':q.operation==='compare'&&q.ids?.length>1?'species':'species');
+  if(q.operation==='rank'&&q.chart!=='species')throw Error('Species ranking requires species grouping.');
+  if(q.operation==='habitat'&&!q.pt)throw Error('Choose a place or a map pin for habitat composition.');
+  if(args.population_proxy!==undefined&&typeof args.population_proxy!=='boolean')throw Error('Invalid population proxy flag.');
+  q.populationProxy=!!args.population_proxy||q.chart==='year'&&/\b(?:population|abundance)\b/i.test(text);
+  validate(q,birds);guardTool(q,text,opts);
+  return q;
+ }
+  return {MIN,MAX,MONTHS,CITATION,LIMITS,examples,norm,blank,validate,parse,analyse,metadata,csv,svg,format,faq,taxLabel,scopeLabel,dateLabel,resolveTaxon,annualSummary,isLocalTrend,catalogueWording,contextualCatalogue,recoverChecklist,expandWhistling,includesWhistlingHistory,isWhistlingView,WHISTLING_NOTE,resolveTool,guardTool,namedConstraints};
 });
