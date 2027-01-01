@@ -61,10 +61,13 @@
     "thumbnailSource": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Blyth%27s_Leaf_Warbler_in_Lava_May_2025_by_Tisha_Mukherjee_02.jpg/330px-Blyth%27s_Leaf_Warbler_in_Lava_May_2025_by_Tisha_Mukherjee_02.jpg"
   }
 };
+  // The static, checksum-verified catalogue is loaded before this script.
+  Object.assign(curated, global.PokkhiPhotoCatalogue || {});
   let seedPromise = null, cooldownUntil = 0;
   function seedImage(bird) {
     const record = eligible(bird) && curated[bird.sci];
     if (!record) return Promise.resolve(null);
+    if (typeof record.thumb==='string' && /^bird-photos\/[a-z-]+\.jpg$/.test(record.thumb)) return Promise.resolve(record);
     if (!seedPromise) {
       seedPromise = fetch('bird-image-previews.json?v=20270101',{credentials:'same-origin'})
         .then(r=>{if(!r.ok)throw Error('Preview asset unavailable');return r.json()})
@@ -185,6 +188,9 @@
     if (!eligible(bird)) return null;
     const staticImage=await seedImage(bird);
     if(staticImage)return staticImage;
+    // A completed catalogue excludes unresolved sources on purpose: do not
+    // silently substitute historic illustrations or unverified photographs.
+    if(global.PokkhiPhotoCatalogue)return null;
     if(Date.now()<cooldownUntil)return null;
     const sci = bird.sci, saved = cache.get(sci);
     if (saved && saved.until > Date.now()) return Promise.resolve(saved.result);
@@ -219,7 +225,7 @@
       if(!record){span.remove();return;}
       const img=image(record.thumb,'');
       img.addEventListener('error',()=>span.remove(),{once:true});
-      const credit=document.createElement('small');credit.textContent=record.kind==='pokkhi'?'Pokkhi':'Commons';
+      const credit=document.createElement('small');credit.textContent=record.kind==='pokkhi'?'Pokkhi':record.kind==='inaturalist'?'iNaturalist':'Commons';
       span.append(img,credit);
     };
     if(p)add(p);else seedImage(bird).then(add);
@@ -237,9 +243,11 @@
     } else {
       credit.append(document.createTextNode(p.author));
       if (p.attribution && p.attribution !== p.author) credit.append(document.createTextNode(' · '+p.attribution));
-      credit.append(document.createElement('br'),link(p.source,p.title ? 'Wikimedia Commons · '+p.title : 'Wikimedia Commons file'),document.createTextNode(' · '),link(p.licenseUrl,p.license));
+      const sourceLabel=p.kind==='inaturalist'?'iNaturalist photo':p.title?'Wikimedia Commons · '+p.title:'Wikimedia Commons file';
+      credit.append(document.createElement('br'),link(p.source,sourceLabel),document.createTextNode(' · '),link(p.licenseUrl,p.license));
+      if(p.sourceTaxon && p.sourceTaxon!==bird.sci)credit.append(document.createTextNode(' · Source taxon: '+p.sourceTaxon));
     }
-    const note = document.createElement('small');note.textContent=p.kind==='commons'?'Thumbnail for illustration; not a mapped sighting.':'Illustrative only; not a mapped sighting.';
+    const note = document.createElement('small');note.textContent=p.kind!=='pokkhi'?(p.displayModification==='Resized for display'?'Resized for display; not a mapped sighting.':'Thumbnail for illustration; not a mapped sighting.'):'Illustrative only; not a mapped sighting.';
     caption.append(credit,note);
     const picture=link(p.source,'');picture.className='bird-image-link';picture.setAttribute('aria-label','View original image and source');picture.append(img);
     img.addEventListener('error',onError,{once:true});
@@ -258,10 +266,10 @@
     const fallback=async()=>{
       if (!current()) return;
       host.replaceChildren();host.hidden=false;
-      const status=document.createElement('small');status.className='bird-image-status';status.textContent='Looking for a verified illustration…';host.append(status);
+      const status=document.createElement('small');status.className='bird-image-status';status.textContent='Looking for a verified photograph…';host.append(status);
       const p=await openImage(bird);
       if (!current()) return;
-      if (!p) {status.textContent=Date.now()<cooldownUntil?'Image lookup temporarily unavailable. Please try again later.':'No verified illustration available.';return;}
+      if (!p) {status.textContent=Date.now()<cooldownUntil?'Image lookup temporarily unavailable. Please try again later.':'No verified photograph available.';return;}
       put(host,bird,p,()=>{if(current()){host.replaceChildren();host.hidden=true;}});
     };
     const own=ownImage(bird,regional);
