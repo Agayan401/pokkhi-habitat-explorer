@@ -123,6 +123,29 @@ function original(q){
  assert.equal(new Set(D.catalogue.map(d=>d.state)).size,8);
  await D.load(district.district);
  const dr=run(district);assert.ok(dr.total>0);assert.equal(dr.total,district.ids.reduce((n,id)=>n+original({...district,ids:[id]}),0));
+ // Native tool contract: the text is not reparsed, and actual records are
+ // computed on the full dataset. Test a broadening attempt and follow-ups.
+ const toolArgs={operation:'rank',taxa:['hornbills'],area_type:'district',area:'Sonitpur, Assam',limit:1,order:'desc'};
+ const typed=await P.resolveTool(toolArgs,opts,'Which hornbill is most found in Sonitpur');
+ const typedResult=run(typed);
+ assert.equal(typedResult.total,1619);assert.equal(typedResult.nSpecies,5);assert.equal(typed.top,1);assert.equal(typed.ranked,true);
+ assert.deepEqual(typed.ids,district.ids);assert.equal(typed.district,district.district);
+ console.log('NATIVE TOOL RESULT:',typedResult.entries.map(x=>[x.label,x.reports]));
+ await assert.rejects(P.resolveTool({...toolArgs,taxa:[]},opts,'Which hornbill is most found in Sonitpur'),/dropped a named bird/);
+ await assert.rejects(P.resolveTool({...toolArgs,area_type:'state',area:'Assam'},opts,'Which hornbill is most found in Sonitpur'),/dropped the requested district/);
+ await assert.rejects(P.resolveTool({...toolArgs,operation:'list'},opts,'Which hornbill is most found in Sonitpur'),/lost the requested ranking/);
+ const typoTool=await P.resolveTool(toolArgs,opts,'whch hornbil most fnd sonitpr');
+ assert.equal(run(typoTool).total,1619);
+ const refine=await P.resolveTool({operation:'trend',use_previous:true,group_by:'year',from_year:2015,to_year:2025},opts,'what about from 2015 to 2025',typed);
+ assert.deepEqual(refine.ids,typed.ids);assert.equal(refine.district,typed.district);assert.equal(refine.chart,'year');assert.equal(run(refine).total,run({...district,chart:'year',start:2015,end:2025}).total);
+ const typedList=await P.resolveTool({operation:'list',taxa:[],area_type:'district',area:'Sonitpur, Assam'},opts,'Name the birds found in Sonitpur, Assam');
+ assert.equal(run(typedList).nSpecies,530);
+ const typedWarblers=await P.resolveTool({operation:'rank',taxa:['warblers'],area_type:'state',area:'Assam',limit:10},opts,'Tell me the name of warblers especially found in Assam');
+ assert.equal(run(typedWarblers).nSpecies,45);assert.equal(run(typedWarblers).total,30639);
+ const typedTrend=await P.resolveTool({operation:'trend',taxa:['Black Bulbul'],area_type:'region',group_by:'year'},opts,'Provide a graph of population trend of black bulbul');
+ assert.equal(typedTrend.populationProxy,true);assert.equal(run(typedTrend).total,14889);
+ await assert.rejects(P.resolveTool({operation:'list',taxa:[],area_type:'region',area:'India'},opts,'Birds in India'),/not the entire country/);
+ console.log('PASS: direct native tools calculate actual counts, reject lost group/rank/district, retain follow-up scope, distinguish report and population trends.');
  const allDistrict=await P.parse('Birds in Sonitpur district, Assam',opts);assert.equal(allDistrict.district,district.district);
  const ar=run(allDistrict);assert.equal(ar.total,original(allDistrict));assert.ok(ar.total>=dr.total);
  for(const prompt of [
@@ -275,6 +298,22 @@ function original(q){
  assert.equal((await worker.fetch(request('https://example.com'),env)).status,400);
  const ok=await worker.fetch(request(),env);assert.equal(ok.status,200);assert.equal((await ok.json()).suggestion,'Birds in Assam');
  assert.equal((await worker.fetch(request(),{...env,AI:{run:async()=>{throw Error('3036 quota')}}})).status,429);
+ const agentRequest=(question,extra={})=>new Request('https://test.workers.dev/ask',{method:'POST',headers:{Origin:'http://localhost:8765','Content-Type':'application/json'},body:JSON.stringify({question,mode:'agent',taxa:[],...extra})});
+ let agentCalls=0;
+ const mockTool=await worker.fetch(agentRequest('Which hornbill is most found in Sonitpur'),{...env,AI:{run:async(model,args)=>{
+  agentCalls++;assert.equal(model,'@cf/google/gemma-4-26b-a4b-it');assert.equal(args.tool_choice,'auto');assert.ok(args.tools.some(t=>t.function.name==='query_records'));
+  return {choices:[{message:{tool_calls:[{function:{name:'query_records',arguments:JSON.stringify(toolArgs)}}]}}]};
+ }}});
+ assert.equal(agentCalls,1);assert.deepEqual((await mockTool.json()).tool.args,toolArgs);
+ const conceptual=await worker.fetch(agentRequest('Can we say that northeast India is richer in avian diversity than mainland India?'),{...env,AI:{run:async()=>({choices:[{message:{content:'We need comparable regional species richness and sampling effort. Northeast India is itself part of India. Explorer cannot establish a nationwide comparison.'}}]})}});
+ assert.match((await conceptual.json()).chatAnswer[0].text,/nationwide comparison/);
+ const alternate=await worker.fetch(agentRequest('hornbil most in sonitpr'),{...env,AI:{run:async(model)=>{
+  if(model.includes('gemma'))throw Error('Model unavailable');
+  return {tool_calls:[{name:'query_records',arguments:toolArgs}]};
+ }}});
+ assert.equal((await alternate.json()).model,'@cf/zai-org/glm-4.7-flash');
+ assert.equal((await worker.fetch(agentRequest('hello'),{...env,AI:{run:async()=>{throw Error('3036 quota')}}})).status,429);
+ console.log('PASS: native tool calling in both model response formats, bounded alternate-model recovery, unrestricted conceptual response and free quota stop.');
  const semanticRequest=(question,context)=>new Request('https://test.workers.dev/ask',{method:'POST',headers:{Origin:'http://localhost:8765','Content-Type':'application/json'},body:JSON.stringify({question,taxa:[],mode:'interpret',...(context?{context}:{})})});
  const planned=await worker.fetch(semanticRequest('Which of the birds I see in Assam spend the winter here?'),{...env,AI:{run:async(model,args)=>{
   assert.equal(model,'@cf/openai/gpt-oss-20b');assert.equal(args.response_format.type,'json_object');return {response:{kind:'traits',query:'Birds in Assam',filters:[{field:'migration',value:'winter'}]}};
