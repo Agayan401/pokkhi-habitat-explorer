@@ -8,7 +8,7 @@
  const add=(parent,tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;parent.append(node);return node;};
  const btn=(parent,label,fn,cls)=>{const n=add(parent,'button',label,cls);n.type='button';n.onclick=fn;return n;};
  const names=x=>[...relatedNames(x),...regionalFor(x).slice(0,2)];
- let revision=0,last=null,placePromise,busy=false,activeAbort=null;
+ let revision=0,last=null,placePromise,busy=false,activeAbort=null,chatMemory=[];
  const current=()=>({...P.blank(),ids:state.mode==='bird'&&b?(b.reportIds||[b.id]):null,mask:state.mask,district:state.district,pt:state.pt?{lat:state.pt.lat,lng:state.pt.lng}:null,place:state.place||'',radius:+radius.value,start:state.start,end:state.end,month:state.month});
  function announce(message){if(status)status.textContent=message;}
  function disable(value){
@@ -39,7 +39,7 @@
  }
  function resetChat(){
   ++revision;activeAbort?.abort();activeAbort=null;disable(false);
-  historyBox.replaceChildren();results=null;status=null;activeTurn=null;last=null;welcome.hidden=false;
+  historyBox.replaceChildren();results=null;status=null;activeTurn=null;last=null;chatMemory=[];welcome.hidden=false;
   question.value='';resizeInput();messages.scrollTop=0;question.focus();
  }
  function followup(text){
@@ -315,10 +315,14 @@
    if(requestedStates.length&&q.mask!==requestedStates.reduce((m,i)=>m|(1<<i),0))throw Error('The interpreted query did not preserve the requested state.');
    const explicitDistrict=normalized.match(/\b(?:in|within|from|of) ([\p{L} ]{3,60}) district\b/u);
    if(explicitDistrict){const district=PokkhiDistricts.resolve(explicitDistrict[1].trim());if(district&&q.district!==district.id)throw Error('The interpreted query did not preserve the requested district.');}
+   // A named district without the word 'district' must not be broadened.
+   const actualDistricts=PokkhiDistricts.catalogue.filter(item=>(' '+normalized.replace(/[,;:?.!]/g,' ')+' ').includes(' '+P.norm(item.name)+' '));
+   if(actualDistricts.length===1&&!q.pt&&q.district!==actualDistricts[0].id)throw Error('The interpreted query did not preserve the requested district.');
    const hints=researchTaxa(original);
    if(hints.length&&(!q.ids||hints.some(t=>!q.ids.some(i=>d.birds[i].sci===t.sci))))throw Error('The interpreted query did not preserve the named bird.');
    for(const match of normalized.matchAll(/\b(\d{4})\b/g)){const year=+match[1];if(year>=P.MIN&&year<=P.MAX&&(year<q.start||year>q.end||q.start===P.MIN&&q.end===P.MAX))throw Error('The interpreted query did not preserve the requested year.');}
    const km=normalized.match(/\b(\d+)\s*(?:km|kilometres?|kilometers?)\b/);if(km&&(!q.pt||q.radius!==+km[1]))throw Error('The interpreted query did not preserve the requested radius.');
+   if(/\b(?:population|abundance)\b/i.test(original)&&q.chart==='year')q.populationProxy=true;
    q.interpretedQuery=plan.query;
   }
   if(plan.kind==='traits'){
@@ -361,13 +365,13 @@
     else{
      const direct=contextualTraitPlan(qOrText)||K?.interpret(qOrText,P,d.states);
      if(direct)q=await plannedQuery(direct,qOrText);
-     else if(allowCloud&&endpoint&&!P.faq(qOrText)&&naturalHistory(qOrText)){q=await autoCloud(contextualResearch(qOrText.trim()),ticket,'This question needs biological or web evidence.');if(!q)return;}
+     else if(allowCloud&&endpoint&&!P.faq(qOrText)&&(naturalHistory(qOrText)||lastWasConversation()&&!P.isLocalTrend(qOrText)&&!P.catalogueWording(qOrText).local)){q=await autoCloud(qOrText.trim(),ticket,'The AI could not complete the answer.');if(!q)return;}
      else q=await P.contextualCatalogue(qOrText,last?.q,options())||followup(qOrText)||await P.parse(qOrText,options());
     }
    }catch(e){
     if(ticket!==revision||!dialog.open)return;
-    if(allowCloud&&endpoint&&typeof qOrText==='string'&&eligibleForAI(e,qOrText)){
-     q=await autoCloud(contextualResearch(qOrText.trim()),ticket,e.message);if(!q)return;
+    if(allowCloud&&endpoint&&typeof qOrText==='string'&&(eligibleForAI(e,qOrText)||conversationCandidate(e,qOrText))){
+     q=await autoCloud(qOrText.trim(),ticket,e.message);if(!q)return;
     }else throw e;
    }
    if(ticket!==revision||!dialog.open)return;
@@ -389,7 +393,7 @@
     catch(e){if(ticket===revision)body.textContent='Habitat estimates could not load. Try the map’s habitat summary.';}
    }
   }catch(e){if(ticket===revision){announce(e.message||'Unable to analyse this question. Try a more specific request.');if(typeof qOrText!=='string'||P.isLocalTrend(qOrText)||!verifiedAlternatives(qOrText))add(results,'p','Specify a bird, state, district or place with a radius, or use the map selection.','pa-note');}}
-  finally{if(ticket===revision)disable(false);}
+  finally{if(ticket===revision){if(typeof qOrText==='string')rememberChat(userText);disable(false);}}
  }
  function example(text,allowCloud=true){execute(text,{allowCloud});}
  const list=$a('assistantExamples');
@@ -431,6 +435,88 @@
   const longest=matches.filter(x=>!matches.some(y=>y.bird!==x.bird&&y.n.length>x.n.length&&(' '+y.n+' ').includes(' '+x.n+' ')));
   const birds=[...new Set(longest.map(x=>x.bird))];
   return birds.length<=2?birds.map(b=>({name:b.name,sci:b.sci})):[];
+ }
+
+ // Send only catalogue names (never coordinates/counts) and a bounded recent
+ // conversation. No user account information, map pin or location is included.
+ const safeChatText=(s,n)=>typeof s==='string'&&s.trim()&&s.length<=n&&!/https?:\/\/|www\.|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b\d{10,}\b/i.test(s);
+ function lastWasConversation(){return chatMemory.at(-1)?.role==='assistant'&&chatMemory.at(-1)?.text.startsWith('Conversation answer: ');}
+ function rememberChat(user){
+  if(!safeChatText(user,500)||!results)return;
+  const result=results.querySelector('.pa-metrics');
+  let reply;
+  if(result&&last?.q){
+   const q=last.q,m=P.metadata(last,d.birds,d.states);
+   // Only public district/state scope; suppress private or selected map coordinates.
+   const scope=q.pt?'user-selected map area (not shared)':q.district?PokkhiDistricts.label(q.district):d.states.filter((_,i)=>q.mask&(1<<i)).join(', ');
+   reply='Explorer result: '+m.title+'; '+scope+'; '+P.dateLabel(q)+'; '+last.nSpecies+' matching species; '+last.total+' reports (not individual birds). '+(last.entries||[]).slice(0,8).map(x=>x.label).join(', ');
+  }else{
+   reply='Conversation answer: '+Array.from(results.querySelectorAll('.pa-answer')).map(x=>x.textContent).join(' ').slice(0,1150);
+   if(reply==='Conversation answer: ')return;
+  }
+  reply=reply.slice(0,1200);
+  if(!safeChatText(reply,1200))return;
+  chatMemory.push({role:'user',text:user},{role:'assistant',text:reply});chatMemory=chatMemory.slice(-6);
+ }
+ function conversationCandidate(error,text){
+  // Input validation errors must still be shown (invalid dates/radius, ambiguous
+  // exact catalogue matches). Unknown or unparseable natural language goes to AI.
+  return safeChatText(text,500)&&!/^Invalid filters|^Use a positive radius|^Choose between|^More than one|ambiguous:|^Coordinates must|^A district-wide search/.test(error?.message||'');
+ }
+ function hintNorm(s){return String(s||'').normalize('NFKD').toLowerCase().replace(/\p{M}/gu,'').replace(/[’']/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();}
+ function editDistance(a,b){
+  if(Math.abs(a.length-b.length)>2)return 3;
+  const matrix=Array.from({length:a.length+1},(_,i)=>[i]);
+  matrix[0]=Array.from({length:b.length+1},(_,j)=>j);
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){
+   matrix[i][j]=Math.min(matrix[i-1][j]+1,matrix[i][j-1]+1,matrix[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+   if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])matrix[i][j]=Math.min(matrix[i][j],matrix[i-2][j-2]+1);
+  }
+  return matrix[a.length][b.length];
+ }
+ function catalogueHints(text){
+  const words=hintNorm(text).split(' ').filter(Boolean).slice(0,70);
+  const spans=new Map();
+  for(let n=1;n<=5;n++)spans.set(n,words.slice(0,words.length-n+1).map((_,i)=>words.slice(i,i+n).join(' ')));
+  const score=(name,group=false)=>{
+   const v=hintNorm(name),parts=v.split(' '),pool=spans.get(parts.length)||[];
+   if(!v||v.length<3)return Infinity;
+   if(pool.includes(v)||group&&pool.includes(v+'s'))return 0;
+   if(v.length<4)return Infinity;
+   let best=Infinity;
+   for(const term of pool){
+    if(Math.abs(term.length-v.length)>2||term.length<4)continue;
+    const dist=editDistance(term,v);
+    if(dist<= (v.length>=6?2:1))best=Math.min(best,dist);
+    if(group&&term.endsWith('s')){const singular=editDistance(term.slice(0,-1),v);if(singular<=(v.length>=6?2:1))best=Math.min(best,singular);}
+   }
+   return best;
+  };
+  const wordsToSkip=new Set(['bird','species','group','common','black','white','great','little','eastern','western','northern','southern','brown','blue','red','grey','green','yellow','large','small']);
+  const matches=d.birds.filter(b=>b.rank==='species').map(b=>{
+   const tail=hintNorm(b.name).split(' ').at(-1);
+   const named=Math.min(score(b.name),score(b.sci));
+   const group=wordsToSkip.has(tail)?Infinity:score(tail,true);
+   return {b,score:Math.min(named,group+0.3,score(b.family)+0.4)};
+  }).filter(x=>Number.isFinite(x.score)).sort((a,b)=>a.score-b.score||a.b.name.localeCompare(b.b.name));
+  // Prefer exact matches; include all members for small groups such as grebes.
+  const best=matches[0]?.score;
+  const relevant=matches.filter(m=>m.score<=best+.65);
+  const hints=relevant.slice(0,17).map(({b})=>'Catalogue bird: '+b.name+' ('+b.sci+')');
+  if(relevant.length>17)hints.push('Catalogue matches truncated; more matching bird names exist.');
+  const places=[...d.states.map(name=>({name,label:name+' (state)'})),...PokkhiDistricts.catalogue.map(x=>({name:x.name,label:PokkhiDistricts.label(x.id)}))].map(x=>({...x,score:score(x.name)})).filter(x=>Number.isFinite(x.score)).sort((a,b)=>a.score-b.score);
+  const bestPlace=places[0]?.score;
+  for(const x of places.filter(p=>p.score<=bestPlace+1).slice(0,6))hints.push('Possible place: '+x.label);
+  return hints.slice(0,24);
+ }
+ function renderChatAnswer(sections){
+  if(!Array.isArray(sections)||!sections.length||sections.length>8||sections.some(s=>!s||!safeChatText(s.text,700)||s.heading!==undefined&&!safeChatText(s.heading,120)))return false;
+  add(results,'small','General AI knowledge · not independently source-verified','pa-research-label');
+  for(const s of sections){
+   if(s.heading)add(results,'h4',s.heading,'pa-research-topic');
+   add(results,'p',s.text,'pa-answer pa-research-paragraph');
+  }
+  announce('');return true;
  }
  function offlineNote(localReason,text){
   add(results,'p',localReason,'pa-note');
@@ -487,14 +573,21 @@
   return true;
  }
  async function autoCloud(text,ticket,localReason){
-  announce('Looking for an answer…');
-  const control=new AbortController(),timer=setTimeout(()=>control.abort(),45000);activeAbort=control;
+  if(!safeChatText(text,500)){add(results,'p','Please ask without links or personal details.','pa-note');announce('');return null;}
+  announce('Thinking about your question…');
+  const control=new AbortController(),timer=setTimeout(()=>control.abort(),65000);activeAbort=control;
   try{
-   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:text,taxa:researchTaxa(text),mode:'interpret',...(contextFor(text)?{context:contextFor(text)}:{})}),signal:control.signal,credentials:'omit',cache:'no-store',redirect:'error'});
+   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:text,taxa:researchTaxa(text),mode:'chat',history:chatMemory,catalogue:catalogueHints(text),...(contextFor(text)?{context:contextFor(text)}:{})}),signal:control.signal,credentials:'omit',cache:'no-store',redirect:'error'});
    if(ticket!==revision||!dialog.open)return;
    if(!response.ok)throw Error(response.status===429?'AI free quota or rate limit reached. Local tools still work.':response.status===422?'I could not find enough relevant evidence to answer reliably.':response.status===400?'Please ask without personal details or links.':'AI assistance is unavailable. Local search and export still work.');
    const payload=await response.json();if(ticket!==revision||!dialog.open)return;
    if(payload.plan)return await plannedQuery(payload.plan,text,true);
+   if(payload.chatError&&safeChatText(payload.chatError,300)){add(results,'p',payload.chatError,'pa-answer');announce('');return null;}
+   if(payload.chatAnswer){
+    if(payload.research&&!citedResearch(payload))throw Error('The AI returned invalid source references.');
+    if(!renderChatAnswer(payload.chatAnswer))throw Error('The AI returned an invalid answer.');
+    return null;
+   }
    if(typeof payload.generalExplanation==='string'&&payload.generalExplanation.trim()&&payload.generalExplanation.length<=1600){add(results,'h4','General AI explanation · not source-verified','pa-research-label');add(results,'p',payload.generalExplanation,'pa-answer');add(results,'small','No directly relevant source was retrieved. Treat this as educational background, not a verified scientific citation.','pa-limits');announce('');return null;}
    if(typeof payload.clarification==='string'&&payload.clarification.trim()&&payload.clarification.length<=300){add(results,'p',payload.clarification,'pa-answer');announce('');return null;}
    if(citedResearch(payload))return null;
