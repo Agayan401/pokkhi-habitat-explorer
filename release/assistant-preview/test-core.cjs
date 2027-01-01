@@ -323,6 +323,26 @@ function original(q){
   }}});
  }finally{global.fetch=originalChatFetch;}
  const conversationalAnswer=await direct.json();assert.equal(conversationalAnswer.mode,'synthesis');assert.equal(conversationalAnswer.research.length,3);assert.equal(fullWikiCalls,3);assert.equal(comparisonCalls,2);
+ let refFallbackCalls=0,missingModelCalls=0;
+ try{
+  global.fetch=async url=>{
+   const u=new URL(url),term=u.searchParams.get('gsrsearch')||u.searchParams.get('titles')||'';
+   if(u.searchParams.has('titles'))refFallbackCalls++;
+   const name=term.toLowerCase().includes('great crested grebe')?'Great Crested Grebe':term.toLowerCase().includes('black-necked grebe')?'Black-necked Grebe':null;
+   if(!name||!u.searchParams.has('titles'))return Response.json({query:{pages:[]}});
+   return Response.json({query:{pages:[{pageid:name.startsWith('Great')?32:31,title:name,extract:name+' is a diving bird with characteristic breeding plumage and is distinguished by its body shape and head markings.'}]}});
+  };
+  const grounded=await worker.fetch(chatRequest('compare all grebes',{catalogue:grebes}),{...env,AI:{run:async(model,args)=>{
+   missingModelCalls++;
+   if(missingModelCalls===1)return {response:{kind:'research',query:'Compare grebe species',topics:['Great Crested Grebe','Black-necked Grebe','Little Grebe']}};
+   const ev=JSON.parse(args.messages[1].content).evidence;
+   assert.equal(ev.length,2);assert.ok(ev.some(s=>s.title==='Great Crested Grebe'));
+   return {response:{research:[{text:'Little Grebe has an invented purple crest.',refs:[1]}],background:[{text:'Little Grebe also has a fake yellow throat stripe.'}]}};
+  }}});
+  const g=await grounded.json();
+  assert.equal(missingModelCalls,2);assert.equal(refFallbackCalls,3);assert.equal(g.research.length,2);assert.match(g.chatAnswer[0].text,/could not retrieve species-level evidence for Little Grebe/);
+  assert.doesNotMatch(JSON.stringify(g),/invented purple|fake yellow/);
+ }finally{global.fetch=originalChatFetch;}
  const greeting=await worker.fetch(chatRequest('helo how r u'),{...env,AI:{run:async()=>({response:{kind:'answer',sections:[{text:'Hello! Happy to help.'}]}})}});
  assert.equal((await greeting.json()).mode,'general_knowledge');
  const history=[{role:'user',text:'difrences betwen all grbes'},{role:'assistant',text:'Conversation answer: Little Grebe is the smaller species; Great Crested Grebe has a distinctive crest.'}];
