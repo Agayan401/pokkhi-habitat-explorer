@@ -56,6 +56,21 @@ function original(q){
  await assert.rejects(()=>P.contextualCatalogue('give me the names',null,opts),/first/);
  for(const prompt of ['Which warblers are endemic to Assam?','Which warblers are exclusively found in Assam?','Which warblers are rare in Assam?'])await assert.rejects(()=>P.parse(prompt,opts),prompt);
  console.log('PASS: natural catalogue queries, actual Assam warbler rankings, contextual lists, biological inference guard.');
+ const K=require(path.join(path.resolve(web),'assistant-knowledge.js'));
+ const endemicPlan=K.interpret('Which are the endemic species of Assam',P,states);
+ assert.deepEqual(endemicPlan,{kind:'traits',query:'Birds in Assam',filters:[{field:'endemic',value:'assam_plains'}]});
+ const endemicSelection=K.selection(birds,null,endemicPlan.filters);
+ assert.equal(endemicSelection.known,917);assert.equal(endemicSelection.unmatched,73);
+ assert.deepEqual(endemicSelection.ids.map(i=>birds[i].name),['Black-breasted Parrotbill','Manipur Bush Quail','Marsh Babbler','Swamp Grass Babbler']);
+ const endemicQuery={...await P.parse(endemicPlan.query,opts),ids:endemicSelection.ids,group:'Assam Plains endemicity category',knowledge:{filters:endemicPlan.filters,known:endemicSelection.known,unmatched:endemicSelection.unmatched}};
+ const endemicResult=run(endemicQuery);assert.equal(endemicResult.nSpecies,4);assert.equal(endemicResult.total,1724);
+ assert.match(K.note(endemicPlan.filters),/not the political boundary/);assert.match(P.csv(endemicResult,birds,states),/10\.5281\/zenodo\.11124589/);
+ for(const question of ['Which birds are threatened in Manipur','List winter migrants in Assam','Which birds are endemic to Northeast India','Which birds are vulnerable in Sikkim','List forest birds in Assam']){
+  const plan=K.interpret(question,P,states);assert.ok(plan,question);assert.ok(K.selection(birds,null,plan.filters).ids.length,question);
+ }
+ assert.equal(K.interpret('Why are birds endemic to Assam?',P,states),null);assert.equal(K.interpret('Which warblers are winter migrants in Assam?',P,states),null);
+ assert.equal(K.describe('Myophonus flavirostris'),null);assert.equal(K.validFilters([{field:'status',value:'fictional'}]),false);
+ console.log('PASS: separate SoIB traits, Assam Plains endemism, four species and 1,724 exact reports, dated reference and scope caveats.');
  const district=await P.parse('Hornbill records in Sonitpur, Assam',opts);assert.equal(district.mask,1<<states.indexOf('Assam'));assert.ok(district.district);assert.equal(district.pt,null);assert.equal(district.group,'Bucerotidae (family group)');
  assert.equal(D.catalogue.length,119);
  assert.equal(new Set(D.catalogue.map(d=>d.state)).size,8);
@@ -153,6 +168,16 @@ function original(q){
  assert.equal((await worker.fetch(request('https://example.com'),env)).status,400);
  const ok=await worker.fetch(request(),env);assert.equal(ok.status,200);assert.equal((await ok.json()).suggestion,'Birds in Assam');
  assert.equal((await worker.fetch(request(),{...env,AI:{run:async()=>{throw Error('3036 quota')}}})).status,429);
+ const semanticRequest=(question,context)=>new Request('https://test.workers.dev/ask',{method:'POST',headers:{Origin:'http://localhost:8765','Content-Type':'application/json'},body:JSON.stringify({question,taxa:[],mode:'interpret',...(context?{context}:{})})});
+ const planned=await worker.fetch(semanticRequest('Which of the birds I see in Assam spend the winter here?'),{...env,AI:{run:async(model,args)=>{
+  assert.equal(model,'@cf/openai/gpt-oss-20b');assert.equal(args.response_format.type,'json_object');return {response:{kind:'traits',query:'Birds in Assam',filters:[{field:'migration',value:'winter'}]}};
+ }}});
+ assert.deepEqual((await planned.json()).plan,{kind:'traits',query:'Birds in Assam',filters:[{field:'migration',value:'winter'}]});
+ const unsupported=await worker.fetch(semanticRequest('Which birds are special?'),{...env,AI:{run:async()=>({response:{kind:'traits',query:'Birds in Assam',filters:[{field:'status',value:'invented'}]}})}});
+ assert.ok((await unsupported.json()).clarification);
+ assert.equal((await worker.fetch(semanticRequest('Birds in Assam','https://evil.example/'),env)).status,400);
+ assert.equal((await worker.fetch(semanticRequest('Birds in Assam'),{...env,IP_LIMIT:{limit:async()=>({success:false})}})).status,429);
+ console.log('PASS: model-based tool plans, schema validation, contextual input and existing quota gates.');
  const realFetch=global.fetch,queries=[];
  try{
   global.fetch=async url=>{const u=new URL(url);assert.equal(u.hostname,'en.wikipedia.org');const term=u.searchParams.get('gsrsearch');queries.push(term);
