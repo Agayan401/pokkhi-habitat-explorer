@@ -124,3 +124,6 @@
 .pa-table-scroll th,.pa-table-scroll td{padding:7px 9px;border-bottom:1px solid #e0e9e1}
 .pa-table-scroll thead th{position:sticky;top:0;background:#edf4ef;color:#254b39;z-index:1;white-space:normal;min-width:82px}
 .pa-table-scroll th:first-child{text-align:left}
+
+#assistantDialog .pa-ranked-list{list-style:decimal;padding-left:1.6em;margin:7px 0 12px}
+#assistantDialog .pa-ranked-list li{padding:3px 0;line-height:1.5}

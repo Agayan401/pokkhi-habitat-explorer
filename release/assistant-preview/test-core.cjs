@@ -39,6 +39,23 @@ function original(q){
  const warblers=await P.parse('Tell me about Warblers of Assam',opts);
  assert.equal(warblers.group,'Warblers (English-name group)');assert.ok(warblers.ids.length>5);assert.ok(warblers.ids.every(id=>/\bwarbler\b/i.test(birds[id].name)));
  assert.equal(warblers.mask,1<<states.indexOf('Assam'));assert.ok(run(warblers).total>0);
+ const conversational=await P.parse('which of the warblers are especially found in Assam; give me the names',opts);
+ assert.equal(conversational.ranked,true);assert.equal(conversational.listNames,true);assert.equal(conversational.mask,warblers.mask);assert.deepEqual(conversational.ids,warblers.ids);
+ const ranked=run(conversational);assert.equal(ranked.nSpecies,45);assert.equal(ranked.total,30639);
+ assert.deepEqual(ranked.entries.slice(0,3).map(x=>[x.label,x.reports]),[['Dusky Warbler',7672],['Yellow-browed Warbler',3829],['Greenish Warbler',2542]]);
+ assert.match(P.csv(ranked,birds,states),/not relative abundance/);
+ for(const prompt of ['Which warblers are mainly found in Assam?','Most commonly seen warblers in Assam','Which are the most common warblers in Assam?','Which warblers are found in Assam?','List the names of warblers found in Assam']){
+  const q=await P.parse(prompt,opts);assert.deepEqual(q.ids,warblers.ids,prompt);assert.equal(q.mask,warblers.mask,prompt);
+ }
+ for(const prompt of ['What are the most common flycatchers in Assam?','Which species of woodpeckers are reported from Sonitpur district?','Which bulbuls are found in Meghalaya?','List species of family Phylloscopidae in Assam','What birds can I see around Tezpur?']){
+  const q=await P.parse(prompt,opts);assert.ok(q.ids===null||q.ids.length>1,prompt);
+ }
+ const contextual=await P.contextualCatalogue('which of these are especially found in Assam; give me the names',{...warblers,mask:255},opts);
+ assert.deepEqual(contextual.ids,warblers.ids);assert.equal(contextual.mask,warblers.mask);assert.equal(contextual.ranked,true);
+ const namesOnly=await P.contextualCatalogue('give me the names',conversational,opts);assert.equal(namesOnly.ranked,false);assert.equal(namesOnly.listNames,true);assert.deepEqual(namesOnly.ids,warblers.ids);
+ await assert.rejects(()=>P.contextualCatalogue('give me the names',null,opts),/first/);
+ for(const prompt of ['Which warblers are endemic to Assam?','Which warblers are exclusively found in Assam?','Which warblers are rare in Assam?'])await assert.rejects(()=>P.parse(prompt,opts),prompt);
+ console.log('PASS: natural catalogue queries, actual Assam warbler rankings, contextual lists, biological inference guard.');
  const district=await P.parse('Hornbill records in Sonitpur, Assam',opts);assert.equal(district.mask,1<<states.indexOf('Assam'));assert.ok(district.district);assert.equal(district.pt,null);assert.equal(district.group,'Bucerotidae (family group)');
  assert.equal(D.catalogue.length,119);
  assert.equal(new Set(D.catalogue.map(d=>d.state)).size,8);

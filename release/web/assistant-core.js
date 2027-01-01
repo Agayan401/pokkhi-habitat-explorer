@@ -33,6 +33,16 @@
  function namesFor(x,aliases){
   return [x.name,x.sci,...(aliases(x)||[])].flat().filter(z=>typeof z==='string').map(norm);
  }
+ function englishGroup(key,birds){
+  const plural=key.match(/^([a-z]+(?: [a-z]+)*)$/)?.[1];
+  if(!plural||!plural.endsWith('s'))return null;
+  const singular=plural.replace(/(?:ches|shes|xes|sses)$/i,x=>x.slice(0,-2)).replace(/ies$/i,'y');
+  const term=singular===plural?plural.slice(0,-1):singular;
+  if(term.length<4)return null;
+  const ids=birds.flatMap((x,i)=>x.rank==='species'&&(' '+norm(x.name)+' ').includes(' '+term+' ')?[i]:[]);
+  if(ids.length<2)return null;
+  return {ids,group:plural[0].toUpperCase()+plural.slice(1)+' (English-name group)',inferredNames:[]};
+ }
  function resolveTaxon(term,birds,aliases){
   const key=norm(term).replace(/^(all |the )+/,'').trim();
   if(!key||/^(birds?|species|all birds|bird species|reports?|observations?|records?|sightings?)$/.test(key))return {ids:null,group:'',inferredNames:[]};
@@ -54,6 +64,15 @@
   if(exact.length===1)return {ids:expandWhistling(exact,birds),group:'',inferredNames:[]};
   // Multiple exact names can refer to historical complexes; never select one arbitrarily.
   if(exact.length>1)throw Error('This bird name is ambiguous: '+exact.map(i=>birds[i].name).join(', ')+'. Please use its accepted or scientific name.');
+  // Every catalogue family and genus is available, not just preset examples.
+  const familyKey=key.replace(/^(?:family|the family)\s+/,'');
+  const family=birds.find(x=>x.rank==='species'&&norm(x.family)===familyKey)?.family;
+  if(family)return {ids:birds.flatMap((x,i)=>x.rank==='species'&&x.family===family?[i]:[]),group:family+' (family group)',inferredNames:[]};
+  const genusKey=key.replace(/^genus\s+/,'');
+  const genus=birds.filter(x=>x.rank==='species'&&norm(x.sci.split(' ')[0])===genusKey);
+  if(genus.length)return {ids:birds.flatMap((x,i)=>genus.includes(x)?[i]:[]),group:genus[0].sci.split(' ')[0]+' (genus)',inferredNames:[]};
+  const informal=englishGroup(key,birds);
+  if(informal)return informal;
   if(key.includes(' and ')||key.includes(' vs ')){
    const matches=key.split(/\s+(?:and|vs)\s+/).map(t=>{
     const match=resolveTaxon(t,birds,aliases);
@@ -71,6 +90,7 @@
   throw Error('I could not identify "'+term+'". Use a complete English, scientific or regional bird name.');
  }
  const examples=[
+  'Which of the warblers are especially found in Assam; give me the names',
   'Hornbills in Assam from 2015 to 2025',
   'Reports by year for Great Hornbill in Assam',
   'Top 10 birds within 10 km of Tezpur',
@@ -97,6 +117,48 @@
  // Rewrite explicit analytical wording, never guess a taxon, place or actual
  // population trend. The flags survive follow-ups and accompany the exports.
  const isLocalTrend=text=>/\b(?:trends?|over time|yearly|annual(?:ly)?|year.wise|year by year|population|abundance)\b/i.test(text)&&(!/\b(?:research|published|papers?|peer.reviewed|scientific (?:literature|evidence)|studies)\b/i.test(text)||/\b(?:graph|plot|chart|export)\b/i.test(text));
+ // Interpret normal occurrence, list and ranking wording, without turning an
+ // unsupported biological claim (e.g. endemism) into a report-count fact.
+ function catalogueWording(input){
+  let t=norm(input).replace(/[?.!]+$/,'');
+  if(/\b(?:research|published|papers?|studies|literature|endemic|endemism|exclusive(?:ly)?|restricted to|unique to|native to|only (?:found|occur)|abundance|population|predict|probability|breed(?:ing)?|migrat(?:e|ion|ory)|diet|nest(?:ing)?|plumage|identif(?:y|ication)|habitat preference|endangered|rarest|rare|threatened)\b/.test(t))return {text:t,ranked:false,listNames:false,local:false};
+  const qualifier=/\b(?:especially|particularly|predominantly|mostly|mainly|primarily|typically|commonly|frequently|usually)\s+(?=(?:found|seen|recorded|reported|observed|encountered|occur)\b)/g;
+  const ranked=/\b(?:most (?:commonly|frequently|often) (?:found|seen|reported|recorded|observed|encountered)|most (?:common|reported|recorded|frequent)|commonest|(?:especially|particularly|predominantly|mostly|mainly|primarily|typically|commonly|frequently|usually) (?:found|seen|recorded|reported|observed|encountered|occur)|top \d+)\b/.test(t);
+  const listNames=/\b(?:give|tell|show|list) (?:me )?(?:the |their |all (?:the )?)?names\b|^(?:which|what (?:are|birds)|list)\b/.test(t)&&!/^what (?:is|are) (?:a |an )/.test(t);
+  const occurrence=/\b(?:found|seen|recorded|reported|observed|encountered|occur(?:s|ring)?|present)\s+(?:in|across|from|around|near|within|at)\b/.test(t)||/\bcan (?:i|we) see\s+(?:in|near|around)\b/.test(t);
+  if(!ranked&&!listNames&&!occurrence)return {text:t,ranked:false,listNames:false,local:false};
+  t=t.replace(/\s*[,;.!]?\s+(?:and\s+)?(?:please\s+)?(?:give|tell|show|list) (?:me )?(?:the |their |all (?:the )?)?names(?: of (?:them|these birds))?\s*$/,'')
+   .replace(/^(?:please\s+)?(?:give|tell|show|list) (?:me )?(?:the |all (?:the )?)?names of\s+/,'list ')
+   .replace(/^(?:which|what)\s+(?:are\s+)?(?:of\s+)?(?:the\s+)?(?:names of\s+)?(?:the\s+)?(?:species of\s+)?/,'')
+   .replace(/^(list|how many)\s+(?:the\s+)?(?:species of\s+)/,'$1 ')
+   .replace(/^(?:most (?:commonly|frequently|often) (?:found|seen|reported|recorded|observed|encountered))\s+/,'')
+   .replace(/\b(?:most (?:commonly|frequently|often))\s+(?=(?:found|seen|recorded|reported|observed|encountered)\b)/g,'')
+   .replace(qualifier,'')
+   .replace(/\b(?:most common|commonest|most frequent)\b/g,'')
+   .replace(/\s+(?:that\s+)?(?:(?:are|is|were|was|have been|has been|can be)\s+)?(?:found|seen|recorded|reported|observed|encountered|present|occur(?:s|ring)?)\s+(in|across|from|around|near|within|at)\b/g,(_,p)=>' '+(p==='from'?'in':p))
+   .replace(/\s+can (?:i|we) see\s+(?=(?:in|near|around)\b)/g,' ')
+   .replace(/\s+/g,' ').trim();
+  if(ranked)t=t.replace(/\s+(?:are|is|were)(?=\s+(?:in|near|around|across|within|at)\b|$)/,'').trim();
+  return {text:t,ranked,listNames,local:ranked||occurrence||/\b(?:names of|list)\b/i.test(input)||(/^(?:which|what)\b/.test(norm(input))&&/\b(?:in|across|within|near|around|from)\b/.test(t))};
+ }
+ async function contextualCatalogue(input,previous,opts){
+  const t=norm(input).replace(/[?.!]+$/,'');
+  const w=catalogueWording(t);
+  const onlyNames=/^(?:please )?(?:just (?:the )?names|(?:give|tell|show|list) (?:me )?(?:the |their |all (?:the )?)?names(?: of (?:them|these|these birds|these species))?|list (?:them|these birds|these species))$/.test(t);
+  const ref=w.text.match(/^(?:these|those|them|these birds|these species|those birds|those species|ones|the above)(?:\s+((?:in|across|within|around|near|at)\s+.+))?$/);
+  const rankedOnly=/^(?:(?:which (?:ones|of these|of them)|which birds) (?:are )?)?(?:the )?(?:most common|commonest|most reported|most frequent)$/.test(t);
+  if(!onlyNames&&!ref&&!rankedOnly)return null;
+  if(!previous)throw Error('Ask about a group of birds or a location first so I know which birds you mean.');
+  const q={...previous,ids:previous.ids?.slice()??null,pt:previous.pt?{...previous.pt}:null,chart:'species',habitat:false,listNames:true,ranked:!onlyNames&&(rankedOnly||w.ranked||!!previous.ranked)};
+  delete q.populationProxy;
+  if(ref?.[1]){
+   const newScope=await parse('birds '+ref[1],opts);
+   for(const key of ['mask','district','place','pt','radius'])q[key]=newScope[key];
+   if(/\b\d{4}\b/.test(ref[1])){q.start=newScope.start;q.end=newScope.end;delete q.relativeYears}
+   if(newScope.month!==-1)q.month=newScope.month;
+  }
+  return validate(q,opts.birds);
+ }
  function analyticalWording(text){
   let t=text.replace(/^(?:please\s+|(?:can|could|would) you\s+)+/,'').trim();
   const relative=t.match(/\b(?:over the |in the |for the |over |in |for )?(?:last|latest|past)\s+(\d{1,3})\s+years\b/);
@@ -135,11 +197,14 @@
   const answer=faq(t);if(answer)return {faq:answer};
   if(/^(analyse|analyze|summarise|summarize|chart|export|show) (the |my )?(current|selected) (filters|selection|results|area|map)$/.test(t)){if(!current)throw Error('Choose a selection on the map first.');return validate({...current},birds);}
   const q=blank();
-  const wording=analyticalWording(t);t=wording.text;
+  const catalogue=catalogueWording(t);
+  if(catalogue.ranked)q.ranked=true;
+  if(catalogue.listNames)q.listNames=true;
+  const wording=analyticalWording(catalogue.text);t=wording.text;
   if(wording.timeIntent)q.chart='year';
   if(wording.populationProxy)q.populationProxy=true;
   if(wording.relativeYears)q.relativeYears=wording.relativeYears;
-  if(/\b(population|abundance|probability|predict|population trend|rare|rarest|endangered|migration|breeding|density|likely|best place|hotspots?|elevation|altitude|week|day|today|yesterday|last year|last month|recent|not|except|exclude|without|absence|percentage|percent|proportion|ratio|increase|decrease|correlation|p value|statistical significance|trend|trends)\b/.test(t))throw Error('This needs information or methods beyond the mapped report-count query. Try a named species, location and date range, or ask about data limitations.');
+  if(/\b(population|abundance|probability|predict|population trend|rare|rarest|endangered|endemic|endemism|exclusive(?:ly)?|restricted to|unique to|native to|only (?:found|occur)|migration|breeding|density|likely|best place|hotspots?|elevation|altitude|week|day|today|yesterday|last year|last month|recent|not|except|exclude|without|absence|percentage|percent|proportion|ratio|increase|decrease|correlation|p value|statistical significance|trend|trends)\b/.test(t))throw Error('This needs information or methods beyond the mapped report-count query. Try a named species, location and date range, or ask about data limitations.');
   // "Tell me about <bird group> of/in <place>" is a regional catalogue query,
   // not a general web query. Keep the geographical scope explicit.
   t=t.replace(/^(?:tell me about|information on|information about)\s+(.+?)\s+of\s+(.+)$/,'$1 in $2')
@@ -262,7 +327,7 @@
  }
  function metadata(result,birds,states){
   const q=result.q;
-  return {title:taxLabel(q,birds),scope:scopeLabel(q,states),period:dateLabel(q),chart:q.chart,report_count:result.total,species_count:result.nSpecies,historical_groups:result.groups,locations:result.locations,unknown:result.unknown,...(q.inferredNames?.length?{name_resolution:q.inferredNames.map(x=>x.input+' → '+x.name).join('; ')}:{}),...(q.populationProxy?{interpretation:'Report trend shown instead of a population or abundance estimate.'}:{}),citation:CITATION,limitations:LIMITS+(includesWhistlingHistory(q.ids,birds)?' '+WHISTLING_NOTE:'')+(q.district?' '+D.attribution+' Reports assigned by mapped coordinates within the 2021 boundary and recorded state; not historical administrative units.':'')};
+   return {title:taxLabel(q,birds),scope:scopeLabel(q,states),period:dateLabel(q),chart:q.chart,report_count:result.total,species_count:result.nSpecies,historical_groups:result.groups,locations:result.locations,unknown:result.unknown,...(q.inferredNames?.length?{name_resolution:q.inferredNames.map(x=>x.input+' → '+x.name).join('; ')}:{}),...(q.populationProxy?{interpretation:'Report trend shown instead of a population or abundance estimate.'}:{}),...(q.ranked?{ranking_basis:'Ranked by mapped reports in these filters, not relative abundance, endemicity or geographic preference.'}:{}),citation:CITATION,limitations:LIMITS+(includesWhistlingHistory(q.ids,birds)?' '+WHISTLING_NOTE:'')+(q.district?' '+D.attribution+' Reports assigned by mapped coordinates within the 2021 boundary and recorded state; not historical administrative units.':'')};
  }
  function csvCell(value){let s=String(value??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
  function csv(result,birds,states){
@@ -295,5 +360,5 @@
   const scope=m.scope.length>105?m.scope.slice(0,102)+'…':m.scope,title=m.title.length>105?m.title.slice(0,102)+'…':m.title;
   return '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" role="img"><title>'+esc(m.title+' — reports by '+result.q.chart)+'</title><desc>'+esc(m.scope+'; '+m.period+'; '+CITATION+'; '+LIMITS)+'</desc><rect width="100%" height="100%" fill="white"/><g font-family="Arial,sans-serif" fill="#193e30"><text x="36" y="35" font-size="15" font-weight="bold">POKKHI EXPLORER · REPORTS BY '+result.q.chart.toUpperCase()+'</text><text x="36" y="69" font-size="24" font-weight="bold">'+esc(title)+'</text><text x="36" y="98" font-size="17">'+esc(scope+' · '+m.period)+'</text><text x="36" y="125" font-size="16">'+esc(format(result.total)+' mapped reports · '+format(result.nSpecies)+' species'+suffix)+'</text>'+graphics+'<line x1="36" x2="1064" y1="'+(h-82)+'" y2="'+(h-82)+'" stroke="#d6e1db"/><text x="36" y="'+(h-59)+'" font-size="13">Source: GBIF download 10.15468/dl.htsx8w (30 Dec 2026) · AviList v2026 · CC BY-NC 4.0</text><text x="36" y="'+(h-39)+'" font-size="13">Mapped reports are not individual birds. Partial eBird coverage; reporting effort varies.</text><text x="36" y="'+(h-19)+'" font-size="13">Credit Pokkhi Explorer and contributing publishers. No reports does not mean absence.</text></g></svg>';
  }
- return {MIN,MAX,MONTHS,CITATION,LIMITS,examples,norm,blank,validate,parse,analyse,metadata,csv,svg,format,faq,taxLabel,scopeLabel,dateLabel,resolveTaxon,annualSummary,isLocalTrend,expandWhistling,includesWhistlingHistory,isWhistlingView,WHISTLING_NOTE};
+  return {MIN,MAX,MONTHS,CITATION,LIMITS,examples,norm,blank,validate,parse,analyse,metadata,csv,svg,format,faq,taxLabel,scopeLabel,dateLabel,resolveTaxon,annualSummary,isLocalTrend,catalogueWording,contextualCatalogue,expandWhistling,includesWhistlingHistory,isWhistlingView,WHISTLING_NOTE};
 });
