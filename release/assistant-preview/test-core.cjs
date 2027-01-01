@@ -300,12 +300,31 @@ function original(q){
  console.log('PASS: model-based tool plans, schema validation, contextual input and existing quota gates.');
  const chatRequest=(question,extra={})=>new Request('https://test.workers.dev/ask',{method:'POST',headers:{Origin:'http://localhost:8765','Content-Type':'application/json'},body:JSON.stringify({question,mode:'chat',taxa:[],...extra})});
  const grebes=['Catalogue bird: Black-necked Grebe (Podiceps nigricollis)','Catalogue bird: Great Crested Grebe (Podiceps cristatus)','Catalogue bird: Little Grebe (Tachybaptus ruficollis)'];
- const direct=await worker.fetch(chatRequest('difrences betwen all grbes',{catalogue:grebes}),{...env,AI:{run:async(model,args)=>{
-  assert.equal(model,'@cf/openai/gpt-oss-120b');assert.match(args.messages[0].content,/misspellings, grammar mistakes/);
-  const input=JSON.parse(args.messages[1].content);assert.deepEqual(input.catalogue,grebes);assert.equal(input.question,'difrences betwen all grbes');
-  return {response:{kind:'answer',sections:[{heading:'Little Grebe',text:'A smaller grebe.'},{heading:'Black-necked Grebe',text:'Different breeding plumage.'},{heading:'Great Crested Grebe',text:'Larger with a distinctive crest.'}]}};
- }}});
- const conversationalAnswer=await direct.json();assert.equal(conversationalAnswer.mode,'general_knowledge');assert.equal(conversationalAnswer.chatAnswer.length,3);
+ const originalChatFetch=global.fetch;
+ let comparisonCalls=0,fullWikiCalls=0;
+ let direct;
+ try{
+  global.fetch=async url=>{
+   const u=new URL(url);assert.equal(u.hostname,'en.wikipedia.org');
+   const term=u.searchParams.get('gsrsearch')||'';
+   const name=['Black-necked Grebe','Great Crested Grebe','Little Grebe'].find(x=>term.toLowerCase()===x.toLowerCase());
+   if(!name)return Response.json({query:{pages:[]}});
+   const id=['Black-necked Grebe','Great Crested Grebe','Little Grebe'].indexOf(name)+21;
+   if(!u.searchParams.has('exintro')){assert.equal(u.searchParams.get('exlimit'),'1');assert.equal(u.searchParams.has('exchars'),false);fullWikiCalls++;}
+   const text={'Little Grebe':'The Little Grebe is a small diving bird. It has a rounded body. Breeding birds have chestnut cheeks and throat.','Black-necked Grebe':'The Black-necked Grebe is a small diving bird. Breeding birds have golden ear tufts and a black head and neck.','Great Crested Grebe':'The Great Crested Grebe is a larger diving bird with a long neck. Breeding birds have prominent head plumes.'}[name];
+   return Response.json({query:{pages:[{pageid:id,title:name,extract:text}]}});
+  };
+  direct=await worker.fetch(chatRequest('difrences betwen all grbes',{catalogue:grebes}),{...env,AI:{run:async(model,args)=>{
+   comparisonCalls++;assert.equal(model,'@cf/openai/gpt-oss-120b');
+   const input=JSON.parse(args.messages[1].content);assert.deepEqual(input.catalogue,grebes);assert.equal(input.question,'difrences betwen all grbes');
+   if(comparisonCalls===1){assert.match(args.messages[0].content,/misspellings, grammar mistakes/);return {response:{kind:'answer',sections:[{text:'A possibly inaccurate general answer that must not be shown.'}]}};}
+   assert.deepEqual(input.evidence.map(x=>x.title),['Black-necked Grebe','Great Crested Grebe','Little Grebe']);
+   return {response:{research:[{heading:'Black-necked Grebe',text:'Golden ear tufts and a black neck in breeding plumage.',refs:[1]},{heading:'Great Crested Grebe',text:'A larger grebe with head plumes.',refs:[2]},{heading:'Little Grebe',text:'A compact bird with chestnut cheeks in breeding plumage.',refs:[3]}],background:[]}};
+  }}});
+ }finally{global.fetch=originalChatFetch;}
+ const conversationalAnswer=await direct.json();assert.equal(conversationalAnswer.mode,'synthesis');assert.equal(conversationalAnswer.research.length,3);assert.equal(fullWikiCalls,3);assert.equal(comparisonCalls,2);
+ const greeting=await worker.fetch(chatRequest('helo how r u'),{...env,AI:{run:async()=>({response:{kind:'answer',sections:[{text:'Hello! Happy to help.'}]}})}});
+ assert.equal((await greeting.json()).mode,'general_knowledge');
  const history=[{role:'user',text:'difrences betwen all grbes'},{role:'assistant',text:'Conversation answer: Little Grebe is the smaller species; Great Crested Grebe has a distinctive crest.'}];
  const follow=await worker.fetch(chatRequest('which of them has crest',{history}),{...env,AI:{run:async(model,args)=>{
   assert.equal(model,'@cf/openai/gpt-oss-120b');assert.deepEqual(JSON.parse(args.messages[1].content).history,history);
