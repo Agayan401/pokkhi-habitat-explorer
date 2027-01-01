@@ -144,6 +144,15 @@ function original(q){
  assert.equal((await P.parse('Reports in Assam since 2015',opts)).end,2025);
  assert.match(P.faq('What is AviList?'),/AviList/);
  const assistantSource=fs.readFileSync(path.join(web,'assistant.js'),'utf8');
+ const dietPrior={...district,ids:K.selection(birds,null,[{field:'diet',value:'invertebrate'}]).ids,group:'invertebrate diet guild',knowledge:{filters:[{field:'diet',value:'invertebrate'}]}};
+ const contextVM=vm.createContext({P,K,d:{birds,states},PokkhiDistricts:D,last:{q:dietPrior},options:()=>opts,researchTaxa:()=>[]});
+ vm.runInContext(assistantSource.slice(assistantSource.indexOf(' const refersToSelection='),assistantSource.indexOf(' async function execute(')),contextVM);
+ const followTraits=contextVM.contextualTraitPlan('Of these, which are winter visitors?');
+ assert.ok(followTraits);const followPlan=await contextVM.plannedQuery(followTraits,'Of these, which are winter visitors?');
+ assert.equal(followPlan.district,district.district);assert.equal(followPlan.mask,district.mask);
+ assert.deepEqual(JSON.parse(JSON.stringify(followPlan.knowledge.filters)),[{field:'diet',value:'invertebrate'},{field:'migration',value:'winter'}]);
+ assert.ok(followPlan.ids.every(i=>dietPrior.ids.includes(i)));assert.ok(run(followPlan).nSpecies>0);
+ console.log('PASS: follow-up intersects the previous exact species IDs and retains district and trait filters.');
  const uiCtx=vm.createContext({d:{birds},URL,P});
  vm.runInContext(assistantSource.slice(assistantSource.indexOf(' function eligibleForAI('),assistantSource.indexOf(' function offlineNote('))+'\n'+assistantSource.slice(assistantSource.indexOf(' function validSource('),assistantSource.indexOf(' const unavailableReasons=')),uiCtx);
  assert.deepEqual(JSON.parse(JSON.stringify(uiCtx.researchTaxa('Research population trends of Black Bulbul in Assam'))),[{name:'Black Bulbul',sci:'Hypsipetes leucocephalus'}]);
@@ -288,6 +297,16 @@ function original(q){
   const split=await worker.fetch(request('Why was Blue Whistling Thrush split into two species?'),{...env,AI:{run:async(model,args)=>{const ev=JSON.parse(args.messages[1].content).evidence;assert.equal(ev.length,1);assert.match(ev[0].title,/Clements Checklist/);return {response:{research:[{text:'The 2026 split recognised two species.',refs:[1]}]}};}}});
   assert.equal(split.status,200);assert.match((await split.json()).sources[0].url,/birds.cornell.edu/);
   global.fetch=async()=>new Response('Unavailable',{status:503});const unavailable=await worker.fetch(request('Differences between grebes and herons'),{...env,AI:{run:async()=>{throw Error('must not infer without web evidence')}}});assert.equal(unavailable.status,422);
+ let generalCalls=0;
+ const general=await worker.fetch(semanticRequest('Why do herons have such long legs compared with grebes?'),{...env,AI:{run:async(model,args)=>{
+  generalCalls++;
+  return {response:generalCalls===1?{kind:'research',query:'Differences between herons and grebes',topics:['Heron','Grebe']}:{generalExplanation:'Herons wade while grebes are adapted to diving.'}};
+ }}});
+ assert.equal((await general.json()).generalExplanation,'Herons wade while grebes are adapted to diving.');assert.equal(generalCalls,2);
+ let restrictedCalls=0;
+ const restricted=await worker.fetch(semanticRequest('Why are birds endemic to Assam?'),{...env,AI:{run:async()=>{restrictedCalls++;return {response:{kind:'research',query:'Endemic birds in Assam',topics:['Endemic Bird Area']}};}}});
+ assert.equal((await restricted.json()).unavailable,true);assert.equal(restrictedCalls,1);
+ console.log('PASS: labelled general explanation only when eligible; no model-knowledge fallback for local endemism.');
  }finally{global.fetch=realFetch;}
  console.log('PASS: actual report totals, exports, free-tier guard, no-key access, web retrieval, citation validation and fail-closed research.');
 })().catch(e=>{console.error(e);process.exit(1)});

@@ -291,6 +291,13 @@
   guideLink(note,'methods','Data & methods');
   announce('Analysis complete');
  }
+ const refersToSelection=text=>/\b(?:of (?:these|those|them)|among (?:these|those|them)|these (?:birds|species)|those (?:birds|species)|which ones|the above)\b/i.test(text);
+ function contextualTraitPlan(text){
+  if(!K||!last?.q||!refersToSelection(text))return null;
+  let t=P.norm(text).replace(/^(?:of|among) (?:these|those|them)[,;]?\s*/,'').replace(/\bwhich (?:of (?:these|those|them)|ones)\b/,'which birds').replace(/\b(?:these|those) (?:birds|species)\b/,'birds').replace(/[?.!]+$/,'');
+  if(!/\b(?:birds?|species|migrants|endemics)\b/.test(t))t=t.replace(/^(which|what|list|show|give)\b/,'$1 birds');
+  return K.interpret(t,P,d.states);
+ }
  function contextFor(text){
   if(!last?.q||!/\b(?:these|those|them|above|it|its|this bird|that species|same|what about|how about|and in)\b/i.test(text))return '';
   const q=last.q;
@@ -317,9 +324,23 @@
   if(plan.kind==='traits'){
    if(!K?.validFilters(plan.filters))throw Error('The AI returned an unsupported biological filter.');
    if(q.chart!=='species')throw Error('Use a species list for biological classifications.');
-   const selected=K.selection(d.birds,q.ids,plan.filters);
-   if(!selected.ids.length)return {knowledgeEmpty:true,filters:plan.filters,unmatched:selected.unmatched};
-   q.ids=selected.ids;q.group=plan.filters.map(f=>K.labels[f.value]).join(' + ');q.listNames=true;q.ranked=false;q.knowledge={filters:plan.filters,known:selected.known,unmatched:selected.unmatched};
+   let filters=plan.filters;
+   if(last?.q&&refersToSelection(original)){
+    const prev=last.q;
+    // Intersect with the exact previous IDs, not a model-generated bird list.
+    if(prev.ids)q.ids=q.ids?q.ids.filter(i=>prev.ids.includes(i)):prev.ids.slice();
+    if(!/\b(?:in|around|near|within|across|from|of)\s+(?:[\p{L}][\p{L} -]+)\b/u.test(P.norm(original).replace(/\b(?:of|among) (?:these|those|them)\b/g,''))||q.mask===255&&!q.district&&!q.pt){
+     for(const key of ['mask','district','place','pt','radius'])q[key]=prev[key];
+    }
+    if(!/\b\d{4}\b/.test(original)){q.start=prev.start;q.end=prev.end;}
+    if(q.month===-1)q.month=prev.month;
+    const distinct=new Map([...(prev.knowledge?.filters||[]),...filters].map(f=>[f.field+':'+f.value,f]));
+    filters=[...distinct.values()];
+    if(!K.validFilters(filters))throw Error('This follow-up would combine more than three biological filters. Try a new query.');
+   }
+   const selected=K.selection(d.birds,q.ids,filters);
+   if(!selected.ids.length)return {knowledgeEmpty:true,filters,unmatched:selected.unmatched};
+   q.ids=selected.ids;q.group=filters.map(f=>K.labels[f.value]).join(' + ');q.listNames=true;q.ranked=false;q.knowledge={filters,known:selected.known,unmatched:selected.unmatched};
   }else if(plan.kind==='profile'){
    if(!K||!q.ids||q.ids.filter(i=>d.birds[i].rank==='species').length!==1)throw Error('Choose one recognised species for a trait profile.');
    q.traitProfile=true;
@@ -338,7 +359,7 @@
    try{
     if(typeof qOrText!=='string')q=P.validate(qOrText,d.birds);
     else{
-     const direct=K?.interpret(qOrText,P,d.states);
+     const direct=contextualTraitPlan(qOrText)||K?.interpret(qOrText,P,d.states);
      if(direct)q=await plannedQuery(direct,qOrText);
      else if(allowCloud&&endpoint&&!P.faq(qOrText)&&naturalHistory(qOrText)){q=await autoCloud(contextualResearch(qOrText.trim()),ticket,'This question needs biological or web evidence.');if(!q)return;}
      else q=await P.contextualCatalogue(qOrText,last?.q,options())||followup(qOrText)||await P.parse(qOrText,options());
@@ -474,6 +495,7 @@
    if(!response.ok)throw Error(response.status===429?'AI free quota or rate limit reached. Local tools still work.':response.status===422?'I could not find enough relevant evidence to answer reliably.':response.status===400?'Please ask without personal details or links.':'AI assistance is unavailable. Local search and export still work.');
    const payload=await response.json();if(ticket!==revision||!dialog.open)return;
    if(payload.plan)return await plannedQuery(payload.plan,text,true);
+   if(typeof payload.generalExplanation==='string'&&payload.generalExplanation.trim()&&payload.generalExplanation.length<=1600){add(results,'h4','General AI explanation · not source-verified','pa-research-label');add(results,'p',payload.generalExplanation,'pa-answer');add(results,'small','No directly relevant source was retrieved. Treat this as educational background, not a verified scientific citation.','pa-limits');announce('');return null;}
    if(typeof payload.clarification==='string'&&payload.clarification.trim()&&payload.clarification.length<=300){add(results,'p',payload.clarification,'pa-answer');announce('');return null;}
    if(citedResearch(payload))return null;
    if(typeof payload.suggestion==='string'&&payload.suggestion.length<=500&&payload.suggestion.trim()){
