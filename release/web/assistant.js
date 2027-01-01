@@ -1,7 +1,7 @@
 /* Conversational bridge to Explorer data and optional AI. */
 (function(){
  'use strict';
- const P=globalThis.PokkhiAssistant;
+ const P=globalThis.PokkhiAssistant,K=globalThis.PokkhiKnowledge;
  const $a=id=>document.getElementById(id);
  const dialog=$a('assistantDialog'), question=$a('assistantQuestion'), runButton=$a('assistantRun'), historyBox=$a('assistantHistory'), messages=$a('assistantMessages'), welcome=$a('assistantWelcome');
  let results=null,status=null,activeTurn=null;
@@ -78,6 +78,7 @@
   }
   if(district){q.district=district.id;q.mask=1<<district.state;q.pt=null;q.place='';q.habitat=false;}
   if(taxon){
+   delete q.knowledge;delete q.traitProfile;delete q.interpretedQuery;
    if(comparison){if(!q.ids||(q.ids.length!==1&&!P.isWhistlingView(q.ids,d.birds))||(taxon.ids.length!==1&&!P.isWhistlingView(taxon.ids,d.birds)))throw Error('Choose two individual birds to compare.');q.ids=[...new Set([...q.ids,...taxon.ids])];q.group='';q.inferredNames=[...(q.inferredNames||[]),...(taxon.inferredNames||[])];}
    else Object.assign(q,taxon);
   }
@@ -165,6 +166,24 @@
   if(r.q.populationProxy){const note=add(results,'div',undefined,'pa-interpretation');add(note,'strong','Here is the reporting trend, not a population estimate.');add(note,'p','Pokkhi can chart recorded bird reports over time. Report frequency depends on observation effort, coverage and repeat sightings, so it cannot tell us whether the actual population is rising or falling.');}
   const meta=P.metadata(r,d.birds,d.states),head=add(results,'div',undefined,'pa-resulthead');
   add(head,'h3',meta.title);
+  if(r.q.interpretedQuery)add(head,'small','Interpreted as: '+r.q.interpretedQuery);
+  if(r.q.knowledge){
+   const {filters,known,unmatched}=r.q.knowledge;
+   const note=add(results,'div',undefined,'pa-interpretation');
+   add(note,'strong','Biological classification · SoIB 2023');
+   add(note,'p',filters.map(f=>K.labels[f.value]).join(' + ')+'. '+K.note(filters));
+   add(note,'p','The checklist contains matching species with mapped reports in the selected area and dates. '+P.format(known)+' catalogue species had a matching reference; '+P.format(unmatched)+' had no unambiguous match and were not classified.');
+   const a=add(note,'a','State of India’s Birds, 2023 · citation');a.href=K.SOURCE.url;a.target='_blank';a.rel='noopener noreferrer';
+   const dataset=add(note,'a',' · Reference data');dataset.href=K.SOURCE.data;dataset.target='_blank';dataset.rel='noopener noreferrer';
+  }
+  if(r.q.traitProfile){
+   const bird=d.birds[r.q.ids[0]],profile=K.describe(bird.sci),block=add(results,'div',undefined,'pa-interpretation');
+   add(block,'strong','Species traits · SoIB 2023');
+   if(profile)for(const [label,key] of [['Endemicity','endemicity'],['Habitat specialization','habitat'],['Migration within India','migration'],['Diet guild','diet'],['Global status in reference','status'],['National conservation priority','priority'],['National long-term trend','nationalLongTerm']])add(block,'p',label+': '+(profile[key]||'Not classified'));
+   else add(block,'p','The older reference has no unambiguous scientific-name match for this species. No trait is inferred.');
+   add(block,'small',K.SOURCE.note);
+   const a=add(block,'a','State of India’s Birds, 2023');a.href=K.SOURCE.url;a.target='_blank';a.rel='noopener noreferrer';
+  }
   for(const match of r.q.inferredNames||[])add(head,'small','Interpreted “'+match.input+'” as '+match.name+' (unique catalogue match).');
   add(head,'p',meta.scope+' · '+meta.period);
   if(r.q.relativeYears)add(head,'small','Latest '+r.q.relativeYears+' years available in Explorer, ending '+P.MAX+'.');
@@ -182,6 +201,7 @@
     for(const item of top){const row=add(list,'li');add(row,'strong',item.label);add(row,'span',' — '+P.format(item.reports)+' reports');}
     add(answer,'p','These are rankings of recorded reports, not of true abundance or how restricted a bird is to this area. Reporting effort varies.');
    }else{
+    if(r.q.knowledge&&reported.length<=12)add(answer,'p',reported.map(x=>x.label).join('; ')+'.');
     add(answer,'p','The matching bird names and report counts are in the open checklist below.');
    }
   }
@@ -271,6 +291,41 @@
   guideLink(note,'methods','Data & methods');
   announce('Analysis complete');
  }
+ function contextFor(text){
+  if(!last?.q||!/\b(?:these|those|them|above|it|its|this bird|that species|same|what about|how about|and in)\b/i.test(text))return '';
+  const q=last.q;
+  const tax=q.group||(!q.ids?'All birds':q.ids.length<=3?q.ids.map(i=>d.birds[i].name).join(' and '):'Previously selected bird group');
+  const area=q.district?PokkhiDistricts.label(q.district):q.pt?'A user-selected circle (location not sent)':d.states.filter((_,i)=>q.mask&(1<<i)).join(', ');
+  return (tax+'; '+area+'; '+P.dateLabel(q)+(q.knowledge?'; '+q.knowledge.filters.map(f=>K.labels[f.value]).join(', '):'')).slice(0,300);
+ }
+ async function plannedQuery(plan,original,interpreted=false){
+  if(!plan||!['reports','traits','profile'].includes(plan.kind)||typeof plan.query!=='string'||plan.query.length>500)throw Error('The AI did not return a supported data request.');
+  const q=await P.parse(plan.query,options());
+  if(q.faq)throw Error('The AI did not return a data query.');
+  if(interpreted){
+   const normalized=P.norm(original);
+   const requestedStates=d.states.flatMap((n,i)=>new RegExp('(?:in|of|from|across|to)\\s+'+P.norm(n)+'(?:\\b|$)').test(normalized)?[i]:[]);
+   if(requestedStates.length&&q.mask!==requestedStates.reduce((m,i)=>m|(1<<i),0))throw Error('The interpreted query did not preserve the requested state.');
+   const explicitDistrict=normalized.match(/\b(?:in|within|from|of) ([\p{L} ]{3,60}) district\b/u);
+   if(explicitDistrict){const district=PokkhiDistricts.resolve(explicitDistrict[1].trim());if(district&&q.district!==district.id)throw Error('The interpreted query did not preserve the requested district.');}
+   const hints=researchTaxa(original);
+   if(hints.length&&(!q.ids||hints.some(t=>!q.ids.some(i=>d.birds[i].sci===t.sci))))throw Error('The interpreted query did not preserve the named bird.');
+   for(const match of normalized.matchAll(/\b(\d{4})\b/g)){const year=+match[1];if(year>=P.MIN&&year<=P.MAX&&(year<q.start||year>q.end||q.start===P.MIN&&q.end===P.MAX))throw Error('The interpreted query did not preserve the requested year.');}
+   const km=normalized.match(/\b(\d+)\s*(?:km|kilometres?|kilometers?)\b/);if(km&&(!q.pt||q.radius!==+km[1]))throw Error('The interpreted query did not preserve the requested radius.');
+   q.interpretedQuery=plan.query;
+  }
+  if(plan.kind==='traits'){
+   if(!K?.validFilters(plan.filters))throw Error('The AI returned an unsupported biological filter.');
+   if(q.chart!=='species')throw Error('Use a species list for biological classifications.');
+   const selected=K.selection(d.birds,q.ids,plan.filters);
+   if(!selected.ids.length)return {knowledgeEmpty:true,filters:plan.filters,unmatched:selected.unmatched};
+   q.ids=selected.ids;q.group=plan.filters.map(f=>K.labels[f.value]).join(' + ');q.listNames=true;q.ranked=false;q.knowledge={filters:plan.filters,known:selected.known,unmatched:selected.unmatched};
+  }else if(plan.kind==='profile'){
+   if(!K||!q.ids||q.ids.filter(i=>d.birds[i].rank==='species').length!==1)throw Error('Choose one recognised species for a trait profile.');
+   q.traitProfile=true;
+  }
+  return P.validate(q,d.birds);
+ }
  async function execute(qOrText,{allowCloud=true,label='',reuse=false}={}){
   if(busy||!dialog.open)return;
   if(typeof qOrText==='string'&&!qOrText.trim())return;
@@ -280,18 +335,22 @@
   const ticket=++revision;disable(true);announce('Checking your question…');
   try{
    let q;
-   try{if(allowCloud&&endpoint&&typeof qOrText==='string'&&!P.faq(qOrText)&&naturalHistory(qOrText)){await autoCloud(contextualResearch(qOrText.trim()),ticket,'Web sources are needed for this natural-history question.');return;}q=typeof qOrText==='string'?(await P.contextualCatalogue(qOrText,last?.q,options())||followup(qOrText)||await P.parse(qOrText,options())):P.validate(qOrText,d.birds);}
-   catch(e){
-    if(ticket!==revision||!dialog.open)return;
-    // Only unsupported wording/conceptual requests can fall back. Invalid dates, coordinates,
-    // ambiguous names/places and unavailable data need explicit correction, not AI guesses.
-    if(allowCloud&&endpoint&&typeof qOrText==='string'&&eligibleForAI(e,qOrText)){
-     await autoCloud(qOrText.trim(),ticket,e.message);
-     return;
+   try{
+    if(typeof qOrText!=='string')q=P.validate(qOrText,d.birds);
+    else{
+     const direct=K?.interpret(qOrText,P,d.states);
+     if(direct)q=await plannedQuery(direct,qOrText);
+     else if(allowCloud&&endpoint&&!P.faq(qOrText)&&naturalHistory(qOrText)){q=await autoCloud(contextualResearch(qOrText.trim()),ticket,'This question needs biological or web evidence.');if(!q)return;}
+     else q=await P.contextualCatalogue(qOrText,last?.q,options())||followup(qOrText)||await P.parse(qOrText,options());
     }
-    throw e;
+   }catch(e){
+    if(ticket!==revision||!dialog.open)return;
+    if(allowCloud&&endpoint&&typeof qOrText==='string'&&eligibleForAI(e,qOrText)){
+     q=await autoCloud(contextualResearch(qOrText.trim()),ticket,e.message);if(!q)return;
+    }else throw e;
    }
    if(ticket!==revision||!dialog.open)return;
+   if(q.knowledgeEmpty){add(results,'p','No species in the selected catalogue match the requested classification in the dated reference. This is not evidence of absence or a complete global assessment.','pa-note');add(results,'p',K.note(q.filters),'pa-note');const a=add(results,'a','State of India’s Birds, 2023');a.href=K.SOURCE.url;a.target='_blank';a.rel='noopener noreferrer';announce('');return;}
    if(q.faq){add(results,'p',q.faq,'pa-answer');guideLink(results,'methods','Read Data & methods');announce('Answer from Explorer’s documented methods.');return;}
    if(!data){announce(failed?'Report data could not be loaded. Retry the map first.':'Bird reports are still loading. Try again when the map is ready.');return;}
    announce(q.district?'Loading district boundary…':'Calculating report counts…');
@@ -330,7 +389,7 @@
  try{const url=new URL(configured);if(url.protocol==='https:'&&url.hostname.endsWith('.workers.dev')&&!url.username&&!url.password&&!url.search&&!url.hash&&url.pathname==='/ask')endpoint=url.href;}catch{}
  cloudStatus.hidden=!endpoint;
  function eligibleForAI(error,text){
-  return !P.isLocalTrend(text)&&text.trim().length>0&&text.trim().length<=500&&!/\b(?:radius|within\s+\d+\s*(?:km|kilomet)|district)\b/i.test(text)&&(/^(I could not identify |This needs information or methods beyond |For comparisons, use individual species)/.test(error?.message||''));
+  return !P.isLocalTrend(text)&&text.trim().length>0&&text.trim().length<=500&&(/^(I could not identify |This needs information or methods beyond |For comparisons, use individual species|No exact local place match for |I could not find that district in the 2021 boundaries|Use recognised state or district names)/.test(error?.message||''));
  }
  function naturalHistory(text){
   // Explicit scientific literature requests are research even when the topic is
@@ -372,7 +431,7 @@
   no_relevant_local_literature:'I found no journal abstract directly matching the requested location. This does not prove no studies exist. Local Explorer reports are not population estimates.',
   no_relevant_literature:'I found no directly relevant journal abstract in the scholarly sources searched. This does not prove that no studies exist. A scientific conclusion cannot be established from the available evidence.',
   literature_search_incomplete:'The scholarly search was incomplete because at least one literature provider did not respond. I could not verify a relevant journal abstract; please try again later.',
-  no_relevant_evidence:'I could not find a source that directly addresses this question. Try the full common or scientific name, or rephrase the question.',
+  no_relevant_evidence:'I understood the question, but the sources retrieved do not establish an answer. You can ask about mapped records or a dated biological classification, or narrow the evidence request.',
   insufficient_evidence:'The relevant sources do not establish a reliable answer to this question.'
  };
  function citedResearch(payload){
@@ -410,11 +469,13 @@
   announce('Looking for an answer…');
   const control=new AbortController(),timer=setTimeout(()=>control.abort(),45000);activeAbort=control;
   try{
-   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:text,taxa:researchTaxa(text)}),signal:control.signal,credentials:'omit',cache:'no-store',redirect:'error'});
+   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:text,taxa:researchTaxa(text),mode:'interpret',...(contextFor(text)?{context:contextFor(text)}:{})}),signal:control.signal,credentials:'omit',cache:'no-store',redirect:'error'});
    if(ticket!==revision||!dialog.open)return;
    if(!response.ok)throw Error(response.status===429?'AI free quota or rate limit reached. Local tools still work.':response.status===422?'I could not find enough relevant evidence to answer reliably.':response.status===400?'Please ask without personal details or links.':'AI assistance is unavailable. Local search and export still work.');
    const payload=await response.json();if(ticket!==revision||!dialog.open)return;
-   if(citedResearch(payload))return;
+   if(payload.plan)return await plannedQuery(payload.plan,text,true);
+   if(typeof payload.clarification==='string'&&payload.clarification.trim()&&payload.clarification.length<=300){add(results,'p',payload.clarification,'pa-answer');announce('');return null;}
+   if(citedResearch(payload))return null;
    if(typeof payload.suggestion==='string'&&payload.suggestion.length<=500&&payload.suggestion.trim()){
     add(results,'h3','Suggested search');add(results,'p',payload.suggestion);
     add(results,'small','Check the suggested wording and filters before running it. Report counts will be calculated locally.');
