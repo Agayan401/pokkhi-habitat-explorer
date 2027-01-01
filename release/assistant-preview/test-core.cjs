@@ -106,6 +106,9 @@ function original(q){
  const K=require(path.join(path.resolve(web),'assistant-knowledge.js'));
  const endemicPlan=K.interpret('Which are the endemic species of Assam',P,states);
  assert.deepEqual(endemicPlan,{kind:'traits',query:'Birds in Assam',filters:[{field:'endemic',value:'assam_plains'}]});
+ const protectedTraits=P.protectTraits({operation:'list',taxa:[],area_type:'state',area:'Assam'},'Which are the endemic species of Assam',K,states);
+ assert.equal(protectedTraits.operation,'traits');assert.deepEqual(protectedTraits.filters,endemicPlan.filters);
+ assert.throws(()=>P.protectTraits({operation:'list',taxa:['warblers'],area_type:'state',area:'Assam'},'Which warblers are endemic to Assam?',K,states),/dropped a requested biological classification/);
  const endemicSelection=K.selection(birds,null,endemicPlan.filters);
  assert.equal(endemicSelection.known,917);assert.equal(endemicSelection.unmatched,73);
  assert.deepEqual(endemicSelection.ids.map(i=>birds[i].name),['Black-breasted Parrotbill','Manipur Bush Quail','Marsh Babbler','Swamp Grass Babbler']);

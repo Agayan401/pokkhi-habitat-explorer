@@ -354,6 +354,7 @@
  }
  // Resolve the model's native function arguments against the local catalogue.
  async function typedQuery(args,original){
+  args=P.protectTraits(args,original,K,d.states);
   const q=await P.resolveTool(args,options(),original,last?.q);
   if(args.operation==='traits'){
    if(!K?.validFilters(args.filters))throw Error('The AI proposed an unsupported biological classification.');
@@ -644,7 +645,7 @@
     // or species was lost. Scientific explanation stays separate.
     try{if(!naturalHistory(text)){
      const q=await P.contextualCatalogue(text,last?.q,options())||followup(text)||await P.parse(text,options());
-     if(q&&!q.faq){P.guardTool(q,text,options());add(results,'small','Free AI unavailable · calculated using local Explorer tools.','pa-note');return q;}
+     if(q&&!q.faq){P.protectTraits({operation:'list'},text,K,d.states).operation==='traits'&&(()=>{throw Error('Biological classification requires a validated trait tool.');})();P.guardTool(q,text,options());add(results,'small','Free AI unavailable · calculated using local Explorer tools.','pa-note');return q;}
     }}catch{}
     announce(e.name==='AbortError'?'AI assistance timed out. Local tools still work.':e.message);
     offlineNote('The AI did not complete a validated answer. Your wording is not the problem.',text);

@@ -522,6 +522,24 @@
   if(ranked&&q.chart==='species'&&!q.ranked&&q.operation!=='traits'&&q.operation!=='profile')throw Error('The proposed query lost the requested ranking.');
   return q;
  }
+ function protectTraits(args,text,knowledge,states){
+  const exact=knowledge?.interpret(text,{norm},states);
+  // An independently recognised reference filter is attached directly to the
+  // structured tool. No model-generated query string is parsed.
+  if(exact?.kind==='traits'){
+   const mapped=exact.filters;
+   if(!args.filters||!knowledge.validFilters(args.filters)||mapped.some(f=>!args.filters.some(x=>x.field===f.field&&x.value===f.value)))
+    return {...args,operation:'traits',filters:mapped,group_by:'species'};
+   return {...args,operation:'traits',group_by:'species'};
+  }
+  const requirements=[];
+  if(/\b(?:endemic\w*|exclusive(?:ly)? found|only found)\b/i.test(text))requirements.push('endemic');
+  if(/\b(?:threatened|endangered|vulnerable|critically endangered|near threatened|least concern)\b/i.test(text))requirements.push('status');
+  if(/\b(?:winter migrants?|summer migrants?|resident birds?|migratory birds?|migrant species)\b/i.test(text))requirements.push('migration');
+  if(requirements.length&&args.operation!=='profile'&&(!knowledge?.validFilters(args.filters)||requirements.some(field=>!args.filters.some(f=>f.field===field))))throw Error('The proposed query dropped a requested biological classification. Use the dated reference traits tool, not a generic bird checklist.');
+  if(requirements.length&&args.operation!=='profile')return {...args,operation:'traits',group_by:'species'};
+  return args;
+ }
  async function resolveTool(args,opts,text='',previous=null){
   const {birds,states,aliases,resolvePlace}=opts;
   if(!args||typeof args!=='object'||Array.isArray(args)||Object.keys(args).some(k=>!toolKeys.includes(k))||!toolOps.includes(args.operation))throw Error('Unsupported data tool arguments.');
@@ -572,5 +590,5 @@
   validate(q,birds);guardTool(q,text,opts);
   return q;
  }
-  return {MIN,MAX,MONTHS,CITATION,LIMITS,examples,norm,blank,validate,parse,analyse,metadata,csv,svg,format,faq,taxLabel,scopeLabel,dateLabel,resolveTaxon,annualSummary,isLocalTrend,catalogueWording,contextualCatalogue,recoverChecklist,expandWhistling,includesWhistlingHistory,isWhistlingView,WHISTLING_NOTE,resolveTool,guardTool,namedConstraints};
+  return {MIN,MAX,MONTHS,CITATION,LIMITS,examples,norm,blank,validate,parse,analyse,metadata,csv,svg,format,faq,taxLabel,scopeLabel,dateLabel,resolveTaxon,annualSummary,isLocalTrend,catalogueWording,contextualCatalogue,recoverChecklist,expandWhistling,includesWhistlingHistory,isWhistlingView,WHISTLING_NOTE,resolveTool,guardTool,namedConstraints,protectTraits};
 });
