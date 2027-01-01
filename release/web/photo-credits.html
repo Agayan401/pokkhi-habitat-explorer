@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; base-uri 'none'">
+<title>Photo credits · Pokkhi Explorer</title>
+<style>
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#203a2d;background:#f6f9f6;line-height:1.55}
+*{box-sizing:border-box}body{margin:0}header{background:#1c5639;color:#fff;padding:16px 20px}header a{color:#fff;font-weight:650;text-decoration:none}main{max-width:850px;margin:0 auto;padding:22px 18px 36px}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2;margin:0 0 9px}h2{font-size:20px;line-height:1.3;margin:0 0 8px}a{color:#185c3d;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}p{margin:8px 0 12px}.muted{color:#52675a;font-size:14px}section{margin:22px 0}.credit-card{background:#fff;border:1px solid #d4e2d8;border-radius:12px;padding:17px;margin:10px 0;overflow-wrap:anywhere}.credit-card dl{margin:12px 0 4px;display:grid;gap:5px 12px;grid-template-columns:minmax(85px,115px) 1fr}.credit-card dt{font-weight:650;color:#4a6153;font-size:14px}.credit-card dd{margin:0}.license-note{font-size:13px;color:#52675a}input{width:100%;font:inherit;padding:12px 14px;background:#fff;color:#193f2b;border:1px solid #b4cbbd;border-radius:10px}button{font:inherit;font-weight:650;color:#185c3d;background:#fff;border:1px solid #b4cbbd;padding:8px 12px;border-radius:8px;cursor:pointer}[hidden]{display:none!important}
+@media(max-width:440px){.credit-card dl{grid-template-columns:1fr;gap:3px}.credit-card dd{margin-bottom:8px}}
+</style>
+</head>
+<body>
+<header><a href="./">← Pokkhi Explorer</a></header>
+<main>
+<h1>Photo credits</h1>
+<p class="muted">Photographs are for species illustration, not evidence of a report at a mapped place. The original photographer or other rights holder retains rights under the stated licence.</p>
+<section id="selection" hidden aria-label="Selected photograph"></section>
+<section id="catalogue">
+<h2>External photograph catalogue</h2>
+<p class="muted">Search by scientific name, photo title or creator. The catalogue includes openly licensed photographs from Wikimedia Commons and iNaturalist. Directory photographs link to their original Pokkhi source in the individual bird profile.</p>
+<label for="filter">Find a photo credit</label>
+<input id="filter" type="search" placeholder="Scientific name, photo title or creator">
+<p id="status" role="status" class="muted"></p><div id="records"></div><button type="button" id="more" hidden>Show more</button>
+</section>
+<p><a href="https://pokkhi.in/legal.html#explorer-citation">Reuse and citation guidance</a> · <a href="https://pokkhi.in/#directory">Pokkhi bird directory</a></p>
+<p class="muted">When reusing an external image, follow its original licence, retain the required credit and link, and state any changes. Acknowledging Pokkhi Explorer as the place you found the image is appreciated. That acknowledgement is not an additional condition on third-party open licences. If you cannot establish the rights of an original directory image, contact <a href="mailto:hello@pokkhi.in">hello@pokkhi.in</a> before reuse.</p>
+</main>
+<script src="bird-photo-catalogue.js?v=20270101b"></script>
+<script src="bird-images.js?v=20270101compact"></script>
+<script>
+(function(){
+  'use strict';
+  const el=(t,v)=>{const e=document.createElement(t);if(v)e.textContent=v;return e};
+  const link=(url,v)=>{const a=el('a',v);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a};
+  const creditList=document.getElementById('records'),status=document.getElementById('status'),more=document.getElementById('more'),filter=document.getElementById('filter'),selection=document.getElementById('selection'),catalogue=document.getElementById('catalogue');
+  function card(sci,r,name){
+    const item=el('article');item.className='credit-card';
+    item.append(el('h2',name||sci));if(name&&name!==sci)item.append(el('p',sci));
+    const dl=el('dl');
+    function row(label,value){const dd=el('dd');dd.append(typeof value==='string'?document.createTextNode(value):value);dl.append(el('dt',label),dd)}
+    if(r.kind==='pokkhi'){
+      row('Source',link(r.source,'Original Pokkhi directory image'));
+      row('Credit',r.author);
+      row('Rights','Original rights retained by the photographer or other rights holder. The Explorer record does not separately identify the photographer.');
+      row('Reuse',link('https://pokkhi.in/legal.html#terms','Pokkhi terms of use'));
+      row('Display','Reduced-size directory preview');
+    }else{
+      row('Creator / credit',r.author);
+      if(r.attribution&&r.attribution!==r.author)row('Additional credit',r.attribution);
+      row('Title',r.title||sci);
+      row('Source',link(r.source,r.kind==='inaturalist'?'Original iNaturalist photo':'Wikimedia Commons file page'));
+      if(r.observation)row('Observation',link(r.observation,'Source observation'));
+      row('Licence',link(r.licenseUrl,r.license));
+      row('Changes',r.displayModification||'Reduced-size preview; no additional crop by Explorer');
+      if(r.sourceTaxon&&r.sourceTaxon!==sci)row('Source taxon',r.sourceTaxon);
+    }
+    item.append(dl);
+    const note=el('p','Illustrative only; not a mapped sighting.');note.className='license-note';item.append(note);
+    return item;
+  }
+  if(!window.PokkhiBirdImages){status.textContent='Photo credit catalogue unavailable. Please refresh.';return;}
+  const params=new URLSearchParams(location.search),sci=params.get('species'),slug=params.get('pokkhi'),name=params.get('name');
+  if(sci){
+    const record=PokkhiBirdImages.creditRecord(sci,slug);
+    if(record){
+      selection.append(card(sci,record,(name||'').slice(0,120)));
+      const all=el('a','Browse all external photo credits');all.href='photo-credits.html';selection.append(all);
+      selection.hidden=false;catalogue.hidden=true;
+      return;
+    }
+    selection.append(el('p','No verified photograph credit is available for this species.'));selection.hidden=false;
+  }
+  const entries=PokkhiBirdImages.creditEntries();let limit=35;
+  function render(){
+    const query=filter.value.trim().toLowerCase();
+    const rows=entries.filter(([s,r])=>[s,r.title,r.author,r.license].some(v=>String(v||'').toLowerCase().includes(query)));
+    creditList.replaceChildren(...rows.slice(0,limit).map(([s,r])=>card(s,r)));
+    status.textContent=rows.length+' matching external photo '+(rows.length===1?'credit':'credits');
+    more.hidden=rows.length<=limit;
+  }
+  filter.addEventListener('input',()=>{limit=35;render()});
+  more.addEventListener('click',()=>{limit+=35;render()});
+  render();
+})();
+</script>
+</body>
+</html>
