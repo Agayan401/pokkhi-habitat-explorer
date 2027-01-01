@@ -65,6 +65,38 @@ function original(q){
   assert.equal(q.listNames,true,prompt);assert.equal(run(q).nSpecies,45,prompt);
   if(/especially|commonly/.test(prompt))assert.equal(q.ranked,true,prompt);
  }
+ // Cross-product regression: language vocabulary and syntax, catalogue
+ // subject and known scope crossed systematically, not exact screenshots.
+ const checklistForms=[
+  (bird,area)=>'Name the '+bird+' found in '+area,
+  (bird,area)=>'Could you name all of the '+bird+' seen in '+area+'?',
+  (bird,area)=>'Mention '+bird+' that inhabit '+area,
+  (bird,area)=>'Enumerate the '+bird+' occurring in '+area,
+  (bird,area)=>area+': checklist of '+bird,
+  (bird,area)=>'Please give me a complete list of '+bird+' in '+area,
+  (bird,area)=>'I would like to know which '+bird+' were reported in '+area,
+  (bird,area)=>'Which '+bird+' are there in '+area+'?',
+  (bird,area)=>'What kinds of '+bird+' occur in '+area,
+  (bird,area)=>'Could I get the names of the '+bird+' documented in '+area,
+  (bird,area)=>'Tell me the name of '+bird+' especially found in '+area,
+  (bird,area)=>bird+' that occur in '+area+' — name them',
+  (bird,area)=>'In '+area+', enumerate the '+bird,
+  (bird,area)=>'Can you provide the scientific names of '+bird+' sighted in '+area,
+  (bird,area)=>area+' — '+bird+' checklist'
+ ];
+ let variedCount=0;
+ for(const subject of ['birds','warblers','hornbills','bulbuls','woodpeckers','Common Myna'])for(const area of ['Assam','Sonitpur, Assam','Meghalaya']){
+  const canonical=await P.parse(subject+' in '+area,opts);
+  for(const form of checklistForms){
+   const prompt=form(subject,area);
+   const q=await P.parse(prompt,opts);
+   assert.equal(q.mask,canonical.mask,prompt);assert.equal(q.district,canonical.district,prompt);
+   assert.deepEqual(q.ids,canonical.ids,prompt);assert.equal(q.listNames,true,prompt);
+   variedCount++;
+  }
+ }
+ assert.ok(variedCount>=250);
+ console.log('PASS: '+variedCount+' compositional checklist requests across independent language, taxon and geography dimensions.');
  const contextual=await P.contextualCatalogue('which of these are especially found in Assam; give me the names',{...warblers,mask:255},opts);
  assert.deepEqual(contextual.ids,warblers.ids);assert.equal(contextual.mask,warblers.mask);assert.equal(contextual.ranked,true);
  const namesOnly=await P.contextualCatalogue('give me the names',conversational,opts);assert.equal(namesOnly.ranked,false);assert.equal(namesOnly.listNames,true);assert.deepEqual(namesOnly.ids,warblers.ids);
@@ -94,7 +126,13 @@ function original(q){
  const allDistrict=await P.parse('Birds in Sonitpur district, Assam',opts);assert.equal(allDistrict.district,district.district);
  const ar=run(allDistrict);assert.equal(ar.total,original(allDistrict));assert.ok(ar.total>=dr.total);
  for(const prompt of [
+  'Name the birds found in Sonitpur, Assam',
   'Names of the birds found in Sonitpur, Assam',
+  'Could I get the names of the birds documented in Sonitpur, Assam?',
+  'Sonitpur, Assam: avifauna checklist',
+  'What sort of birdlife is documented in Sonitpur Assam?',
+  'Please give me a complete list of birds in Sonitpur Assam',
+  'Birds that occur in Sonitpur Assam — name them',
   'Could you please tell me the names of birds that can be spotted in Sonitpur, Assam?',
   'Give me a list of the birds reported from Sonitpur district',
   'I would like to know which birds are found in Sonitpur Assam',
@@ -111,6 +149,11 @@ function original(q){
   assert.equal(q.district,district.district,prompt);assert.equal(q.mask,district.mask,prompt);
   assert.equal(q.ids,null,prompt);assert.equal(q.listNames,true,prompt);
   const r=run(q);assert.equal(r.total,137373,prompt);assert.equal(r.nSpecies,530,prompt);
+ }
+ const recovered=await P.recoverChecklist('Sonitpur, Assam: avifauna checklist',opts);
+ assert.equal(recovered.district,district.district);assert.equal(run(recovered).total,137373);
+ for(const prompt of ['Name the birds not found in Sonitpur Assam','Mention forest birds in Sonitpur Assam','Name the birds that eat fish in Sonitpur Assam','Names of birds with red bills in Sonitpur Assam','Name mystery birds in Sonitpur Assam','Name rare snipes in Assam','Name birds in Sonitpur and Meghalaya','Name only birds present in Assam','Name birds near Sonitpur Assam','Name Sonitpur']){
+  assert.equal(await P.recoverChecklist(prompt,opts),null,prompt);
  }
  const datedNames=await P.parse('Names of birds recorded in Sonitpur, Assam in January 2020',opts);
  assert.equal(datedNames.district,district.district);assert.equal(datedNames.start,2020);assert.equal(datedNames.end,2020);assert.equal(datedNames.month,0);
@@ -230,6 +273,19 @@ function original(q){
  assert.deepEqual((await planned.json()).plan,{kind:'traits',query:'Birds in Assam',filters:[{field:'migration',value:'winter'}]});
  const unsupported=await worker.fetch(semanticRequest('Which birds are special?'),{...env,AI:{run:async()=>({response:{kind:'traits',query:'Birds in Assam',filters:[{field:'status',value:'invented'}]}})}});
  assert.ok((await unsupported.json()).clarification);
+ let plannerCalls=0;
+ const repaired=await worker.fetch(semanticRequest('Name the birds found in Sonitpur, Assam'),{...env,AI:{run:async(model,args)=>{
+  plannerCalls++;assert.equal(args.response_format.type,'json_object');
+  if(plannerCalls===1){assert.equal(model,'@cf/openai/gpt-oss-20b');return {response:'',output:[{type:'reasoning',content:[{type:'reasoning_text',text:'unfinished reasoning'}]}]};}
+  assert.equal(model,'@cf/openai/gpt-oss-120b');assert.equal(plannerCalls,2);
+  return {response:'',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify({kind:'reports',query:'List birds in Sonitpur district, Assam'})}]}]};
+ }}});
+ assert.deepEqual((await repaired.json()).plan,{kind:'reports',query:'List birds in Sonitpur district, Assam'});assert.equal(plannerCalls,2);
+ let invalidCalls=0;
+ const unavailablePlan=await worker.fetch(semanticRequest('Name birds in Assam'),{...env,AI:{run:async()=>{invalidCalls++;return {response:'{incomplete'};}}});
+ assert.equal(invalidCalls,2);assert.match((await unavailablePlan.json()).clarification,/does not mean your question was unclear/);
+ console.log('PASS: bounded stronger-model repair of malformed planning response, supported response shapes, no invented facts.');
+
  assert.equal((await worker.fetch(semanticRequest('Birds in Assam','https://evil.example/'),env)).status,400);
  assert.equal((await worker.fetch(semanticRequest('Birds in Assam'),{...env,IP_LIMIT:{limit:async()=>({success:false})}})).status,429);
  console.log('PASS: model-based tool plans, schema validation, contextual input and existing quota gates.');

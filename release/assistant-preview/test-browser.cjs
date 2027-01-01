@@ -168,6 +168,11 @@ async function until(check,label,ms=45000){const end=Date.now()+ms;while(Date.no
   assert.deepEqual(await mock.locator('#assistantResults .pa-metrics strong').allTextContents().then(x=>x.slice(0,2)),['137,373','530']);
   assert.match(await mock.locator('#assistantResults .pa-resulthead').textContent(),/Sonitpur district, Assam/);
   assert.equal(await mock.locator('#assistantResults .pa-data').getAttribute('open'),'');
+  for(const prompt of ['Name the birds found in Sonitpur, Assam','Sonitpur, Assam: avifauna checklist','Could I get the names of birds documented in Sonitpur, Assam?','Birds that occur in Sonitpur, Assam — name them']){
+   assert.match(await submit(prompt),/Analysis complete/,prompt);
+   assert.deepEqual(await mock.locator('#assistantResults .pa-metrics strong').allTextContents().then(x=>x.slice(0,2)),['137,373','530'],prompt);
+   assert.equal(await mock.locator('#assistantResults .pa-data').getAttribute('open'),'',prompt);
+  }
   assert.equal(calls,beforeChecklistCalls);
   next='quota';assert.match(await submit('Differences between grebes and ducks'),/quota or rate limit/);assert.equal(calls,3);
   assert.match(await submit('What is AviList?'),/documented methods/);assert.equal(calls,3);
