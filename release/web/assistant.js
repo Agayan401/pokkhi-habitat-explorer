@@ -170,7 +170,21 @@
   if(r.q.relativeYears)add(head,'small','Latest '+r.q.relativeYears+' years available in Explorer, ending '+P.MAX+'.');
   if(r.q.district)add(head,'small','2021 district boundary · report locations are approximate. Newer district changes are not represented.');
   else if(r.q.pt)add(head,'small','Reports within a circle around the selected coordinates, not across an entire district. Locations are approximate.');
-  if(r.q.group==='Warblers (English-name group)')add(head,'small','Warblers occur in several families. This group includes birds with “warbler” in their accepted English name.');
+  if(r.q.group?.endsWith('(English-name group)'))add(head,'small','This informal group uses accepted English names, not necessarily a single taxonomic family.');
+  const reported=r.entries.filter(item=>item.rank==='species'&&item.reports>0);
+  if(reported.length&&r.q.chart==='species'&&(r.q.listNames||r.q.ranked)){
+   const answer=add(results,'div',undefined,'pa-answer');
+   add(answer,'p','Explorer has mapped reports of '+P.format(reported.length)+' matching '+'species'+' in '+meta.scope+'.');
+   if(r.q.ranked){
+    const top=reported.slice(0,r.q.top);
+    add(answer,'p','The '+top.length+' most frequently reported '+(top.length===1?'species is':'species are')+':');
+    const list=add(answer,'ol',undefined,'pa-ranked-list');
+    for(const item of top){const row=add(list,'li');add(row,'strong',item.label);add(row,'span',' — '+P.format(item.reports)+' reports');}
+    add(answer,'p','These are rankings of recorded reports, not of true abundance or how restricted a bird is to this area. Reporting effort varies.');
+   }else{
+    add(answer,'p','The matching bird names and report counts are in the open checklist below.');
+   }
+  }
   const metrics=add(results,'div',undefined,'pa-metrics');
   for(const [n,label] of [[r.total,'Reports'],[r.nSpecies,'Species'],[r.locations,'Locations']]){const m=add(metrics,'div');add(m,'strong',P.format(n));add(m,'span',label);}
   if(r.groups)add(results,'small',r.groups+' historical group'+(r.groups===1?'':'s')+' included in reports, not counted as species.');
@@ -240,7 +254,7 @@
   const checklist=r.q.group?r.entries.filter(item=>item.reports>0):r.entries;
   if(checklist.length){
    const box=add(results,'details',undefined,'pa-disclosure pa-data');add(box,'summary','Bird checklist · '+checklist.length+' entries');
-   if(/^tell me about\b/i.test(activeTurn?.querySelector('.pa-user')?.textContent||''))box.open=true;
+   if((r.q.listNames&&!r.q.ranked&&r.q.chart==='species')||/^tell me about\b/i.test(activeTurn?.querySelector('.pa-user')?.textContent||''))box.open=true;
    const list=add(box,'div',undefined,'pa-list');
    for(const item of checklist){
     const row=add(list,'div',undefined,'pa-bird-row'),name=add(row,'div');
@@ -266,7 +280,7 @@
   const ticket=++revision;disable(true);announce('Checking your question…');
   try{
    let q;
-   try{if(allowCloud&&endpoint&&typeof qOrText==='string'&&!P.faq(qOrText)&&naturalHistory(qOrText)){await autoCloud(contextualResearch(qOrText.trim()),ticket,'Web sources are needed for this natural-history question.');return;}q=typeof qOrText==='string'?(followup(qOrText)||await P.parse(qOrText,options())):P.validate(qOrText,d.birds);}
+   try{if(allowCloud&&endpoint&&typeof qOrText==='string'&&!P.faq(qOrText)&&naturalHistory(qOrText)){await autoCloud(contextualResearch(qOrText.trim()),ticket,'Web sources are needed for this natural-history question.');return;}q=typeof qOrText==='string'?(await P.contextualCatalogue(qOrText,last?.q,options())||followup(qOrText)||await P.parse(qOrText,options())):P.validate(qOrText,d.birds);}
    catch(e){
     if(ticket!==revision||!dialog.open)return;
     // Only unsupported wording/conceptual requests can fall back. Invalid dates, coordinates,
@@ -299,7 +313,7 @@
  }
  function example(text,allowCloud=true){execute(text,{allowCloud});}
  const list=$a('assistantExamples');
- const starterLabels=['Hornbills in Assam','Great Hornbill by year','Birds near Tezpur','Compare two grebes','Bird reports by month','Habitat near Tezpur','Black Bulbul trend','Compare two bulbuls over time'];
+ const starterLabels=['Most reported warblers in Assam','Hornbills in Assam','Great Hornbill by year','Birds near Tezpur','Compare two grebes','Bird reports by month','Habitat near Tezpur','Black Bulbul trend','Compare two bulbuls over time'];
  for(const [i,x] of P.examples.entries()){const button=btn(list,starterLabels[i]||x,()=>example(x));button.title=x;}
  btn(list,'Hornbills in Sonitpur',()=>example('Hornbills in Sonitpur district'));
  btn(list,'Grebes vs herons',()=>example('Differences between grebes and herons'));
@@ -322,7 +336,7 @@
   // Explicit scientific literature requests are research even when the topic is
   // population trends. Ordinary graph/report queries remain deterministic/local.
   if(/\b(?:research|published|papers?|peer.reviewed|scientific (?:literature|evidence)|studies)\b/i.test(text)&&!/\b(?:graph|plot|chart|export)\b/i.test(text))return true;
-  if(P.isLocalTrend(text))return false;
+  if(P.isLocalTrend(text)||P.catalogueWording(text).local)return false;
   return ( /\b(?:differences? between|distinguish(?: between)?|identification|how to identify|diet|what do .+ eat|what does .+ eat|breeding|migration|plumage|nesting|scientific evidence|peer.reviewed|research|papers)\b/i.test(text)||/^(?:what (?:is|are)|why|how (?:do|does|can|are|is))\b/i.test(text)&&!/\b(?:in|within|near|around|from)\b/i.test(text) )&&!/\b(?:reports?|sightings?|records?|chart|graph|plot|trend|trends|over time|annual|yearly|export|count|within \d+ km)\b/i.test(text);
  }
  // Enrich named research subjects with the catalogue's scientific names, never

@@ -46,6 +46,12 @@ async function until(check,label,ms=45000){const end=Date.now()+ms;while(Date.no
   assert.equal(await page.locator('#assistantHistory .pa-turn').count(),4);
   assert.equal(await page.locator('#assistantHistory .pa-turn').nth(1).locator('.pa-metrics strong').first().textContent(),'3,901');
   assert.equal(await page.locator('#assistantHistory #assistantResults').count(),1);
+  answer=await ask('which of the warblers are especially found in Assam; give me the names');assert.match(answer,/Analysis complete/);
+  assert.deepEqual(await page.locator('#assistantResults .pa-metrics strong').allTextContents().then(x=>x.slice(0,2)),['30,639','45']);
+  assert.match(await page.locator('#assistantResults .pa-ranked-list').textContent(),/Dusky Warbler.*7,672 reports.*Yellow-browed Warbler.*3,829 reports/);
+  assert.match(await page.locator('#assistantResults .pa-answer').textContent(),/not of true abundance/);
+  answer=await ask('give me the names');assert.match(answer,/Analysis complete/);
+  assert.equal(await page.locator('#assistantResults .pa-data').getAttribute('open'),'');assert.equal(await page.locator('#assistantResults .pa-bird-row').count(),45);
   answer=await ask('Hornbills in Assam from 2015 to 2025');assert.match(answer,/Analysis complete/);assert.equal(await page.locator('#assistantResults .pa-metrics strong').nth(1).textContent(),'5');
   console.log('Hornbill date range:',await page.locator('#assistantResults .pa-metrics strong').allTextContents());
   answer=await ask('Top 10 birds within 10 km of Tezpur');assert.match(answer,/Analysis complete/);
@@ -101,6 +107,9 @@ async function until(check,label,ms=45000){const end=Date.now()+ms;while(Date.no
   await until(async()=>await mock.locator('#reports').textContent()==='3,032,579','mock baseline',60000);
   await mock.locator('#assistantOpen').click();
   const submit=async q=>{await mock.locator('#assistantQuestion').fill(q);await mock.locator('#assistantRun').click();await until(()=>mock.locator('#assistantRun').isEnabled(),'automatic routing');return mock.locator('#assistantStatus').textContent()};
+  assert.match(await submit('which of the warblers are especially found in Assam; give me the names'),/Analysis complete/);
+  assert.equal(calls,0);assert.equal(await mock.locator('#assistantResults .pa-metrics strong').nth(1).textContent(),'45');
+  assert.match(await submit('give me the names'),/Analysis complete/);assert.equal(calls,0);
   assert.match(await submit('Provide a graph of population trend of black bulbul'),/Analysis complete/);
   assert.equal(calls,0);assert.equal(await mock.locator('#assistantResults .pa-metrics strong').first().textContent(),'14,889');
   assert.match(await mock.locator('#assistantResults .pa-interpretation').textContent(),/reporting trend, not a population estimate/);
