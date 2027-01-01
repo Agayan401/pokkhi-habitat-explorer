@@ -451,7 +451,7 @@
    const scope=q.pt?'user-selected map area (not shared)':q.district?PokkhiDistricts.label(q.district):d.states.filter((_,i)=>q.mask&(1<<i)).join(', ');
    reply='Explorer result: '+m.title+'; '+scope+'; '+P.dateLabel(q)+'; '+last.nSpecies+' matching species; '+last.total+' reports (not individual birds). '+(last.entries||[]).slice(0,8).map(x=>x.label).join(', ');
   }else{
-   reply='Conversation answer: '+Array.from(results.querySelectorAll('.pa-answer')).map(x=>x.textContent).join(' ').slice(0,1150);
+   reply='Conversation answer: '+Array.from(results.querySelectorAll('.pa-research-topic, .pa-answer')).map(x=>x.textContent).join(' ').slice(0,1150);
    if(reply==='Conversation answer: ')return;
   }
   reply=reply.slice(0,1200);
