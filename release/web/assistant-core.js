@@ -121,25 +121,41 @@
  // unsupported biological claim (e.g. endemism) into a report-count fact.
  function catalogueWording(input){
   let t=norm(input).replace(/[?.!]+$/,'');
-  if(/\b(?:research|published|papers?|studies|literature|endemic|endemism|exclusive(?:ly)?|restricted to|unique to|native to|only (?:found|occur)|abundance|population|predict|probability|breed(?:ing)?|migrat(?:e|ion|ory)|diet|nest(?:ing)?|plumage|identif(?:y|ication)|habitat preference|endangered|rarest|rare|threatened)\b/.test(t))return {text:t,ranked:false,listNames:false,local:false};
-  const qualifier=/\b(?:especially|particularly|predominantly|mostly|mainly|primarily|typically|commonly|frequently|usually)\s+(?=(?:found|seen|recorded|reported|observed|encountered|occur)\b)/g;
-  const ranked=/\b(?:most (?:commonly|frequently|often) (?:found|seen|reported|recorded|observed|encountered)|most (?:common|reported|recorded|frequent)|commonest|(?:especially|particularly|predominantly|mostly|mainly|primarily|typically|commonly|frequently|usually) (?:found|seen|recorded|reported|observed|encountered|occur)|top \d+)\b/.test(t);
-  const listNames=/\b(?:give|tell|show|list) (?:me )?(?:the |their |all (?:the )?)?names\b|^(?:which|what (?:are|birds)|list)\b/.test(t)&&!/^what (?:is|are) (?:a |an )/.test(t);
-  const occurrence=/\b(?:found|seen|recorded|reported|observed|encountered|occur(?:s|ring)?|present)\s+(?:in|across|from|around|near|within|at)\b/.test(t)||/\bcan (?:i|we) see\s+(?:in|near|around)\b/.test(t);
+  // Keep scientific claims and unsupported conditions out of the occurrence
+  // shortcut: a species list must not silently stand in for evidence of them.
+  if(/\b(?:research|published|papers?|studies|literature|endemic|endemism|exclusive(?:ly)?|restricted to|unique to|native to|only (?:found|occur)|abundance|population|predict|probability|breed(?:ing)?|migrat(?:e|ion|ory)|diet|nest(?:ing)?|plumage|identif(?:y|ication)|habitat preference|endangered|rarest|rare|threatened|why|not|except|exclude|without|absence)\b/.test(t))return {text:t,ranked:false,listNames:false,local:false};
+  // Normalize conversational presentation, independent of the actual bird name
+  // or location. Never erase an unknown biological adjective or unknown place.
+  t=t.replace(/^(?:(?:please|kindly)\s*,?\s+|(?:can|could|would|will) you\s+|(?:i (?:would|would really) like to|i want to|i'd like to)\s+(?:know|see|find out)\s+)+/,'')
+   .replace(/\s*[,;]?\s+please$/,'').trim();
+  const original=t;
+  t=t.replace(/^(?:what|which) (?:can (?:i|we)|(?:i|we) can) (?:see|find|spot|observe) (?=(?:in|near|around|within|at|across)\b)/,'list birds ').replace(/^(?:(?:the|a)\s+)?(?:bird|species)\s+(?:names?|checklist|list)\s+(?=(?:in|of|for|from|near|around|within)\b)/,'list birds ').replace(/^list birds (?:of|for|from)\s+/,'list birds in ');
+  const listPrefix=/^(?:(?:give|tell|show|provide|share|send|find|list)\s+(?:me\s+|us\s+)?|(?:what|which)\s+(?:(?:are|is)\s+)?)?(?:(?:a|the|all(?: the)?|some)\s+)?(?:names?|lists?|checklists?|types?|kinds?)\s+(?:of|for)\s+/;
+  const listCommand=/^(?:give|tell|show|provide|share|send|find|list)\s+(?:me\s+|us\s+)?(?:all\s+)?(?=(?:the\s+)?(?:birds?|species)\b)/;
+  const listRequest=listPrefix.test(t)||listCommand.test(t)||/^(?:which|what (?:are|birds)|list)\b/.test(t)&&!/^what (?:is|are) (?:a |an )/.test(t);
+  const trailingNames=/\s*[,;.!]?\s+(?:and\s+)?(?:please\s+)?(?:give|tell|show|list|provide|share) (?:me |us )?(?:the |their |all (?:the )?)?names?(?: of (?:them|these birds|these species))?\s*$/;
+  const listNames=listRequest||trailingNames.test(t)||/\b(?:give|tell|show|list|provide|share) (?:me |us )?(?:the |their |all (?:the )?)?names?\b/.test(t);
+  const seen='(?:found|seen|recorded|reported|observed|encountered|spotted|sighted|occur(?:s|ring)?|live|reside|present|are there)';
+  const where='(?:in|across|from|around|near|within|at)';
+  const ranked=new RegExp('\\b(?:most (?:commonly|frequently|often) '+seen+'|most (?:common|reported|recorded|frequent)|commonest|(?:especially|particularly|predominantly|mostly|mainly|primarily|typically|commonly|frequently|usually) '+seen+'|top \\d+)\\b').test(t);
+  const occurrence=new RegExp('\\b'+seen+'\\s+'+where+'\\b|\\b(?:can (?:i|we|you)|(?:i|we|you) can) (?:see|find|spot|observe)\\s+'+where+'\\b').test(t);
   if(!ranked&&!listNames&&!occurrence)return {text:t,ranked:false,listNames:false,local:false};
-  t=t.replace(/\s*[,;.!]?\s+(?:and\s+)?(?:please\s+)?(?:give|tell|show|list) (?:me )?(?:the |their |all (?:the )?)?names(?: of (?:them|these birds))?\s*$/,'')
-   .replace(/^(?:please\s+)?(?:give|tell|show|list) (?:me )?(?:the |all (?:the )?)?names of\s+/,'list ')
-   .replace(/^(?:which|what)\s+(?:are\s+)?(?:of\s+)?(?:the\s+)?(?:names of\s+)?(?:the\s+)?(?:species of\s+)?/,'')
+  t=t.replace(trailingNames,'')
+   .replace(listPrefix,'list ')
+   .replace(listCommand,'list ')
+   .replace(/^(?:which|what)\s+(?:are\s+)?(?:of\s+)?(?:the\s+)?(?:names? of\s+)?(?:the\s+)?(?:species of\s+)?/,'')
    .replace(/^(list|how many)\s+(?:the\s+)?(?:species of\s+)/,'$1 ')
-   .replace(/^(?:most (?:commonly|frequently|often) (?:found|seen|reported|recorded|observed|encountered))\s+/,'')
-   .replace(/\b(?:most (?:commonly|frequently|often))\s+(?=(?:found|seen|recorded|reported|observed|encountered)\b)/g,'')
-   .replace(qualifier,'')
+   .replace(new RegExp('^(?:most (?:commonly|frequently|often) '+seen+')\\s+'),'')
+   .replace(new RegExp('\\b(?:most (?:commonly|frequently|often)|especially|particularly|predominantly|mostly|mainly|primarily|typically|commonly|frequently|usually)\\s+(?='+seen+'\\b)','g'),'')
    .replace(/\b(?:most common|commonest|most frequent)\b/g,'')
-   .replace(/\s+(?:that\s+)?(?:(?:are|is|were|was|have been|has been|can be)\s+)?(?:found|seen|recorded|reported|observed|encountered|present|occur(?:s|ring)?)\s+(in|across|from|around|near|within|at)\b/g,(_,p)=>' '+(p==='from'?'in':p))
-   .replace(/\s+can (?:i|we) see\s+(?=(?:in|near|around)\b)/g,' ')
+   .replace(new RegExp('\\s+(?:that\\s+|which\\s+)?(?:(?:(?:are|is|were|was|have been|has been|can be)\\s+))?'+seen+'\\s+('+where+')\\b','g'),(_,p)=>' '+(p==='from'?'in':p))
+   .replace(new RegExp('\\s+(?:that\\s+)?(?:can (?:i|we|you)|(?:i|we|you) can) (?:see|find|spot|observe)\\s+(?='+where+'\\b)','g'),' ')
    .replace(/\s+/g,' ').trim();
+  // A checklist/occurrence question can use a geographic genitive. "birds of
+  // Assam" means records in Assam, but "species of genus X" remains taxonomic.
+  if(listRequest&&!/\b(?:family|genus)\b/.test(t))t=t.replace(/\b(birds?|bird species|species)\s+(?:of|for)\s+/,'$1 in ');
   if(ranked)t=t.replace(/\s+(?:are|is|were)(?=\s+(?:in|near|around|across|within|at)\b|$)/,'').trim();
-  return {text:t,ranked,listNames,local:ranked||occurrence||/\b(?:names of|list)\b/i.test(input)||(/^(?:which|what)\b/.test(norm(input))&&/\b(?:in|across|within|near|around|from)\b/.test(t))};
+  return {text:t,ranked,listNames,local:ranked||occurrence||listRequest&&/\b(?:in|across|within|near|around|from)\b/.test(t)||/\b(?:names? of|checklist of|list)\b/.test(original)};
  }
  async function contextualCatalogue(input,previous,opts){
   const t=norm(input).replace(/[?.!]+$/,'');
@@ -197,6 +213,18 @@
   const answer=faq(t);if(answer)return {faq:answer};
   if(/^(analyse|analyze|summarise|summarize|chart|export|show) (the |my )?(current|selected) (filters|selection|results|area|map)$/.test(t)){if(!current)throw Error('Choose a selection on the map first.');return validate({...current},birds);}
   const q=blank();
+  // Fronted state or district clauses occur naturally in typed questions.
+  // The comma split must resolve a known geographic scope before reordering.
+  const front=t.match(/^(?:in|across|within) (.+)$/);
+  if(front){
+   for(const comma of [...front[1].matchAll(/,\s*/g)].reverse()){
+    const prefix=front[1].slice(0,comma.index).trim(),rest=front[1].slice(comma.index+comma[0].length).trim();
+    if(states.some(n=>norm(n)===prefix)||D?.resolve(prefix)||/^(?:north ?east india)$/.test(prefix)){
+     if(!/\b(?:why|how does|how do|research|published|papers?|studies|literature)\b/.test(rest))t=rest+' in '+prefix;
+     break;
+    }
+   }
+  }
   const catalogue=catalogueWording(t);
   if(catalogue.ranked)q.ranked=true;
   if(catalogue.listNames)q.listNames=true;
@@ -248,7 +276,7 @@
    }
   }
   // Common request phrases, not arbitrary word deletion.
-  t=t.replace(/^(?:please\s+)?(?:show(?: me)?|find(?: me)?|list|count|compare|plot|chart|export|analyse|analyze|summarise|summarize|how many|what are|what|which are|which|give me)\s+/,'')
+  t=t.replace(/^(?:please\s+)?(?:show(?: me)?|find(?: me)?|list|count|compare|plot|chart|export|analyse|analyze|summarise|summarize|how many|what are|what|which are|which|give me|tell me|provide me)\s+/,'')
    .replace(/^(?:the\s+)?(?:number of|total|most reported|reported)\s+/,'')
    .replace(/^(?:the\s+)?(?:reports?|records?|observations?|sightings?|report counts?|observation counts?|record counts?|sighting counts?)\s+(?:of|for)\s+/,'')
    .replace(/\s+(?:species|reports?|records?|observations?|sightings?)\s*$/,'')
