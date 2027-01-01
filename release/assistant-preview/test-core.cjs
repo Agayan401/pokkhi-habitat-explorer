@@ -50,6 +50,21 @@ function original(q){
  for(const prompt of ['What are the most common flycatchers in Assam?','Which species of woodpeckers are reported from Sonitpur district?','Which bulbuls are found in Meghalaya?','List species of family Phylloscopidae in Assam','What birds can I see around Tezpur?']){
   const q=await P.parse(prompt,opts);assert.ok(q.ids===null||q.ids.length>1,prompt);
  }
+ // Exact user regression plus independent fragments, polite requests, active/
+ // passive phrasings and fronted geography. Every result uses actual data.
+ for(const prompt of [
+  'Tell me the name of warblers especially found in Assam',
+  'Could you please give me a list of warblers commonly seen in Assam?',
+  'What are the names of warblers found in Assam?',
+  'In Assam, what are the names of warblers?',
+  'What kinds of warblers occur in Assam?',
+  'List the types of warblers found in Assam',
+  'I would like to know which warblers live in Assam'
+ ]){
+  const q=await P.parse(prompt,opts);assert.deepEqual(q.ids,warblers.ids,prompt);assert.equal(q.mask,warblers.mask,prompt);
+  assert.equal(q.listNames,true,prompt);assert.equal(run(q).nSpecies,45,prompt);
+  if(/especially|commonly/.test(prompt))assert.equal(q.ranked,true,prompt);
+ }
  const contextual=await P.contextualCatalogue('which of these are especially found in Assam; give me the names',{...warblers,mask:255},opts);
  assert.deepEqual(contextual.ids,warblers.ids);assert.equal(contextual.mask,warblers.mask);assert.equal(contextual.ranked,true);
  const namesOnly=await P.contextualCatalogue('give me the names',conversational,opts);assert.equal(namesOnly.ranked,false);assert.equal(namesOnly.listNames,true);assert.deepEqual(namesOnly.ids,warblers.ids);
@@ -78,6 +93,33 @@ function original(q){
  const dr=run(district);assert.ok(dr.total>0);assert.equal(dr.total,district.ids.reduce((n,id)=>n+original({...district,ids:[id]}),0));
  const allDistrict=await P.parse('Birds in Sonitpur district, Assam',opts);assert.equal(allDistrict.district,district.district);
  const ar=run(allDistrict);assert.equal(ar.total,original(allDistrict));assert.ok(ar.total>=dr.total);
+ for(const prompt of [
+  'Names of the birds found in Sonitpur, Assam',
+  'Could you please tell me the names of birds that can be spotted in Sonitpur, Assam?',
+  'Give me a list of the birds reported from Sonitpur district',
+  'I would like to know which birds are found in Sonitpur Assam',
+  'What birds can I find in Sonitpur, Assam?',
+  'Bird names in Sonitpur, Assam',
+  'List of birds of Sonitpur, Assam',
+  'Which birds live in Sonitpur, Assam?',
+  'Species checklist for Sonitpur, Assam',
+  'In Sonitpur, which birds have been seen?',
+  'In Sonitpur, Assam, which birds have been seen?',
+  'What can I see in Sonitpur, Assam?'
+ ]){
+  const q=await P.parse(prompt,opts);
+  assert.equal(q.district,district.district,prompt);assert.equal(q.mask,district.mask,prompt);
+  assert.equal(q.ids,null,prompt);assert.equal(q.listNames,true,prompt);
+  const r=run(q);assert.equal(r.total,137373,prompt);assert.equal(r.nSpecies,530,prompt);
+ }
+ const datedNames=await P.parse('Names of birds recorded in Sonitpur, Assam in January 2020',opts);
+ assert.equal(datedNames.district,district.district);assert.equal(datedNames.start,2020);assert.equal(datedNames.end,2020);assert.equal(datedNames.month,0);
+ assert.equal(run(datedNames).total,original(datedNames));
+ for(const prompt of ['Names of birds not found in Sonitpur, Assam','List insect-eating birds in Assam','Tell me the name of birds endemic to Assam','Names of birds exclusively found in Sonitpur','Names of birds found in Unknown district, Assam','List Mystery Raptors in Assam']){
+  await assert.rejects(()=>P.parse(prompt,opts),prompt);
+ }
+ console.log('PASS: both screenshot questions plus diverse list phrasing, 45 Assam warblers / 530 Sonitpur species, retained dates, and scientific/unknown-entity guards.');
+
  const annualDistrict={...district,chart:'year',start:2000,end:2025};assert.equal(run(annualDistrict).total,district.ids.reduce((n,id)=>n+original({...annualDistrict,ids:[id]}),0));
  const explicitCircle=await P.parse('Hornbills within 20 km of Sonitpur, Assam',opts);assert.equal(explicitCircle.radius,20);assert.equal(explicitCircle.district,null);assert.ok(explicitCircle.pt);
  assert.equal(D.resolve('Tezpur'),null);assert.equal(D.resolve('Sonitpur district of Assam').id,district.district);
@@ -160,6 +202,8 @@ function original(q){
  assert.equal(uiCtx.naturalHistory('Find published studies on Black Bulbul population trends in Assam'),true);
  assert.equal(uiCtx.naturalHistory('Provide a graph of population trend of Black Bulbul'),false);
  assert.equal(uiCtx.naturalHistory(exactQuestion),false);
+ assert.equal(uiCtx.naturalHistory('Tell me the name of warblers especially found in Assam'),false);
+ assert.equal(uiCtx.naturalHistory('Names of the birds found in Sonitpur, Assam'),false);
  assert.equal(uiCtx.eligibleForAI(new Error('I could not identify that bird'),exactQuestion),false);
  assert.equal(uiCtx.eligibleForAI(new Error('No exact local place match for "sonitpur that eat mainly insects".'),'I am interested in birds in Sonitpur that eat mainly insects and other invertebrates. Can you give me their names?'),true);
  assert.equal(uiCtx.eligibleForAI(new Error('More than one place has this name.'),'Birds in Rampur'),false);

@@ -156,6 +156,18 @@ async function until(check,label,ms=45000){const end=Date.now()+ms;while(Date.no
   assert.match(await mock.locator('#assistantResults').textContent(),/Bucerotidae/);
   await submit('Tell me about Warblers of Assam');assert.equal(calls,2);
   assert.match(await mock.locator('#assistantResults').textContent(),/Warblers \(English-name group\)/);
+  const beforeChecklistCalls=calls;
+  // The exact previously failed questions must return open checklists and
+  // never call the Worker, even with the cloud service enabled.
+  assert.match(await submit('Tell me the name of warblers especially found in Assam'),/Analysis complete/);
+  assert.deepEqual(await mock.locator('#assistantResults .pa-metrics strong').allTextContents().then(x=>x.slice(0,2)),['30,639','45']);
+  assert.match(await mock.locator('#assistantResults .pa-ranked-list').textContent(),/Dusky Warbler/);
+  assert.equal(await mock.locator('#assistantResults .pa-data').getAttribute('open'),'');
+  assert.match(await submit('Names of the birds found in Sonitpur, Assam'),/Analysis complete/);
+  assert.deepEqual(await mock.locator('#assistantResults .pa-metrics strong').allTextContents().then(x=>x.slice(0,2)),['137,373','530']);
+  assert.match(await mock.locator('#assistantResults .pa-resulthead').textContent(),/Sonitpur district, Assam/);
+  assert.equal(await mock.locator('#assistantResults .pa-data').getAttribute('open'),'');
+  assert.equal(calls,beforeChecklistCalls);
   next='quota';assert.match(await submit('Differences between grebes and ducks'),/quota or rate limit/);assert.equal(calls,3);
   assert.match(await submit('What is AviList?'),/documented methods/);assert.equal(calls,3);
   next='scholarly';await submit('Research published population trends of Black Bulbul');assert.equal(calls,4);
