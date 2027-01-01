@@ -152,6 +152,8 @@ function original(q){
  assert.equal(uiCtx.naturalHistory('Provide a graph of population trend of Black Bulbul'),false);
  assert.equal(uiCtx.naturalHistory(exactQuestion),false);
  assert.equal(uiCtx.eligibleForAI(new Error('I could not identify that bird'),exactQuestion),false);
+ assert.equal(uiCtx.eligibleForAI(new Error('No exact local place match for "sonitpur that eat mainly insects".'),'I am interested in birds in Sonitpur that eat mainly insects and other invertebrates. Can you give me their names?'),true);
+ assert.equal(uiCtx.eligibleForAI(new Error('More than one place has this name.'),'Birds in Rampur'),false);
  assert.equal(uiCtx.validSource({id:1,title:'Test',provider:'Crossref',url:'https://doi.org/10.1234/example.2'}),true);
  assert.equal(uiCtx.validSource({id:1,title:'Test',provider:'Europe PMC',url:'https://europepmc.org/article/MED/987654'}),true);
  assert.equal(uiCtx.validSource({id:1,title:'Test',provider:'Crossref',url:'https://evil.example/10.1234/example.2'}),false);

@@ -173,7 +173,8 @@
    add(note,'strong','Biological classification · SoIB 2023');
    add(note,'p',filters.map(f=>K.labels[f.value]).join(' + ')+'. '+K.note(filters));
    add(note,'p','The checklist contains matching species with mapped reports in the selected area and dates. '+P.format(known)+' catalogue species had a matching reference; '+P.format(unmatched)+' had no unambiguous match and were not classified.');
-   const a=add(note,'a','State of India’s Birds, 2023 · source and methods');a.href=K.SOURCE.url;a.target='_blank';a.rel='noopener noreferrer';
+   const a=add(note,'a','State of India’s Birds, 2023 · citation');a.href=K.SOURCE.url;a.target='_blank';a.rel='noopener noreferrer';
+   const dataset=add(note,'a',' · Reference data');dataset.href=K.SOURCE.data;dataset.target='_blank';dataset.rel='noopener noreferrer';
   }
   if(r.q.traitProfile){
    const bird=d.birds[r.q.ids[0]],profile=K.describe(bird.sci),block=add(results,'div',undefined,'pa-interpretation');
@@ -305,6 +306,8 @@
    const normalized=P.norm(original);
    const requestedStates=d.states.flatMap((n,i)=>new RegExp('(?:in|of|from|across|to)\\s+'+P.norm(n)+'(?:\\b|$)').test(normalized)?[i]:[]);
    if(requestedStates.length&&q.mask!==requestedStates.reduce((m,i)=>m|(1<<i),0))throw Error('The interpreted query did not preserve the requested state.');
+   const explicitDistrict=normalized.match(/\b(?:in|within|from|of) ([\p{L} ]{3,60}) district\b/u);
+   if(explicitDistrict){const district=PokkhiDistricts.resolve(explicitDistrict[1].trim());if(district&&q.district!==district.id)throw Error('The interpreted query did not preserve the requested district.');}
    const hints=researchTaxa(original);
    if(hints.length&&(!q.ids||hints.some(t=>!q.ids.some(i=>d.birds[i].sci===t.sci))))throw Error('The interpreted query did not preserve the named bird.');
    for(const match of normalized.matchAll(/\b(\d{4})\b/g)){const year=+match[1];if(year>=P.MIN&&year<=P.MAX&&(year<q.start||year>q.end||q.start===P.MIN&&q.end===P.MAX))throw Error('The interpreted query did not preserve the requested year.');}
@@ -386,7 +389,7 @@
  try{const url=new URL(configured);if(url.protocol==='https:'&&url.hostname.endsWith('.workers.dev')&&!url.username&&!url.password&&!url.search&&!url.hash&&url.pathname==='/ask')endpoint=url.href;}catch{}
  cloudStatus.hidden=!endpoint;
  function eligibleForAI(error,text){
-  return !P.isLocalTrend(text)&&text.trim().length>0&&text.trim().length<=500&&(/^(I could not identify |This needs information or methods beyond |For comparisons, use individual species)/.test(error?.message||''));
+  return !P.isLocalTrend(text)&&text.trim().length>0&&text.trim().length<=500&&(/^(I could not identify |This needs information or methods beyond |For comparisons, use individual species|No exact local place match for |I could not find that district in the 2021 boundaries|Use recognised state or district names)/.test(error?.message||''));
  }
  function naturalHistory(text){
   // Explicit scientific literature requests are research even when the topic is
