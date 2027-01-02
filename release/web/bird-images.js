@@ -2,6 +2,32 @@
 (function (global) {
   'use strict';
   const directory = 'https://pokkhi.in/images/birds/';
+  // Uploaded AVIF originals: exact scientific-name mapping, independent of common-name spellings.
+  const refreshed = Object.freeze({
+  "Ficedula hodgsoni": "pygmy-flycatcher",
+  "Helopsaltes certhiola": "pallas-s-grasshopper-warbler",
+  "Phoenicurus auroreus": "daurian-redstart",
+  "Acridotheres ginginianus": "bank-myna",
+  "Glareola lactea": "small-pratincole",
+  "Dicaeum minullum": "plain-flowerpecker",
+  "Phylloscopus trochiloides": "greenish-warbler",
+  "Phylloscopus reguloides": "blyth-s-leaf-warbler",
+  "Lophotriorchis kienerii": "rufous-bellied-eagle",
+  "Alophoixus flaveolus": "white-throated-bulbul",
+  "Chalcophaps indica": "asian-emerald-dove",
+  "Myiomela leucura": "white-tailed-robin",
+  "Cissa chinensis": "common-green-magpie",
+  "Mixornis gularis": "pin-striped-tit-babbler",
+  "Hemiprocne coronata": "crested-treeswift",
+  "Treron apicauda": "pin-tailed-green-pigeon",
+  "Motacilla maderaspatensis": "white-browed-wagtail",
+  "Phylloscopus humei": "hume-s-warbler",
+  "Thinornis placidus": "long-billed-plover",
+  "Serilophus rubropygius": "grey-lored-broadbill",
+  "Myophonus flavirostris": "yellow-billed-whistling-thrush"
+});
+  const explorerOnly = new Set(["pygmy-flycatcher","blyth-s-leaf-warbler"]);
+  const photoVersion = '?v=20270102photos';
   // Six independently checked file pages; these reduced-size copies retain the source and licence.
   const curated = {
   "Aethopyga nipalensis": {
@@ -79,9 +105,10 @@
   const eligible = bird => bird && bird.rank === 'species' && /^[A-Z][a-z-]+ [a-z-]+$/.test(bird.sci);
   function ownImage(bird, regional) {
     if (!eligible(bird)) return null;
-    const slug = regional && regional[3];
+    const updated = Object.hasOwn(refreshed,bird.sci);
+    const slug = updated ? refreshed[bird.sci] : regional && regional[3];
     if (typeof slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return null;
-    return {kind:'pokkhi', thumb:directory+'cards/'+slug+'.avif', source:directory+slug+'.avif'};
+    return {kind:'pokkhi', thumb:directory+'cards/'+slug+'.avif'+(updated?photoVersion:''), source:directory+slug+'.avif'+(updated?photoVersion:''), ...(updated?{author:explorerOnly.has(slug)?'Pokkhi photo collection':'Pokkhi directory',displayModification:'Original supplied AVIF; no re-encoding'}:{})};
   }
   async function openImage(bird) {
     return eligible(bird)?seedImage(bird):null;
@@ -114,7 +141,7 @@
   function creditHref(bird,record) {
     const args=new URLSearchParams({species:bird.sci,name:bird.name});
     if(record.kind==='pokkhi'){
-      const slug=record.source.match(/\/([a-z0-9-]+)\.avif$/);
+      const slug=record.source.match(/\/([a-z0-9-]+)\.avif(?:\?[^#]*)?$/);
       if(slug)args.set('pokkhi',slug[1]);
     }
     return 'photo-credits.html?'+args.toString();
@@ -123,7 +150,7 @@
     const img=image(p.thumb,'Illustrative photograph of '+bird.name);
     const caption=document.createElement('figcaption');
     const credit=document.createElement('span');credit.className='bird-credit-short';
-    credit.textContent=p.kind==='pokkhi'?'Pokkhi directory':p.author+' · '+p.license;
+    credit.textContent=p.kind==='pokkhi'?(p.author||'Pokkhi directory'):p.author+' · '+p.license;
     credit.title=credit.textContent;
     const details=link(creditHref(bird,p),'Photo credits');
     details.className='bird-credit-more';
@@ -137,6 +164,10 @@
   }
   function creditRecord(sci,slug) {
     if (typeof sci!=='string'||!/^[A-Z][a-z-]+ [a-z-]+$/.test(sci))return null;
+    if(Object.hasOwn(refreshed,sci)) {
+      const p=ownImage({rank:'species',sci},null);
+      return {...p,title:'Pokkhi photograph'};
+    }
     if(typeof slug==='string'&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))
       return {kind:'pokkhi',title:'Pokkhi bird directory photograph',author:'Pokkhi bird directory',source:directory+slug+'.avif'};
     return Object.hasOwn(curated,sci)?curated[sci]:null;
