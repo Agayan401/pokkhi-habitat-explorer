@@ -149,6 +149,51 @@ function original(q){
  assert.equal(typedTrend.populationProxy,true);assert.equal(run(typedTrend).total,14889);
  await assert.rejects(P.resolveTool({operation:'list',taxa:[],area_type:'region',area:'India'},opts,'Birds in India'),/not the entire country/);
  console.log('PASS: direct native tools calculate actual counts, reject lost group/rank/district, retain follow-up scope, distinguish report and population trends.');
+ // Geographic rank: distinct species, not sum of report counts or species
+ // across locations. Reconcile top-ranked and sampled areas with the original
+ // per-area Explorer calculation, preserving date/taxon filters.
+ const geoQuestion='Which place in Assam has the highest number of bird species';
+ const geoArgs=P.localAreaArgs(geoQuestion,opts);
+ assert.ok(geoArgs, 'Clear geographic question should run locally without an inference call');
+ assert.equal(geoArgs.operation,'rank_areas');assert.equal(geoArgs.area_unit,'place');assert.equal(geoArgs.metric,'species');
+ const geo=await P.resolveTool(geoArgs,opts,geoQuestion);
+ const codes=['30','03','17','18','31','20','29','26'];
+ const places=JSON.parse(fs.readFileSync(path.join(web,'gazetteer.json'),'utf8')).map(([name,lat,lng,code])=>({name,lat,lng,state:codes.indexOf(code)}));
+ const areaOpts={birds,states,data,years,distance,places};
+ const before=Date.now(),rankedPlaces=P.rankAreas(geo,areaOpts);
+ assert.equal(rankedPlaces.candidates,new Set(places.filter(p=>p.state===states.indexOf('Assam')).map(p=>P.norm(p.name)+':'+p.state+':'+p.lat+':'+p.lng)).size);assert.ok(rankedPlaces.covered>1000);
+ assert.ok(rankedPlaces.rows.every((r,i,a)=>!i||a[i-1].species>=r.species));assert.deepEqual([rankedPlaces.rows[0].label,rankedPlaces.rows[0].species,rankedPlaces.rows[0].reports],['Hatikhuli, Assam',513,195027]);
+ console.log('ASSAM PLACE RANKING:',rankedPlaces.rows.slice(0,10).map(({label,species,reports,pt})=>[label,species,reports,pt]),'elapsed',Date.now()-before,'ms');
+ for(const row of [...rankedPlaces.rows.slice(0,8),...rankedPlaces.rows.filter((_,i)=>i%211===0)]){
+  const check=run({...geo,operation:'list',pt:row.pt,place:row.label,mask:row.mask});
+  assert.equal(row.species,check.nSpecies,row.label);assert.equal(row.reports,check.total,row.label);assert.equal(row.locations,check.locations,row.label);
+ }
+ const districtRank=await P.resolveTool({...geoArgs,area_unit:'district'},opts,'Which district in Assam has the highest number of bird species');
+ await Promise.all(D.catalogue.filter(x=>districtRank.mask&(1<<x.state)).map(x=>D.load(x.id)));
+ const rankedDistricts=P.rankAreas(districtRank,areaOpts);
+ assert.ok(rankedDistricts.rows.every((r,i,a)=>!i||a[i-1].species>=r.species));assert.deepEqual([rankedDistricts.rows[0].label,rankedDistricts.rows[0].species],['Tinsukia district, Assam',554]);
+ console.log('ASSAM DISTRICT RANKING:',rankedDistricts.rows.slice(0,10).map(({label,species,reports})=>[label,species,reports]));
+ for(const row of rankedDistricts.rows){
+  const check=run({...districtRank,operation:'list',district:row.district,mask:row.mask});
+  assert.equal(row.species,check.nSpecies,row.label);assert.equal(row.reports,check.total,row.label);
+ }
+ const stateRank=await P.resolveTool({operation:'rank_areas',taxa:[],area_type:'region',area:'Northeast India',area_unit:'state',metric:'species',limit:8},opts,'Which state in Northeast India has the highest bird species richness');
+ const rankedStates=P.rankAreas(stateRank,areaOpts);
+ assert.equal(rankedStates.rows.length,8);
+ for(const row of rankedStates.rows){const check=run({...stateRank,operation:'list',mask:row.mask});assert.equal(row.species,check.nSpecies,row.label);}
+ const seasonal=await P.resolveTool({operation:'rank_areas',taxa:['hornbills'],area_type:'state',area:'Assam',area_unit:'place',metric:'reports',month:1,radius_km:20,from_year:2020,to_year:2025,limit:5},opts,'Top 5 places in Assam by hornbill reports in January from 2020 to 2025 within 20 km');
+ const seasonalAreas=P.rankAreas(seasonal,areaOpts);
+ for(const row of seasonalAreas.rows.slice(0,5)){const check=run({...seasonal,operation:'list',pt:row.pt,place:row.label});assert.equal(row.species,check.nSpecies);assert.equal(row.reports,check.total);}
+ assert.equal(P.localAreaArgs('Which place in Assam has the highest number of bird species in winter',opts),null);
+ assert.equal(P.localAreaArgs('Which hornbill has most reports in Sonitpur district',opts),null);
+ assert.equal(P.localAreaArgs('Which place in Assam has the highest number of hornbill species',opts),null);
+ assert.equal(P.geographicIntent('Which hornbill has most reports in Sonitpur district'),null);
+ for(const prompt of ['Which place in Assam has the highest number of bird species','Which area in Assam has the greatest bird diversity','Top 5 locations in Assam by species richness','Rank districts in Assam by recorded species','Which district in Assam has the most bird species','Which state in Northeast India has the most bird species'])assert.ok(P.localAreaArgs(prompt,opts),prompt);
+ await assert.rejects(P.resolveTool({operation:'rank',taxa:[],area_type:'state',area:'Assam',limit:5},opts,geoQuestion),/geographic ranking/);
+ await assert.rejects(P.resolveTool({...geoArgs,metric:'reports'},opts,geoQuestion),/wrong area unit, metric or order/);
+ assert.match(P.areaRankingCsv(rankedPlaces,birds,states),/Distinct recorded species/);
+ assert.match(P.areaRankingCsv(rankedDistricts,birds,states),/geoBoundaries/);
+ console.log('PASS: geographic rankings use distinct accepted species, scoped date/taxon filters, named-place circles, 2021 districts and state totals; original per-area calculations reconcile.');
  const allDistrict=await P.parse('Birds in Sonitpur district, Assam',opts);assert.equal(allDistrict.district,district.district);
  const ar=run(allDistrict);assert.equal(ar.total,original(allDistrict));assert.ok(ar.total>=dr.total);
  for(const prompt of [
@@ -308,6 +353,12 @@ function original(q){
   return {choices:[{message:{tool_calls:[{function:{name:'query_records',arguments:JSON.stringify(toolArgs)}}]}}]};
  }}});
  assert.equal(agentCalls,1);assert.deepEqual((await mockTool.json()).tool.args,toolArgs);
+ const geoNative=await worker.fetch(agentRequest(geoQuestion),{...env,AI:{run:async(model,args)=>{
+  assert.ok(args.tools[0].function.parameters.properties.operation.enum.includes('rank_areas'));
+  assert.ok(args.tools[0].function.parameters.properties.area_unit.enum.includes('place'));
+  return {choices:[{message:{tool_calls:[{function:{name:'query_records',arguments:JSON.stringify(geoArgs)}}]}}]};
+ }}});
+ assert.deepEqual((await geoNative.json()).tool.args,geoArgs);
  const conceptual=await worker.fetch(agentRequest('Can we say that northeast India is richer in avian diversity than mainland India?'),{...env,AI:{run:async()=>({choices:[{message:{content:'We need comparable regional species richness and sampling effort. Northeast India is itself part of India. Explorer cannot establish a nationwide comparison.'}}]})}});
  assert.match((await conceptual.json()).chatAnswer[0].text,/nationwide comparison/);
  const alternate=await worker.fetch(agentRequest('hornbil most in sonitpr'),{...env,AI:{run:async(model)=>{
