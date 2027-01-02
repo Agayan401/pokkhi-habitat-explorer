@@ -25,6 +25,7 @@
  function blank(){return {ids:null,group:'',mask:255,district:null,place:'',pt:null,radius:10,start:MIN,end:MAX,month:-1,chart:'species',top:10,habitat:false};}
  function validate(q,birds){
   if(!q||!int(q.mask,1,255)||!int(q.start,MIN,MAX)||!int(q.end,q.start,MAX)||!int(q.month,-1,15)||!int(q.radius,1,50)||!int(q.top,1,30)||!['species','year','month','state'].includes(q.chart))throw Error('Invalid filters. Use years 1803–2025 and a radius of 1–50 km.');
+  if(q.operation==='rank_areas'&&(!['place','district','state'].includes(q.areaUnit)||!['species','reports'].includes(q.areaMetric)||!['asc','desc'].includes(q.rankingOrder)||q.pt||q.areaUnit!=='place'&&q.district))throw Error('Choose a supported geographic ranking and scope.');
   if(q.ids!==null&&(!Array.isArray(q.ids)||!q.ids.length||q.ids.some(i=>!int(i,0,birds.length-1))||new Set(q.ids).size!==q.ids.length))throw Error('Choose recognised bird names.');
   if(q.district&&(!D?.info(q.district)||!(q.mask&(1<<D.info(q.district).state))))throw Error('Choose a recognised district and state.');
   if(q.pt&&(!Number.isFinite(q.pt.lat)||!Number.isFinite(q.pt.lng)||q.pt.lat<21||q.pt.lat>30||q.pt.lng<87||q.pt.lng>98))throw Error('Choose coordinates in Northeast India.');
@@ -479,8 +480,8 @@
  // Typed tool boundary. Natural language is interpreted by the model; these
  // functions resolve identifiers against authoritative local catalogues, not
  // by translating a model-written sentence through the old query parser.
- const toolOps=['list','rank','count','trend','compare','habitat','traits','profile'];
- const toolKeys=['operation','taxa','area_type','area','states','from_year','to_year','month','radius_km','group_by','limit','order','use_previous','filters','population_proxy'];
+ const toolOps=['list','rank','count','trend','compare','habitat','traits','profile','rank_areas'];
+ const toolKeys=['operation','taxa','area_type','area','states','from_year','to_year','month','radius_km','group_by','limit','order','use_previous','filters','population_proxy','area_unit','metric'];
  function toolTaxon(term,birds,aliases){
   try{return resolveTaxon(term,birds,aliases);}catch(e){
    if(/^[a-z]{4,}$/i.test(term)&&!term.endsWith('s'))return resolveTaxon(term+'s',birds,aliases);
@@ -517,9 +518,18 @@
   if(stateIds.length&&!q.pt&&q.mask!==stateIds.reduce((m,i)=>m|1<<i,0))throw Error('The proposed query dropped or broadened the requested state.');
   const years=[...String(text).matchAll(/\b(\d{4})\b/g)].map(m=>+m[1]).filter(y=>y>=MIN&&y<=MAX);
   if(years.length&&(years.some(y=>y<q.start||y>q.end)||(q.start===MIN&&q.end===MAX&&years.length===1)))throw Error('The proposed query dropped the requested year.');
-  const km=String(text).match(/\b(\d+)\s*(?:km|kilometres?|kilometers?)\b/i);if(km&&(!q.pt||q.radius!==+km[1]))throw Error('The proposed query dropped the requested distance.');
+  const km=String(text).match(/\b(\d+)\s*(?:km|kilometres?|kilometers?)\b/i);if(km&&(!q.pt&&!(q.operation==='rank_areas'&&q.areaUnit==='place')||q.radius!==+km[1]))throw Error('The proposed query dropped the requested distance.');
+  const geographic=geographicIntent(text);
+  if(geographic&&q.operation!=='rank_areas')throw Error('The proposed query lost the geographic ranking; rank places, districts or states by recorded species or reports.');
+  if(geographic&&q.operation==='rank_areas'&&(q.areaUnit!==geographic.unit||q.areaMetric!==geographic.metric||q.rankingOrder!==geographic.order))throw Error('The proposed geographic ranking used the wrong area unit, metric or order.');
+  if(q.operation==='rank_areas'){
+   const months=MONTHS.flatMap((m,i)=>new RegExp('\\b'+m.toLowerCase()+'\\b').test(norm(text))?[i]:[]);
+   if(months.length===1&&q.month!==months[0])throw Error('The proposed geographic ranking dropped the requested month.');
+   if(months.length>1)throw Error('Geographic ranking currently supports one selected month or all months. Choose one month or all dates.');
+   const top=String(text).match(/\btop\s+(\d+)\b/i);if(top&&q.top!==+top[1])throw Error('The proposed geographic ranking dropped the requested number of areas.');
+  }
   const ranked=/\b(?:most|least|highest|lowest|top\s+\d+|commonest|maximum|minimum)\b/i.test(text);
-  if(ranked&&q.chart==='species'&&!q.ranked&&q.operation!=='traits'&&q.operation!=='profile')throw Error('The proposed query lost the requested ranking.');
+  if(ranked&&q.chart==='species'&&!q.ranked&&q.operation!=='rank_areas'&&q.operation!=='traits'&&q.operation!=='profile')throw Error('The proposed query lost the requested ranking.');
   return q;
  }
  function protectTraits(args,text,knowledge,states){
@@ -529,15 +539,15 @@
   if(exact?.kind==='traits'){
    const mapped=exact.filters;
    if(!args.filters||!knowledge.validFilters(args.filters)||mapped.some(f=>!args.filters.some(x=>x.field===f.field&&x.value===f.value)))
-    return {...args,operation:'traits',filters:mapped,group_by:'species'};
-   return {...args,operation:'traits',group_by:'species'};
+    return {...args,operation:args.operation==='rank_areas'?'rank_areas':'traits',filters:mapped,group_by:'species'};
+   return {...args,operation:args.operation==='rank_areas'?'rank_areas':'traits',group_by:'species'};
   }
   const requirements=[];
   if(/\b(?:endemic\w*|exclusive(?:ly)? found|only found)\b/i.test(text))requirements.push('endemic');
   if(/\b(?:threatened|endangered|vulnerable|critically endangered|near threatened|least concern)\b/i.test(text))requirements.push('status');
   if(/\b(?:winter migrants?|summer migrants?|resident birds?|migratory birds?|migrant species)\b/i.test(text))requirements.push('migration');
   if(requirements.length&&args.operation!=='profile'&&(!knowledge?.validFilters(args.filters)||requirements.some(field=>!args.filters.some(f=>f.field===field))))throw Error('The proposed query dropped a requested biological classification. Use the dated reference traits tool, not a generic bird checklist.');
-  if(requirements.length&&args.operation!=='profile')return {...args,operation:'traits',group_by:'species'};
+  if(requirements.length&&args.operation!=='profile')return {...args,operation:args.operation==='rank_areas'?'rank_areas':'traits',group_by:'species'};
   return args;
  }
  async function resolveTool(args,opts,text='',previous=null){
@@ -547,9 +557,10 @@
   if(args.use_previous&&!previous)throw Error('There is no previous data selection to refine.');
   const q=args.use_previous?{...previous,ids:previous.ids?.slice()??null,pt:previous.pt?{...previous.pt}:null}:{...blank()};
   q.operation=args.operation;
+  if(q.operation==='rank_areas'){q.areaUnit=args.area_unit||previous?.areaUnit||'place';q.areaMetric=args.metric||previous?.areaMetric||'species';}else{delete q.areaUnit;delete q.areaMetric;}
   delete q.interpretedQuery;delete q.relativeYears;delete q.knowledge;delete q.traitProfile;
   q.listNames=['list','rank','traits'].includes(args.operation);
-  q.ranked=args.operation==='rank';q.rankingOrder=args.order||'desc';q.habitat=args.operation==='habitat';
+  q.ranked=args.operation==='rank';q.rankingOrder=args.order||(args.use_previous?previous?.rankingOrder:'')||'desc';q.habitat=args.operation==='habitat';
   if(!['asc','desc'].includes(q.rankingOrder))throw Error('Choose a valid ranking direction.');
   if(args.taxa!==undefined){
    if(!Array.isArray(args.taxa)||args.taxa.length>15||args.taxa.some(t=>typeof t!=='string'||!t.trim()||t.length>120))throw Error('Invalid bird names.');
@@ -583,6 +594,7 @@
   for(const [key,target] of [['from_year','start'],['to_year','end'],['radius_km','radius'],['limit','top']])if(args[key]!==undefined)q[target]=args[key];
   if(args.month!==undefined){if(!int(args.month,0,12))throw Error('Choose a month from 1 to 12 (0 for all).');q.month=args.month-1;}
   q.chart=args.group_by||(['trend'].includes(q.operation)?'year':q.operation==='compare'&&q.ids?.length>1?'species':'species');
+  if(q.operation==='rank_areas')q.chart='species';
   if(q.operation==='rank'&&q.chart!=='species')throw Error('Species ranking requires species grouping.');
   if(q.operation==='habitat'&&!q.pt)throw Error('Choose a place or a map pin for habitat composition.');
   if(args.population_proxy!==undefined&&typeof args.population_proxy!=='boolean')throw Error('Invalid population proxy flag.');
@@ -590,5 +602,114 @@
   validate(q,birds);guardTool(q,text,opts);
   return q;
  }
-  return {MIN,MAX,MONTHS,CITATION,LIMITS,examples,norm,blank,validate,parse,analyse,metadata,csv,svg,format,faq,taxLabel,scopeLabel,dateLabel,resolveTaxon,annualSummary,isLocalTrend,catalogueWording,contextualCatalogue,recoverChecklist,expandWhistling,includesWhistlingHistory,isWhistlingView,WHISTLING_NOTE,resolveTool,guardTool,namedConstraints,protectTraits};
+ // Geographic aggregation is a different dimension from ranking bird names.
+ // A location contributes a species once regardless of repeat/monthly reports.
+ // Reuse the same corrected counts, filters and approximate coordinates as the
+ // existing map and query engine. No network or model needed for calculation.
+ const bitCount=v=>{v-=(v>>>1)&0x55555555;v=(v&0x33333333)+((v>>>2)&0x33333333);return (((v+(v>>>4))&0x0f0f0f0f)*0x01010101)>>>24;};
+ function rankAreas(q,{birds,states,data,years,distance,places=[]}){
+  validate(q,birds);
+  if(q.operation!=='rank_areas'||!data)throw Error('A geographic ranking needs loaded occurrence data.');
+  const full=q.start===MIN&&q.end===MAX;
+  if(!full&&!years)throw Error('Yearly index is not ready.');
+  const wanted=q.ids===null?null:new Set(q.ids),words=Math.ceil(birds.length/32),cells=[],buckets=new Map(),step=.2;
+  const cellKey=(y,x)=>y+':'+x;
+  const within=(pt,site,r)=>Math.abs(site.lat-pt.lat)<=r*1000/110000&&Math.abs(site.lng-pt.lng)<=r*1000/95000&&distance(pt,[site.lat,site.lng])<=r*1000;
+  for(const site of data.sites){
+   if(!(q.mask&(1<<site.st))||q.district&&!D.contains(q.district,site.lat,site.lng)||q.pt&&!within(q.pt,site,q.radius))continue;
+   let reports=0;const bits=new Uint32Array(words);
+   for(let j=site.start;j<site.end;j++){
+    const id=data.key[j]>>4,m=data.key[j]&15;
+    if(wanted&&!wanted.has(id)||!periodOK(m,q.month))continue;
+    let n=data.amount[j];
+    if(!full){
+     n=0;for(let k=years.offsets[j];k<years.offsets[j+1];k++){
+      const yr=years.year[k]+1802;if(yr>=q.start&&yr<=q.end)n+=years.amount[k];
+     }
+    }
+    if(!n)continue;
+    reports+=n;if(birds[id].rank==='species')bits[id>>>5]|=1<<(id&31);
+   }
+   if(!reports)continue;
+   const row={site,bits,reports};cells.push(row);
+   const key=cellKey(Math.floor(site.lat/step),Math.floor(site.lng/step));
+   if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(row);
+  }
+  function summary(rows,accept,meta){
+   const bits=new Uint32Array(words);let reports=0,locations=0;
+   for(const row of rows)if(accept(row.site)){reports+=row.reports;locations++;for(let w=0;w<words;w++)bits[w]|=row.bits[w];}
+   return {...meta,species:bits.reduce((n,v)=>n+bitCount(v),0),reports,locations};
+  }
+  let rows,candidates;
+  if(q.areaUnit==='state'){
+   rows=states.flatMap((label,i)=>q.mask&(1<<i)?[summary(cells,s=>s.st===i,{label,mask:1<<i})]:[]);candidates=rows.length;
+  }else if(q.areaUnit==='district'){
+   const ds=D.catalogue.filter(x=>q.mask&(1<<x.state));
+   rows=ds.map(x=>summary(cells,s=>s.st===x.state&&D.contains(x.id,s.lat,s.lng),{label:D.label(x.id),district:x.id,mask:1<<x.state}));candidates=rows.length;
+  }else{
+   // Compare fixed-area circles around actual named gazetteer centres, not
+   // administrative or protected-area extents. Nearby circles can overlap.
+   if(!Array.isArray(places)||!places.length)throw Error('The named-place gazetteer is unavailable.');
+   const seen=new Set(),eligible=places.filter(p=>{
+    if(!p||typeof p.name!=='string'||!p.name.trim()||!int(p.state,0,states.length-1)||!(q.mask&(1<<p.state))||!Number.isFinite(p.lat)||!Number.isFinite(p.lng)||p.lat<21||p.lat>30||p.lng<87||p.lng>98)return false;
+    if(q.district&&!D.contains(q.district,p.lat,p.lng)||q.pt&&!within(q.pt,p,q.radius))return false;
+    const key=norm(p.name)+':'+p.state+':'+p.lat+':'+p.lng;if(seen.has(key))return false;seen.add(key);return true;
+   });
+   candidates=eligible.length;
+   rows=eligible.map(p=>{
+    const radius=q.radius,near=[];
+    for(let y=Math.floor((p.lat-radius*1000/110000)/step);y<=Math.floor((p.lat+radius*1000/110000)/step);y++)
+     for(let x=Math.floor((p.lng-radius*1000/95000)/step);x<=Math.floor((p.lng+radius*1000/95000)/step);x++)near.push(...(buckets.get(cellKey(y,x))||[]));
+    return summary(near,s=>within(p,s,radius),{label:p.name+', '+states[p.state],pt:{lat:p.lat,lng:p.lng},mask:q.mask,district:q.district||null,place:p.name+', '+states[p.state]});
+   });
+  }
+  const metric=q.areaMetric,other=metric==='species'?'reports':'species',direction=q.rankingOrder==='asc'?1:-1;
+  // Unrecorded areas do not establish zero richness. Exclude them from
+  // rankings (especially "least rich"), while reporting coverage.
+  const ranked=rows.filter(r=>r[metric]>0).sort((a,b)=>direction*(a[metric]-b[metric])||b[other]-a[other]||a.label.localeCompare(b.label)||((a.pt?.lat||0)-(b.pt?.lat||0))||((a.pt?.lng||0)-(b.pt?.lng||0)));
+  return {q,areaRanking:true,rows:ranked,candidates,covered:ranked.length,metric,unit:q.areaUnit};
+ }
+ function areaRankingCsv(r,birds,states){
+  const q=r.q,lines=[['Pokkhi Explorer — geographic ranking'],['Birds',taxLabel(q,birds)],['Scope',scopeLabel(q,states)],['Period',dateLabel(q)],['Rank by',r.metric==='species'?'Distinct recorded species':'Mapped reports'],['Area unit',r.unit==='place'?q.radius+' km named-place circles':r.unit==='district'?'2021 district boundaries':'States'],['Areas compared',r.candidates],['Areas with matching records',r.covered],['Source',CITATION],['Limitations',LIMITS+' Named-place circles can overlap; district sizes differ. Historical groups excluded from species totals.'],['Publisher citations','https://pokkhi.in/explorer/gbif-citations.txt'],...(r.unit==='district'?[['Boundary source',D.attribution]]:r.unit==='place'?[['Place centres','GeoNames India, CC BY 4.0, https://download.geonames.org/export/dump/']]:[]),[],['Rank','Area','Recorded species','Reports','Mapped locations','Centre latitude','Centre longitude']];
+  for(const [i,row] of r.rows.entries())lines.push([i+1,row.label,row.species,row.reports,row.locations,row.pt?.lat??'',row.pt?.lng??'']);
+  return '\uFEFF'+lines.map(row=>row.map(csvCell).join(',')).join('\r\n');
+ }
+ // Only certain, ordinary geographic superlatives are eligible for a free
+ // local shortcut. More complex language and named taxa go to the AI's
+ // native typed tool; an explicit geographic ranking can never become a
+ // species ranking or a generic article.
+ function geographicIntent(text){
+  const t=norm(text).replace(/[^\p{L}\p{N}\s]/gu,' ');
+  const geo=/\b(?:places?|districts?|states?|areas?|locations?|sites?|localities|hotspots?|towns?|villages?|where)\b/.test(t);
+  const rank=/\b(?:highest|lowest|most|least|richest|poorest|maximum|minimum|top|best|greatest|largest|fewest|rank(?:ed|ing)?|more than|most diverse|hotspots?)\b/.test(t);
+  const criterion=/\b(?:species|richness|diversity|diverse|birds?|reports?|records?|sightings?|observations?|hornbills?|warblers?)\b/.test(t);
+  // "Which bird has most reports in Sonitpur district" targets birds, not geography.
+  const target=/\b(?:which|what|name|rank|list|show|top\s*\d*)\s+(?:the\s+)?(?:\d+\s+)?(?:places?|districts?|states?|areas?|locations?|sites?|localities|hotspots?|towns?|villages?)\b|\bwhere\b|\b(?:places?|districts?|states?|areas?|locations?|sites?|localities|hotspots?)\s+(?:with|by|having|ranked|that have)\b|\b(?:richest|most diverse|best)\s+(?:places?|districts?|states?|areas?|locations?|sites?|hotspots?)\b/.test(t);
+  if(!geo||!rank||!criterion||!target||/\b(?:research|studies|published|papers?|scientific literature|worldwide|rest of india|mainland india)\b/.test(t))return null;
+  const explicitState=/\b(?:which|what|name|rank|list|show|top\s*\d*)\s+(?:the\s+)?(?:\d+\s+)?states?\b|\bstates?\s+(?:with|by|having|ranked)\b|\b(?:richest|most diverse) states?\b/.test(t);
+  const explicitDistrict=/\b(?:which|what|name|rank|list|show|top\s*\d*)\s+(?:the\s+)?(?:\d+\s+)?districts?\b|\bdistricts?\s+(?:with|by|having|ranked)\b|\b(?:richest|most diverse) districts?\b/.test(t);
+  const metric=/\b(?:reports?|records?|sightings?|observations?)\b/.test(t)&&!/\b(?:species|richness|diversity|diverse)\b/.test(t)?'reports':'species';
+  return {unit:explicitState?'state':explicitDistrict?'district':'place',metric,order:/\b(?:lowest|least|poorest|minimum|fewest)\b/.test(t)?'asc':'desc'};
+ }
+ function localAreaArgs(text,opts){
+  const intent=geographicIntent(text);if(!intent)return null;
+  const t=norm(text).replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+  const hits=opts.states.filter(s=>(' '+t+' ').includes(' '+norm(s)+' '));
+  const region=/\b(?:northeast india|north east india)\b/.test(t);
+  if(hits.length!==1&&!region)return null;
+  if(hits.length>1||intent.unit==='state'&&hits.length)return null;
+  if(namedConstraints(text,opts.birds,opts.aliases).length)return null;
+  // Only simple, all-date all-bird requests. Do not discard seasonal, date,
+  // radius, taxonomic, treaty, or other qualifiers in order to answer locally.
+  let remaining=t;
+  for(const name of hits)remaining=remaining.replace(norm(name),' ');
+  remaining=remaining.replace(/\b(?:northeast india|north east india)\b/g,' ');
+  const top=remaining.match(/\btop\s+(\d+)\b/);
+  if(top&&(!int(+top[1],1,30)))return null;
+  remaining=remaining.replace(/\btop\s+\d+\b/g,' ');
+  const safe=new Set('which what where name list show give me the of in among across from within all a an is are has have had with having that highest lowest highest most least richest poorest maximum minimum top best greatest largest fewest rank ranking ranked number numbers count total distinct different bird birds species avian richness diversity diverse recorded reported mapped reports report observations sightings records record places place districts district state states locations location sites site areas area localities locality hotspots hotspot town towns village villages by please can could you tell find compare and for'.split(' '));
+  if(remaining.split(/\s+/).filter(Boolean).some(w=>!safe.has(w)))return null;
+  return {operation:'rank_areas',taxa:[],area_type:hits.length?'state':'region',area:hits[0]||'Northeast India',area_unit:intent.unit,metric:intent.metric,order:intent.order,limit:top?+top[1]:5};
+ }
+  return {MIN,MAX,MONTHS,CITATION,LIMITS,examples,norm,blank,validate,parse,analyse,metadata,csv,svg,format,faq,taxLabel,scopeLabel,dateLabel,resolveTaxon,annualSummary,isLocalTrend,catalogueWording,contextualCatalogue,recoverChecklist,expandWhistling,includesWhistlingHistory,isWhistlingView,WHISTLING_NOTE,resolveTool,guardTool,namedConstraints,protectTraits,rankAreas,areaRankingCsv,geographicIntent,localAreaArgs};
 });
