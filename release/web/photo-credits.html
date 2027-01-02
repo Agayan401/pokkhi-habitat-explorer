@@ -29,7 +29,7 @@ h1{font-size:clamp(26px,5vw,36px);line-height:1.2;margin:0 0 9px}h2{font-size:20
 <p class="muted">When reusing an external image, follow its original licence, retain the required credit and link, and state any changes. Acknowledging Pokkhi Explorer as the place you found the image is appreciated. That acknowledgement is not an additional condition on third-party open licences. If you cannot establish the rights of an original directory image, contact <a href="mailto:hello@pokkhi.in">hello@pokkhi.in</a> before reuse.</p>
 </main>
 <script src="bird-photo-catalogue.js?v=20270101b"></script>
-<script src="bird-images.js?v=20270101compact"></script>
+<script src="bird-images.js?v=20270102photos"></script>
 <script>
 (function(){
   'use strict';
@@ -42,11 +42,11 @@ h1{font-size:clamp(26px,5vw,36px);line-height:1.2;margin:0 0 9px}h2{font-size:20
     const dl=el('dl');
     function row(label,value){const dd=el('dd');dd.append(typeof value==='string'?document.createTextNode(value):value);dl.append(el('dt',label),dd)}
     if(r.kind==='pokkhi'){
-      row('Source',link(r.source,'Original Pokkhi directory image'));
+      row('Source',link(r.source,'Original Pokkhi photograph'));
       row('Credit',r.author);
       row('Rights','Original rights retained by the photographer or other rights holder. The Explorer record does not separately identify the photographer.');
       row('Reuse',link('https://pokkhi.in/legal.html#terms','Pokkhi terms of use'));
-      row('Display','Reduced-size directory preview');
+      row('Display',r.displayModification||'Reduced-size directory preview');
     }else{
       row('Creator / credit',r.author);
       if(r.attribution&&r.attribution!==r.author)row('Additional credit',r.attribution);
